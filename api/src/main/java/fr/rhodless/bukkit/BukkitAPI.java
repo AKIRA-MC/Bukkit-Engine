@@ -1,0 +1,44 @@
+package fr.rhodless.bukkit;
+
+import com.google.common.util.concurrent.ListeningScheduledExecutorService;
+import fr.rhodless.bukkit.effect.EffectHandler;
+import fr.rhodless.bukkit.player.PlayerHandler;
+import fr.rhodless.bukkit.scoreboard.ScoreboardHandler;
+
+public class BukkitAPI {
+    private static Implementation implementation;
+
+    public static void setImplementation(Implementation implementation) {
+        if (BukkitAPI.implementation != null) {
+            throw new UnsupportedOperationException("Implementation already set");
+        }
+
+        BukkitAPI.implementation = implementation;
+    }
+
+    public static ListeningScheduledExecutorService getExecutorService() {
+        return implementation.getExecutorService();
+    }
+
+    public static EffectHandler getEffectHandler() {
+        return implementation.getEffectHandler();
+    }
+
+    public static PlayerHandler getPlayerHandler() {
+        return implementation.getPlayerHandler();
+    }
+
+    public static ScoreboardHandler getScoreboardHandler() {
+        return implementation.getScoreboardHandler();
+    }
+
+    public interface Implementation {
+        ListeningScheduledExecutorService getExecutorService();
+
+        EffectHandler getEffectHandler();
+
+        ScoreboardHandler getScoreboardHandler();
+
+        PlayerHandler getPlayerHandler();
+    }
+}
