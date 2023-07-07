@@ -1,13 +1,10 @@
 package fr.rhodless.bukkit.listener;
 
-import com.mongodb.client.model.Filters;
 import fr.rhodless.bukkit.BukkitEngine;
 import fr.rhodless.bukkit.player.BukkitPlayer;
 import fr.rhodless.bukkit.player.PlayerHandler;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.ClientAPI;
-import fr.rhodless.shared.mongo.collections.ProfileCollection;
-import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.profile.ProfileHandler;
@@ -15,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -27,42 +24,29 @@ public class ProfileListener implements Listener {
     private final BukkitEngine bukkitEngine;
 
     @EventHandler
-    public void onLogin(PlayerLoginEvent event) {
-        Player player = event.getPlayer();
-        UUID uuid = player.getUniqueId();
-        String name = player.getName();
+    public void onLogin(AsyncPlayerPreLoginEvent event) {
+        UUID uuid = event.getUniqueId();
+        String name = event.getName();
 
         ProfileHandler profileHandler = API.getProfileHandler();
-        profileHandler.hasProfile(player.getUniqueId()).whenLoaded(exists -> {
-            if (exists) {
-                profileHandler.loadProfile(uuid).whenLoaded(profile -> {
-                    profileHandler.getProfiles().add(profile);
+        profileHandler.loadProfile(uuid).whenLoaded(profile -> {
+            profileHandler.getOnlineProfiles().add(profile);
 
-                    bukkitEngine.getLogger().info("Loaded profile " + name + " with success.");
-                });
-            } else {
-                ClientProfile profile = new ClientProfile(uuid, name);
-
-                profileHandler.saveProfile(profile);
-                ((ClientProfileHandler) profileHandler).getCacheProfiles().put(profile.getUniqueId(), profile);
-
-                bukkitEngine.getLogger().info("Created profile for " + name + " with unique id " + uuid);
-            }
+            bukkitEngine.getLogger().info("Loaded profile " + name + " with success.");
         });
     }
 
-    /*@EventHandler
-    public void onLogin(PlayerLoginEvent event) {
+    @EventHandler
+    public void cancelLogin(PlayerLoginEvent event) {
         Player player = event.getPlayer();
 
-        ProfileHandler profileHandler = API.getProfileHandler();
-        boolean profileLoaded = profileHandler.getProfiles().stream()
-                .anyMatch(profile -> profile.getUniqueId().equals(player.getUniqueId()));
+        ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
+        boolean profileLoaded = profileHandler.getCacheProfiles().containsKey(player.getUniqueId());
 
         if (!profileLoaded) {
             event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "§cUne erreur est survenue lors du chargement de votre profile...");
         }
-    }*/
+    }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -79,7 +63,7 @@ public class ProfileListener implements Listener {
         Profile profile = profileHandler.getProfile(player.getUniqueId());
 
         profileHandler.saveProfile(profile);
-        profileHandler.getProfiles().remove(profile);
+        profileHandler.getOnlineProfiles().remove(profile);
 
         // Unregister bukkit player
         PlayerHandler playerHandler = bukkitEngine.getPlayerHandler();
