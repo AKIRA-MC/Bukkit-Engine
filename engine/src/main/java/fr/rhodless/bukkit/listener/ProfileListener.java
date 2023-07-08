@@ -41,7 +41,7 @@ public class ProfileListener implements Listener {
         Player player = event.getPlayer();
 
         ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
-        boolean profileLoaded = profileHandler.getCacheProfiles().containsKey(player.getUniqueId());
+        boolean profileLoaded = profileHandler.getOnlineProfilesMap().containsKey(player.getUniqueId());
 
         if (!profileLoaded) {
             event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "§cUne erreur est survenue lors du chargement de votre profile...");
