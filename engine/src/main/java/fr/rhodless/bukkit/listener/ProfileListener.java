@@ -8,6 +8,7 @@ import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.profile.ProfileHandler;
+import fr.rhodless.shared.profile.load.ProfileResult;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -28,12 +29,19 @@ public class ProfileListener implements Listener {
         UUID uuid = event.getUniqueId();
         String name = event.getName();
 
-        ProfileHandler profileHandler = API.getProfileHandler();
-        profileHandler.loadProfile(uuid).whenLoaded(profile -> {
-            profileHandler.getOnlineProfiles().add(profile);
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
-            bukkitEngine.getLogger().info("Loaded profile " + name + " with success.");
-        });
+        try {
+            ProfileResult result = profileHandler.loadProfile(uuid);
+            result.whenLoaded(profile -> {
+                profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
+
+                bukkitEngine.getLogger().info("Loaded profile " + name + " with unique id " + uuid.toString() + ".");
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
     }
 
     @EventHandler

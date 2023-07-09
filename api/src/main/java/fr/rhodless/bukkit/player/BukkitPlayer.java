@@ -6,4 +6,6 @@ public interface BukkitPlayer {
     PlayerScoreboard getPlayerScoreboard();
 
     void setPlayerScoreboard(PlayerScoreboard playerScoreboard);
+
+    void clearInventory();
 }

@@ -22,6 +22,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     @Getter
     private static BukkitEngine instance;
 
+    private ClientAPI clientAPI;
     private ListeningScheduledExecutorService executorService;
     private EngineEffectHandler effectHandler;
     private EngineScoreboardHandler scoreboardHandler;
@@ -45,7 +46,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         instance = this;
         PacketEvents.getAPI().init();
 
-        API.setImplementation(new ClientAPI(this.getLogger()));
+        API.setImplementation(clientAPI = new ClientAPI(this.getServer().getLogger()));
         BukkitAPI.setImplementation(this);
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Bukkit-Engine"));
