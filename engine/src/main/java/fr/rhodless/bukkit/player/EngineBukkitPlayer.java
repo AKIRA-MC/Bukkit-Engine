@@ -1,5 +1,6 @@
 package fr.rhodless.bukkit.player;
 
+import fr.rhodless.bukkit.player.chat.ChatData;
 import fr.rhodless.bukkit.scoreboard.EnginePlayerScoreboard;
 import fr.rhodless.bukkit.scoreboard.PlayerScoreboard;
 import lombok.Getter;
@@ -12,6 +13,7 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private final Player player;
 
     private EnginePlayerScoreboard playerScoreboard;
+    private ChatData chatData = new ChatData();
 
     public EngineBukkitPlayer(Player player) {
         this.player = player;

@@ -32,8 +32,7 @@ public class ProfileListener implements Listener {
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
         try {
-            ProfileResult result = profileHandler.loadProfile(uuid);
-            result.whenLoaded(profile -> {
+           profileHandler.loadProfile(uuid).whenLoaded(profile -> {
                 profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
                 bukkitEngine.getLogger().info("Loaded profile " + name + " with unique id " + uuid.toString() + ".");
@@ -67,11 +66,10 @@ public class ProfileListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
 
-        ProfileHandler profileHandler = API.getProfileHandler();
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
         Profile profile = profileHandler.getProfile(player.getUniqueId());
 
-        profileHandler.saveProfile(profile);
-        profileHandler.getOnlineProfiles().remove(profile);
+        profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
 
         // Unregister bukkit player
         PlayerHandler playerHandler = bukkitEngine.getPlayerHandler();

@@ -4,6 +4,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import fr.rhodless.bukkit.effect.EngineEffectHandler;
+import fr.rhodless.bukkit.listener.ChatListener;
 import fr.rhodless.bukkit.listener.ProfileListener;
 import fr.rhodless.bukkit.player.EnginePlayerHandler;
 import fr.rhodless.bukkit.scoreboard.EngineScoreboardHandler;
@@ -63,5 +64,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         PluginManager pluginManager = this.getServer().getPluginManager();
 
         pluginManager.registerEvents(new ProfileListener(this), this);
+        pluginManager.registerEvents(new ChatListener(this), this);
     }
 }
