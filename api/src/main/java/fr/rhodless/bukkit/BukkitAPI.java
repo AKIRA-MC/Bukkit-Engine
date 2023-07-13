@@ -2,6 +2,8 @@ package fr.rhodless.bukkit;
 
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import fr.rhodless.bukkit.effect.EffectHandler;
+import fr.rhodless.bukkit.menu.MenuHandler;
+import fr.rhodless.bukkit.nametag.NametagHandler;
 import fr.rhodless.bukkit.player.PlayerHandler;
 import fr.rhodless.bukkit.scoreboard.ScoreboardHandler;
 
@@ -32,6 +34,14 @@ public class BukkitAPI {
         return implementation.getScoreboardHandler();
     }
 
+    public static NametagHandler getNametagHandler() {
+        return implementation.getNametagHandler();
+    }
+
+    public static MenuHandler getMenuHandler() {
+        return implementation.getMenuHandler();
+    }
+
     public interface Implementation {
         ListeningScheduledExecutorService getExecutorService();
 
@@ -40,5 +50,9 @@ public class BukkitAPI {
         ScoreboardHandler getScoreboardHandler();
 
         PlayerHandler getPlayerHandler();
+
+        NametagHandler getNametagHandler();
+
+        MenuHandler getMenuHandler();
     }
 }

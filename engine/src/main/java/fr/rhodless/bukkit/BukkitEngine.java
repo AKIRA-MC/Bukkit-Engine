@@ -6,9 +6,12 @@ import com.google.common.util.concurrent.MoreExecutors;
 import fr.rhodless.bukkit.effect.EngineEffectHandler;
 import fr.rhodless.bukkit.listener.ChatListener;
 import fr.rhodless.bukkit.listener.ProfileListener;
+import fr.rhodless.bukkit.menu.EngineMenuHandler;
+import fr.rhodless.bukkit.nametag.EngineNametagHandler;
 import fr.rhodless.bukkit.player.EnginePlayerHandler;
 import fr.rhodless.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.rhodless.bukkit.server.ServerHandler;
+import fr.rhodless.bukkit.tablist.TabListHandler;
 import fr.rhodless.bukkit.util.concurrent.CombinedExecutor;
 import fr.rhodless.bukkit.util.nms.access.NMS;
 import fr.rhodless.shared.API;
@@ -28,8 +31,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineEffectHandler effectHandler;
     private EngineScoreboardHandler scoreboardHandler;
     private EnginePlayerHandler playerHandler;
+    private EngineNametagHandler nametagHandler;
+    private EngineMenuHandler menuHandler;
 
     private ServerHandler serverHandler;
+    private TabListHandler tabListHandler;
 
     @Override
     public void onLoad() {
@@ -51,11 +57,15 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         BukkitAPI.setImplementation(this);
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Bukkit-Engine"));
+
         this.effectHandler = new EngineEffectHandler(this);
         this.playerHandler = new EnginePlayerHandler(this);
         this.scoreboardHandler = new EngineScoreboardHandler(this);
+        this.nametagHandler = new EngineNametagHandler(this);
+        this.menuHandler = new EngineMenuHandler(this);
 
         this.serverHandler = new ServerHandler(this);
+        this.tabListHandler = new TabListHandler(this);
 
         this.registerListeners();
     }

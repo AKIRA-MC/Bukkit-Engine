@@ -1,4 +1,4 @@
-package fr.rhodless.bukkit.util;
+package fr.rhodless.bukkit.util.chat;
 
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.ChatColor;

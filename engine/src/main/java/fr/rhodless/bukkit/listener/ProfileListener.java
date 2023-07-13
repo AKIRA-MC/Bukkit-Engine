@@ -1,15 +1,17 @@
 package fr.rhodless.bukkit.listener;
 
 import fr.rhodless.bukkit.BukkitEngine;
+import fr.rhodless.bukkit.event.ServerTickEvent;
 import fr.rhodless.bukkit.player.BukkitPlayer;
 import fr.rhodless.bukkit.player.PlayerHandler;
-import fr.rhodless.shared.API;
+import fr.rhodless.bukkit.scoreboard.sidebar.Sidebar;
 import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.profile.Profile;
-import fr.rhodless.shared.profile.ProfileHandler;
-import fr.rhodless.shared.profile.load.ProfileResult;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -31,16 +33,10 @@ public class ProfileListener implements Listener {
 
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
-        try {
-           profileHandler.loadProfile(uuid).whenLoaded(profile -> {
-                profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
+        ClientProfile profile = profileHandler.loadProfileSync(uuid);
+        profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
-                bukkitEngine.getLogger().info("Loaded profile " + name + " with unique id " + uuid.toString() + ".");
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
+        bukkitEngine.getLogger().info("Loaded profile " + name + " with unique id " + uuid.toString() + ".");
     }
 
     @EventHandler
@@ -68,6 +64,9 @@ public class ProfileListener implements Listener {
 
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
         Profile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
 
         profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
 
@@ -77,5 +76,15 @@ public class ProfileListener implements Listener {
 
         playerHandler.unregisterPlayer(player);
         bukkitPlayer.getPlayerScoreboard().deleteScoreboard(bukkitPlayer, player);
+    }
+
+    @EventHandler
+    public void onTick(ServerTickEvent event) {
+        if (event.getTicks() % 2 == 0) {
+            World world = Bukkit.getWorlds().get(0);
+
+            Sidebar sidebar = BukkitEngine.getInstance().getScoreboardHandler().getSidebar(world);
+            sidebar.update();
+        }
     }
 }

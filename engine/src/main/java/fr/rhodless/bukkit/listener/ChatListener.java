@@ -2,7 +2,7 @@ package fr.rhodless.bukkit.listener;
 
 import fr.rhodless.bukkit.BukkitEngine;
 import fr.rhodless.bukkit.player.chat.ChatData;
-import fr.rhodless.bukkit.util.CC;
+import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.rank.Rank;
@@ -15,7 +15,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
-import java.util.List;
 import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
@@ -85,6 +84,10 @@ public class ChatListener implements Listener {
         }
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
         Rank rank = profile.getRanks().getActiveGrant().getRank();
         ChatColor chatColor = rank.getWeight() > 0 ? ChatColor.WHITE : ChatColor.GRAY;
 
