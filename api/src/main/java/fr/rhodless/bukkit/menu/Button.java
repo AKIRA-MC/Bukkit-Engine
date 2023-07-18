@@ -83,7 +83,7 @@ public abstract class Button {
      * @param player {@link Player} hearing the sound
      */
     public static void playSuccess(Player player) {
-        player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
+        player.playSound(player.getLocation(), Sound.ORB_PICKUP, 2, 2);
     }
 
     /**
@@ -92,7 +92,7 @@ public abstract class Button {
      * @param player {@link Player} hearing the sound
      */
     public static void playNeutral(Player player) {
-        player.playSound(player.getLocation(), Sound.NOTE_BASS, 1f, 1f);
+        player.playSound(player.getLocation(), Sound.CLICK, 2f, 2f);
     }
 
     /**

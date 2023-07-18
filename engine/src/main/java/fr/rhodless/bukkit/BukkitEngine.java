@@ -3,12 +3,20 @@ package fr.rhodless.bukkit;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import fr.rhodless.bukkit.command.EngineCommandHandler;
+import fr.rhodless.bukkit.command.impl.*;
 import fr.rhodless.bukkit.effect.EngineEffectHandler;
 import fr.rhodless.bukkit.listener.ChatListener;
+import fr.rhodless.bukkit.listener.PlayerListener;
 import fr.rhodless.bukkit.listener.ProfileListener;
 import fr.rhodless.bukkit.menu.EngineMenuHandler;
+import fr.rhodless.bukkit.menu.impl.ProfileMenu;
 import fr.rhodless.bukkit.nametag.EngineNametagHandler;
 import fr.rhodless.bukkit.player.EnginePlayerHandler;
+import fr.rhodless.bukkit.protocol.MessageSendPacket;
+import fr.rhodless.bukkit.protocol.menu.FriendListMenuListener;
+import fr.rhodless.bukkit.protocol.menu.IgnoreListMenuListener;
+import fr.rhodless.bukkit.protocol.message.MessageSendListener;
 import fr.rhodless.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.rhodless.bukkit.server.ServerHandler;
 import fr.rhodless.bukkit.tablist.TabListHandler;
@@ -16,6 +24,9 @@ import fr.rhodless.bukkit.util.concurrent.CombinedExecutor;
 import fr.rhodless.bukkit.util.nms.access.NMS;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.protocol.ProtocolHandler;
+import fr.rhodless.shared.protocol.impl.FriendListMenuPacket;
+import fr.rhodless.shared.protocol.impl.IgnoreListMenuPacket;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
 import org.bukkit.plugin.PluginManager;
@@ -33,6 +44,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EnginePlayerHandler playerHandler;
     private EngineNametagHandler nametagHandler;
     private EngineMenuHandler menuHandler;
+    private EngineCommandHandler commandHandler;
 
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
@@ -51,7 +63,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     @Override
     public void onEnable() {
         instance = this;
-        PacketEvents.getAPI().init();
 
         API.setImplementation(clientAPI = new ClientAPI(this.getServer().getLogger()));
         BukkitAPI.setImplementation(this);
@@ -63,11 +74,24 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.scoreboardHandler = new EngineScoreboardHandler(this);
         this.nametagHandler = new EngineNametagHandler(this);
         this.menuHandler = new EngineMenuHandler(this);
+        this.commandHandler = new EngineCommandHandler(this);
 
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
 
+        PacketEvents.getAPI().init();
+
         this.registerListeners();
+        this.registerPackets();
+        this.registerCommands();
+    }
+
+    private void registerCommands() {
+        commandHandler.registerCommands(new GameModeCommand(this));
+        commandHandler.registerCommands(new StopCommand(this));
+        commandHandler.registerCommands(new ProfileCommand(this));
+        commandHandler.registerCommands(new SettingsCommand(this));
+        commandHandler.registerCommands(new TeleportCommand(this));
     }
 
     private void registerListeners() {
@@ -75,5 +99,14 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
 
         pluginManager.registerEvents(new ProfileListener(this), this);
         pluginManager.registerEvents(new ChatListener(this), this);
+        pluginManager.registerEvents(new PlayerListener(this), this);
+    }
+
+    private void registerPackets() {
+        ProtocolHandler protocolHandler = clientAPI.getProtocolHandler();
+
+        protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(this));
+        protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(this));
+        protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(this));
     }
 }

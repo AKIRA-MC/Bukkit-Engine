@@ -1,11 +1,10 @@
-package fr.rhodless.bukkit.menu.pagination;
+package fr.rhodless.bukkit.menu.pagination.reduced;
 
 import fr.rhodless.bukkit.BukkitAPI;
 import fr.rhodless.bukkit.menu.Button;
 import fr.rhodless.bukkit.menu.Menu;
 import fr.rhodless.bukkit.menu.button.BackButton;
 import fr.rhodless.bukkit.menu.button.GlassButton;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -21,12 +20,12 @@ import java.util.Map;
  */
 
 
-public abstract class PaginatedMenu extends Menu {
+public abstract class ReducedPaginatedMenu extends Menu {
     private int page;
     private int glassColor;
     private Menu oldMenu;
 
-    public PaginatedMenu() {
+    public ReducedPaginatedMenu() {
         this.page = 1;
         this.setUpdateAfterClick(false);
     }
@@ -48,31 +47,29 @@ public abstract class PaginatedMenu extends Menu {
         if (buttonAmount == 0) {
             return 1;
         }
-        return (int) Math.ceil(buttonAmount / 15D);
+        return (int) Math.ceil(buttonAmount / 10D);
     }
 
     @Override
     public final Map<Integer, Button> getButtons(final Player player) {
-        int minIndex = (this.page - 1) * 15;
-        int maxIndex = this.page * 15;
+        int minIndex = (this.page - 1) * 10;
+        int maxIndex = this.page * 10;
         HashMap<Integer, Button> buttons = new HashMap<>();
 
         for (int i : new int[]{0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44}) {
             buttons.put(i, new GlassButton(this.getGlassColor()));
         }
 
-        buttons.put(39, new PageButton(-1, this));
-        buttons.put(41, new PageButton(1, this));
+        buttons.put(30, new ReducedPageButton(-1, this));
+        buttons.put(32, new ReducedPageButton(1, this));
 
         for (Map.Entry<Integer, Button> entry : this.getAllPagesButtons(player).entrySet()) {
             int ind = entry.getKey();
             if (ind >= minIndex && ind < maxIndex) {
-                ind -= (15 * (this.page - 1)) - 11;
+                ind -= (10 * (this.page - 1)) - 20;
 
-                if (ind > 15 && ind <= 20) {
+                if (ind > 24 && ind <= 29) {
                     ind += 4;
-                } else if (ind > 20 && ind <= 25) {
-                    ind += 8;
                 }
                 buttons.put(ind, entry.getValue());
             }

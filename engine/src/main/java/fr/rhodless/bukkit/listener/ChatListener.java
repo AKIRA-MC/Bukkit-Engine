@@ -6,6 +6,7 @@ import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.rank.Rank;
+import io.stryx.spigot.api.event.world.ChunkPreLoadEvent;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;

@@ -1,0 +1,210 @@
+package fr.rhodless.bukkit.menu.impl;
+
+import fr.rhodless.bukkit.BukkitAPI;
+import fr.rhodless.bukkit.menu.Button;
+import fr.rhodless.bukkit.menu.button.DisplayButton;
+import fr.rhodless.bukkit.menu.defaults.GlassMenu;
+import fr.rhodless.bukkit.menu.impl.friend.FriendsMenu;
+import fr.rhodless.bukkit.menu.impl.guild.GuildInfoMenu;
+import fr.rhodless.bukkit.menu.impl.ignore.IgnoreListMenu;
+import fr.rhodless.bukkit.menu.impl.ranks.RanksMenu;
+import fr.rhodless.bukkit.menu.impl.settings.SettingsMenu;
+import fr.rhodless.bukkit.util.chat.CC;
+import fr.rhodless.bukkit.util.item.Heads;
+import fr.rhodless.bukkit.util.item.ItemBuilder;
+import fr.rhodless.shared.API;
+import fr.rhodless.shared.profile.Profile;
+import fr.rhodless.shared.rank.Rank;
+import fr.rhodless.shared.util.NumberUtils;
+import fr.rhodless.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class ProfileMenu extends GlassMenu {
+    @Override
+    public String getTitle(Player player) {
+        return "Mon Profil";
+    }
+
+    @Override
+    public int getGlassColor() {
+        return 3;
+    }
+
+    @Override
+    public Map<Integer, Button> getAllButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return new HashMap<>();
+        }
+
+        buttons.put(2, new ProfileButton(profile, true));
+        buttons.put(3, new FriendsButton(profile, false));
+        buttons.put(4, new GuildButton(profile, false));
+        buttons.put(5, new BlockedPlayersButton(profile, false));
+        buttons.put(6, new DisplayButton(new ItemBuilder(Heads.SOON.toItemStack()).setName("§8§lProchainement").setLore(
+                "§fCette fonctionnalité n'est toujours pas",
+                "§fdisponible, mais elle le sera bientôt."
+        ).toItemStack()));
+
+        buttons.put(21, new SettingsButton(profile));
+        buttons.put(22, new RanksButton(profile));
+
+        return buttons;
+    }
+
+    @RequiredArgsConstructor
+    public static class ProfileButton extends Button {
+        private final Profile profile;
+        private final boolean selected;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            Rank rank = profile.getRanks().getActiveGrant().getRank();
+            String coinsFormatted = NumberUtils.coolFormat(profile.getCoins());
+
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(player.getName())
+                    .setName("§e§l" + player.getName()).setLore(
+                            " ",
+                            "§8┃ §7Grade : " + rank.getName(),
+                            "§8┃ §7Hosts : " + ChatColor.DARK_AQUA + (rank.isUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
+                            "§8┃ §7Coins : " + ChatColor.YELLOW + coinsFormatted + " ⛁",
+                            " ",
+                            "§8┃ §7Première connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getFirstSeen()),
+                            "§8┃ §7Dernière connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getLastSeen()),
+                            "§8┃ §7Temps de jeu : " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(profile.getPlayTime()),
+                            " ",
+                            selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu());
+        }
+    }
+
+    @RequiredArgsConstructor
+    public static class GuildButton extends Button {
+        private final Profile profile;
+        private final boolean selected;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder((selected ? Heads.AQUA_G : Heads.GRAY_G).toItemStack()).setName("§3§lGuilde").setLore(
+                    "§fPermet d'accéder aux §ainformations§f et",
+                    "§fau paramètre de votre §aguilde§f.",
+                    " ",
+                    selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu());
+        }
+    }
+
+    @RequiredArgsConstructor
+    public static class FriendsButton extends Button {
+        private final Profile profile;
+        private final boolean selected;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder((selected ? Heads.RED_F : Heads.GRAY_F).toItemStack()).setName("§c§lAmis").setLore(
+                    "§fPermet d'accéder à la liste de vos §camis§f.",
+                    " ",
+                    "§8┃ §7Amis : " + ChatColor.GREEN + profile.getFriends().getFriends().size(),
+                    " ",
+                    selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(false));
+        }
+    }
+
+    @RequiredArgsConstructor
+    public static class BlockedPlayersButton extends Button {
+        private final Profile profile;
+        private final boolean selected;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder((selected ? Heads.YELLOW_I : Heads.GRAY_I).toItemStack()).setName("§c§lJoueurs Ignorés").setLore(
+                    "§fPermet d'accéder à la liste des joueurs",
+                    "§fque vous avez §cignorés§f.",
+                    " ",
+                    "§8┃ §7Ignorés : " + ChatColor.GREEN + profile.getBlocks().getIgnoredPlayers().size(),
+                    " ",
+                    selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new IgnoreListMenu());
+        }
+    }
+
+    @Override
+    public int getSize() {
+        return 5 * 9;
+    }
+
+    @RequiredArgsConstructor
+    private class SettingsButton extends Button {
+        private final Profile profile;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.REDSTONE_COMPARATOR).setName("§c§lParamètres").setLore(
+                    "§fPermet d'accéder à tous les paramètres",
+                    "§fde votre §cprofil§f.",
+                    " ",
+                    CC.CLICK_ME
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new SettingsMenu(ProfileMenu.this));
+        }
+    }
+
+    @RequiredArgsConstructor
+    private class RanksButton extends Button {
+        private final Profile profile;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.WATCH).setName("§e§lGrades").setLore(
+                    "§fPermet d'accéder à tous les §egrades§f",
+                    "§fque vous possédez.",
+                    " ",
+                    "§8┃ §7Grades : " + ChatColor.GREEN + profile.getRanks().getAllGrants().size(),
+                    "§8┃ §7Grades actifs : " + ChatColor.GREEN + profile.getRanks().getActiveGrants().size(),
+                    " ",
+                    CC.CLICK_ME
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new RanksMenu(ProfileMenu.this));
+        }
+    }
+}

@@ -1,9 +1,12 @@
-package fr.rhodless.bukkit.menu.impl;
+package fr.rhodless.bukkit.menu.impl.friend;
 
 import fr.rhodless.bukkit.BukkitAPI;
 import fr.rhodless.bukkit.menu.Button;
 import fr.rhodless.bukkit.menu.Menu;
+import fr.rhodless.bukkit.menu.button.BackButton;
 import fr.rhodless.bukkit.menu.defaults.GlassMenu;
+import fr.rhodless.bukkit.protocol.MessageSendPacket;
+import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.bukkit.util.item.ItemBuilder;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
@@ -42,12 +45,14 @@ public class FriendRequestManageMenu extends GlassMenu {
         buttons.put(12, new DenyButton());
         buttons.put(14, new AcceptButton());
 
+        buttons.put(22, new BackButton(oldMenu));
+
         return buttons;
     }
 
     @Override
     public int getGlassColor() {
-        return 8;
+        return 7;
     }
 
     private class DenyButton extends Button {
@@ -72,7 +77,7 @@ public class FriendRequestManageMenu extends GlassMenu {
     private class AcceptButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setName("§a§lAccepter").setDurability(1).setLore(
+            return new ItemBuilder(Material.INK_SACK).setName("§a§lAccepter").setDurability(10).setLore(
                     "§fAccepter la demande d'ami de §a" + name,
                     " ",
                     "§2§l» §aCliquez-ici pour refuser"
@@ -85,9 +90,13 @@ public class FriendRequestManageMenu extends GlassMenu {
             profile.getFriends().addFriend(friendRequest);
             API.getProfileHandler().saveProfile(profile);
 
-            API.getProfileHandler().loadProfile(friendRequest).whenLoaded(profile1 -> {
+            player.sendMessage(CC.prefix("Vous êtes désormais ami avec §a" + name + "§f."));
+
+            API.getProfileHandler().loadProfile(friendRequest, profile1 -> {
                 profile1.getFriends().addFriend(player.getUniqueId());
                 API.getProfileHandler().saveProfile(profile1);
+
+                API.getProtocolHandler().sendPacket(new MessageSendPacket(profile1.getUniqueId(), CC.prefix("Vous êtes désormais ami avec §a" + player.getName() + "§f.")));
             });
 
             BukkitAPI.getMenuHandler().openMenu(player, oldMenu);

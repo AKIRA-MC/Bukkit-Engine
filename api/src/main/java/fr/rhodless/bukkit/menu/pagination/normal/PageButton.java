@@ -1,10 +1,9 @@
-package fr.rhodless.bukkit.menu.pagination;
+package fr.rhodless.bukkit.menu.pagination.normal;
 
 import fr.rhodless.bukkit.menu.Button;
 import fr.rhodless.bukkit.util.item.Heads;
-import fr.rhodless.bukkit.util.item.ItemBuilder;
 import fr.rhodless.bukkit.util.nms.InventoryUpdate;
-import org.bukkit.ChatColor;
+import fr.rhodless.bukkit.util.item.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -19,11 +18,12 @@ import org.bukkit.inventory.ItemStack;
  * via any medium is strictly prohibited. This code is confidential.
  */
 
-public class SmallPageButton extends Button {
-    private final int mod;
-    private final SmallPaginatedMenu menu;
 
-    public SmallPageButton(int mod, SmallPaginatedMenu menu) {
+public class PageButton extends Button {
+    private final int mod;
+    private final PaginatedMenu menu;
+
+    public PageButton(final int mod, final PaginatedMenu menu) {
         this.mod = mod;
         this.menu = menu;
     }

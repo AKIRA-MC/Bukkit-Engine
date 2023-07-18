@@ -1,5 +1,6 @@
 package fr.rhodless.bukkit.effect.entity;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import fr.rhodless.bukkit.BukkitAPI;
 import fr.rhodless.bukkit.BukkitEngine;
 import fr.rhodless.bukkit.effect.entity.defaults.*;
@@ -40,14 +41,12 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
 
     private final BukkitEngine plugin;
 
-    private final List<EngineFakeEntity> fakeEntities = new ArrayList<>();
+    private List<EngineFakeEntity> fakeEntities;
 
     private final Object fakeEntitiesLock = new Object();
 
     public EngineFakeEntityHandler(BukkitEngine plugin) {
         this.plugin = plugin;
-
-        plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
     public int getNextEntityId() {
@@ -84,6 +83,12 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
 
     private void addFakeEntity(EngineFakeEntity fakeEntity) {
         synchronized (fakeEntitiesLock) {
+            if (fakeEntities == null) {
+                plugin.getServer().getPluginManager().registerEvents(this, plugin);
+                PacketEvents.getAPI().getEventManager().registerListener(new EngineEntityPacketAdapter(this));
+                fakeEntities = new ArrayList<>();
+            }
+
             fakeEntities.add(fakeEntity);
         }
 
@@ -136,15 +141,7 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
                         int entityViewDistance = fakeEntity.getTrackerProperties().getViewDistance() * fakeEntity.getTrackerProperties().getViewDistance();
 
                         for (Player player : plugin.getServer().getOnlinePlayers()) {
-                            if (player.getWorld() != fakeEntity.getLocation().getWorld()) {
-                                continue;
-                            }
-
-                            if (!player.isValid()) {
-                                continue;
-                            }
-
-                            if (player.getLastPlayed() <= 0L || player.getLastPlayed() + 2000L > System.currentTimeMillis()) {
+                            if (!player.getWorld().equals(fakeEntity.getLocation().getWorld())) {
                                 continue;
                             }
 

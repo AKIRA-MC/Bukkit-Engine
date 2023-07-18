@@ -1,6 +1,7 @@
 package fr.rhodless.bukkit;
 
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
+import fr.rhodless.bukkit.command.CommandHandler;
 import fr.rhodless.bukkit.effect.EffectHandler;
 import fr.rhodless.bukkit.menu.MenuHandler;
 import fr.rhodless.bukkit.nametag.NametagHandler;
@@ -42,6 +43,10 @@ public class BukkitAPI {
         return implementation.getMenuHandler();
     }
 
+    public static CommandHandler getCommandHandler() {
+        return implementation.getCommandHandler();
+    }
+
     public interface Implementation {
         ListeningScheduledExecutorService getExecutorService();
 
@@ -54,5 +59,7 @@ public class BukkitAPI {
         NametagHandler getNametagHandler();
 
         MenuHandler getMenuHandler();
+
+        CommandHandler getCommandHandler();
     }
 }

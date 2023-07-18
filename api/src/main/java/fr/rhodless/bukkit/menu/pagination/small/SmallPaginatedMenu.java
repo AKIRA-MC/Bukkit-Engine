@@ -1,11 +1,10 @@
-package fr.rhodless.bukkit.menu.pagination;
+package fr.rhodless.bukkit.menu.pagination.small;
 
 import fr.rhodless.bukkit.BukkitAPI;
 import fr.rhodless.bukkit.menu.Button;
 import fr.rhodless.bukkit.menu.Menu;
 import fr.rhodless.bukkit.menu.button.BackButton;
 import fr.rhodless.bukkit.menu.button.GlassButton;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;

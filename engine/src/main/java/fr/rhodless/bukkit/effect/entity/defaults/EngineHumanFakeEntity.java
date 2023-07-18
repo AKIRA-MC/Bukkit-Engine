@@ -41,7 +41,7 @@ import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayS
 public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFakeEntity {
     public static final Random RANDOM = new Random();
 
-    private final static String NPC_NAME_PREFIX = ChatColor.DARK_GRAY + "NPC ┃ ";
+    private final static String NPC_NAME_PREFIX = ChatColor.DARK_GRAY + "A ┃ ";
 
     private final UUID uniqueId;
 

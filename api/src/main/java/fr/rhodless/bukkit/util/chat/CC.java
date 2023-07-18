@@ -21,7 +21,7 @@ public class CC {
     public static final String UNICODE_HEART = StringEscapeUtils.unescapeJava("❤");
     public static final String PREFIX = StringEscapeUtils.unescapeJava("§7§l┃§f ");
     public static final String UNICODE_NICE_CHAR = "●";
-    public static final String CLICK_ME = "§8§l» §eCliquez-ici pour y accéder";
+    public static final String CLICK_ME = "§6§l» §eCliquez-ici pour y accéder";
 
     public static String error(String s) {
         return "§4§l┃§c " + s;

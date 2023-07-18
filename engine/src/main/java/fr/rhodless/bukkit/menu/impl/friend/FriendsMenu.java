@@ -1,8 +1,11 @@
-package fr.rhodless.bukkit.menu.impl;
+package fr.rhodless.bukkit.menu.impl.friend;
 
 import fr.rhodless.bukkit.BukkitAPI;
 import fr.rhodless.bukkit.menu.Button;
-import fr.rhodless.bukkit.menu.pagination.PaginatedMenu;
+import fr.rhodless.bukkit.menu.button.DisplayButton;
+import fr.rhodless.bukkit.menu.impl.ProfileMenu;
+import fr.rhodless.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.rhodless.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.rhodless.bukkit.util.item.Heads;
 import fr.rhodless.bukkit.util.item.ItemBuilder;
 import fr.rhodless.shared.API;
@@ -21,20 +24,21 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class FriendsMenu extends PaginatedMenu {
-    private boolean requests;
+public class FriendsMenu extends ReducedPaginatedMenu {
+    private final boolean requests;
 
     public FriendsMenu(boolean requests) {
         this.requests = requests;
     }
 
-    public FriendsMenu() {
-        this.requests = false;
+    @Override
+    public String getPrePaginatedTitle(Player p0) {
+        return requests ? "Requêtes d'amis" : "Amis";
     }
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
-        return "Amis";
+    public int getGlassColor() {
+        return requests ? 14 : 5;
     }
 
     @Override
@@ -65,9 +69,19 @@ public class FriendsMenu extends PaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(4, new ToggleRequestsButton());
-
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+        buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
+        buttons.put(3, new ProfileMenu.FriendsButton(profile, true));
+        buttons.put(4, new ProfileMenu.GuildButton(profile, false));
+        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
+        buttons.put(6, new DisplayButton(new ItemBuilder(Heads.SOON.toItemStack()).setName("§8§lProchainement").setLore(
+                "§fCette fonctionnalité n'est toujours pas",
+                "§fdisponible, mais elle le sera bientôt."
+        ).toItemStack()));
+
+        buttons.put(18, new ToggleRequestsButton());
+
         if (requests) {
             if (profile.getFriends().getFriendRequests().isEmpty()) {
                 buttons.put(22, new EmptyButton());
@@ -106,21 +120,29 @@ public class FriendsMenu extends PaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setName("§e§l" + name).setLore(
                     " ",
-                    "§8┃ §7Ami depuis §e" + TimeUtil.formatDate(friend.getFriendSince()),
+                    "§8┃ §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()),
+                    "§8┃ §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"),
                     " ",
-                    "§8§l» §eCliquez-ici pour le supprimer"
+                    "§6§l» §eTouche-drop : §cSupprimer"
             ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            profile.getFriends().removeFriend(friend.getUniqueId());
-            API.getProfileHandler().saveProfile(profile);
+            if (clickType == ClickType.DROP) {
+                profile.getFriends().removeFriend(friend.getUniqueId());
+                API.getProfileHandler().saveProfile(profile);
 
-            API.getProfileHandler().loadProfile(friend.getUniqueId()).whenLoaded(profile1 -> {
-                profile1.getFriends().removeFriend(player.getUniqueId());
-                API.getProfileHandler().saveProfile(profile1);
-            });
+                API.getProfileHandler().loadProfile(friend.getUniqueId(), profile1 -> {
+                    profile1.getFriends().removeFriend(player.getUniqueId());
+                    API.getProfileHandler().saveProfile(profile1);
+                });
+            }
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
         }
     }
 
@@ -141,7 +163,7 @@ public class FriendsMenu extends PaginatedMenu {
                     "§fPermet d'§aaccepter §fou de §crefuser §fune",
                     "§fdemande d'ami.",
                     " ",
-                    "§8§l» §eCliquez-ici pour le gérer"
+                    "§6§l» §eCliquez-ici pour le gérer"
             ).toItemStack();
         }
 
@@ -161,7 +183,7 @@ public class FriendsMenu extends PaginatedMenu {
                     "§8▎ " + (requests ? "§a" : "§f") + "Requêtes d'amis",
                     "§8▎ " + (requests ? "§f" : "§a") + "Tous les amis",
                     " ",
-                    "§8§l» §eCliquez-ici pour changer"
+                    "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 
