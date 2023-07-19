@@ -111,7 +111,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu());
+            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu(profile.getGuild()));
         }
     }
 

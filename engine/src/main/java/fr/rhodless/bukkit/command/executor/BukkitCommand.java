@@ -67,23 +67,10 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-            if (!rank.isAdministrator()) {
-                if (command.onlyMod() && !rank.isMod()) {
-                    commandSender.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
-
-                if (command.onlyAdmin()) {
-                    commandSender.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
-
-                if (command.weight() > rank.getWeight()) {
-                    commandSender.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
+            if (!profile.getRanks().hasPermission(command.weight())) {
+                player.sendMessage(handler.getPermissionMessage());
+                return false;
             }
         }
 
@@ -230,23 +217,10 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
     public boolean hasPermission(Player player) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-        if (!rank.isAdministrator()) {
-            if (command.onlyMod() && !rank.isMod()) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
-            }
-
-            if (command.onlyAdmin()) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
-            }
-
-            if (command.weight() > rank.getWeight()) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
-            }
+        if (!profile.getRanks().hasPermission(command.weight())) {
+            player.sendMessage(handler.getPermissionMessage());
+            return false;
         }
 
         return true;

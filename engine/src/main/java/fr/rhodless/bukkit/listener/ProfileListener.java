@@ -6,6 +6,8 @@ import fr.rhodless.bukkit.player.BukkitPlayer;
 import fr.rhodless.bukkit.player.PlayerHandler;
 import fr.rhodless.bukkit.scoreboard.sidebar.Sidebar;
 import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.guild.ClientGuildHandler;
+import fr.rhodless.shared.guild.Guild;
 import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.profile.Profile;
@@ -31,10 +33,30 @@ public class ProfileListener implements Listener {
         UUID uuid = event.getUniqueId();
         String name = event.getName();
 
+
+        // load profile
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
         ClientProfile profile = profileHandler.loadProfileSync(uuid);
         profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
+
+        // load guild
+        ClientGuildHandler guildHandler = bukkitEngine.getClientAPI().getGuildHandler();
+
+        if (profile.getGuildId() != null) {
+            if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
+                guildHandler.loadGuild(profile.getGuildId(), guild -> {
+                    if (guild == null) {
+                        profile.setGuildId(null);
+                        profileHandler.saveProfile(profile);
+                        return;
+                    }
+
+                    bukkitEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                    guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
+                });
+            }
+        }
 
         bukkitEngine.getLogger().info("Loaded profile " + name + " with unique id " + uuid.toString() + ".");
     }
@@ -73,6 +95,15 @@ public class ProfileListener implements Listener {
         // Unregister bukkit player
         PlayerHandler playerHandler = bukkitEngine.getPlayerHandler();
         BukkitPlayer bukkitPlayer = playerHandler.getPlayer(player);
+
+        Guild guild = profile.getGuild();
+        if (guild != null) {
+            if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
+                    .noneMatch(member -> Bukkit.getPlayer(member.getUniqueId()) != null)) {
+                bukkitEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                bukkitEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
+            }
+        }
 
         playerHandler.unregisterPlayer(player);
         bukkitPlayer.getPlayerScoreboard().deleteScoreboard(bukkitPlayer, player);

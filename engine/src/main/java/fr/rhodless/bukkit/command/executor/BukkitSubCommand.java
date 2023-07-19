@@ -9,7 +9,6 @@ import fr.rhodless.bukkit.command.parameter.PType;
 import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
-import fr.rhodless.shared.rank.Rank;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -53,9 +52,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
             String description = subCommand.description();
 
-            if (!description.equalsIgnoreCase("")) {
-                subCommands.put(subCommand, method);
-            }
+            subCommands.put(subCommand, method);
         }
 
         this.helpCommand = new HelpCommand(command, subCommands);
@@ -70,23 +67,10 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-            if (!rank.isAdministrator()) {
-                if (mainCommand.onlyMod() && !rank.isMod()) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
-
-                if (mainCommand.onlyAdmin()) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
-
-                if (mainCommand.weight() > rank.getWeight()) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
+            if (!profile.getRanks().hasPermission(mainCommand.weight())) {
+                player.sendMessage(handler.getPermissionMessage());
+                return false;
             }
         }
 
@@ -149,23 +133,10 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-            if (!rank.isAdministrator()) {
-                if (subCommand.onlyMod() && !rank.isMod()) {
-                    commandSender.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
-
-                if (subCommand.onlyAdmin()) {
-                    commandSender.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
-
-                if (subCommand.weight() > rank.getWeight()) {
-                    commandSender.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
+            if (!profile.getRanks().hasPermission(subCommand.weight())) {
+                player.sendMessage(handler.getPermissionMessage());
+                return false;
             }
         }
 
@@ -382,23 +353,10 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
     public boolean hasPermission(Player player) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-        if (!rank.isAdministrator()) {
-            if (mainCommand.onlyMod() && !rank.isMod()) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
-            }
-
-            if (mainCommand.onlyAdmin()) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
-            }
-
-            if (mainCommand.weight() > rank.getWeight()) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
-            }
+        if (!profile.getRanks().hasPermission(mainCommand.weight())) {
+            player.sendMessage(handler.getPermissionMessage());
+            return false;
         }
 
         return true;

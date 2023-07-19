@@ -37,7 +37,11 @@ public class HelpCommand {
         for (SubCommand subCommand : subCommands) {
             Method method = this.subCommands.get(subCommand);
 
-            player.sendMessage(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method) + " §8- §f" + subCommand.description());
+            String message = " §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method);
+            if (!subCommand.description().equals("")) {
+                message += " §8- §f" + subCommand.description();
+            }
+            player.sendMessage(message);
         }
 
         player.sendMessage(" ");
