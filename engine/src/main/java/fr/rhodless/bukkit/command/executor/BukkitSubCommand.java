@@ -217,7 +217,11 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                         StringBuilder sb = new StringBuilder();
 
                         for (int arg = index - 1; arg < args.length; arg++) {
-                            sb.append(args[arg]).append(" ");
+                            if (!sb.isEmpty()) {
+                                sb.append(" ");
+                            }
+
+                            sb.append(args[arg]);
                         }
 
                         parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, sb.toString()));
@@ -341,7 +345,11 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             StringBuilder sb = new StringBuilder();
 
             for (int arg = index; arg < args.length - 1; arg++) {
-                sb.append(args[arg]).append(" ");
+                if (!sb.isEmpty()) {
+                    sb.append(" ");
+                }
+
+                sb.append(args[arg]);
             }
 
             return (pType.complete(player, sb.toString()));

@@ -77,7 +77,7 @@ public class ProfileMenu extends GlassMenu {
                     .setName("§e§l" + player.getName()).setLore(
                             " ",
                             "§8┃ §7Grade : " + rank.getName(),
-                            "§8┃ §7Hosts : " + ChatColor.DARK_AQUA + (rank.isUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
+                            "§8┃ §7Hosts : " + ChatColor.DARK_AQUA + (profile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
                             "§8┃ §7Coins : " + ChatColor.YELLOW + coinsFormatted + " ⛁",
                             " ",
                             "§8┃ §7Première connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getFirstSeen()),

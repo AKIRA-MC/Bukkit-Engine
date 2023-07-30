@@ -18,9 +18,7 @@ import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class GuildInfoMenu extends ReducedPaginatedMenu {
@@ -56,8 +54,31 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
             return buttons;
         }
 
+        Collection<GuildMember> officers = new ArrayList<>(Collections.singletonList(guild.getLeader()));
+        officers.addAll(guild.getOfficers());
+
+        buttons.put(0, new DisplayButton(new ItemBuilder(Material.GOLD_CHESTPLATE).setName("§e§lOfficiers").setLore(
+                "§7Les officiers sont les membres de la",
+                "§7guilde qui ont le plus de pouvoir après",
+                "§7le chef de guilde."
+        ).toItemStack()));
+        buttons.put(5, new DisplayButton(new ItemBuilder(Material.IRON_CHESTPLATE).setName("§f§lMembres").setLore(
+                "§7Les membres sont les joueurs qui",
+                "§7font partie de la guilde."
+        ).toItemStack()));
+
+        int i = 1;
+        for (GuildMember officer : officers) {
+            buttons.put(i++, new GuildMemberButton(usernames.get(officer.getUniqueId()), officer));
+        }
+
+        int j = 6;
         for (GuildMember member : guild.getMembers()) {
-            buttons.put(buttons.size(), new GuildMemberButton(usernames.get(member.getUniqueId()), member));
+            if (officers.contains(member)) {
+                continue;
+            }
+
+            buttons.put(j++, new GuildMemberButton(usernames.get(member.getUniqueId()), member));
         }
 
         return buttons;

@@ -9,6 +9,7 @@ import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.rank.Rank;
 import lombok.SneakyThrows;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -148,7 +149,11 @@ public class BukkitCommand extends org.bukkit.command.Command {
                         StringBuilder sb = new StringBuilder();
 
                         for (int arg = index - 1; arg < args.length; arg++) {
-                            sb.append(args[arg]).append(" ");
+                            if (!sb.isEmpty()) {
+                                sb.append(" ");
+                            }
+
+                            sb.append(args[arg]);
                         }
 
                         parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, sb.toString()));
@@ -187,7 +192,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
         int index = args.length - 1;
         if (args.length == 0 || args.length > (method.getParameterCount() - 1)) {
-            return (new ArrayList<>());
+            return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
         }
         for (Annotation annotation : method.getParameters()[args.length].getAnnotations()) {
             if (annotation instanceof Param) {
@@ -196,18 +201,40 @@ public class BukkitCommand extends org.bukkit.command.Command {
             }
         }
 
-        if (param == null) return (new ArrayList<>());
-        if (!Arrays.equals(param.tabCompleteFlags(), new String[]{""}))
+        if (param == null) {
+            return new ArrayList<>();
+        }
+
+        if (!Arrays.equals(param.tabCompleteFlags(), new String[]{""})) {
             return (Arrays.asList(param.tabCompleteFlags()));
+        }
+
+        if (param.shouldTabCompletePlayers()) {
+            List<String> onlinePlayers = new ArrayList<>();
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                if (args[0].isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(args[0].toLowerCase())) {
+                    onlinePlayers.add(onlinePlayer.getName());
+                }
+            }
+
+            return onlinePlayers;
+        }
+
         PType<?> pType = handler.getTypesMap().get(method.getParameterTypes()[args.length]);
-        if (pType == null) return (new ArrayList<>());
+        if (pType == null) {
+            return new ArrayList<>();
+        }
 
         if (param.wildcard()) {
 
             StringBuilder sb = new StringBuilder();
 
             for (int arg = index; arg < args.length - 1; arg++) {
-                sb.append(args[arg]).append(" ");
+                if (!sb.isEmpty()) {
+                    sb.append(" ");
+                }
+
+                sb.append(args[arg]);
             }
 
             return (pType.complete(player, sb.toString()));
@@ -218,11 +245,6 @@ public class BukkitCommand extends org.bukkit.command.Command {
     public boolean hasPermission(Player player) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-        if (!profile.getRanks().hasPermission(command.weight())) {
-            player.sendMessage(handler.getPermissionMessage());
-            return false;
-        }
-
-        return true;
+        return profile.getRanks().hasPermission(command.weight());
     }
 }

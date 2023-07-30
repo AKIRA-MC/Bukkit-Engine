@@ -4,6 +4,7 @@ import fr.rhodless.bukkit.BukkitEngine;
 import fr.rhodless.bukkit.command.annotations.Command;
 import fr.rhodless.bukkit.command.annotations.Param;
 import fr.rhodless.bukkit.util.chat.CC;
+import fr.rhodless.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -12,7 +13,7 @@ import org.bukkit.entity.Player;
 public class GameModeCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = {"gamemode", "gm"}, onlyMod = true)
+    @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD)
     public void changeGameMode(Player sender, @Param(name = "gamemode") GameMode gameMode, @Param(name = "player", baseValue = "self") Player target) {
         target.setGameMode(gameMode);
         if (!target.equals(sender)) {

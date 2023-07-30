@@ -7,6 +7,7 @@ import fr.rhodless.bukkit.menu.MenuHandler;
 import fr.rhodless.bukkit.nametag.NametagHandler;
 import fr.rhodless.bukkit.player.PlayerHandler;
 import fr.rhodless.bukkit.scoreboard.ScoreboardHandler;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public class BukkitAPI {
     private static Implementation implementation;
@@ -21,6 +22,10 @@ public class BukkitAPI {
 
     public static ListeningScheduledExecutorService getExecutorService() {
         return implementation.getExecutorService();
+    }
+
+    public static JavaPlugin getPlugin() {
+        return implementation.getPlugin();
     }
 
     public static EffectHandler getEffectHandler() {
@@ -49,6 +54,8 @@ public class BukkitAPI {
 
     public interface Implementation {
         ListeningScheduledExecutorService getExecutorService();
+
+        JavaPlugin getPlugin();
 
         EffectHandler getEffectHandler();
 

@@ -4,9 +4,9 @@ import fr.rhodless.bukkit.BukkitEngine;
 import fr.rhodless.bukkit.player.chat.ChatData;
 import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.shared.API;
+import fr.rhodless.shared.guild.Guild;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.rank.Rank;
-import io.stryx.spigot.api.event.world.ChunkPreLoadEvent;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -15,8 +15,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-
-import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 public class ChatListener implements Listener {
@@ -91,37 +89,8 @@ public class ChatListener implements Listener {
 
         Rank rank = profile.getRanks().getActiveGrant().getRank();
         ChatColor chatColor = rank.getWeight() > 0 ? ChatColor.WHITE : ChatColor.GRAY;
-
-        event.setFormat(rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") + "%1$s §8» " + chatColor + "%2$s");
-    }
-
-    private static boolean isBlank(CharSequence str) {
-        int strLen;
-        if (str != null && (strLen = str.length()) != 0) {
-            for (int i = 0; i < strLen; ++i) {
-                if (!Character.isWhitespace(str.charAt(i))) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return true;
-    }
-
-    private static Pattern serverPattern(String str) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("(?i).*");
-        for (int i = 0; i < str.length(); ++i) {
-            if (i != 0) {
-                sb.append("[^a-zA-Z]*");
-            }
-            sb.append(Pattern.quote(String.valueOf(str.charAt(i))));
-        }
-        sb.append(".*");
-        return Pattern.compile(sb.toString());
-    }
-
-    private static Pattern ipPattern(String str) {
-        return Pattern.compile("(?i).*" + Pattern.quote(str) + ".*");
+        Guild guild = profile.getGuild();
+        event.setFormat(rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") + "%1$s " + (guild == null ? "" : "§7[" + guild.getTag() + "] ")
+                + "§8» " + chatColor + "%2$s");
     }
 }

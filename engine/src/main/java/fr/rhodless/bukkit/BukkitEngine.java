@@ -88,12 +88,18 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.registerCommands();
     }
 
+    @Override
+    public JavaPlugin getPlugin() {
+        return this;
+    }
+
     private void registerCommands() {
         commandHandler.registerCommands(new GameModeCommand(this));
         commandHandler.registerCommands(new StopCommand(this));
         commandHandler.registerCommands(new ProfileCommand(this));
         commandHandler.registerCommands(new SettingsCommand(this));
         commandHandler.registerCommands(new TeleportCommand(this));
+        commandHandler.registerCommands(new PunishmentCommand(this));
     }
 
     private void registerListeners() {

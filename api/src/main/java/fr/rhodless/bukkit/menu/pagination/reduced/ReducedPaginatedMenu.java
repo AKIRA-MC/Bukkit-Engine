@@ -60,8 +60,8 @@ public abstract class ReducedPaginatedMenu extends Menu {
             buttons.put(i, new GlassButton(this.getGlassColor()));
         }
 
-        buttons.put(30, new ReducedPageButton(-1, this));
-        buttons.put(32, new ReducedPageButton(1, this));
+        buttons.put(39, new ReducedPageButton(-1, this));
+        buttons.put(41, new ReducedPageButton(1, this));
 
         for (Map.Entry<Integer, Button> entry : this.getAllPagesButtons(player).entrySet()) {
             int ind = entry.getKey();

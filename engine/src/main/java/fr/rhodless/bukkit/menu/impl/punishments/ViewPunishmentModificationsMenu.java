@@ -1,0 +1,96 @@
+package fr.rhodless.bukkit.menu.impl.punishments;
+
+import fr.rhodless.bukkit.BukkitAPI;
+import fr.rhodless.bukkit.menu.Button;
+import fr.rhodless.bukkit.menu.Menu;
+import fr.rhodless.bukkit.menu.button.DisplayButton;
+import fr.rhodless.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.rhodless.bukkit.util.chat.CC;
+import fr.rhodless.bukkit.util.item.Heads;
+import fr.rhodless.bukkit.util.item.ItemBuilder;
+import fr.rhodless.shared.API;
+import fr.rhodless.shared.punishment.Punishment;
+import fr.rhodless.shared.punishment.PunishmentModification;
+import fr.rhodless.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.*;
+
+@RequiredArgsConstructor
+public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
+    private final Menu oldMenu;
+    private final Punishment punishment;
+
+    @Override
+    public String getPrePaginatedTitle(Player p0) {
+        return "Modifications " + punishment.getId().toString().substring(0, 6);
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        buttons.put(0, new AddModificationButton());
+
+        List<PunishmentModification> orderedModifications = new ArrayList<>(punishment.getModifications());
+        orderedModifications.sort(Comparator.comparingLong(PunishmentModification::getCreationTime).reversed());
+        for (PunishmentModification punishmentModification : orderedModifications) {
+            buttons.put(buttons.size(), new PunishmentModificationButton(punishmentModification));
+        }
+
+        return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
+    }
+
+    @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false)));
+    }
+
+    @RequiredArgsConstructor
+    private static class PunishmentModificationButton extends Button {
+        private final PunishmentModification modification;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.WATCH).setName("§e§lModification " + modification.getId().toString().substring(0, 6)).setLore(
+                    "§8┃ §7Information",
+                    " §8» §7Raison : §a" + modification.getReason(),
+                    " §8» §7Éxécuteur : §a" + API.getProfileHandler().getUsername(modification.getModifier()),
+                    " §8» §7Date : §a" + TimeUtil.formatDate(modification.getCreationTime()),
+                    " §8» §7Durée : §a" + TimeUtil.getReallyNiceTime3(modification.getLastDuration()) + " §7> §a" + TimeUtil.getReallyNiceTime3(modification.getNewDuration())
+            ).toItemStack();
+        }
+    }
+
+    private class AddModificationButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.LIME_PLUS.toItemStack()).setName("§a§lModifier la Sanction").setLore(
+                    "§fVous pouvez §emodifier§f la sanction",
+                    "§fpour §aajouter§f ou §cretirer§f du temps",
+                    "§fde sanction",
+                    " ",
+                    "§6§l» §eCliquez-ici pour modifier la sanction"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            if (!punishment.isValid()) {
+                player.sendMessage(CC.error("Vous ne pouvez pas modifier une sanction qui n'est plus active."));
+                return;
+            }
+
+            BukkitAPI.getMenuHandler().openMenu(player, new EditPunishmentMenu(ViewPunishmentModificationsMenu.this, punishment));
+        }
+    }
+}

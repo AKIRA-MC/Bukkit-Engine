@@ -37,7 +37,7 @@ public class ProfileListener implements Listener {
         // load profile
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
-        ClientProfile profile = profileHandler.loadProfileSync(uuid);
+        ClientProfile profile = profileHandler.loadProfile(uuid);
         profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
         // load guild
