@@ -22,8 +22,6 @@ import java.util.Map;
 
 public abstract class SmallPaginatedMenu extends Menu {
     private int page;
-    private int glassColor;
-    private Menu oldMenu;
 
     public SmallPaginatedMenu() {
         this.page = 1;
@@ -86,31 +84,19 @@ public abstract class SmallPaginatedMenu extends Menu {
         return null;
     }
 
-    public abstract String getPrePaginatedTitle(final Player p0);
+    public abstract String getPrePaginatedTitle(final Player player);
 
-    public abstract Map<Integer, Button> getAllPagesButtons(final Player p0);
+    public abstract Map<Integer, Button> getAllPagesButtons(final Player player);
 
     public int getPage() {
         return page;
     }
 
-    public void setPage(int page) {
-        this.page = page;
-    }
-
     public int getGlassColor() {
-        return glassColor;
-    }
-
-    public void setGlassColor(int glassColor) {
-        this.glassColor = glassColor;
+        return 0;
     }
 
     public Menu getOldMenu() {
-        return oldMenu;
-    }
-
-    public void setOldMenu(Menu oldMenu) {
-        this.oldMenu = oldMenu;
+        return null;
     }
 }

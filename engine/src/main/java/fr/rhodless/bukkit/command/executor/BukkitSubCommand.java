@@ -37,20 +37,30 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
     private final Object instance;
 
 
-    public BukkitSubCommand(EngineCommandHandler handler, Object instance, MainCommand command, String usage, List<String> aliases, Method... methods) {
-        super(command.names()[0], command.description(), usage, aliases);
+    public BukkitSubCommand(EngineCommandHandler handler, Object instance, MainCommand command, String usage, List<String> aliases, String forcedName, Method... methods) {
+        super(forcedName == null ? command.names()[0] : forcedName, command.description(), usage, aliases);
 
         this.handler = handler;
         this.mainCommand = command;
         this.methods = methods;
         this.instance = instance;
 
-        Map<SubCommand, Method> subCommands = new HashMap<>();
-        for (Method method : methods) {
-            SubCommand subCommand = method.getAnnotation(SubCommand.class);
-            if (subCommand == null) continue;
+        List<Method> methodList = new ArrayList<>(Arrays.asList(methods));
+        String name = command.names()[0];
+        if (handler.getNonFixedObjects().containsKey(name)) {
+            for (Method method : handler.getNonFixedObjects().get(name).getClass().getMethods()) {
+                if (method.isAnnotationPresent(SubCommand.class)) {
+                    methodList.add(method);
+                }
+            }
+        }
 
-            String description = subCommand.description();
+        Map<SubCommand, Method> subCommands = new HashMap<>();
+        for (Method method : methodList) {
+            SubCommand subCommand = method.getAnnotation(SubCommand.class);
+            if (subCommand == null) {
+                continue;
+            }
 
             subCommands.put(subCommand, method);
         }

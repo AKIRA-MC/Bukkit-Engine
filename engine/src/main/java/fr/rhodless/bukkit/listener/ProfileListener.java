@@ -1,9 +1,10 @@
 package fr.rhodless.bukkit.listener;
 
 import fr.rhodless.bukkit.BukkitEngine;
+import fr.rhodless.bukkit.bossbar.internal.WitherBossBar;
 import fr.rhodless.bukkit.event.ServerTickEvent;
-import fr.rhodless.bukkit.player.BukkitPlayer;
-import fr.rhodless.bukkit.player.PlayerHandler;
+import fr.rhodless.bukkit.player.EngineBukkitPlayer;
+import fr.rhodless.bukkit.player.EnginePlayerHandler;
 import fr.rhodless.bukkit.scoreboard.sidebar.Sidebar;
 import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.guild.ClientGuildHandler;
@@ -93,8 +94,8 @@ public class ProfileListener implements Listener {
         profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
 
         // Unregister bukkit player
-        PlayerHandler playerHandler = bukkitEngine.getPlayerHandler();
-        BukkitPlayer bukkitPlayer = playerHandler.getPlayer(player);
+        EnginePlayerHandler playerHandler = bukkitEngine.getPlayerHandler();
+        EngineBukkitPlayer bukkitPlayer = playerHandler.getPlayer(player);
 
         Guild guild = profile.getGuild();
         if (guild != null) {
@@ -107,6 +108,10 @@ public class ProfileListener implements Listener {
 
         playerHandler.unregisterPlayer(player);
         bukkitPlayer.getPlayerScoreboard().deleteScoreboard(bukkitPlayer, player);
+
+        for (WitherBossBar internalBossBar : bukkitPlayer.getInternalBossBars()) {
+            internalBossBar.getParentBossBar().removePlayer(player);
+        }
     }
 
     @EventHandler

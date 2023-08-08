@@ -1,17 +1,15 @@
 package fr.rhodless.bukkit.util.nms;
 
+import net.minecraft.server.v1_8_R3.ChatMessage;
+import net.minecraft.server.v1_8_R3.Container;
+import net.minecraft.server.v1_8_R3.EntityPlayer;
+import net.minecraft.server.v1_8_R3.PacketPlayOutOpenWindow;
 import org.apache.commons.lang.Validate;
-import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryView;
-import org.bukkit.plugin.java.JavaPlugin;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
 import java.util.Arrays;
 
 /*
@@ -30,139 +28,55 @@ import java.util.Arrays;
 
 @SuppressWarnings("ConstantConditions")
 public final class InventoryUpdate {
-
-    // Classes.
-    private final static Class<?> CRAFT_PLAYER_CLASS;
-    private final static Class<?> CHAT_MESSAGE_CLASS;
-    private final static Class<?> PACKET_PLAY_OUT_OPEN_WINDOW_CLASS;
-    private final static Class<?> I_CHAT_BASE_COMPONENT_CLASS;
-    private final static Class<?> CONTAINERS_CLASS;
-    private final static Class<?> ENTITY_PLAYER_CLASS;
-    private final static Class<?> CONTAINER_CLASS;
-
-    // Methods.
-    private final static MethodHandle getHandle;
-    private final static MethodHandle getBukkitView;
-
-    // Constructors.
-    private static Constructor<?> chatMessageConstructor;
-    private static Constructor<?> packetPlayOutOpenWindowConstructor;
-
-    // Fields.
-    private static Field activeContainerField;
-    private static Field windowIdField;
-
-    static {
-        // Initialize classes.
-        CRAFT_PLAYER_CLASS = ReflectionUtils.getCraftClass("entity.CraftPlayer");
-        CHAT_MESSAGE_CLASS = ReflectionUtils.getNMSClass("network.chat", "ChatMessage");
-        PACKET_PLAY_OUT_OPEN_WINDOW_CLASS = ReflectionUtils.getNMSClass("network.protocol.game", "PacketPlayOutOpenWindow");
-        I_CHAT_BASE_COMPONENT_CLASS = ReflectionUtils.getNMSClass("network.chat", "IChatBaseComponent");
-        // Check if we use containers, otherwise, can throw errors on older versions.
-        CONTAINERS_CLASS = useContainers() ? ReflectionUtils.getNMSClass("world.inventory", "Containers") : null;
-        ENTITY_PLAYER_CLASS = ReflectionUtils.getNMSClass("server.level", "EntityPlayer");
-        CONTAINER_CLASS = ReflectionUtils.getNMSClass("world.inventory", "Container");
-
-        MethodHandle handle = null, bukkitView = null;
-
-        try {
-            int version = ReflectionUtils.VER;
-            MethodHandles.Lookup lookup = MethodHandles.lookup();
-
-            // Initialize methods.
-            handle = lookup.findVirtual(CRAFT_PLAYER_CLASS, "getHandle", MethodType.methodType(ENTITY_PLAYER_CLASS));
-            bukkitView = lookup.findVirtual(CONTAINER_CLASS, "getBukkitView", MethodType.methodType(InventoryView.class));
-
-            // Initialize constructors.
-            chatMessageConstructor = CHAT_MESSAGE_CLASS.getConstructor(String.class, Object[].class);
-            packetPlayOutOpenWindowConstructor =
-                    (useContainers()) ?
-                            PACKET_PLAY_OUT_OPEN_WINDOW_CLASS.getConstructor(int.class, CONTAINERS_CLASS, I_CHAT_BASE_COMPONENT_CLASS) :
-                            // Older versions use Strings instead of containers, and require an int for the inventory size.
-                            PACKET_PLAY_OUT_OPEN_WINDOW_CLASS.getConstructor(int.class, String.class, I_CHAT_BASE_COMPONENT_CLASS, int.class);
-
-            // Initialize fields.
-            activeContainerField = (version == 17) ?
-                    ENTITY_PLAYER_CLASS.getField("bV") : (version == 18) ?
-                    ENTITY_PLAYER_CLASS.getField("bW") :
-                    ENTITY_PLAYER_CLASS.getField("activeContainer");
-            windowIdField = (version > 16) ? CONTAINER_CLASS.getField("j") : CONTAINER_CLASS.getField("windowId");
-        } catch (ReflectiveOperationException exception) {
-            exception.printStackTrace();
-        }
-
-        getHandle = handle;
-        getBukkitView = bukkitView;
-    }
-
-    /**
-     * Update the player inventory, so you can change the title.
-     *
-     * @param player   whose inventory will be updated.
-     * @param newTitle the new title for the inventory.
-     */
-
     public static void updateInventory(Player player, String newTitle) {
         Validate.notNull(player, "Cannot update inventory to null player.");
 
         try {
             // Get EntityPlayer from CraftPlayer.
-            Object craftPlayer = CRAFT_PLAYER_CLASS.cast(player);
-            Object entityPlayer = getHandle.invoke(craftPlayer);
+            CraftPlayer craftPlayer = ((CraftPlayer) player);
+            EntityPlayer entityPlayer = craftPlayer.getHandle();
 
             if (newTitle != null && newTitle.length() > 32) {
                 newTitle = newTitle.substring(0, 32);
             }
 
             // Create new title.
-            Object title = chatMessageConstructor.newInstance(newTitle != null ? newTitle : "", new Object[]{});
+            ChatMessage title = new ChatMessage(newTitle != null ? newTitle : "");
 
             // Get activeContainer from EntityPlayer.
-            Object activeContainer = activeContainerField.get(entityPlayer);
+            Container activeContainer = entityPlayer.activeContainer;
 
             // Get windowId from activeContainer.
-            Integer windowId = (Integer) windowIdField.get(activeContainer);
+            int windowId = activeContainer.windowId;
 
             // Get InventoryView from activeContainer.
-            Object bukkitView = getBukkitView.invoke(activeContainer);
+            InventoryView bukkitView = activeContainer.getBukkitView();
             if (!(bukkitView instanceof InventoryView)) return;
 
-            InventoryView view = (InventoryView) bukkitView;
-            InventoryType type = view.getTopInventory().getType();
+            InventoryType type = bukkitView.getTopInventory().getType();
 
             // Workbenchs and anvils can change their title since 1.14.
-            if ((type == InventoryType.WORKBENCH || type == InventoryType.ANVIL) && !useContainers()) return;
+            if ((type == InventoryType.WORKBENCH || type == InventoryType.ANVIL)) return;
 
             // You can't reopen crafting, creative and player inventory.
             if (Arrays.asList("CRAFTING", "CREATIVE", "PLAYER").contains(type.name())) return;
 
-            int size = view.getTopInventory().getSize();
+            int size = bukkitView.getTopInventory().getSize();
 
             // Get container, check is not null.
             Containers container = Containers.getType(type, size);
             if (container == null) return;
 
-            // If the container was added in a newer versions than the current, return.
-            if (container.getContainerVersion() > ReflectionUtils.VER && useContainers()) {
-                Bukkit.getLogger().warning(
-                        "This container doesn't work on your current version.");
-                return;
-            }
-
             Object object;
             // Dispensers and droppers use the same container, but in previous versions, use a diferrent minecraft name.
-            if (!useContainers() && container == Containers.GENERIC_3X3) {
+            if (container == Containers.GENERIC_3X3) {
                 object = "minecraft:" + type.name().toLowerCase();
             } else {
                 object = container.getObject();
             }
 
             // Create packet.
-            Object packet =
-                    (useContainers()) ?
-                            packetPlayOutOpenWindowConstructor.newInstance(windowId, object, title) :
-                            packetPlayOutOpenWindowConstructor.newInstance(windowId, object, title, size);
-
+            PacketPlayOutOpenWindow packet = new PacketPlayOutOpenWindow(windowId, (String) object, title, size);
             // Send packet sync.
             ReflectionUtils.sendPacketSync(player, packet);
 
@@ -171,15 +85,6 @@ public final class InventoryUpdate {
         } catch (Throwable throwable) {
             throwable.printStackTrace();
         }
-    }
-
-    /**
-     * Containers were added in 1.14, a String were used in previous versions.
-     *
-     * @return whether to use containers.
-     */
-    private static boolean useContainers() {
-        return ReflectionUtils.VER > 13;
     }
 
     /**
@@ -255,18 +160,7 @@ public final class InventoryUpdate {
          * @return a Containers object if 1.14+, otherwise, a String.
          */
         public Object getObject() {
-            try {
-                if (!useContainers()) return getMinecraftName();
-                int version = ReflectionUtils.VER;
-                String name = (version == 14 && this == CARTOGRAPHY_TABLE) ? "CARTOGRAPHY" : name();
-                // Since 1.17, containers go from "a" to "x".
-                if (version > 16) name = String.valueOf(alphabet[ordinal()]);
-                Field field = CONTAINERS_CLASS.getField(name);
-                return field.get(null);
-            } catch (ReflectiveOperationException exception) {
-                exception.printStackTrace();
-            }
-            return null;
+            return getMinecraftName();
         }
 
         /**

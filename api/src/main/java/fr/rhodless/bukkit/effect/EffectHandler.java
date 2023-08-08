@@ -11,5 +11,5 @@ import fr.rhodless.bukkit.effect.entity.FakeEntityHandler;
  * via any medium is strictly prohibited. This code is confidential.
  */
 public interface EffectHandler {
-    FakeEntityHandler getFakeEntityManager();
+    FakeEntityHandler getFakeEntityHandler();
 }

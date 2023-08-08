@@ -3,6 +3,7 @@ package fr.rhodless.bukkit;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import fr.rhodless.bukkit.bossbar.EngineBossBarHandler;
 import fr.rhodless.bukkit.command.EngineCommandHandler;
 import fr.rhodless.bukkit.command.impl.*;
 import fr.rhodless.bukkit.effect.EngineEffectHandler;
@@ -10,7 +11,6 @@ import fr.rhodless.bukkit.listener.ChatListener;
 import fr.rhodless.bukkit.listener.PlayerListener;
 import fr.rhodless.bukkit.listener.ProfileListener;
 import fr.rhodless.bukkit.menu.EngineMenuHandler;
-import fr.rhodless.bukkit.menu.impl.ProfileMenu;
 import fr.rhodless.bukkit.nametag.EngineNametagHandler;
 import fr.rhodless.bukkit.player.EnginePlayerHandler;
 import fr.rhodless.bukkit.protocol.MessageSendPacket;
@@ -18,6 +18,7 @@ import fr.rhodless.bukkit.protocol.menu.FriendListMenuListener;
 import fr.rhodless.bukkit.protocol.menu.GuildMenuListener;
 import fr.rhodless.bukkit.protocol.menu.IgnoreListMenuListener;
 import fr.rhodless.bukkit.protocol.message.MessageSendListener;
+import fr.rhodless.bukkit.scheduler.EngineSchedulerHandler;
 import fr.rhodless.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.rhodless.bukkit.server.ServerHandler;
 import fr.rhodless.bukkit.tablist.TabListHandler;
@@ -47,6 +48,8 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineNametagHandler nametagHandler;
     private EngineMenuHandler menuHandler;
     private EngineCommandHandler commandHandler;
+    private EngineBossBarHandler bossBarHandler;
+    private EngineSchedulerHandler schedulerHandler;
 
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
@@ -77,6 +80,8 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.nametagHandler = new EngineNametagHandler(this);
         this.menuHandler = new EngineMenuHandler(this);
         this.commandHandler = new EngineCommandHandler(this);
+        this.bossBarHandler = new EngineBossBarHandler(this);
+        this.schedulerHandler = new EngineSchedulerHandler(this);
 
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
@@ -100,6 +105,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         commandHandler.registerCommands(new SettingsCommand(this));
         commandHandler.registerCommands(new TeleportCommand(this));
         commandHandler.registerCommands(new PunishmentCommand(this));
+        commandHandler.registerCommands(new HelpCommand(this));
     }
 
     private void registerListeners() {

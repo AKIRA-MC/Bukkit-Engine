@@ -1,6 +1,7 @@
 package fr.rhodless.bukkit.menu;
 
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -58,6 +59,10 @@ public abstract class Menu {
      * @return {@link String} the title of the menu
      */
     public abstract String getTitle(Player player);
+
+    public InventoryType getInventoryType() {
+        return null;
+    }
 
     /**
      * Map of slots and buttons on that particular slot

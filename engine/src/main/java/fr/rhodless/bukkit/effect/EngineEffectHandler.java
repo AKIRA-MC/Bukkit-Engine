@@ -17,10 +17,10 @@ public class EngineEffectHandler implements EffectHandler {
 
     private final BukkitEngine plugin;
 
-    private final EngineFakeEntityHandler fakeEntityManager;
+    private final EngineFakeEntityHandler fakeEntityHandler;
 
     public EngineEffectHandler(BukkitEngine plugin) {
         this.plugin = plugin;
-        this.fakeEntityManager = new EngineFakeEntityHandler(plugin);
+        this.fakeEntityHandler = new EngineFakeEntityHandler(plugin);
     }
 }

@@ -12,6 +12,7 @@ import fr.rhodless.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.Collection;
 
 @RequiredArgsConstructor
@@ -34,6 +35,6 @@ public class PunishmentCommand {
 
         Collection<Punishment> punishments = API.getPunishmentHandler().getPunishments(profile.getUniqueId());
 
-        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentListMenu(profile.getName(), punishments));
+        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentListMenu(profile.getName(), new ArrayList<>(punishments)));
     }
 }

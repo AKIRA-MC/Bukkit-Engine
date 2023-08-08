@@ -38,7 +38,7 @@ public class EngineSidebar implements Sidebar {
     private final List<SidebarEntry> entries = new ArrayList<>();
     private final Set<UUID> playersDisplayUpdate = new HashSet<>();
 
-    private String title = ChatColor.YELLOW.toString() + ChatColor.BOLD + "AKIRA";
+    private String title = ChatColor.YELLOW.toString() + ChatColor.BOLD + "AKIRA " + ChatColor.RED + "[Beta]";
 
     private boolean domainDisplay = true;
 
@@ -53,7 +53,7 @@ public class EngineSidebar implements Sidebar {
     }
 
     @Override
-    public EngineScoreboardHandler getScoreboardManager() {
+    public EngineScoreboardHandler getScoreboardHandler() {
         return scoreboardManager;
     }
 
@@ -290,7 +290,7 @@ public class EngineSidebar implements Sidebar {
     }
 
     private List<String> getDomainDisplay() {
-        return Arrays.asList(SIDEBAR_END_LINE, getScoreboardManager().getDomainDisplay());
+        return Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
     }
 
     @Override

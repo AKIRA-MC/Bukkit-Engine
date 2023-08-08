@@ -29,7 +29,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
     }
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
+    public String getPrePaginatedTitle(Player player) {
         return "Paramètres";
     }
 

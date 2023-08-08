@@ -7,8 +7,15 @@ import fr.rhodless.shared.API;
 import fr.rhodless.shared.guild.Guild;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.rank.Rank;
+import fr.rhodless.shared.util.NumberUtils;
+import fr.rhodless.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,12 +35,6 @@ public class ChatListener implements Listener {
         Player player = event.getPlayer();
 
         String command = event.getMessage().split(" ", 2)[0].toLowerCase();
-
-        if (command.contains(":")) {
-            event.setCancelled(true);
-            player.sendMessage(CC.error("Cette commande n'existe pas. Utilisez la commande /aide pour voir la liste des commandes disponibles."));
-            return;
-        }
 
         if (command.indexOf(58) != -1) {
             event.setCancelled(true);
@@ -90,7 +91,41 @@ public class ChatListener implements Listener {
         Rank rank = profile.getRanks().getActiveGrant().getRank();
         ChatColor chatColor = rank.getWeight() > 0 ? ChatColor.WHITE : ChatColor.GRAY;
         Guild guild = profile.getGuild();
-        event.setFormat(rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") + "%1$s " + (guild == null ? "" : "§7[" + guild.getTag() + "] ")
-                + "§8» " + chatColor + "%2$s");
+
+        event.setCancelled(true);
+        TextComponent prefix = new TextComponent(rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : ""));
+
+        TextComponent name = new TextComponent(player.getName());
+        String rankPrefix = rank.getPrefix();
+        String nameColor = rank.isSpaceAfterPrefix() ? rankPrefix.substring(rankPrefix.length() - 1) : rankPrefix.substring(1, 2);
+        name.setColor(ChatColor.getByChar(nameColor).asBungee());
+
+        TextComponent guildTag = new TextComponent(guild == null ? "" : " §7[" + guild.getTag() + "]");
+        if (guild != null) {
+            guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent("§e§l" + guild.getName() + "\n" +
+                    " " + "\n" +
+                    "§8┃ §7Informations :" + "\n" +
+                    " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
+                    " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
+                    " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
+                    " " + "\n" +
+                    "§6§l» §eGuilde : §c" + guild.getName()
+            )}));
+            guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
+        }
+
+        TextComponent arrow = new TextComponent(" §8» ");
+
+        TextComponent message = new TextComponent(event.getMessage());
+        message.setColor(chatColor.asBungee());
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            if (message.getText().startsWith(onlinePlayer.getName()) || message.getText().contains(onlinePlayer.getName() + " ") || message.getText().endsWith(" " + onlinePlayer.getName())) {
+                message.setText(message.getText().replace(onlinePlayer.getName(), "§e@" + onlinePlayer.getName() + chatColor));
+                onlinePlayer.playSound(onlinePlayer.getLocation(), Sound.NOTE_PLING, 1.0F, 1.0F);
+            }
+
+            onlinePlayer.spigot().sendMessage(prefix, name, guildTag, arrow, message);
+        }
     }
 }

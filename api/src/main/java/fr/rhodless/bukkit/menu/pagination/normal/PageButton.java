@@ -32,7 +32,7 @@ public class PageButton extends Button {
     public ItemStack getItem(final Player player) {
         ItemBuilder item = (this.mod > 0) ? new ItemBuilder(Heads.NEXT_PAGE.toItemStack()) : new ItemBuilder(Heads.PREVIOUS_PAGE.toItemStack());
         if (this.hasNext(player)) {
-            item.setName((this.mod > 0) ? "§8» §fPage suivante" : "§8« §fPage précédente");
+            item.setName((this.mod > 0) ? "§6§l» §fPage suivante" : "§8« §fPage précédente");
         } else {
             item = new ItemBuilder(Material.AIR);
         }

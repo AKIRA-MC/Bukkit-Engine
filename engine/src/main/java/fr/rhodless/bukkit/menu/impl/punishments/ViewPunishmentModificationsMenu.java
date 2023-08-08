@@ -26,12 +26,12 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
     private final Punishment punishment;
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
+    public String getPrePaginatedTitle(Player player) {
         return "Modifications " + punishment.getId().toString().substring(0, 6);
     }
 
     @Override
-    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new AddModificationButton());
@@ -66,7 +66,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
                     " §8» §7Raison : §a" + modification.getReason(),
                     " §8» §7Éxécuteur : §a" + API.getProfileHandler().getUsername(modification.getModifier()),
                     " §8» §7Date : §a" + TimeUtil.formatDate(modification.getCreationTime()),
-                    " §8» §7Durée : §a" + TimeUtil.getReallyNiceTime3(modification.getLastDuration()) + " §7> §a" + TimeUtil.getReallyNiceTime3(modification.getNewDuration())
+                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(modification.getLastDuration()) + " §7> §a" + TimeUtil.compactedDuration(modification.getNewDuration())
             ).toItemStack();
         }
     }

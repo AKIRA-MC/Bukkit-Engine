@@ -42,7 +42,7 @@ public abstract class EngineHologram extends EngineBukkitFakeEntity {
 
         // Click entity (slime)
         if (clickEntity == null) {
-            clickEntity = (EngineBukkitFakeEntity) BukkitAPI.getEffectHandler().getFakeEntityManager()
+            clickEntity = (EngineBukkitFakeEntity) BukkitAPI.getEffectHandler().getFakeEntityHandler()
                     .spawnBukkitEntity(EntityType.SLIME, getLocation().clone().add(0, -0.45, 0));
         }
 

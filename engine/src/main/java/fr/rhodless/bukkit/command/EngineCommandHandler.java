@@ -26,10 +26,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /*
  * This file is part of UHC.
@@ -48,6 +45,9 @@ public class EngineCommandHandler implements CommandHandler {
 
     private final List<org.bukkit.command.Command> simpleCommands = new ArrayList<>();
 
+    private final Map<String, String> nonFixedCommands = new HashMap<>();
+    private final Map<String, Object> nonFixedObjects = new HashMap<>();
+
     @Setter
     private String permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
 
@@ -55,7 +55,7 @@ public class EngineCommandHandler implements CommandHandler {
         this.plugin = plugin;
         this.registerDefaultTypes();
 
-        Bukkit.getScheduler().runTaskLater(plugin, this::deleteBukkitCommands, 3L);
+        Bukkit.getScheduler().runTaskLater(plugin, this::deleteBukkitCommands, 10L);
     }
 
     /**
@@ -122,11 +122,19 @@ public class EngineCommandHandler implements CommandHandler {
         List<String> aliases = new ArrayList<>();
 
         for (String alias : mainCommandAnnotation.names()) {
-            if (alias.equalsIgnoreCase(mainCommandAnnotation.names()[0])) continue;
+            if (alias.equalsIgnoreCase(mainCommandAnnotation.names()[0])) {
+                continue;
+            }
+
             aliases.add(alias);
         }
 
-        BukkitSubCommand subCommand = new BukkitSubCommand(this, object, mainCommandAnnotation, mainUsage, aliases, methodList.toArray(new Method[0]));
+        String forcedName = null;
+        if (nonFixedCommands.containsKey(mainCommandAnnotation.names()[0])) {
+            forcedName = nonFixedCommands.get(mainCommandAnnotation.names()[0]);
+        }
+
+        BukkitSubCommand subCommand = new BukkitSubCommand(this, object, mainCommandAnnotation, mainUsage, aliases, forcedName, methodList.toArray(new Method[0]));
         this.simpleCommands.add(subCommand);
     }
 

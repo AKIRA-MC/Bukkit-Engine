@@ -17,7 +17,20 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <repositories>
+        <repository>
+            <id>viaversion-repo</id>
+            <url>https://repo.viaversion.com</url>
+        </repository>
+    </repositories>
+
     <dependencies>
+        <dependency>
+            <groupId>us.myles</groupId>
+            <artifactId>viaversion-api</artifactId>
+            <version>4.0.0-21w16a</version>
+            <scope>provided</scope> <!-- Provided by external plugin -->
+        </dependency>
         <dependency>
             <groupId>spg.lgdev</groupId>
             <artifactId>ispigot-parent</artifactId>

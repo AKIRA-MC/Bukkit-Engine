@@ -1,11 +1,11 @@
 package fr.rhodless.bukkit.nametag;
 
 import lombok.Getter;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
+import org.bukkit.scoreboard.*;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -15,7 +15,7 @@ public class NametagBoard {
 
     private final UUID uuid;
 
-    private final EngineNametagHandler engineNameTagHandler;
+    private final EngineNametagHandler engineNametagHandler;
 
     private final Set<String> bufferedTeams = new HashSet<>();
     private final Map<String, List<String>> bufferedPlayers = new ConcurrentHashMap<>();
@@ -24,11 +24,11 @@ public class NametagBoard {
      * Nametag Board.
      *
      * @param player  that board belongs to.
-     * @param engineNameTagHandler instance.
      */
-    public NametagBoard(Player player, EngineNametagHandler engineNameTagHandler) {
+    public NametagBoard(Player player, EngineNametagHandler engineNametagHandler) {
         this.uuid = player.getUniqueId();
-        this.engineNameTagHandler = engineNameTagHandler;
+        this.engineNametagHandler = engineNametagHandler;
+
         this.setup(player);
     }
 
@@ -51,7 +51,7 @@ public class NametagBoard {
      */
     public Scoreboard getScoreboard() {
         Player player = Bukkit.getPlayer(this.uuid);
-        if (this.engineNameTagHandler.isHook() || player.getScoreboard() != Bukkit.getScoreboardManager().getMainScoreboard()) {
+        if (this.engineNametagHandler.isHook() || player.getScoreboard() != Bukkit.getScoreboardManager().getMainScoreboard()) {
             return player.getScoreboard();
         } else {
             return Bukkit.getScoreboardManager().getNewScoreboard();
@@ -75,6 +75,29 @@ public class NametagBoard {
         return team;
     }
 
+    private void updateHideNameTag(Player player, Scoreboard scoreboard, boolean hide) {
+
+    }
+
+    private void updateHealthBelow(Player player, Scoreboard scoreboard) {
+        if (this.engineNametagHandler.getAdapter().showHealthBelowName(player)) {
+            if (scoreboard.getObjective(DisplaySlot.BELOW_NAME) == null) {
+                Objective objective = scoreboard.registerNewObjective("showhealth", "health");
+                objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
+                objective.setDisplayName(ChatColor.DARK_RED + StringEscapeUtils.unescapeJava("❤"));
+
+                for (Player loopPlayer : Bukkit.getOnlinePlayers()) {
+                    objective.getScore(loopPlayer).setScore((int) Math.floor(loopPlayer.getHealth()));
+                }
+            }
+        } else {
+            if (scoreboard.getObjective(DisplaySlot.BELOW_NAME) != null) {
+                Objective objective = scoreboard.getObjective(DisplaySlot.BELOW_NAME);
+                objective.unregister();
+            }
+        }
+    }
+
     /**
      * Update Nametags slot.
      *
@@ -82,7 +105,7 @@ public class NametagBoard {
      * @param scoreboard of player.
      */
     private void updateNametags(Player player, Scoreboard scoreboard) {
-        List<BufferedNametag> nametags = this.engineNameTagHandler.getAdapter().getPlate(player);
+        List<BufferedNametag> nametags = this.engineNametagHandler.getAdapter().getPlate(player);
 
         if (nametags == null) {
             return;
@@ -100,23 +123,29 @@ public class NametagBoard {
             String prefix = bufferedNametag.getPrefix() != null ? bufferedNametag.getPrefix() : ChatColor.RESET.toString();
             String suffix = bufferedNametag.getSuffix() != null ? bufferedNametag.getSuffix() : ChatColor.RESET.toString();
 
-            team.setPrefix(prefix);
-            team.setSuffix(suffix);
+            team.setPrefix(translate(prefix));
+            team.setSuffix(translate(suffix));
 
-            if (bufferedNametag.getPlayer() != null) {
-                if (!team.hasEntry(bufferedNametag.getPlayer().getName())) {
-                    team.addEntry(bufferedNametag.getPlayer().getName());
+            if (bufferedNametag.isShowNametag()) {
+                team.setNameTagVisibility(NameTagVisibility.ALWAYS);
+            } else {
+                team.setNameTagVisibility(NameTagVisibility.HIDE_FOR_OTHER_TEAMS);
+            }
+
+            if (bufferedNametag.getPlayerName() != null) {
+                if (!team.hasEntry(bufferedNametag.getPlayerName())) {
+                    team.addEntry(bufferedNametag.getPlayerName());
                 }
                 List<String> inner = new ArrayList<>();
                 if (strings.containsKey(team.getName())) {
                     inner = strings.get(team.getName());
                 }
-                inner.add(bufferedNametag.getPlayer().getName());
+                inner.add(bufferedNametag.getPlayerName());
                 strings.put(team.getName(), inner);
             }
 
             // Friendly Invisibility.
-            team.setCanSeeFriendlyInvisibles(bufferedNametag.isFriendlyInvis());
+            team.setCanSeeFriendlyInvisibles(bufferedNametag.isFriendlyInvisible());
         }
 
         // Unregister teams that are no longer in use.
@@ -161,7 +190,12 @@ public class NametagBoard {
         Scoreboard scoreboard = this.getScoreboard();
         Player player = Bukkit.getPlayer(getUuid());
 
-        this.updateNametags(player, scoreboard);
+        try {
+            this.updateNametags(player, scoreboard);
+            this.updateHealthBelow(player, scoreboard);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -170,6 +204,11 @@ public class NametagBoard {
     public void cleanup() {
         this.bufferedPlayers.clear();
         this.bufferedTeams.clear();
+    }
+
+
+    private String translate(String s) {
+        return ChatColor.translateAlternateColorCodes('&', s);
     }
 }
 

@@ -15,7 +15,6 @@ public class StopCommand {
 
     @Command(names = "stop", weight = RankWeight.RESP)
     public void stopServer(CommandSender sender) {
-        Bukkit.broadcastMessage(CC.prefix("Arrêt du serveur..."));
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
         API.getServerHandler().removeServer(API.getServerHandler().getServer(Bukkit.getPort()));
 

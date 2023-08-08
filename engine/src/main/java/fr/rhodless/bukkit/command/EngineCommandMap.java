@@ -53,7 +53,8 @@ public class EngineCommandMap extends SimpleCommandMap {
             ArrayList<String> completions = new ArrayList<>();
             String prefix = sender instanceof Player ? "/" : "";
 
-            List<String> possibleCommands = new ArrayList<>(commandHandler.getSimpleCommands().stream()
+            List<String> possibleCommands = new ArrayList<>();
+            possibleCommands.addAll(commandHandler.getSimpleCommands().stream()
                     .filter(command -> {
                         if (!(sender instanceof Player player)) {
                             return true;
@@ -65,10 +66,15 @@ public class EngineCommandMap extends SimpleCommandMap {
                             return bukkitCommand.hasPermission(player);
                         }
 
+                        if (commandHandler.getNonFixedCommands().containsKey(command.getName())) {
+                            possibleCommands.add(commandHandler.getNonFixedCommands().get(command.getName()));
+                            return false;
+                        }
+
                         return true;
-                    })
-                    .map(Command::getName)
-                    .toList());
+                    }).map(Command::getName)
+                    .toList()
+            );
             possibleCommands.addAll(ADDITIONAL_COMMANDS);
 
             for (String name : possibleCommands) {

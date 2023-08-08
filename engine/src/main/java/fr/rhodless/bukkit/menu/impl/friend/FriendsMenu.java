@@ -38,7 +38,7 @@ public class FriendsMenu extends ReducedPaginatedMenu {
 
     @Override
     public int getGlassColor() {
-        return requests ? 14 : 5;
+        return requests ? 5 : 14;
     }
 
     @Override

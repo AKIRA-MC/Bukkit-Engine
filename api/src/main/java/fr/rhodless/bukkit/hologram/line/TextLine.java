@@ -28,7 +28,7 @@ public class TextLine extends Line<HologramFakeEntity> {
 
     @Override
     public void create(Hologram hologram, Location location) {
-        fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityManager().spawnHologram(location, text);
+        fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHologram(location, text);
         super.create(hologram, location);
     }
 

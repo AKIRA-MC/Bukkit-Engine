@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import fr.rhodless.bukkit.command.annotations.MainCommand;
 import fr.rhodless.bukkit.command.annotations.Param;
 import fr.rhodless.bukkit.command.annotations.SubCommand;
+import fr.rhodless.shared.API;
+import fr.rhodless.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -28,7 +30,16 @@ public class HelpCommand {
     }
 
     public void display(Player player, String command, int page) {
-        List<SubCommand> subCommands = new ArrayList<>(this.subCommands.keySet()).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, this.subCommands.size()));
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        List<SubCommand> validCommands = this.subCommands.keySet().stream()
+                .filter(subCommand -> profile.getRanks().hasPermission(subCommand.weight()))
+                .filter(subCommand -> !subCommand.disableHelp())
+                .toList();
+        List<SubCommand> subCommands = new ArrayList<>(validCommands).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, this.subCommands.size()));
 
         player.sendMessage(" ");
         player.sendMessage(" §6§l┃§e §lAide§7 » §f" + mainCommand.displayName());

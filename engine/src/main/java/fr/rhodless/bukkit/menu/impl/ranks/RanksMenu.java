@@ -92,7 +92,7 @@ public class RanksMenu extends SmallPaginatedMenu {
                     "§8┃ §7Informations :",
                     " §8» §7Grade : " + grant.getRank().getName(),
                     " §8» §7Date : §a" + TimeUtil.formatDate(grant.getExecutedAt()),
-                    " §8» §7Durée : §a" + TimeUtil.getReallyNiceTime3(grant.getDuration()),
+                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(grant.getDuration()),
                     " §8» §7Status : " + status,
                     " ",
                     "§8┃ §7Auteur :",
@@ -102,7 +102,7 @@ public class RanksMenu extends SmallPaginatedMenu {
                 lore.add(" ");
                 lore.add("§8┃ §7Temps :");
                 lore.add(" §8» §7Expiration : §e" + TimeUtil.formatDate(grant.getExpiration()));
-                lore.add(" §8» §7Temps restant : §e" + TimeUtil.getReallyNiceTime3(timeRemaining));
+                lore.add(" §8» §7Temps restant : §e" + TimeUtil.compactedDuration(timeRemaining));
             }
             lore.add(" ");
             lore.add("§6§l» §eCliquez-ici pour rafraichir");

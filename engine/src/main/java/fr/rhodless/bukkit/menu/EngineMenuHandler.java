@@ -6,6 +6,7 @@ import fr.rhodless.bukkit.menu.bukkit.MenuUpdateTask;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 
 import java.util.HashMap;
@@ -109,16 +110,28 @@ public class EngineMenuHandler implements MenuHandler {
             }
         }
 
+        InventoryType type = menu.getInventoryType();
         if (inventory == null) {
-            inventory = Bukkit.createInventory(player, size, title);
+            if (type == null) {
+                inventory = Bukkit.createInventory(player, size, title);
+            } else {
+                inventory = Bukkit.createInventory(player, type, title);
+            }
         }
 
 
         if (update) {
-            Inventory temporaryInventory = Bukkit.createInventory(player, inventory.getSize(), title);
+            Inventory temporaryInventory;
+            if (type == null) {
+                temporaryInventory = Bukkit.createInventory(player, inventory.getSize(), title);
+            } else {
+                temporaryInventory = Bukkit.createInventory(player, type, title);
+            }
+
             for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
                 temporaryInventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
             }
+
             try {
                 inventory.setContents(temporaryInventory.getContents());
                 player.updateInventory();
@@ -126,7 +139,7 @@ public class EngineMenuHandler implements MenuHandler {
             }
         } else {
             for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
-                    inventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
+                inventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
             }
             try {
                 player.openInventory(inventory);

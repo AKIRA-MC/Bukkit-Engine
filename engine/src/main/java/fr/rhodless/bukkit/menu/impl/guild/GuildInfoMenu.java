@@ -42,7 +42,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
 
     @Override
     public int getGlassColor() {
-        return 14;
+        return 3;
     }
 
     @Override
@@ -68,6 +68,9 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         ).toItemStack()));
 
         int i = 1;
+        for (int j = 1; j < 5; j++) {
+            buttons.put(j, Button.placeholder(new ItemStack(Material.AIR)));
+        }
         for (GuildMember officer : officers) {
             buttons.put(i++, new GuildMemberButton(usernames.get(officer.getUniqueId()), officer));
         }
@@ -111,7 +114,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
     private static class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Guilde").setLore(
+            return new ItemBuilder(Material.BARRIER).setName("§c§lAucune Guilde").setLore(
                     "§cIl semblerait qu'il n'y ai aucune",
                     "§cguilde à afficher"
             ).toItemStack();

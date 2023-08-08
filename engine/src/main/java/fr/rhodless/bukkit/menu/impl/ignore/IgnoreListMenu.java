@@ -26,7 +26,7 @@ public class IgnoreListMenu extends ReducedPaginatedMenu {
 
     @Override
     public int getGlassColor() {
-        return 14;
+        return 4;
     }
 
     @Override

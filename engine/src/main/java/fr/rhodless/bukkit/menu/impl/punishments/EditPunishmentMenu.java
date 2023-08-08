@@ -12,7 +12,6 @@ import fr.rhodless.shared.API;
 import fr.rhodless.shared.punishment.ClientPunishmentModification;
 import fr.rhodless.shared.punishment.Punishment;
 import fr.rhodless.shared.util.TimeUtil;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -54,10 +53,10 @@ public class EditPunishmentMenu extends GlassMenu {
                 "§fPermet de §amodifier§f la durée de",
                 "§fla sanction",
                 " ",
-                "§8┃ §7Durée : §a" + TimeUtil.getReallyNiceTime3(duration),
+                "§8┃ §7Durée : §a" + TimeUtil.compactedDuration(duration),
                 " ",
                 "§6§l» §eCliquez-ici pour modifier"
-        ).toItemStack(), "Nouvelle Durée", TimeUtil.getReallyNiceTime3(duration), (player1, duration) -> {
+        ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDuration(duration), (player1, duration) -> {
             this.duration = TimeUtil.getDuration(duration);
 
             BukkitAPI.getMenuHandler().openMenu(player1, this);
@@ -90,7 +89,7 @@ public class EditPunishmentMenu extends GlassMenu {
                     "§fPermet de valider la §amodification§f de",
                     "§fla sanction",
                     " ",
-                    "§8┃ §7Durée : §a" + TimeUtil.getReallyNiceTime3(duration),
+                    "§8┃ §7Durée : §a" + TimeUtil.compactedDuration(duration),
                     "§8┃ §7Raison : §a" + reason,
                     " ",
                     "§6§l» §eCliquez-ici pour valider"

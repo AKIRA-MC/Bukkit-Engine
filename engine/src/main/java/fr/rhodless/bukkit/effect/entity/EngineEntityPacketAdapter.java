@@ -29,11 +29,11 @@ import org.bukkit.util.Vector;
  */
 public class EngineEntityPacketAdapter extends PacketListenerAbstract {
 
-    private final EngineFakeEntityHandler fakeEntityManager;
+    private final EngineFakeEntityHandler fakeEntityHandler;
 
-    public EngineEntityPacketAdapter(EngineFakeEntityHandler fakeEntityManager) {
+    public EngineEntityPacketAdapter(EngineFakeEntityHandler fakeEntityHandler) {
         super(PacketListenerPriority.LOW);
-        this.fakeEntityManager = fakeEntityManager;
+        this.fakeEntityHandler = fakeEntityHandler;
     }
 
     @Override
@@ -48,8 +48,8 @@ public class EngineEntityPacketAdapter extends PacketListenerAbstract {
         int entityId = packet.getEntityId();
         EngineFakeEntity fakeEntity = null;
 
-        synchronized (fakeEntityManager.getFakeEntitiesLock()) {
-            for (EngineFakeEntity otherFakeEntity : fakeEntityManager.getFakeEntities()) {
+        synchronized (fakeEntityHandler.getFakeEntitiesLock()) {
+            for (EngineFakeEntity otherFakeEntity : fakeEntityHandler.getFakeEntities()) {
                 if (otherFakeEntity.getEntityId() == entityId) {
                     fakeEntity = otherFakeEntity;
                     break;

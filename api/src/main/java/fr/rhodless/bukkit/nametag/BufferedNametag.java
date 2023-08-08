@@ -1,18 +1,26 @@
 package fr.rhodless.bukkit.nametag;
 
-import org.bukkit.entity.Player;
-
 public class BufferedNametag {
     private String groupName, prefix, suffix;
-    private boolean friendlyInvis;
-    private Player player;
+    private boolean friendInvisibility;
+    private boolean showNametag = false;
+    private String playerName;
 
-    public BufferedNametag(String groupName, String prefix, String suffix, boolean friendlyInvis, Player player) {
+    public BufferedNametag(String groupName, String prefix, String suffix, boolean friendInvisibility, String playerName) {
         this.groupName = groupName;
         this.prefix = prefix;
         this.suffix = suffix;
-        this.friendlyInvis = friendlyInvis;
-        this.player = player;
+        this.friendInvisibility = friendInvisibility;
+        this.playerName = playerName;
+    }
+
+    public BufferedNametag(String groupName, String prefix, String suffix, boolean friendInvisibility, boolean showNametag, String playerName) {
+        this.groupName = groupName;
+        this.prefix = prefix;
+        this.suffix = suffix;
+        this.friendInvisibility = friendInvisibility;
+        this.showNametag = showNametag;
+        this.playerName = playerName;
     }
 
     public String getGroupName() {
@@ -39,19 +47,27 @@ public class BufferedNametag {
         this.suffix = suffix;
     }
 
-    public boolean isFriendlyInvis() {
-        return friendlyInvis;
+    public boolean isFriendlyInvisible() {
+        return friendInvisibility;
     }
 
-    public void setFriendlyInvis(boolean friendlyInvis) {
-        this.friendlyInvis = friendlyInvis;
+    public void setFriendlyInvisible(boolean friendlyInvisibility) {
+        this.friendInvisibility = friendlyInvisibility;
     }
 
-    public Player getPlayer() {
-        return player;
+    public String getPlayerName() {
+        return playerName;
     }
 
-    public void setPlayer(Player player) {
-        this.player = player;
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
+    }
+
+    public void setShowNametag(boolean showNametag) {
+        this.showNametag = showNametag;
+    }
+
+    public boolean isShowNametag() {
+        return showNametag;
     }
 }

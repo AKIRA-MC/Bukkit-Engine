@@ -22,7 +22,7 @@ public interface Sidebar {
      */
     int WIDTH = 114;
 
-    ScoreboardHandler getScoreboardManager();
+    ScoreboardHandler getScoreboardHandler();
 
     Iterator<SidebarAddon> getRegisteredAddons();
 

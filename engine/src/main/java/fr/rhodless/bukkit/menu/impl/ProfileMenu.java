@@ -9,6 +9,7 @@ import fr.rhodless.bukkit.menu.impl.guild.GuildInfoMenu;
 import fr.rhodless.bukkit.menu.impl.ignore.IgnoreListMenu;
 import fr.rhodless.bukkit.menu.impl.ranks.RanksMenu;
 import fr.rhodless.bukkit.menu.impl.settings.SettingsMenu;
+import fr.rhodless.bukkit.menu.impl.statistics.StatisticsMenu;
 import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.bukkit.util.item.Heads;
 import fr.rhodless.bukkit.util.item.ItemBuilder;
@@ -18,6 +19,7 @@ import fr.rhodless.shared.rank.Rank;
 import fr.rhodless.shared.util.NumberUtils;
 import fr.rhodless.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
@@ -37,6 +39,10 @@ public class ProfileMenu extends GlassMenu {
     @Override
     public int getGlassColor() {
         return 3;
+    }
+
+    public ProfileMenu() {
+        this.setUpdateAfterClick(false);
     }
 
     @Override
@@ -59,6 +65,7 @@ public class ProfileMenu extends GlassMenu {
 
         buttons.put(21, new SettingsButton(profile));
         buttons.put(22, new RanksButton(profile));
+        buttons.put(23, new StatisticsButton(profile));
 
         return buttons;
     }
@@ -205,6 +212,30 @@ public class ProfileMenu extends GlassMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             BukkitAPI.getMenuHandler().openMenu(player, new RanksMenu(ProfileMenu.this));
+        }
+    }
+
+    @RequiredArgsConstructor
+    private class StatisticsButton extends Button {
+        private final Profile profile;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.ITEM_FRAME).setName("§e§lStatistiques").setLore(
+                    "§fPermet d'accéder à toutes les",
+                    "§astatistiques §fdes modes de jeux.",
+                    " ",
+                    CC.CLICK_ME
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            API.getStatisticsHandler().loadModel(player.getUniqueId(), statisticModel -> {
+                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                    BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(player.getName(), ProfileMenu.this, statisticModel));
+                });
+            });
         }
     }
 }
