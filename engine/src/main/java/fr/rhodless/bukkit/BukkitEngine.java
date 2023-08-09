@@ -18,6 +18,7 @@ import fr.rhodless.bukkit.protocol.menu.FriendListMenuListener;
 import fr.rhodless.bukkit.protocol.menu.GuildMenuListener;
 import fr.rhodless.bukkit.protocol.menu.IgnoreListMenuListener;
 import fr.rhodless.bukkit.protocol.message.MessageSendListener;
+import fr.rhodless.bukkit.protocol.queue.QueueProtocolListener;
 import fr.rhodless.bukkit.scheduler.EngineSchedulerHandler;
 import fr.rhodless.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.rhodless.bukkit.server.ServerHandler;
@@ -30,6 +31,7 @@ import fr.rhodless.shared.protocol.ProtocolHandler;
 import fr.rhodless.shared.protocol.impl.FriendListMenuPacket;
 import fr.rhodless.shared.protocol.impl.GuildMenuPacket;
 import fr.rhodless.shared.protocol.impl.IgnoreListMenuPacket;
+import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
 import org.bukkit.plugin.PluginManager;
@@ -123,5 +125,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(this));
         protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(this));
         protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(this));
+        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
     }
 }
