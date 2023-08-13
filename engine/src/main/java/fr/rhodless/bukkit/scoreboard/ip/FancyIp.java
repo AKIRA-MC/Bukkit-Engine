@@ -11,8 +11,7 @@ import org.bukkit.ChatColor;
  * via any medium is strictly prohibited. This code is confidential.
  */
 public class FancyIp {
-
-    private final static String IP_TEXT = "play.akiramc.fr";
+    public final static String IP_TEXT = "play.akiramc.fr";
 
     private final static ChatColor MAIN_COLOR = ChatColor.YELLOW;
     private final static ChatColor INTERMEDIATE_COLOR = ChatColor.GRAY;

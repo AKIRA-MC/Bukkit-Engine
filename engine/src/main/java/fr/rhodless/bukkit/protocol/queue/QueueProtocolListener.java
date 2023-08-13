@@ -8,14 +8,13 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class QueueProtocolListener implements PacketListener {
-
     private final ClientQueueHandler queueHandler;
 
     @IncomingPacketHandler
     public void onQueueUpdate(QueueUpdatePacket packet) {
-        queueHandler.getQueues().clear();
-        queueHandler.getQueues().addAll(packet.getGameServerQueues());
-        queueHandler.getQueues().addAll(packet.getUhcServerQueues());
-    }
+        queueHandler.getQueueMap().clear();
 
+        packet.getGameServerQueues().forEach(queue -> queueHandler.getQueueMap().put(queue.getId(), queue));
+        packet.getUhcServerQueues().forEach(queue -> queueHandler.getQueueMap().put(queue.getId(), queue));
+    }
 }

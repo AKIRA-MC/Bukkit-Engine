@@ -29,7 +29,7 @@ public class EngineScoreboardHandler implements ScoreboardHandler {
     private final FancyIp fancyIp = new FancyIp();
 
     @Getter
-    private String domainDisplay = ChatColor.YELLOW + "play.akiramc.fr";
+    private String domainDisplay = ChatColor.YELLOW + FancyIp.IP_TEXT;
 
     private final Object scoreboardLock = new Object();
 

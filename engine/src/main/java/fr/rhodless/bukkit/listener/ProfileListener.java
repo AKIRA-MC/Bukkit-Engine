@@ -46,16 +46,15 @@ public class ProfileListener implements Listener {
 
         if (profile.getGuildId() != null) {
             if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
-                guildHandler.loadGuild(profile.getGuildId(), guild -> {
-                    if (guild == null) {
-                        profile.setGuildId(null);
-                        profileHandler.saveProfile(profile);
-                        return;
-                    }
+                Guild guild = guildHandler.loadGuildSync(profile.getGuildId());
+                if (guild == null) {
+                    profile.setGuildId(null);
+                    profileHandler.saveProfile(profile);
+                    return;
+                }
 
-                    bukkitEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
-                    guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
-                });
+                bukkitEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
             }
         }
 

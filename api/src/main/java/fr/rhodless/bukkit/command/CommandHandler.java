@@ -8,4 +8,6 @@ public interface CommandHandler {
     void registerCommandWithSubCommands(Object object);
 
     void registerType(PType<?> from, Class<?> to);
+
+    void registerSubCommandOverrider(SubCommandOverrider overrider);
 }

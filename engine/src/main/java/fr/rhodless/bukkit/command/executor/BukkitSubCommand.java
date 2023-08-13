@@ -1,6 +1,7 @@
 package fr.rhodless.bukkit.command.executor;
 
 import fr.rhodless.bukkit.command.EngineCommandHandler;
+import fr.rhodless.bukkit.command.SubCommandOverrider;
 import fr.rhodless.bukkit.command.annotations.MainCommand;
 import fr.rhodless.bukkit.command.annotations.Param;
 import fr.rhodless.bukkit.command.annotations.SubCommand;
@@ -116,8 +117,12 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             }
         }
         if (method == null) {
-            if (commandSender instanceof Player) {
-                commandSender.sendMessage(CC.error("Il semblerait que cette sous-commande n'existe pas."));
+            if (commandSender instanceof Player player) {
+                SubCommandOverrider overrider = handler.getSubCommandOverrider();
+
+                if (overrider == null || !overrider.overrideSubCommand(player, mainCommand, commandName, args)) {
+                    commandSender.sendMessage(CC.error("Il semblerait que cette sous-commande n'existe pas."));
+                }
             }
             return false;
         }
