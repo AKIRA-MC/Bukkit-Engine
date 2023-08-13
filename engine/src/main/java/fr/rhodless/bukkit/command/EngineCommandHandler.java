@@ -48,6 +48,8 @@ public class EngineCommandHandler implements CommandHandler {
     private final Map<String, String> nonFixedCommands = new HashMap<>();
     private final Map<String, Object> nonFixedObjects = new HashMap<>();
 
+    private SubCommandOverrider subCommandOverrider;
+
     @Setter
     private String permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
 
@@ -216,13 +218,14 @@ public class EngineCommandHandler implements CommandHandler {
 
         getCommandMap().getKnownCommands().clear();
 
-        getCommandMap().register("", new SimpleCommand("friend"));
-        getCommandMap().register("", new SimpleCommand("ignore"));
-        getCommandMap().register("", new SimpleCommand("msg"));
-        getCommandMap().register("", new SimpleCommand("msgoff"));
-        getCommandMap().register("", new SimpleCommand("msgon"));
-        getCommandMap().register("", new SimpleCommand("msgfriends"));
-        getCommandMap().register("", new SimpleCommand("reply"));
+        getCommandMap().register("addons_commands", new SimpleCommand("friend"));
+        getCommandMap().register("addons_commands", new SimpleCommand("ignore"));
+        getCommandMap().register("addons_commands", new SimpleCommand("msg"));
+        getCommandMap().register("addons_commands", new SimpleCommand("msgoff"));
+        getCommandMap().register("addons_commands", new SimpleCommand("msgon"));
+        getCommandMap().register("addons_commands", new SimpleCommand("msgfriends"));
+        getCommandMap().register("addons_commands", new SimpleCommand("reply"));
+        getCommandMap().register("addons_commands", new SimpleCommand("aide"));
 
         this.simpleCommands.forEach(command -> getCommandMap().register("", command));
     }
@@ -238,6 +241,11 @@ public class EngineCommandHandler implements CommandHandler {
 
         commandMap = new EngineCommandMap(this, plugin.getServer());
         commandMapField.set(plugin.getServer(), commandMap);
+    }
+
+    @Override
+    public void registerSubCommandOverrider(SubCommandOverrider overrider) {
+        this.subCommandOverrider = overrider;
     }
 
     public static class SimpleCommand extends org.bukkit.command.Command {

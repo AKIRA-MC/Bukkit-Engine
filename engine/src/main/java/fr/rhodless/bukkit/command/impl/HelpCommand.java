@@ -6,6 +6,7 @@ import fr.rhodless.bukkit.util.chat.CC;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.entity.Player;
 
@@ -15,6 +16,8 @@ public class HelpCommand {
 
     @Command(names = {"aide", "help"})
     public void helpCommand(Player sender) {
+        sender.sendMessage(" ");
+        sender.sendMessage(" §6§l┃§e §lAide§7 » §fCommandes du Serveur");
         sender.sendMessage(" ");
         sender.sendMessage(" §f▪ §6/§eignore §8- §fIgnorer un joueur");
         sender.sendMessage(" §f▪ §6/§efriend §8- §fCommandes d'amis");
@@ -28,24 +31,35 @@ public class HelpCommand {
 
         TextComponent discordComponent = new TextComponent("[➽ Discord]");
         discordComponent.setColor(ChatColor.DARK_AQUA);
+        discordComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+                new TextComponent(CC.prefix("§fCliquez-§aici§f pour rejoindre notre §3Discord §f!"))
+        }));
         discordComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://discord.gg/akiramc"));
 
         TextComponent twitterComponent = new TextComponent(" [➽ Twitter]");
         twitterComponent.setColor(ChatColor.AQUA);
+        twitterComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+                new TextComponent(CC.prefix("§fCliquez-§aici§f pour rejoindre notre §bTwitter §f!"))
+        }));
         twitterComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://twitter.com/AkiraMC_"));
 
-        TextComponent youtubeComponent = new TextComponent(" [➽ Boutique]");
-        youtubeComponent.setColor(ChatColor.YELLOW);
-        youtubeComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/"));
+        TextComponent shopComponent = new TextComponent(" [➽ Boutique]");
+        shopComponent.setColor(ChatColor.YELLOW);
+        shopComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+                new TextComponent(CC.prefix("§fCliquez-§aici§f pour rejoindre notre §eBoutique §f!"))
+        }));
+        shopComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/"));
 
         TextComponent prefixComponent = new TextComponent(CC.prefix(" "));
         TextComponent click = new TextComponent("§8 (§e« §7Clique§8)");
 
         prefixComponent.addExtra(discordComponent);
         prefixComponent.addExtra(twitterComponent);
-        prefixComponent.addExtra(youtubeComponent);
+        prefixComponent.addExtra(shopComponent);
         prefixComponent.addExtra(click);
 
         sender.spigot().sendMessage(prefixComponent);
+
+        sender.sendMessage(" ");
     }
 }

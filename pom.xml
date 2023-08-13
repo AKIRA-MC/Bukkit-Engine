@@ -19,6 +19,14 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <repositories>
+        <repository>
+            <id>mincats-repo-mirrors</id>
+            <name>Mincats Repositories</name>
+            <url>https://repo.mincats.eu/mirrors</url>
+        </repository>
+    </repositories>
+
     <dependencies>
         <dependency>
             <groupId>com.github.retrooper.packetevents</groupId>
