@@ -225,7 +225,6 @@ public class EngineCommandHandler implements CommandHandler {
         getCommandMap().register("addons_commands", new SimpleCommand("msgon"));
         getCommandMap().register("addons_commands", new SimpleCommand("msgfriends"));
         getCommandMap().register("addons_commands", new SimpleCommand("reply"));
-        getCommandMap().register("addons_commands", new SimpleCommand("aide"));
 
         this.simpleCommands.forEach(command -> getCommandMap().register("", command));
     }

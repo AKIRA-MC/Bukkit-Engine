@@ -1,5 +1,5 @@
 main: fr.rhodless.bukkit.BukkitEngine
-name: Bukkit-Engine
+name: BukkitEngine
 version: 1.0
 author: Rhodless
 depend:
