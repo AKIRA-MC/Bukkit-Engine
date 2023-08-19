@@ -5,6 +5,7 @@ import fr.rhodless.bukkit.command.annotations.Command;
 import fr.rhodless.bukkit.util.chat.CC;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.rank.RankWeight;
+import fr.rhodless.shared.server.ServerHandler;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -16,7 +17,10 @@ public class StopCommand {
     @Command(names = "stop", weight = RankWeight.RESP)
     public void stopServer(CommandSender sender) {
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
-        API.getServerHandler().removeServer(API.getServerHandler().getServer(Bukkit.getPort()));
+
+        ServerHandler serverHandler = API.getServerHandler();
+        serverHandler.removeServer(Bukkit.getPort());
+        serverHandler.setStopped(true);
 
         sender.getServer().shutdown();
     }

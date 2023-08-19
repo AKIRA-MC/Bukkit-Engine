@@ -66,6 +66,12 @@ public class ProfileMenu extends GlassMenu {
         buttons.put(21, new SettingsButton(profile));
         buttons.put(22, new RanksButton(profile));
         buttons.put(23, new StatisticsButton(profile));
+        buttons.put(30, new PrestigeButton(profile));
+        buttons.put(31, new SuccessButton(profile));
+        buttons.put(32, new DisplayButton(new ItemBuilder(Heads.SOON.toItemStack()).setName("§8§lProchainement").setLore(
+                "§fCette fonctionnalité n'est toujours pas",
+                "§fdisponible, mais elle le sera bientôt."
+        ).toItemStack()));
 
         return buttons;
     }
@@ -236,6 +242,36 @@ public class ProfileMenu extends GlassMenu {
                     BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(player.getName(), ProfileMenu.this, statisticModel));
                 });
             });
+        }
+    }
+
+    @RequiredArgsConstructor
+    private class PrestigeButton extends Button {
+        private final Profile profile;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.NETHER_STAR).setName("§e§lPrestige §8(§cBientôt§8)").setLore(
+                    "§fPermet d'accéder à tous les §aprestiges",
+                    "§fque vous possédez.",
+                    " ",
+                    "§4§l» §c§lCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+    }
+
+    @RequiredArgsConstructor
+    private class SuccessButton extends Button {
+        private final Profile profile;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.DIAMOND).setName("§e§lSuccès §8(§cBientôt§8)").setLore(
+                    "§fPermet d'accéder à tous les §asuccès",
+                    "§fque vous possédez.",
+                    " ",
+                    "§4§l» §c§lCliquez-ici pour y accéder"
+            ).toItemStack();
         }
     }
 }

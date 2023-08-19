@@ -2,25 +2,24 @@ package fr.rhodless.bukkit.statistic;
 
 import fr.rhodless.bukkit.menu.Menu;
 import fr.rhodless.bukkit.menu.impl.statistics.AbstractStatisticMenu;
-import fr.rhodless.bukkit.menu.impl.statistics.StatisticsMenu;
 import fr.rhodless.bukkit.menu.impl.statistics.list.JJKStatisticMenu;
 import fr.rhodless.bukkit.util.item.Heads;
 import fr.rhodless.shared.statistics.StatisticData;
-import fr.rhodless.shared.statistics.model.StatisticModel;
 import fr.rhodless.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Getter
 @RequiredArgsConstructor
 public enum GameMode {
-    JJK(Heads.GOJO.toItemStack(), JJKStatisticMenu.class);
+    JJK(Heads.GOJO.toItemStack(), JJKStatisticMenu.class),
+    CTF(new ItemStack(Material.BANNER), null);
 
     private final ItemStack item;
     private final Class<? extends AbstractStatisticMenu> menuClass;
