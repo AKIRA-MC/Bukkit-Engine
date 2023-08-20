@@ -255,7 +255,7 @@ public class ProfileMenu extends GlassMenu {
                     "§fPermet d'accéder à tous les §aprestiges",
                     "§fque vous possédez.",
                     " ",
-                    "§4§l» §c§lCliquez-ici pour y accéder"
+                    "§4§l» §cCliquez-ici pour y accéder"
             ).toItemStack();
         }
     }
@@ -270,7 +270,7 @@ public class ProfileMenu extends GlassMenu {
                     "§fPermet d'accéder à tous les §asuccès",
                     "§fque vous possédez.",
                     " ",
-                    "§4§l» §c§lCliquez-ici pour y accéder"
+                    "§4§l» §cCliquez-ici pour y accéder"
             ).toItemStack();
         }
     }

@@ -56,10 +56,13 @@ public class EditPunishmentMenu extends GlassMenu {
                 "§8┃ §7Durée : §a" + TimeUtil.compactedDuration(duration),
                 " ",
                 "§6§l» §eCliquez-ici pour modifier"
-        ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDuration(duration), (player1, duration) -> {
-            this.duration = TimeUtil.getDuration(duration);
+        ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDuration(duration), (player1, durationStr) -> {
+            long duration = TimeUtil.getDuration(durationStr);
 
-            BukkitAPI.getMenuHandler().openMenu(player1, this);
+            if (duration != 0) {
+                this.duration = duration;
+                BukkitAPI.getMenuHandler().openMenu(player1, this);
+            }
         }));
         buttons.put(13, new AnvilButton(new ItemBuilder(Material.SIGN).setName("§e§lRaison").setLore(
                 "§fPermet de §amodifier§f la raison de",
