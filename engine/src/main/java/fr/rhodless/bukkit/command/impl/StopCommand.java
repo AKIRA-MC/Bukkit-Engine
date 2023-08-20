@@ -19,8 +19,8 @@ public class StopCommand {
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
 
         ServerHandler serverHandler = API.getServerHandler();
-        serverHandler.removeServer(Bukkit.getPort());
         serverHandler.setStopped(true);
+        serverHandler.removeServer(Bukkit.getPort());
 
         sender.getServer().shutdown();
     }
