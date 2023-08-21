@@ -116,7 +116,7 @@ public class ProfileMenu extends GlassMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder((selected ? Heads.AQUA_G : Heads.GRAY_G).toItemStack()).setName("§3§lGuilde").setLore(
                     "§fPermet d'accéder aux §ainformations§f et",
-                    "§fau paramètre de votre §aguilde§f.",
+                    "§faux paramètres de votre §aguilde§f.",
                     " ",
                     selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();
