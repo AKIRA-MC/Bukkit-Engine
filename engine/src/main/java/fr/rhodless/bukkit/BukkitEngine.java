@@ -28,14 +28,24 @@ import fr.rhodless.bukkit.util.nms.access.NMS;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.protocol.ProtocolHandler;
+import fr.rhodless.shared.protocol.discord.Channel;
+import fr.rhodless.shared.protocol.discord.DiscordMessagePacket;
+import fr.rhodless.shared.protocol.discord.Field;
 import fr.rhodless.shared.protocol.impl.FriendListMenuPacket;
 import fr.rhodless.shared.protocol.impl.GuildMenuPacket;
 import fr.rhodless.shared.protocol.impl.IgnoreListMenuPacket;
+import fr.rhodless.shared.server.ServerData;
 import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
+import fr.rhodless.shared.util.TimeUtil;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation {
@@ -93,6 +103,30 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.registerListeners();
         this.registerPackets();
         this.registerCommands();
+    }
+
+    @Override
+    public void onDisable() {
+        ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
+        if (serverData == null) {
+            return;
+        }
+
+        List<Field> fields = new ArrayList<>();
+        fields.add(new Field("ID", serverData.getId(), true));
+        fields.add(new Field("Date", TimeUtil.formatDate(serverData.getLastUpdate()), true));
+        fields.add(new Field("Type", serverData.getServerType().getName(), true));
+        fields.add(new Field("Nom", serverData.getName(), true));
+
+        DiscordMessagePacket packet = new DiscordMessagePacket(
+                Channel.SERVERS,
+                "Nouveau Serveur",
+                "Un nouveau serveur vient de se fermer. Voici les informations sur le serveur.",
+                "",
+                fields,
+                Color.RED
+        );
+        API.getProtocolHandler().sendPacket(packet);
     }
 
     @Override
