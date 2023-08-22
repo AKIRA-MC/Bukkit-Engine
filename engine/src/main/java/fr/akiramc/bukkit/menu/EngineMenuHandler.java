@@ -1,0 +1,178 @@
+package fr.akiramc.bukkit.menu;
+
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.menu.bukkit.MenuListener;
+import fr.akiramc.bukkit.menu.bukkit.MenuUpdateTask;
+import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.Inventory;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * This Project is property of Refine Development © 2021
+ * Redistribution of this Project is not allowed
+ *
+ * @author Drizzy
+ * Created: 8/7/2021
+ * Project: Phoenix
+ */
+
+@Getter
+public class EngineMenuHandler implements MenuHandler {
+    private BukkitEngine bukkitEngine;
+
+    private final Map<UUID, Menu> openedMenus = new HashMap<>();
+
+    /**
+     * Create an instance of MenuHandler with support for configuration
+     */
+    public EngineMenuHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
+
+        bukkitEngine.getServer().getPluginManager().registerEvents(new MenuListener(this), bukkitEngine);
+        bukkitEngine.getServer().getScheduler().runTaskTimerAsynchronously(bukkitEngine, new MenuUpdateTask(this), 10L, 10L);
+    }
+
+    /**
+     * Get the menu that is opened to the player by
+     * their UniqueId
+     *
+     * @param player {@link Player}
+     * @return {@link Menu} queried menu
+     */
+    public Menu getByPlayer(Player player) {
+        return this.openedMenus.get(player.getUniqueId());
+    }
+
+    /**
+     * Get the menu that is opened to the player by
+     * their UniqueId
+     *
+     * @param player {@link Player}
+     * @return {@link Menu} queried menu
+     */
+    public Menu getByPlayer(UUID player) {
+        return this.openedMenus.get(player);
+    }
+
+    public void openMenuForceSync(Menu menu, Player player) {
+        openMenu(menu, player);
+    }
+
+    public void openMenu(Player player, Menu menu) {
+        openMenu(menu, player);
+    }
+
+    /**
+     * Open the menu for the Player
+     *
+     * @param menu   The Menu player is supposed to get displayed
+     * @param player Player viewing the menu
+     */
+    public void openMenu(Menu menu, Player player) {
+        menu.setButtons(menu.getButtons(player));
+
+        String title = menu.getTitle(player);
+
+        int oldSize = menu.getSize() == -1 ? menu.size(menu.getButtons()) : menu.getSize();
+
+        if (menu.isBordered()) {
+            addBorderButtons(menu, oldSize);
+        }
+
+        Inventory inventory = null;
+
+        int size = menu.getSize() == -1 ? menu.size(menu.getButtons()) : menu.getSize();
+        boolean update = false;
+
+        if (title.length() > 32) {
+            title = title.substring(0, 32);
+        }
+
+        Menu previousMenu = openedMenus.get(player.getUniqueId());
+
+        if (previousMenu != null && player.getOpenInventory() != null) {
+            int previousSize = player.getOpenInventory().getTopInventory().getSize();
+
+            if (previousSize == size && title.equals(player.getOpenInventory().getTitle())) {
+                inventory = player.getOpenInventory().getTopInventory();
+                update = true;
+            } else {
+                previousMenu.setClosedByMenu(true);
+                previousMenu.onClose(player);
+
+                openedMenus.remove(player.getUniqueId());
+            }
+        }
+
+        InventoryType type = menu.getInventoryType();
+        if (inventory == null) {
+            if (type == null) {
+                inventory = Bukkit.createInventory(player, size, title);
+            } else {
+                inventory = Bukkit.createInventory(player, type, title);
+            }
+        }
+
+
+        if (update) {
+            Inventory temporaryInventory;
+            if (type == null) {
+                temporaryInventory = Bukkit.createInventory(player, inventory.getSize(), title);
+            } else {
+                temporaryInventory = Bukkit.createInventory(player, type, title);
+            }
+
+            for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
+                temporaryInventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
+            }
+
+            try {
+                inventory.setContents(temporaryInventory.getContents());
+                player.updateInventory();
+            } catch (Exception ignored) {
+            }
+        } else {
+            for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
+                inventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
+            }
+            try {
+                player.openInventory(inventory);
+            } catch (Exception ignored) {
+            }
+        }
+
+        openedMenus.put(player.getUniqueId(), menu);
+        menu.onOpen(player);
+    }
+
+    public void addBorderButtons(Menu menu, int size) {
+        int number = size >= 36 ? 36 : size >= 27 ? 27 : 18;
+
+        for (int i = 0; i < 9; i++) {
+            menu.getButtons().computeIfAbsent(i, k -> Button.placeholder());
+        }
+
+        menu.getButtons().put(9, Button.placeholder());
+        menu.getButtons().put(17, Button.placeholder());
+
+        if (number >= 27) {
+            menu.getButtons().put(18, Button.placeholder());
+            menu.getButtons().put(26, Button.placeholder());
+        }
+
+        if (number == 36) {
+            menu.getButtons().put(27, Button.placeholder());
+            menu.getButtons().put(35, Button.placeholder());
+        }
+
+        for (int i = number; i <= number + 8; i++) {
+            menu.getButtons().computeIfAbsent(i, k -> Button.placeholder());
+        }
+    }
+}

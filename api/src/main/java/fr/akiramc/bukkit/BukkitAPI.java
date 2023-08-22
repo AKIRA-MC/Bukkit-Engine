@@ -1,0 +1,86 @@
+package fr.akiramc.bukkit;
+
+import com.google.common.util.concurrent.ListeningScheduledExecutorService;
+import fr.akiramc.bukkit.effect.EffectHandler;
+import fr.akiramc.bukkit.menu.MenuHandler;
+import fr.akiramc.bukkit.bossbar.BossBarHandler;
+import fr.akiramc.bukkit.command.CommandHandler;
+import fr.akiramc.bukkit.nametag.NametagHandler;
+import fr.akiramc.bukkit.player.PlayerHandler;
+import fr.akiramc.bukkit.scheduler.SchedulerHandler;
+import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public class BukkitAPI {
+    private static Implementation implementation;
+
+    public static void setImplementation(Implementation implementation) {
+        if (BukkitAPI.implementation != null) {
+            throw new UnsupportedOperationException("Implementation already set");
+        }
+
+        BukkitAPI.implementation = implementation;
+    }
+
+    public static ListeningScheduledExecutorService getExecutorService() {
+        return implementation.getExecutorService();
+    }
+
+    public static JavaPlugin getPlugin() {
+        return implementation.getPlugin();
+    }
+
+    public static EffectHandler getEffectHandler() {
+        return implementation.getEffectHandler();
+    }
+
+    public static PlayerHandler getPlayerHandler() {
+        return implementation.getPlayerHandler();
+    }
+
+    public static ScoreboardHandler getScoreboardHandler() {
+        return implementation.getScoreboardHandler();
+    }
+
+    public static NametagHandler getNametagHandler() {
+        return implementation.getNametagHandler();
+    }
+
+    public static MenuHandler getMenuHandler() {
+        return implementation.getMenuHandler();
+    }
+
+    public static CommandHandler getCommandHandler() {
+        return implementation.getCommandHandler();
+    }
+
+    public static BossBarHandler getBossBarHandler() {
+        return implementation.getBossBarHandler();
+    }
+
+    public static SchedulerHandler getSchedulerHandler() {
+        return implementation.getSchedulerHandler();
+    }
+
+    public interface Implementation {
+        ListeningScheduledExecutorService getExecutorService();
+
+        JavaPlugin getPlugin();
+
+        EffectHandler getEffectHandler();
+
+        ScoreboardHandler getScoreboardHandler();
+
+        PlayerHandler getPlayerHandler();
+
+        NametagHandler getNametagHandler();
+
+        MenuHandler getMenuHandler();
+
+        CommandHandler getCommandHandler();
+
+        BossBarHandler getBossBarHandler();
+
+        SchedulerHandler getSchedulerHandler();
+    }
+}

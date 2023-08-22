@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>fr.rhodless</groupId>
+    <groupId>fr.akiramc</groupId>
     <artifactId>akira-bukkit</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
@@ -35,7 +35,7 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>fr.rhodless</groupId>
+            <groupId>fr.akiramc</groupId>
             <artifactId>shared-api</artifactId>
             <version>1.0.0</version>
             <scope>provided</scope>

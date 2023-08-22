@@ -1,0 +1,30 @@
+package fr.akiramc.bukkit.util.nms.access;
+
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.chat.ComponentSerializer;
+import net.minecraft.server.v1_8_R3.ChatComponentText;
+import net.minecraft.server.v1_8_R3.EntityItem;
+import net.minecraft.server.v1_8_R3.EntityPotion;
+import net.minecraft.server.v1_8_R3.IChatBaseComponent;
+
+public class ProtocolAccess {
+
+    protected void init() {
+        try {
+            Class.forName(EntityItem.class.getName());
+            Class.forName(EntityPotion.class.getName());
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private IChatBaseComponent bungeeComponentToServerComponent(BaseComponent[] components) {
+        if (components == null || components.length == 0) {
+            return new ChatComponentText("");
+        }
+
+        return (components.length == 1) ? IChatBaseComponent.ChatSerializer
+                .a(ComponentSerializer.toString(components[0]))
+                : IChatBaseComponent.ChatSerializer.a(ComponentSerializer.toString(components));
+    }
+}

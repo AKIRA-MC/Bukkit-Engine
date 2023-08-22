@@ -1,0 +1,46 @@
+package fr.akiramc.bukkit.scoreboard.sidebar;
+
+import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
+import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Iterator;
+
+public interface Sidebar {
+
+    /**
+     * Sidebar width (characters size).
+     */
+    int WIDTH = 114;
+
+    ScoreboardHandler getScoreboardHandler();
+
+    Iterator<SidebarAddon> getRegisteredAddons();
+
+    void registerAddon(SidebarAddon addon);
+
+    void registerAddon(SidebarAddon addon, SidebarPriority priority);
+
+    void unregisterAddon(SidebarAddon addon);
+
+    void unregisterAddon(SidebarAddon addon, SidebarPriority priority);
+
+    void unregisterAddon(JavaPlugin plugin);
+
+    void unregisterAddon(JavaPlugin plugin, SidebarPriority priority);
+
+    void setDomainDisplay(boolean value);
+
+    void update();
+
+    void update(Player player);
+
+    void update(SidebarEntry entry);
+
+    void update(Player player, SidebarEntry entry);
+
+    void updateTitle(String title);
+
+    void updateEntries();
+}

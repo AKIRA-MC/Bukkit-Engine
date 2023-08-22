@@ -1,4 +1,4 @@
-main: fr.rhodless.bukkit.BukkitEngine
+main: fr.akiramc.bukkit.BukkitEngine
 name: BukkitEngine
 version: 1.0
 author: Rhodless

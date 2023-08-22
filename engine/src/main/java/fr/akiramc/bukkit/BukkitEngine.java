@@ -1,0 +1,132 @@
+package fr.akiramc.bukkit;
+
+import com.github.retrooper.packetevents.PacketEvents;
+import com.google.common.util.concurrent.ListeningScheduledExecutorService;
+import com.google.common.util.concurrent.MoreExecutors;
+import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
+import fr.akiramc.bukkit.command.EngineCommandHandler;
+import fr.akiramc.bukkit.command.impl.*;
+import fr.akiramc.bukkit.command.impl.*;
+import fr.akiramc.bukkit.effect.EngineEffectHandler;
+import fr.akiramc.bukkit.listener.ChatListener;
+import fr.akiramc.bukkit.listener.PlayerListener;
+import fr.akiramc.bukkit.listener.ProfileListener;
+import fr.akiramc.bukkit.menu.EngineMenuHandler;
+import fr.akiramc.bukkit.nametag.EngineNametagHandler;
+import fr.akiramc.bukkit.player.EnginePlayerHandler;
+import fr.akiramc.bukkit.protocol.MessageSendPacket;
+import fr.akiramc.bukkit.protocol.menu.FriendListMenuListener;
+import fr.akiramc.bukkit.protocol.menu.GuildMenuListener;
+import fr.akiramc.bukkit.protocol.menu.IgnoreListMenuListener;
+import fr.akiramc.bukkit.protocol.message.MessageSendListener;
+import fr.akiramc.bukkit.protocol.queue.QueueProtocolListener;
+import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
+import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
+import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.tablist.TabListHandler;
+import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
+import fr.akiramc.bukkit.util.nms.access.NMS;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.protocol.ProtocolHandler;
+import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
+import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
+import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
+import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import lombok.Getter;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
+
+@Getter
+public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation {
+    @Getter
+    private static BukkitEngine instance;
+
+    private ClientAPI clientAPI;
+    private ListeningScheduledExecutorService executorService;
+    private EngineEffectHandler effectHandler;
+    private EngineScoreboardHandler scoreboardHandler;
+    private EnginePlayerHandler playerHandler;
+    private EngineNametagHandler nametagHandler;
+    private EngineMenuHandler menuHandler;
+    private EngineCommandHandler commandHandler;
+    private EngineBossBarHandler bossBarHandler;
+    private EngineSchedulerHandler schedulerHandler;
+
+    private ServerHandler serverHandler;
+    private TabListHandler tabListHandler;
+
+    @Override
+    public void onLoad() {
+        getLogger().info("Initializing PacketEvents...");
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+        PacketEvents.getAPI().getSettings().bStats(false).checkForUpdates(false).debug(false);
+        PacketEvents.getAPI().load();
+
+        getLogger().info("Initializing NMS...");
+        NMS.init(getLogger());
+    }
+
+    @Override
+    public void onEnable() {
+        instance = this;
+
+        API.setImplementation(clientAPI = new ClientAPI(this.getServer().getLogger()));
+        BukkitAPI.setImplementation(this);
+
+        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Bukkit-Engine"));
+
+        this.effectHandler = new EngineEffectHandler(this);
+        this.playerHandler = new EnginePlayerHandler(this);
+        this.scoreboardHandler = new EngineScoreboardHandler(this);
+        this.nametagHandler = new EngineNametagHandler(this);
+        this.menuHandler = new EngineMenuHandler(this);
+        this.commandHandler = new EngineCommandHandler(this);
+        this.bossBarHandler = new EngineBossBarHandler(this);
+        this.schedulerHandler = new EngineSchedulerHandler(this);
+
+        this.serverHandler = new ServerHandler(this);
+        this.tabListHandler = new TabListHandler(this);
+
+        PacketEvents.getAPI().init();
+
+        this.registerListeners();
+        this.registerPackets();
+        this.registerCommands();
+    }
+
+    @Override
+    public JavaPlugin getPlugin() {
+        return this;
+    }
+
+    private void registerCommands() {
+        commandHandler.registerCommands(new GameModeCommand(this));
+        commandHandler.registerCommands(new StopCommand(this));
+        commandHandler.registerCommands(new ProfileCommand(this));
+        commandHandler.registerCommands(new SettingsCommand(this));
+        commandHandler.registerCommands(new TeleportCommand(this));
+        commandHandler.registerCommands(new PunishmentCommand(this));
+        commandHandler.registerCommands(new HelpCommand(this));
+        commandHandler.registerCommands(new SetBlockCommand(this));
+    }
+
+    private void registerListeners() {
+        PluginManager pluginManager = this.getServer().getPluginManager();
+
+        pluginManager.registerEvents(new ProfileListener(this), this);
+        pluginManager.registerEvents(new ChatListener(this), this);
+        pluginManager.registerEvents(new PlayerListener(this), this);
+    }
+
+    private void registerPackets() {
+        ProtocolHandler protocolHandler = clientAPI.getProtocolHandler();
+
+        protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(this));
+        protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(this));
+        protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(this));
+        protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(this));
+        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
+    }
+}
