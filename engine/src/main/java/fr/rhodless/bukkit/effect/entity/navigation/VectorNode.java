@@ -11,7 +11,7 @@ import org.bukkit.util.Vector;
 
 import java.util.Collections;
 import java.util.List;
-§8» §7
+
 @Getter
 public class VectorNode implements Comparable<VectorNode> {
 

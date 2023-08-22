@@ -106,30 +106,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     }
 
     @Override
-    public void onDisable() {
-        ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
-        if (serverData == null) {
-            return;
-        }
-
-        List<Field> fields = new ArrayList<>();
-        fields.add(new Field("ID", serverData.getId(), true));
-        fields.add(new Field("Date", TimeUtil.formatDate(serverData.getLastUpdate()), true));
-        fields.add(new Field("Type", serverData.getServerType().getName(), true));
-        fields.add(new Field("Nom", serverData.getName(), true));
-
-        DiscordMessagePacket packet = new DiscordMessagePacket(
-                Channel.SERVERS,
-                "Nouveau Serveur",
-                "Un nouveau serveur vient de se fermer. Voici les informations sur le serveur.",
-                "",
-                fields,
-                Color.RED
-        );
-        API.getProtocolHandler().sendPacket(packet);
-    }
-
-    @Override
     public JavaPlugin getPlugin() {
         return this;
     }
