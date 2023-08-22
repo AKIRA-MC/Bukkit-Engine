@@ -17,14 +17,6 @@ import org.bukkit.craftbukkit.v1_8_R3.util.ServerShutdownThread;
 import java.lang.reflect.Field;
 import java.util.Map;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class MiscAccess {
     public void registerCommand(Command command) {
         ((CraftServer) Bukkit.getServer()).getCommandMap().register(String.valueOf('\u0001'), command);

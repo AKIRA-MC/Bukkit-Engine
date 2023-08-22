@@ -15,14 +15,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.function.Consumer;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class PlayerAccess {
 
     private static final Method propertyMapDelegateMethod;

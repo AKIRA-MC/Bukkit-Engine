@@ -9,15 +9,6 @@ import org.bukkit.block.Block;
 import java.util.List;
 import java.util.Map;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
-
 /**
  * Bukkit {@link Block} store chunk internally, that can easily create memory leak
  * if we store {@link Block} instances in {@link List} or {@link Map}.

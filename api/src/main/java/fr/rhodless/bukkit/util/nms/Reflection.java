@@ -10,15 +10,6 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-
-/*
- * This file is part of Akira.
- *
- * Copyright © 2023, Rhodless. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class Reflection {
 
     public static Class<?> getNMSClass(final String className) {

@@ -10,15 +10,7 @@ import org.bukkit.util.Vector;
 
 import java.util.EnumSet;
 import java.util.Set;
-
-/*
- * This file is part of Akira.
- *
- * Copyright © 2021, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
+ 
 public class MinecraftBlockExaminer implements BlockExaminer {
 
     private static final Vector UP = new Vector(0, 1, 0);

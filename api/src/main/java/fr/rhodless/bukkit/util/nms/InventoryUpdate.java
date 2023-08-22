@@ -12,15 +12,6 @@ import org.bukkit.inventory.InventoryView;
 
 import java.util.Arrays;
 
-/*
- * This file is part of AKIRA.
- *
- * Copyright © 2023, Rhodless. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
-
 /**
  * A utility class for update the inventory of a player.
  * This is useful to change the title of an inventory.

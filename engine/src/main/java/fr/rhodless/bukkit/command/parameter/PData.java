@@ -3,14 +3,6 @@ package fr.rhodless.bukkit.command.parameter;
 import fr.rhodless.bukkit.command.annotations.Param;
 import lombok.Getter;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2023, Rhodless. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 @Getter
 public class PData {
 

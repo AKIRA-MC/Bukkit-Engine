@@ -5,14 +5,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class EngineHologramFakeEntity extends EngineHologram implements HologramFakeEntity {
 
     public EngineHologramFakeEntity(int entityId, Location location, String text) {

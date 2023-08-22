@@ -6,15 +6,7 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.function.Supplier;
-
-/*
- * This file is part of Akira.
- *
- * Copyright © 2021, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
+ 
 public class AStarStorage {
 
     private final Map<VectorNode, Float> closed = Maps.newHashMap();

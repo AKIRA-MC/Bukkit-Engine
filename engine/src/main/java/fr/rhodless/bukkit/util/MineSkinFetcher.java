@@ -10,14 +10,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Scanner;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class MineSkinFetcher {
     private static final String MINESKIN_API = "https://api.mineskin.org/get/id/";
 

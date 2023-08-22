@@ -2,15 +2,6 @@ package fr.rhodless.bukkit.util.chat;
 
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.ChatColor;
-
-/*
- * This file is part of AKIRA.
- *
- * Copyright © 2023, Rhodless. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class CC {
     public static final String UNICODE_VERTICAL_BAR = StringEscapeUtils.unescapeJava("┃");
     public static final String UNICODE_CAUTION = StringEscapeUtils.unescapeJava("⚠");

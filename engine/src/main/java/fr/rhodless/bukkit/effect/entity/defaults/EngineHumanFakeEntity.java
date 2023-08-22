@@ -30,14 +30,6 @@ import java.util.concurrent.TimeUnit;
 import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo.Action;
 import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo.PlayerData;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFakeEntity {
     public static final Random RANDOM = new Random();
 

@@ -2,14 +2,6 @@ package fr.rhodless.bukkit.scoreboard.ip;
 
 import org.bukkit.ChatColor;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2018, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class FancyIp {
     public final static String IP_TEXT = "play.akiramc.fr";
 

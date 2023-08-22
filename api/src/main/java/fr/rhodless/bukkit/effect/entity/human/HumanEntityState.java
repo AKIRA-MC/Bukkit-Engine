@@ -2,14 +2,6 @@ package fr.rhodless.bukkit.effect.entity.human;
 
 import java.util.Collection;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public enum HumanEntityState {
     ON_FIRE((byte) 1),
     CROUCHED((byte) 2),

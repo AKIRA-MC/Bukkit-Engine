@@ -18,6 +18,7 @@ import lombok.Setter;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.craftbukkit.v1_8_R3.CraftServer;
 import org.bukkit.entity.Player;
@@ -28,14 +29,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.*;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2023, Rhodless. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 @Getter
 public class EngineCommandHandler implements CommandHandler {
     private EngineCommandMap commandMap;
@@ -207,6 +200,7 @@ public class EngineCommandHandler implements CommandHandler {
         registerType(new FloatType(), float.class);
         registerType(new IntegerType(), int.class);
         registerType(new GameModeType(), GameMode.class);
+        registerType(new MaterialType(), Material.class);
         registerType(new StringType(), String.class);
         registerType(new PlayerType(), Player.class);
         registerType(new RankType(), Rank.class);

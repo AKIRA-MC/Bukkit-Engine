@@ -10,14 +10,6 @@ import us.myles.ViaVersion.api.Via;
 
 import java.util.*;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2019, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 @Getter
 public class EngineBossBar implements BossBar {
 

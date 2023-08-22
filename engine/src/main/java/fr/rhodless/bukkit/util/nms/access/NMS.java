@@ -4,14 +4,6 @@ import org.bukkit.Bukkit;
 
 import java.util.logging.Logger;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class NMS {
     private static NMSVersion version;
     private static PlayerAccess playerAccess;

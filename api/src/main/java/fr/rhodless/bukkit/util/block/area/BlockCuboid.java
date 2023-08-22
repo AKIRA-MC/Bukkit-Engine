@@ -10,14 +10,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class BlockCuboid implements BlockArea, Cloneable {
 
     private BlockLocation posMin;

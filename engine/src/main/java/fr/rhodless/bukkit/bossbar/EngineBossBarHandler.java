@@ -13,14 +13,6 @@ import org.bukkit.event.Listener;
 import java.util.HashSet;
 import java.util.Set;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2019, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class EngineBossBarHandler implements BossBarHandler, Listener {
 
     private final Set<BossBar> bossBars = new HashSet<>();

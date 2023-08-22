@@ -15,14 +15,6 @@ import java.util.Optional;
 import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerScoreboardObjective.RenderType;
 import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateScore.Action;
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class EngineObjective {
 
     private final static int[] STATE_LENGTH = new int[]{16, 14, 16};

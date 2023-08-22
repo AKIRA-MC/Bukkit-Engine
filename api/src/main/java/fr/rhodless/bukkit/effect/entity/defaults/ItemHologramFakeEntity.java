@@ -9,14 +9,6 @@ import org.bukkit.util.Vector;
  * It also includes an enum with Size options to define the size of the hologram.
  */
 
-/*
- * This file is part of Akira.
- *
- * Copyright © 2020, Rhodless <contact@rhodless.fr>. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public interface ItemHologramFakeEntity extends FakeEntity {
 
     /**
