@@ -19,10 +19,22 @@
 
     <repositories>
         <repository>
-            <id>viaversion-repo</id>
-            <url>https://repo.viaversion.com</url>
+            <id>akira-repos-releases</id>
+            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
+        </repository>
+        <repository>
+            <id>mincats-repo-mirrors</id>
+            <name>Mincats Repositories</name>
+            <url>https://repo.mincats.eu/mirrors</url>
         </repository>
     </repositories>
+
+    <distributionManagement>
+        <repository>
+            <id>akira-repos-releases</id>
+            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
+        </repository>
+    </distributionManagement>
 
     <dependencies>
         <dependency>
