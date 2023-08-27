@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.punishments;
 
+import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
 
 public class QuickPunishment {

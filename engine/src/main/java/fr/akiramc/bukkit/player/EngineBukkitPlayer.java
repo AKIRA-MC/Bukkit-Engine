@@ -19,6 +19,7 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private EnginePlayerScoreboard playerScoreboard;
     private ChatData chatData = new ChatData();
     private Set<WitherBossBar> internalBossBars = Sets.newConcurrentHashSet();
+    private boolean reportCooldown = false;
 
     public EngineBukkitPlayer(Player player) {
         this.player = player;

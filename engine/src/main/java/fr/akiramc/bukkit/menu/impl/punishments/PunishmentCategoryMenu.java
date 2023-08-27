@@ -38,7 +38,7 @@ public class PunishmentCategoryMenu extends SmallPaginatedMenu {
     }
 
     @RequiredArgsConstructor
-    private static class PunishmentCategoryButton extends Button {
+    private class PunishmentCategoryButton extends Button {
         private final PunishmentCategory value;
 
         @Override
@@ -59,7 +59,7 @@ public class PunishmentCategoryMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentCategoryMenu(null));
+            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentCategoryListMenu(PunishmentCategoryMenu.this, profile, value));
         }
     }
 }

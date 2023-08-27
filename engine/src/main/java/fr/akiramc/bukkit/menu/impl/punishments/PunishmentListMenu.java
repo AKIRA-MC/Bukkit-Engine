@@ -3,11 +3,14 @@ package fr.akiramc.bukkit.menu.impl.punishments;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentModification;
 import fr.akiramc.shared.punishment.PunishmentType;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -80,8 +83,13 @@ public class PunishmentListMenu extends PaginatedMenu {
             if (clickType == ClickType.RIGHT || clickType == ClickType.SHIFT_RIGHT) {
                 BukkitAPI.getMenuHandler().openMenu(player, new ViewPunishmentModificationsMenu(PunishmentListMenu.this, punishment));
             } else if (clickType == ClickType.DROP) {
-                API.getPunishmentHandler().removePunishment(punishment);
+                Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
+                    player.sendMessage(CC.error("Vous n'avez pas la permission de supprimer une sanction"));
+                    return;
+                }
 
+                API.getPunishmentHandler().removePunishment(punishment);
                 punishments.remove(punishment);
             }
         }

@@ -43,33 +43,33 @@ public enum PunishmentTable {
      * @see PunishmentCategory#CHEAT
      */
     X_RAY(PunishmentCategory.CHEAT, "X-Ray", Material.DIAMOND_ORE,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     REACH(PunishmentCategory.CHEAT, "Reach", Material.DIAMOND_SWORD,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("6m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("6M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     AIM_BOT(PunishmentCategory.CHEAT, "AimBot", Material.BOW,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("6m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("6M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     KILL_AURA(PunishmentCategory.CHEAT, "KillAura", Material.GOLD_AXE,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("6m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("6M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     SPEED_HACK(PunishmentCategory.CHEAT, "SpeedHack", Material.IRON_BOOTS,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("12m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("12M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     FLY(PunishmentCategory.CHEAT, "Fly", Material.FEATHER,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("12m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("12M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
 
@@ -167,12 +167,12 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("14d"))
     ),
     DISCRIMINATION(PunishmentCategory.TEXT_CHAT, "Discrimination", Material.BARRIER,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("1m")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3m")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("1M")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3M")),
             new QuickPunishment(PunishmentType.MUTE, -1L)
     ),
     DOX(PunishmentCategory.TEXT_CHAT, "Dox", Material.BOOK,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
 
@@ -201,8 +201,8 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
     ),
     DISCRIMINATION_VOICE(PunishmentCategory.VOICE_CHAT, "Discrimination", Material.BARRIER,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1m")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1M")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     INSULT_VOICE(PunishmentCategory.VOICE_CHAT, "Insulte", Material.BLAZE_POWDER,
@@ -226,7 +226,7 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3w"))
     ),
     PRIVATE_INFORMATION_DIVULGATION_VOICE(PunishmentCategory.VOICE_CHAT, "Divulgation d'informations privées", Material.BOOK,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
 

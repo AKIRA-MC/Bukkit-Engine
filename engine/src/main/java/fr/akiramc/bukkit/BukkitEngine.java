@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.command.impl.*;
 import fr.akiramc.bukkit.command.impl.*;
+import fr.akiramc.bukkit.command.impl.report.ReportCommand;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
 import fr.akiramc.bukkit.listener.ChatListener;
 import fr.akiramc.bukkit.listener.PlayerListener;
@@ -110,6 +111,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         commandHandler.registerCommands(new PunishmentCommand(this));
         commandHandler.registerCommands(new HelpCommand(this));
         commandHandler.registerCommands(new SetBlockCommand(this));
+        commandHandler.registerCommands(new ReportCommand(this));
     }
 
     private void registerListeners() {

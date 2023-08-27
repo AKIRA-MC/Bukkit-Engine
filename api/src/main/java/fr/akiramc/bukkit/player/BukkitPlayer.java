@@ -8,4 +8,8 @@ public interface BukkitPlayer {
     void setPlayerScoreboard(PlayerScoreboard playerScoreboard);
 
     void clearInventory();
+
+    boolean isReportCooldown();
+
+    void setReportCooldown(boolean reportCooldown);
 }
