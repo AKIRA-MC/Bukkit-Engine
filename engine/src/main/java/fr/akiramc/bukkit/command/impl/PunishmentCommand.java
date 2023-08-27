@@ -5,7 +5,6 @@ import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.impl.punishments.PunishmentCategoryMenu;
 import fr.akiramc.bukkit.menu.impl.punishments.PunishmentListMenu;
-import fr.akiramc.bukkit.meu.PunishPlayerMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;

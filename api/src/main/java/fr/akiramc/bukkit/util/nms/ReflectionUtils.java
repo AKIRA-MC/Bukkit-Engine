@@ -1,8 +1,8 @@
 package fr.akiramc.bukkit.util.nms;
 
-import org.bukkit.Location;
+import net.minecraft.server.v1_8_R3.Packet;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.util.Vector;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -11,7 +11,6 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Objects;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * <b>ReflectionUtils</b> - Reflection handler for NMS and CraftBukkit.<br>
@@ -65,7 +64,8 @@ public final class ReflectionUtils {
                 }
             }
         }
-        if (found == null) throw new IllegalArgumentException("Failed to parse server version. Could not find any package starting with name: 'org.bukkit.craftbukkit.v'");
+        if (found == null)
+            throw new IllegalArgumentException("Failed to parse server version. Could not find any package starting with name: 'org.bukkit.craftbukkit.v'");
         VERSION = found;
     }
 
@@ -125,7 +125,8 @@ public final class ReflectionUtils {
         GET_HANDLE = getHandle;
     }
 
-    private ReflectionUtils() {}
+    private ReflectionUtils() {
+    }
 
     /**
      * This method is purely for readability.
@@ -133,7 +134,7 @@ public final class ReflectionUtils {
      *
      * @since 5.0.0
      */
-    public static <T> VersionHandler<T>  v(int version, T handle) {
+    public static <T> VersionHandler<T> v(int version, T handle) {
         return new VersionHandler<>(version, handle);
     }
 
@@ -145,18 +146,18 @@ public final class ReflectionUtils {
      * Checks whether the server version is equal or greater than the given version.
      *
      * @param version the version to compare the server version with.
-     *
      * @return true if the version is equal or newer, otherwise false.
      * @since 4.0.0
      */
-    public static boolean supports(int version) {return VER >= version;}
+    public static boolean supports(int version) {
+        return VER >= version;
+    }
 
     /**
      * Get a NMS (net.minecraft.server) class which accepts a package for 1.17 compatibility.
      *
      * @param newPackage the 1.17 package name.
      * @param name       the name of the class.
-     *
      * @return the NMS class or null if not found.
      * @since 4.0.0
      */
@@ -170,7 +171,6 @@ public final class ReflectionUtils {
      * Get a NMS (net.minecraft.server) class.
      *
      * @param name the name of the class.
-     *
      * @return the NMS class or null if not found.
      * @since 1.0.0
      */
@@ -184,46 +184,9 @@ public final class ReflectionUtils {
         }
     }
 
-    /**
-     * Sends a packet to the player if they're online.
-     * Packets are thread-safe.
-     *
-     * @param player  the player to send the packet to.
-     * @param packets the packets to send.
-     *
-     * @return the async thread handling the packet.
-     * @see #sendPacketSync(Player, Object...)
-     * @since 1.0.0
-     */
-    @Nonnull
-    public static CompletableFuture<Void> sendPacket(@Nonnull Player player, @Nonnull Object... packets) {
-        return CompletableFuture.runAsync(() -> sendPacketSync(player, packets))
-                .exceptionally(ex -> {
-                    ex.printStackTrace();
-                    return null;
-                });
-    }
-
-    /**
-     * Sends a packet to the player synchronously if they're online.
-     *
-     * @param player  the player to send the packet to.
-     * @param packets the packets to send.
-     *
-     * @see #sendPacket(Player, Object...)
-     * @since 2.0.0
-     */
-    public static void sendPacketSync(@Nonnull Player player, @Nonnull Object... packets) {
-        try {
-            Object handle = GET_HANDLE.invoke(player);
-            Object connection = PLAYER_CONNECTION.invoke(handle);
-
-            // Checking if the connection is not null is enough. There is no need to check if the player is online.
-            if (connection != null) {
-                for (Object packet : packets) SEND_PACKET.invoke(connection, packet);
-            }
-        } catch (Throwable throwable) {
-            throwable.printStackTrace();
+    public static void sendPacketSync(@Nonnull Player player, Packet<?>... packets) {
+        for (Packet<?> packet : packets) {
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
         }
     }
 
@@ -254,7 +217,6 @@ public final class ReflectionUtils {
      * Get a CraftBukkit (org.bukkit.craftbukkit) class.
      *
      * @param name the name of the class to load.
-     *
      * @return the CraftBukkit class or null if not found.
      * @since 1.0.0
      */
@@ -299,7 +261,8 @@ public final class ReflectionUtils {
         }
 
         public VersionHandler<T> v(int version, T handle) {
-            if (version == this.version) throw new IllegalArgumentException("Cannot have duplicate version handles for version: " + version);
+            if (version == this.version)
+                throw new IllegalArgumentException("Cannot have duplicate version handles for version: " + version);
             if (version > this.version && supports(version)) {
                 this.version = version;
                 this.handle = handle;
@@ -324,7 +287,8 @@ public final class ReflectionUtils {
         }
 
         public CallableVersionHandler<T> v(int version, Callable<T> handle) {
-            if (version == this.version) throw new IllegalArgumentException("Cannot have duplicate version handles for version: " + version);
+            if (version == this.version)
+                throw new IllegalArgumentException("Cannot have duplicate version handles for version: " + version);
             if (version > this.version && supports(version)) {
                 this.version = version;
                 this.handle = handle;

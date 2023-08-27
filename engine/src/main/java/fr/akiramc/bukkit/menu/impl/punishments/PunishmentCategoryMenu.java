@@ -59,7 +59,7 @@ public class PunishmentCategoryMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentCategoryMenu());
+            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentCategoryMenu(null));
         }
     }
 }
