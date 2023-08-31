@@ -25,6 +25,8 @@ import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.tablist.TabListHandler;
+import fr.akiramc.bukkit.twofactor.EngineTwoFactorHandler;
+import fr.akiramc.bukkit.twofactor.TwoFactorListener;
 import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
@@ -54,6 +56,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineCommandHandler commandHandler;
     private EngineBossBarHandler bossBarHandler;
     private EngineSchedulerHandler schedulerHandler;
+    private EngineTwoFactorHandler twoFactorHandler;
 
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
@@ -86,6 +89,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.commandHandler = new EngineCommandHandler(this);
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
+        this.twoFactorHandler = new EngineTwoFactorHandler(this);
 
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
@@ -113,6 +117,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         commandHandler.registerCommands(new SetBlockCommand(this));
         commandHandler.registerCommands(new ModerationCommand(this));
         commandHandler.registerCommands(new ReportCommand(this));
+        commandHandler.registerCommandWithSubCommands(new TwoFactorCommand(this));
     }
 
     private void registerListeners() {
@@ -121,6 +126,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         pluginManager.registerEvents(new ProfileListener(this), this);
         pluginManager.registerEvents(new ChatListener(this), this);
         pluginManager.registerEvents(new PlayerListener(this), this);
+        pluginManager.registerEvents(new TwoFactorListener(clientAPI), this);
     }
 
     private void registerPackets() {
