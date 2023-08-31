@@ -42,7 +42,7 @@ public class ConfirmationMenu extends Menu {
         }
 
         for (int i : new int[]{5, 6, 7, 14, 16, 23, 24, 25}) {
-            buttons.put(i, new GlassButton(15));
+            buttons.put(i, new GlassButton(14));
         }
 
         buttons.put(11, new ValidateButton());

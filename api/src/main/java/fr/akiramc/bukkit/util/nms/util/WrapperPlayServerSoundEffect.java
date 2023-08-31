@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.util.nms.access.util;
+package fr.akiramc.bukkit.util.nms.util;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;

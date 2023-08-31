@@ -8,8 +8,8 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity.InteractAction;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.util.nms.access.NMS;
-import fr.akiramc.bukkit.util.nms.access.util.BoundingBox;
-import fr.akiramc.bukkit.util.nms.access.util.RayTraceResult;
+import fr.akiramc.bukkit.util.nms.util.BoundingBox;
+import fr.akiramc.bukkit.util.nms.util.RayTraceResult;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;

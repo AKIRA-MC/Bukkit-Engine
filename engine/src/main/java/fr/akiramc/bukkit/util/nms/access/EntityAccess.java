@@ -1,6 +1,6 @@
 package fr.akiramc.bukkit.util.nms.access;
 
-import fr.akiramc.bukkit.util.nms.access.util.BoundingBox;
+import fr.akiramc.bukkit.util.nms.util.BoundingBox;
 import net.minecraft.server.v1_8_R3.AxisAlignedBB;
 import net.minecraft.server.v1_8_R3.EntityArrow;
 import org.bukkit.Bukkit;
