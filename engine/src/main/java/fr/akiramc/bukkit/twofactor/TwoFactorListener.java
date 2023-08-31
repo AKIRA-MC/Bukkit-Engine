@@ -10,20 +10,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCreativeEvent;
-import org.bukkit.event.player.*;
-import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 
 @RequiredArgsConstructor
 public class TwoFactorListener implements Listener {
     private final ClientAPI api;
-
-    //TODO: add link to cancelled
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onLogin(PlayerJoinEvent event) {
@@ -33,9 +28,10 @@ public class TwoFactorListener implements Listener {
         if (profile == null) return;
 
         if (profile.getTwoFactor().isEnabled()) {
-            if (profile.getTwoFactor().getAllowedIp().equals(HashUtils.hash(player.getAddress().getAddress().getHostAddress()))) return;
+            if (profile.getTwoFactor().getAllowedIp().equals(HashUtils.hash(player.getAddress().getAddress().getHostAddress())))
+                return;
 
-            player.sendMessage(CC.prefix("Vous venez de changer d'ip, veuillez vous §eauthentifier§f. §7(/2fa auth <code>)"));
+            player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f. §7(/2fa auth <code>)"));
             SitUtil.sit(player, true);
             return;
         }
@@ -47,25 +43,12 @@ public class TwoFactorListener implements Listener {
         }
     }
 
-    private boolean isNotAuthenticated(Player player) {
-        if (player.hasMetadata("NPC")) return false;
-
-        Profile profile = api.getProfileHandler().getProfile(player.getUniqueId());
-
-        if (profile == null) return false;
-
-        if (profile.getTwoFactor().isEnabled()) {
-            return !profile.getTwoFactor().getAllowedIp().equals(HashUtils.hash(player.getAddress().getAddress().getHostAddress()));
-        }
-
-        return profile.getRanks().isModerator();
-    }
-
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
 
-        if (this.isNotAuthenticated(player)) {
+        String playerAddress = player.getAddress().getAddress().getHostAddress();
+        if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)) {
             event.setCancelled(true);
         }
     }
@@ -74,94 +57,13 @@ public class TwoFactorListener implements Listener {
         return command.startsWith("2fa") && !command.startsWith("2fa reset");
     }
 
-//    @EventHandler(priority = EventPriority.LOWEST)
-//    public void handlePlayerMove(PlayerMoveEvent event) {
-//        Player player = event.getPlayer();
-//
-//        Location from = event.getFrom();
-//        Location to = event.getTo();
-//
-//        if (this.isAuth(player)) {
-//            if ((from.getX() != to.getX()) || (from.getZ() != to.getZ())) {
-//                player.teleport(from);
-//            }
-//        }
-//    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleBlockBreak(BlockBreakEvent event) {
-        if (this.isNotAuthenticated(event.getPlayer())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleBlockPlace(BlockPlaceEvent event) {
-        if (this.isNotAuthenticated(event.getPlayer())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleInteract(PlayerInteractEvent event) {
-        if (this.isNotAuthenticated(event.getPlayer())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleInventoryClick(InventoryClickEvent event) {
-        if (this.isNotAuthenticated((Player) event.getWhoClicked())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleInventoryClick(InventoryCreativeEvent event) {
-        if (this.isNotAuthenticated((Player) event.getWhoClicked())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleEnter(VehicleEnterEvent event) {
-        if (!(event.getEntered() instanceof Player)) return;
-        if (this.isNotAuthenticated((Player) event.getEntered())) {
-            event.setCancelled(true);
-        }
-    }
-
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     public void handleEnter(PlayerCommandPreprocessEvent event) {
-        if (this.isNotAuthenticated(event.getPlayer()) && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
-            event.setCancelled(true);
-            event.getPlayer().sendMessage(CC.error("Vous devez vous authentifier avant d'utiliser cette commande !"));
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleEntityDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        if (this.isNotAuthenticated(player)) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    public void handleEntityDamage(EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Player player)) return;
-        if (this.isNotAuthenticated(player)) {
-            event.setCancelled(true);
-        }
-    }
-
-
-    @EventHandler(priority = EventPriority.NORMAL)
-    public void handleChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-
-        if (!this.isNotAuthenticated(player)) return;
-
-        event.setCancelled(true);
+        String playerAddress = player.getAddress().getAddress().getHostAddress();
+        if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress) && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(CC.error("Vous devez vous authentifier avant d'utiliser cette commande."));
+        }
     }
 }

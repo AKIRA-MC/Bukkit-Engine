@@ -53,9 +53,4 @@ public class AuthUtils {
         }
         return ChatColor.stripColor(String.join(" ", Arrays.copyOfRange(args, start, args.length)));
     }
-
-    public static boolean checkCode(String key, int code) {
-        GoogleAuthenticator googleAuthenticator = new GoogleAuthenticator();
-        return googleAuthenticator.authorize(key, code);
-    }
 }

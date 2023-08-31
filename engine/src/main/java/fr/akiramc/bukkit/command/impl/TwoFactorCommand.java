@@ -5,78 +5,135 @@ import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.bukkit.util.nms.SitUtil;
+import fr.akiramc.bukkit.util.totp.AuthUtils;
+import fr.akiramc.bukkit.util.totp.QrCodeMap;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.util.totp.GoogleAuthenticatorKey;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.map.MapView;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.net.URL;
+import java.util.concurrent.CompletableFuture;
 
 @RequiredArgsConstructor
-@MainCommand(displayName = "2fa", names = "2fa", helpCommand = "help")
+@MainCommand(names = "2fa", displayName = "Authentification", helpCommand = "help")
 public class TwoFactorCommand {
-
     private final BukkitEngine plugin;
 
-    @SubCommand(names = "setup")
+    @SubCommand(names = "setup", description = "Enregistrer votre 2fa")
     public void setup(Player player) {
         TwoFactorHandler authenticator = plugin.getTwoFactorHandler();
 
         if (!authenticator.canSetup(player.getUniqueId())) {
+            player.sendMessage(CC.error("Vous êtes déjà enregistré."));
             return;
         }
 
-        authenticator.setup(player.getUniqueId());
+        GoogleAuthenticatorKey key = authenticator.setup(player.getUniqueId());
+        Profile profile = plugin.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+
+        this.getImageFromKey(player, key).whenComplete((image, throwable) -> {
+            if (image == null) {
+                player.sendMessage(CC.error("Une erreur est survenue lors de la génération du QR Code."));
+                return;
+            }
+
+            ItemBuilder item = new ItemBuilder(Material.MAP);
+            item.setName("§aQR Code");
+            item.addLoreLine("§72fa QR Code");
+
+            MapView view = Bukkit.createMap(player.getWorld());
+            view.getRenderers().clear();
+            view.addRenderer(new QrCodeMap(image));
+
+            item.setDurability(view.getId());
+
+            player.getInventory().setItem(3, item.toItemStack());
+            player.getInventory().setHeldItemSlot(AuthUtils.getQrCodeSlot(player));
+
+            profile.getTwoFactor().setEnabled(true);
+            profile.getTwoFactor().setSecretKey(key.getKey());
+            plugin.getClientAPI().getProfileHandler().saveProfile(profile);
+        });
     }
 
-    @SubCommand(names = {"auth", "authenticate"})
+    private CompletableFuture<BufferedImage> getImageFromKey(Player player, GoogleAuthenticatorKey key) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return ImageIO.read(new URL(AuthUtils.getQrImageURL(player, key.getKey(), "AkiraMC")));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            return null;
+        }, API.getExecutorService());
+    }
+
+    @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentifie votre 2fa")
     public void auth(Player player, @Param(name = "code") int code) {
         TwoFactorHandler authenticator = plugin.getTwoFactorHandler();
 
         if (!authenticator.canAuthenticate(player.getUniqueId())) {
+            player.sendMessage(CC.error("Vous n'avez pas de 2fa à authentifier."));
             return;
         }
 
-        authenticator.authenticate(player.getUniqueId(), code);
+        boolean success = authenticator.tryAuthentification(player.getUniqueId(), code);
+        if (success) {
+            SitUtil.sit(player, false);
+            player.sendMessage(CC.prefix("§aVous avez bien été authentifié."));
+        } else {
+            player.sendMessage(CC.error("Le code est incorrect."));
+        }
     }
 
-    @SubCommand(names = "forcereset" , weight = RankWeight.ADMIN, async = true)
+    @SubCommand(names = "forcereset", weight = RankWeight.ADMIN, async = true, description = "Reset le 2fa d'un joueur")
     public void forceReset(Player player, @Param(name = "player") String target) {
         Profile profile = plugin.getClientAPI().getProfileHandler().loadProfile(target);
 
         if (profile == null) {
-            player.sendMessage(CC.error("Le joueur n'existe pas !"));
+            player.sendMessage(CC.error("Le joueur n'existe pas."));
             return;
         }
 
         if (!profile.getTwoFactor().isEnabled()) {
-            player.sendMessage(CC.error("Ce joueur n'a pas activé la 2fa !"));
+            player.sendMessage(CC.error("Ce joueur n'a pas activé la 2fa."));
             return;
         }
 
         profile.getTwoFactor().setAllowedIp("");
         profile.getTwoFactor().setSecretKey("");
         profile.getTwoFactor().setEnabled(false);
-        plugin.getClientAPI().getProfileHandler().saveProfileForceMongo(profile);
+        plugin.getClientAPI().getProfileHandler().saveProfile(profile);
 
-        player.sendMessage(CC.prefix("Vous avez reset le 2fa de " + profile.getName() + "!"));
+        player.sendMessage(CC.prefix("Vous avez reset le 2fa de " + profile.getName() + "."));
     }
 
-    @SubCommand(names = "reset" , async = true)
+    @SubCommand(names = "reset", async = true, description = "Reset votre 2fa")
     public void reset(Player player) {
         Profile profile = plugin.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 
         if (!profile.getTwoFactor().isEnabled()) {
-            player.sendMessage(CC.error("Vous n'avez pas activé la 2fa !"));
+            player.sendMessage(CC.error("Vous n'avez pas activé la 2fa."));
             return;
         }
 
         profile.getTwoFactor().setAllowedIp("");
         profile.getTwoFactor().setSecretKey("");
         profile.getTwoFactor().setEnabled(false);
-        plugin.getClientAPI().getProfileHandler().saveProfileForceMongo(profile);
+        plugin.getClientAPI().getProfileHandler().saveProfile(profile);
 
-        player.sendMessage(CC.prefix("Vous avez reset votre 2fa !"));
+        player.kickPlayer(CC.prefix("§cVous avez reset votre §42fa§c."));
     }
-
-
 }

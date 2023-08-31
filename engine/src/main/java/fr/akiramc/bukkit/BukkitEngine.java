@@ -6,7 +6,6 @@ import com.google.common.util.concurrent.MoreExecutors;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.command.impl.*;
-import fr.akiramc.bukkit.command.impl.*;
 import fr.akiramc.bukkit.command.impl.report.ReportCommand;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
 import fr.akiramc.bukkit.listener.ChatListener;
@@ -25,7 +24,7 @@ import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.tablist.TabListHandler;
-import fr.akiramc.bukkit.twofactor.EngineTwoFactorHandler;
+import fr.akiramc.shared.twofactor.ClientTwoFactorHandler;
 import fr.akiramc.bukkit.twofactor.TwoFactorListener;
 import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.bukkit.util.nms.access.NMS;
@@ -56,7 +55,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineCommandHandler commandHandler;
     private EngineBossBarHandler bossBarHandler;
     private EngineSchedulerHandler schedulerHandler;
-    private EngineTwoFactorHandler twoFactorHandler;
+    private ClientTwoFactorHandler twoFactorHandler;
 
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
@@ -89,7 +88,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.commandHandler = new EngineCommandHandler(this);
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
-        this.twoFactorHandler = new EngineTwoFactorHandler(this);
 
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
