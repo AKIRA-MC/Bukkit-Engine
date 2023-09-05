@@ -26,10 +26,13 @@ public class EngineScheduler implements Scheduler {
     @Override
     public void run() {
         boolean shouldStop = false;
-        for (AbstractScheduler scheduler : this.schedulers) {
-            if (!scheduler.onTick(this)) {
-                shouldStop = true;
-                break;
+
+        if (!(this.schedulerType == SchedulerType.TIMER && this.ticks < this.period)) {
+            for (AbstractScheduler scheduler : this.schedulers) {
+                if (!scheduler.onTick(this)) {
+                    shouldStop = true;
+                    break;
+                }
             }
         }
 
