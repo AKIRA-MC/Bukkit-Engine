@@ -6,6 +6,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 
@@ -92,6 +93,36 @@ public class Cuboid {
             }
         }
         return blocks;
+    }
+
+    // optimized iteration
+    public Iterator<Location> iterator() {
+        return new Iterator<>() {
+            private int x = minX;
+            private int y = minY;
+            private int z = minZ;
+            private boolean hasNext = true;
+
+            @Override
+            public boolean hasNext() {
+                return hasNext;
+            }
+
+            @Override
+            public Location next() {
+                Location loc = new Location(getWorld(), x, y, z);
+                if (++x > maxX) {
+                    x = minX;
+                    if (++z > maxZ) {
+                        z = minZ;
+                        if (++y > maxY) {
+                            hasNext = false;
+                        }
+                    }
+                }
+                return loc;
+            }
+        };
     }
 
     public List<Block> getWalls() {

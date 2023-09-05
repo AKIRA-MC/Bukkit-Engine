@@ -33,11 +33,6 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
     public BukkitSubCommand(EngineCommandHandler handler, Object instance, MainCommand command, String usage, List<String> aliases, String forcedName, Method... methods) {
         super(forcedName == null ? command.names()[0] : forcedName, command.description(), usage, aliases);
 
-        this.handler = handler;
-        this.mainCommand = command;
-        this.methods = methods;
-        this.instance = instance;
-
         List<Method> methodList = new ArrayList<>(Arrays.asList(methods));
         String name = command.names()[0];
         if (handler.getNonFixedObjects().containsKey(name)) {
@@ -47,6 +42,11 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 }
             }
         }
+
+        this.handler = handler;
+        this.mainCommand = command;
+        this.methods = methodList.toArray(new Method[0]);
+        this.instance = instance;
 
         Map<SubCommand, Method> subCommands = new HashMap<>();
         for (Method method : methodList) {
@@ -256,8 +256,24 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             });
         } else {
             try {
-                method.invoke(instance, parameters.toArray());
-            } catch (IllegalArgumentException ignored) {
+                // if the instance doesn't have the method, than return
+                if (!instance.getClass().isAssignableFrom(method.getDeclaringClass())) {
+                    String originalCommand = handler.getNonFixedCommands().entrySet().stream()
+                            .filter(stringStringEntry -> stringStringEntry.getValue().equals(this.getName()))
+                            .map(Map.Entry::getKey)
+                            .findFirst().orElse(null);
+                    if (originalCommand != null) {
+                        Object nonFixedObject = handler.getNonFixedObjects().get(originalCommand);
+
+                        if (nonFixedObject != null) {
+                            method.invoke(nonFixedObject, parameters.toArray());
+                        }
+                    }
+                } else {
+                    method.invoke(instance, parameters.toArray());
+                }
+            } catch (IllegalArgumentException e) {
+                e.printStackTrace();
             }
         }
 

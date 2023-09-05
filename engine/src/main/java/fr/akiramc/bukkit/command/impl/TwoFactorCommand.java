@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.map.MapView;
 
 import javax.imageio.ImageIO;
@@ -33,7 +34,7 @@ public class TwoFactorCommand {
 
     @SubCommand(names = "setup", description = "Enregistrer votre 2fa")
     public void setup(Player player) {
-        TwoFactorHandler authenticator = plugin.getTwoFactorHandler();
+        TwoFactorHandler authenticator = plugin.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canSetup(player.getUniqueId())) {
             player.sendMessage(CC.error("Vous êtes déjà enregistré."));
@@ -82,7 +83,7 @@ public class TwoFactorCommand {
 
     @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentifie votre 2fa")
     public void auth(Player player, @Param(name = "code") int code) {
-        TwoFactorHandler authenticator = plugin.getTwoFactorHandler();
+        TwoFactorHandler authenticator = plugin.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canAuthenticate(player.getUniqueId())) {
             player.sendMessage(CC.error("Vous n'avez pas de 2fa à authentifier."));
@@ -93,6 +94,7 @@ public class TwoFactorCommand {
         if (success) {
             SitUtil.sit(player, false);
             player.sendMessage(CC.prefix("§aVous avez bien été authentifié."));
+            AuthUtils.removeQrMapFromInventory(player);
         } else {
             player.sendMessage(CC.error("Le code est incorrect."));
         }

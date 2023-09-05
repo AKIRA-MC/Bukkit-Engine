@@ -105,12 +105,12 @@ public class ProfileListener implements Listener {
             }
         }
 
-        playerHandler.unregisterPlayer(player);
-        bukkitPlayer.getPlayerScoreboard().deleteScoreboard(bukkitPlayer, player);
-
         for (WitherBossBar internalBossBar : bukkitPlayer.getInternalBossBars()) {
             internalBossBar.getParentBossBar().removePlayer(player);
         }
+
+        playerHandler.unregisterPlayer(player);
+        bukkitPlayer.getPlayerScoreboard().deleteScoreboard(bukkitPlayer, player);
     }
 
     @EventHandler

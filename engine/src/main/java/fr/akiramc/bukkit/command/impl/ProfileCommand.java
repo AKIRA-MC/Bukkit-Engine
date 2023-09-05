@@ -48,6 +48,10 @@ public class ProfileCommand {
 
         Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
             API.getStatisticsHandler().loadModel(target, statisticModel -> {
+                if (statisticModel == null) {
+                    return;
+                }
+
                 BukkitAPI.getMenuHandler().openMenu(sender, new StatisticsMenu(playerName, null, statisticModel));
             });
         });

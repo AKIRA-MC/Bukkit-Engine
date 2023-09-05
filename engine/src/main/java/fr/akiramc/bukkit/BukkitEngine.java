@@ -15,6 +15,7 @@ import fr.akiramc.bukkit.menu.EngineMenuHandler;
 import fr.akiramc.bukkit.nametag.EngineNametagHandler;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
+import fr.akiramc.bukkit.protocol.link.ProfileLinkListener;
 import fr.akiramc.bukkit.protocol.menu.FriendListMenuListener;
 import fr.akiramc.bukkit.protocol.menu.GuildMenuListener;
 import fr.akiramc.bukkit.protocol.menu.IgnoreListMenuListener;
@@ -24,8 +25,9 @@ import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.tablist.TabListHandler;
+import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
 import fr.akiramc.shared.twofactor.ClientTwoFactorHandler;
-import fr.akiramc.bukkit.twofactor.TwoFactorListener;
+import fr.akiramc.bukkit.twofactor.AccessListener;
 import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
@@ -124,12 +126,13 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         pluginManager.registerEvents(new ProfileListener(this), this);
         pluginManager.registerEvents(new ChatListener(this), this);
         pluginManager.registerEvents(new PlayerListener(this), this);
-        pluginManager.registerEvents(new TwoFactorListener(clientAPI), this);
+        pluginManager.registerEvents(new AccessListener(clientAPI), this);
     }
 
     private void registerPackets() {
         ProtocolHandler protocolHandler = clientAPI.getProtocolHandler();
 
+        protocolHandler.registerAdapter(ProfileLinkPacket.class, new ProfileLinkListener(this));
         protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(this));
         protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(this));
         protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(this));

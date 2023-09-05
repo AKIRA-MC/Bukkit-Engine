@@ -7,14 +7,16 @@ import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
 import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class EngineBukkitPlayer implements BukkitPlayer {
-    private final Player player;
+    private final UUID uniqueId;
 
     private EnginePlayerScoreboard playerScoreboard;
     private ChatData chatData = new ChatData();
@@ -22,12 +24,17 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private boolean reportCooldown = false;
 
     public EngineBukkitPlayer(Player player) {
-        this.player = player;
+        this.uniqueId = player.getUniqueId();
 
         this.playerScoreboard = new EnginePlayerScoreboard(player);
     }
 
     public void clearInventory() {
+        Player player = this.getPlayer();
+        if (player == null) {
+            return;
+        }
+
         player.getInventory().clear();
         player.getInventory().setArmorContents(null);
         player.getActivePotionEffects().forEach(potionEffect -> player.removePotionEffect(potionEffect.getType()));
@@ -45,5 +52,10 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     @Override
     public void setPlayerScoreboard(PlayerScoreboard playerScoreboard) {
         this.playerScoreboard = (EnginePlayerScoreboard) playerScoreboard;
+    }
+
+    @Override
+    public Player getPlayer() {
+        return Bukkit.getPlayer(uniqueId);
     }
 }

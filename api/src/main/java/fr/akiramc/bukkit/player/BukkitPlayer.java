@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.player;
 
 import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
+import org.bukkit.entity.Player;
 
 public interface BukkitPlayer {
     PlayerScoreboard getPlayerScoreboard();
@@ -12,4 +13,6 @@ public interface BukkitPlayer {
     boolean isReportCooldown();
 
     void setReportCooldown(boolean reportCooldown);
+
+    Player getPlayer();
 }

@@ -58,11 +58,15 @@ public class ChatListener implements Listener {
         chatData.getCommandsLimitZone().add();
     }
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onAsyncPlayerTalkedLowest(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
 
         ChatData chatData = BukkitEngine.getInstance().getPlayerHandler().getPlayer(player).getChatData();
+
+        if (event.isCancelled()) {
+            return;
+        }
 
         long wait;
         synchronized (chatData.getChatLimitZone()) {

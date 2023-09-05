@@ -90,7 +90,7 @@ public class IgnoreListMenu extends ReducedPaginatedMenu {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(ignoredPlayer)
                     .setName("§e§l" + ignoredPlayer).setLore(
                             "§fVous ne recevrez ni §amessage§f, ni demande",
-                            "§damis§f de la part de ce joueur.",
+                            "§dami§f de la part de ce joueur.",
                             " ",
                             "§6§l» §eCliquez-ici pour débloquer ce joueur"
                     ).toItemStack();
