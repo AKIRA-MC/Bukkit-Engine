@@ -34,6 +34,7 @@ public class AccessListener implements Listener {
             player.sendMessage(CC.error("Votre compte §4Discord §cdoit être lié à votre compte §4Minecraft §cpour pouvoir jouer sur le serveur."));
             player.sendMessage(CC.error("Utilisez la commande §4/§clink pour recevoir votre code de vérification à mettre sur Discord."));
             player.sendMessage(CC.error("§4⚠ §cÉvitez de montrer le code de vérification à d'autres personnes."));
+            player.sendMessage("§8» §fDiscord : §6discord.gg/§eakira");
 
             Title.sendTitle(player, 10, 5 * 20 * 60, 10, "§c§lNON LIÉ", "§4§l⚠ §cUtilisez §4/link §cpour vous lier");
             return;
