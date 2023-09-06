@@ -381,11 +381,14 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             return (pType.complete(player, args[index]));
         }
     }
-
     public boolean hasPermission(Player player) {
+        return hasPermission(player, true);
+    }
+
+    public boolean hasPermission(Player player, boolean sendMessage) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-        if (!profile.getRanks().hasPermission(mainCommand.weight())) {
+        if (sendMessage && !profile.getRanks().hasPermission(mainCommand.weight())) {
             player.sendMessage(handler.getPermissionMessage());
             return false;
         }

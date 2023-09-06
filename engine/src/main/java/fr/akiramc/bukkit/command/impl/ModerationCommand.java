@@ -1,8 +1,10 @@
 package fr.akiramc.bukkit.command.impl;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.menu.impl.staff.ViewInventoryMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +23,13 @@ public class ModerationCommand {
         Bukkit.broadcastMessage(" ");
     }
 
-    @Command(names = "sotfkick", weight = RankWeight.MOD)
+    @Command(names = {"softkick", "sotfkick"}, weight = RankWeight.MOD)
     public void softKick(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "reason", wildcard = true) String reason) {
         target.kickPlayer("Kick : §c" + reason);
+    }
+
+    @Command(names = "invsee", weight = RankWeight.MOD)
+    public void invsee(Player player, @Param(name = "joueur") Player target) {
+        BukkitAPI.getMenuHandler().openMenu(player, new ViewInventoryMenu(target));
     }
 }

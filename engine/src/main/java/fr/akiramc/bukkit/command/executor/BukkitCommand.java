@@ -234,6 +234,10 @@ public class BukkitCommand extends org.bukkit.command.Command {
     }
 
     public boolean hasPermission(Player player) {
+        return hasPermission(player, true);
+    }
+
+    public boolean hasPermission(Player player, boolean sendMessage) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         return profile.getRanks().hasPermission(command.weight());

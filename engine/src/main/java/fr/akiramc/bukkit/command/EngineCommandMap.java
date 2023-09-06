@@ -61,9 +61,9 @@ public class EngineCommandMap extends SimpleCommandMap {
                         }
 
                         if (command instanceof BukkitSubCommand subCommand) {
-                            return subCommand.hasPermission(player);
+                            return subCommand.hasPermission(player, false);
                         } else if (command instanceof BukkitCommand bukkitCommand) {
-                            return bukkitCommand.hasPermission(player);
+                            return bukkitCommand.hasPermission(player, false);
                         }
 
                         if (commandHandler.getNonFixedCommands().containsKey(command.getName())) {
