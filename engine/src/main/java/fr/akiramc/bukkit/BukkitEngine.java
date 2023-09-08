@@ -39,6 +39,9 @@ import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
+import net.kyori.adventure.text.ComponentLike;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -57,8 +60,8 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineCommandHandler commandHandler;
     private EngineBossBarHandler bossBarHandler;
     private EngineSchedulerHandler schedulerHandler;
-    private ClientTwoFactorHandler twoFactorHandler;
 
+    private BukkitAudiences adventure;
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
 
@@ -91,6 +94,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
 
+        this.adventure = BukkitAudiences.create(this);
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
 
@@ -104,6 +108,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     @Override
     public JavaPlugin getPlugin() {
         return this;
+    }
+
+    @Override
+    public void sendMessage(Player player, ComponentLike message) {
+        this.adventure.player(player).sendMessage(message);
     }
 
     private void registerCommands() {

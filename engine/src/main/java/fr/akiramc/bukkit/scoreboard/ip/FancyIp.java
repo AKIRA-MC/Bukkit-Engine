@@ -6,7 +6,7 @@ public class FancyIp {
     public final static String IP_TEXT = "play.akiramc.fr";
 
     private final static ChatColor MAIN_COLOR = ChatColor.YELLOW;
-    private final static ChatColor INTERMEDIATE_COLOR = ChatColor.GRAY;
+    private final static ChatColor INTERMEDIATE_COLOR = ChatColor.GOLD;
     private final static ChatColor CENTER_COLOR = ChatColor.WHITE;
 
     private final static int END_PAUSE_TIME = 1;

@@ -1,12 +1,11 @@
 package fr.akiramc.bukkit.bossbar;
 
 import fr.akiramc.bukkit.bossbar.internal.InternalBossBar;
-import fr.akiramc.bukkit.bossbar.internal.ViaBossBar;
 import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
 import fr.akiramc.bukkit.BukkitAPI;
 import lombok.Getter;
+import org.bukkit.command.defaults.GiveCommand;
 import org.bukkit.entity.Player;
-import us.myles.ViaVersion.api.Via;
 
 import java.util.*;
 
@@ -98,13 +97,8 @@ public class EngineBossBar implements BossBar {
             return this;
         }
 
-        if (isOver1_8(player)) {
-            internalBars.put(uuid, new ViaBossBar(this, player, text, progress, barColor, barStyle, barFlags, visible));
-        } else {
-            WitherBossBar bossBar = new WitherBossBar(this, player, text, progress, visible);
-            internalBars.put(uuid, bossBar);
-        }
-
+        WitherBossBar bossBar = new WitherBossBar(this, player, text, progress, visible);
+        internalBars.put(uuid, bossBar);
         return this;
     }
 
@@ -165,6 +159,8 @@ public class EngineBossBar implements BossBar {
         for (InternalBossBar bossBar : internalBars.values()) {
             bossBar.hide();
         }
+
+
         return this;
     }
 
@@ -180,12 +176,5 @@ public class EngineBossBar implements BossBar {
         barFlags = null;
         internalBars = null;
         ((EngineBossBarHandler) BukkitAPI.getBossBarHandler()).removeBossBar(this);
-    }
-
-    /*
-    Private methods
-     */
-    private boolean isOver1_8(Player player) {
-        return Via.getAPI().getPlayerVersion(player.getUniqueId()) >= 107;
     }
 }

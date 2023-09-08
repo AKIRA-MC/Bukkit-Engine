@@ -41,7 +41,7 @@ public class HelpCommand {
         twitterComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
                 new TextComponent(CC.prefix("§fCliquez-§aici§f pour rejoindre notre §bTwitter §f!"))
         }));
-        twitterComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://twitter.com/AkiraMC_"));
+        twitterComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://twitter.com/AkiraServ"));
 
         TextComponent shopComponent = new TextComponent(" [➽ Boutique]");
         shopComponent.setColor(ChatColor.YELLOW);

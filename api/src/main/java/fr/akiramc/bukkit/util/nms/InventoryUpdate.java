@@ -69,7 +69,7 @@ public final class InventoryUpdate {
             // Create packet.
             PacketPlayOutOpenWindow packet = new PacketPlayOutOpenWindow(windowId, (String) object, title, size);
             // Send packet sync.
-            ReflectionUtils.sendPacketSync(player, packet);
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
 
             // Update inventory.
             player.updateInventory();

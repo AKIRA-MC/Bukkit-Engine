@@ -9,6 +9,8 @@ import fr.akiramc.bukkit.nametag.NametagHandler;
 import fr.akiramc.bukkit.player.PlayerHandler;
 import fr.akiramc.bukkit.scheduler.SchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import net.kyori.adventure.text.ComponentLike;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class BukkitAPI {
@@ -62,6 +64,10 @@ public class BukkitAPI {
         return implementation.getSchedulerHandler();
     }
 
+    public static void sendMessage(Player player, ComponentLike message) {
+        implementation.sendMessage(player, message);
+    }
+
     public interface Implementation {
         ListeningScheduledExecutorService getExecutorService();
 
@@ -82,5 +88,7 @@ public class BukkitAPI {
         BossBarHandler getBossBarHandler();
 
         SchedulerHandler getSchedulerHandler();
+
+        void sendMessage(Player player, ComponentLike message);
     }
 }
