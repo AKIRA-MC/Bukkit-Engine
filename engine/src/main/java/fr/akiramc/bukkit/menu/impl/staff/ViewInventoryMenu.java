@@ -13,6 +13,7 @@ import org.bukkit.inventory.PlayerInventory;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 public class ViewInventoryMenu extends Menu {
@@ -38,16 +39,13 @@ public class ViewInventoryMenu extends Menu {
         buttons.put(2, new DisplayButton(inv.getLeggings()));
         buttons.put(3, new DisplayButton(inv.getBoots()));
 
-        buttons.put(5, new DisplayButton(new ItemBuilder(Material.COOKED_BEEF).setName("&8» &7Saturation: &c" + (int) target.getSaturation()).setLore("&8» &7Nourriture: &c" + target.getFoodLevel()).toItemStack()));
-        buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE).setName("&8» &7Vie: &c" + (int) target.getHealth() + "&r&c ❤").toItemStack()));
+        buttons.put(5, new DisplayButton(new ItemBuilder(Material.COOKED_BEEF).setName("§8» §7Saturation: §c" + (int) target.getSaturation())
+                .setLore("§8» §7Nourriture: §c" + target.getFoodLevel()).toItemStack()));
+        buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE).setName("§8» §7Vie: §c" + (int) target.getHealth() + "§r§c ❤").toItemStack()));
 
         int i = 18;
         for (ItemStack content : inv.getContents()) {
-            if (content == null) {
-                buttons.put(i, new DisplayButton(new ItemStack(Material.AIR)));
-            } else {
-                buttons.put(i, new DisplayButton(content));
-            }
+            buttons.put(i, new DisplayButton(Objects.requireNonNullElseGet(content, () -> new ItemStack(Material.AIR))));
             i++;
         }
 
