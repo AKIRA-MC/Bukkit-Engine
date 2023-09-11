@@ -3,12 +3,15 @@ package fr.akiramc.bukkit.menu.impl.statistics;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.statistic.GameMode;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -17,12 +20,22 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
-@RequiredArgsConstructor
 public class StatisticsMenu extends SmallPaginatedMenu {
     private final String playerName;
     private final Menu oldMenu;
-    private final StatisticModel statisticModel;
+    private StatisticModel statisticModel = null;
+
+    public StatisticsMenu(Player opener, UUID playerId, String playerName, Menu oldMenu) {
+        this.playerName = playerName;
+        this.oldMenu = oldMenu;
+
+        API.getStatisticsHandler().loadModel(playerId, statisticModel -> {
+            this.statisticModel = statisticModel;
+            BukkitAPI.getMenuHandler().openMenu(opener, this);
+        });
+    }
 
     @Override
     public String getPrePaginatedTitle(Player player) {

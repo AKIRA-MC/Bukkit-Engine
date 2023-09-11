@@ -237,15 +237,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            API.getStatisticsHandler().loadModel(player.getUniqueId(), statisticModel -> {
-                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-                    if (statisticModel == null) {
-                        return;
-                    }
-
-                    BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(player.getName(), ProfileMenu.this, statisticModel));
-                });
-            });
+            BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(player, player.getUniqueId(), player.getName(), ProfileMenu.this));
         }
     }
 

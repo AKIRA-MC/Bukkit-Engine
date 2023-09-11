@@ -10,7 +10,7 @@ public class CC {
     public static final String UNICODE_ARROWS_LEFT = StringEscapeUtils.unescapeJava("«");
     public static final String UNICODE_ARROWS_RIGHT = StringEscapeUtils.unescapeJava("»");
     public static final String UNICODE_HEART = StringEscapeUtils.unescapeJava("❤");
-    public static final String PREFIX = StringEscapeUtils.unescapeJava("§7§l┃§f ");
+    public static final String PREFIX = StringEscapeUtils.unescapeJava("§8§l┃§f ");
     public static final String UNICODE_NICE_CHAR = "●";
     public static final String CLICK_ME = "§6§l» §eCliquez-ici pour y accéder";
 

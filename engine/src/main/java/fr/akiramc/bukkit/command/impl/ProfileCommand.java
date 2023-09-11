@@ -23,6 +23,7 @@ public class ProfileCommand {
     public void seeProfile(Player sender) {
         bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu());
     }
+
     @Command(names = {"stats"}, async = true)
     public void seeStats(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true, baseValue = "self") String searchName) {
         UUID target;
@@ -46,14 +47,6 @@ public class ProfileCommand {
             return;
         }
 
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-            API.getStatisticsHandler().loadModel(target, statisticModel -> {
-                if (statisticModel == null) {
-                    return;
-                }
-
-                BukkitAPI.getMenuHandler().openMenu(sender, new StatisticsMenu(playerName, null, statisticModel));
-            });
-        });
+        BukkitAPI.getMenuHandler().openMenu(sender, new StatisticsMenu(sender, target, playerName, null));
     }
 }

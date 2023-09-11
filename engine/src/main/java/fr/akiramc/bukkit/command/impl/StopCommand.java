@@ -22,7 +22,7 @@ import java.util.List;
 public class StopCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = "stop", weight = RankWeight.RESP)
+    @Command(names = "stop", weight = RankWeight.ADMIN)
     public void stopServer(CommandSender sender) {
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
 

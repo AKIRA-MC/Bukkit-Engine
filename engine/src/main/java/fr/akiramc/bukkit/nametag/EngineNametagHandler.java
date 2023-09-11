@@ -39,11 +39,15 @@ public class EngineNametagHandler implements NametagHandler {
     public void registerAdapter(NametagAdapter adapter) {
         this.adapter = adapter;
 
-        this.setup();
+        if (!this.hook) {
+            this.setup();
+        }
     }
 
     public void setup() {
         // Register Events.
+        this.hook = true;
+
         this.listeners = new NametagListener(this);
         this.plugin.getServer().getPluginManager().registerEvents(this.listeners, this.plugin);
 

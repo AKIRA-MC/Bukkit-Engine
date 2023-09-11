@@ -34,7 +34,7 @@ public class TabListHandler {
         String tpsFormat = tpsValue > 20 ? "*20" : TPS_FORMAT.format(tpsValue);
 
         String header = " " + "\n" +
-                "§8» §e§lAKIRA §8«" + "\n" +
+                "§6§l» §e§lAKIRA §6§l«" + "\n" +
                 " " + "\n" +
                 "§7Ping : §a" + ping + "ms §8▎ §7TPS : §a" + tpsColor + tpsFormat + " §8▎ §7Joueurs : §a" + players + "\n" +
                 "§7Serveur §8» §f" + API.getServerHandler().getServer(Bukkit.getPort()).getId().toLowerCase() + "\n";

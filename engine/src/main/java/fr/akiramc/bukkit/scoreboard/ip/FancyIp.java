@@ -12,9 +12,6 @@ public class FancyIp {
     private final static int END_PAUSE_TIME = 1;
     private final static int START_PAUSE_TIME = 60;
 
-    /*
-    Internal
-     */
     private int counter = -1;
 
     private boolean reverse = false;
