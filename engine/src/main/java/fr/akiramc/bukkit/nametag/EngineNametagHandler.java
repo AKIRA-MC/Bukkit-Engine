@@ -28,7 +28,7 @@ public class EngineNametagHandler implements NametagHandler {
     /**
      * Nametag Handler.
      *
-     * @param plugin  instance.
+     * @param plugin instance.
      */
     public EngineNametagHandler(JavaPlugin plugin) {
         this.plugin = plugin;

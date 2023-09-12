@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.nametag;
 
+import com.google.common.collect.Sets;
 import lombok.Getter;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.Bukkit;
@@ -17,13 +18,13 @@ public class NametagBoard {
 
     private final EngineNametagHandler engineNametagHandler;
 
-    private final Set<String> bufferedTeams = new HashSet<>();
+    private final Set<String> bufferedTeams = Sets.newConcurrentHashSet();
     private final Map<String, List<String>> bufferedPlayers = new ConcurrentHashMap<>();
 
     /**
      * Nametag Board.
      *
-     * @param player  that board belongs to.
+     * @param player that board belongs to.
      */
     public NametagBoard(Player player, EngineNametagHandler engineNametagHandler) {
         this.uuid = player.getUniqueId();

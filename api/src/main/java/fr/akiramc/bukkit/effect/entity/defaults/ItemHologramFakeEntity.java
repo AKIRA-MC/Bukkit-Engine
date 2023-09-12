@@ -48,18 +48,18 @@ public interface ItemHologramFakeEntity extends FakeEntity {
     /**
      * Sets the rotation of an object in three dimensions using yaw, pitch, and roll angles.
      *
-     * @param yaw The yaw angle in degrees for the rotation of the object around the Y axis.
+     * @param yaw   The yaw angle in degrees for the rotation of the object around the Y axis.
      * @param pitch The pitch angle in degrees for the rotation of the object around the X axis.
-     * @param roll The roll angle in degrees for the rotation of the object around the Z axis.
+     * @param roll  The roll angle in degrees for the rotation of the object around the Z axis.
      */
     void setRotation(double yaw, double pitch, double roll);
 
     /**
      * Rotates an object around its x, y and z axes by adjusting the yaw, pitch and roll angles.
      *
-     * @param yaw the angle to rotate around the y-axis, in degrees. Positive values indicate counter-clockwise rotation.
+     * @param yaw   the angle to rotate around the y-axis, in degrees. Positive values indicate counter-clockwise rotation.
      * @param pitch the angle to rotate around the x-axis, in degrees. Positive values indicate upward rotation.
-     * @param roll the angle to rotate around the z-axis, in degrees. Positive values indicate counter-clockwise rotation.
+     * @param roll  the angle to rotate around the z-axis, in degrees. Positive values indicate counter-clockwise rotation.
      */
     void rotate(double yaw, double pitch, double roll);
 

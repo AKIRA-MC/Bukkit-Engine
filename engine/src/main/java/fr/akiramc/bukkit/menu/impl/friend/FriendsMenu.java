@@ -1,12 +1,12 @@
 package fr.akiramc.bukkit.menu.impl.friend;
 
-import fr.akiramc.bukkit.util.item.Heads;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.util.item.Heads;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;

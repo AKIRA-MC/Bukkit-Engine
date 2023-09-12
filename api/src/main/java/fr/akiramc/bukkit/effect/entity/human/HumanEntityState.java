@@ -13,10 +13,6 @@ public enum HumanEntityState {
         this.byteValue = byteValue;
     }
 
-    public byte getByte() {
-        return byteValue;
-    }
-
     public static byte getMasked(HumanEntityState... states) {
         byte mask = 0;
         for (HumanEntityState state : states) {
@@ -31,5 +27,9 @@ public enum HumanEntityState {
             mask |= state.getByte();
         }
         return mask;
+    }
+
+    public byte getByte() {
+        return byteValue;
     }
 }

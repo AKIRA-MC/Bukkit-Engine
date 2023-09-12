@@ -7,7 +7,7 @@ import org.bukkit.World;
 import org.bukkit.util.Vector;
 
 import java.util.List;
- 
+
 public class AStarNavigation {
 
     private final Location destination;

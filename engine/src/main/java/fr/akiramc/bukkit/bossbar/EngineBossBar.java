@@ -1,10 +1,9 @@
 package fr.akiramc.bukkit.bossbar;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.bossbar.internal.InternalBossBar;
 import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
-import fr.akiramc.bukkit.BukkitAPI;
 import lombok.Getter;
-import org.bukkit.command.defaults.GiveCommand;
 import org.bukkit.entity.Player;
 
 import java.util.*;

@@ -2,8 +2,8 @@ package fr.akiramc.bukkit.menu.impl.statistics;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.statistic.GameMode;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.defaults.RoleStatisticData;
 import org.bukkit.Material;

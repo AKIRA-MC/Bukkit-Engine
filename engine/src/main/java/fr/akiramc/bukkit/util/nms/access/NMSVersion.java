@@ -20,6 +20,15 @@ public enum NMSVersion {
         this.version = version;
     }
 
+    public static NMSVersion getByPackage(String packageVersion) {
+        for (NMSVersion nmsVersion : values()) {
+            if (packageVersion.startsWith("v" + nmsVersion.getVersion() + "_")) {
+                return nmsVersion;
+            }
+        }
+        return UNKNOWN;
+    }
+
     public int getId() {
         return id;
     }
@@ -34,14 +43,5 @@ public enum NMSVersion {
 
     public boolean isBelowOrEqual(NMSVersion nmsVersion) {
         return ordinal() >= nmsVersion.ordinal();
-    }
-
-    public static NMSVersion getByPackage(String packageVersion) {
-        for (NMSVersion nmsVersion : values()) {
-            if (packageVersion.startsWith("v" + nmsVersion.getVersion() + "_")) {
-                return nmsVersion;
-            }
-        }
-        return UNKNOWN;
     }
 }

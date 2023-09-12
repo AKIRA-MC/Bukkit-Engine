@@ -1,11 +1,11 @@
 package fr.akiramc.bukkit.menu.defaults;
 
-import fr.akiramc.bukkit.util.item.Heads;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.util.item.Heads;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;

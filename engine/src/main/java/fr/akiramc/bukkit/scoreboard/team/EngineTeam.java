@@ -14,29 +14,21 @@ import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayS
 public class EngineTeam {
 
     private final String name;
-
+    private final List<String> players = new ArrayList<>();
     @Setter
     private String displayName = "";
-
     @Setter
     private String prefix = "";
-
     @Setter
     private String suffix = "";
-
     @Setter
     private NamedTextColor color = NamedTextColor.WHITE;
-
     @Setter
     private NameTagVisibility nameTagVisibility = NameTagVisibility.ALWAYS;
-
     @Setter
     private OptionData optionData = OptionData.FRIENDLY_FIRE;
-
     @Setter
     private CollisionRule collisionRule = CollisionRule.NEVER;
-
-    private final List<String> players = new ArrayList<>();
 
     public EngineTeam(String name) {
         this.name = name;

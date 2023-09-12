@@ -6,12 +6,12 @@ import com.github.retrooper.packetevents.protocol.player.*;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityAnimation.EntityAnimationType;
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityState;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityStatus;
-import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.util.MineSkinFetcher;
 import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.bukkit.util.nms.access.NMS;
@@ -38,17 +38,11 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
     private final UUID uniqueId;
 
     private final String name;
-
-    private boolean bodyAlignment = true;
-
-    private Skin skin;
-
-    private UserProfile gameProfile;
-
     private final Map<EquipmentSlot, ItemStack> equipment = new HashMap<>();
-
     private final Set<HumanEntityState> activeStates = EnumSet.noneOf(HumanEntityState.class);
-
+    private boolean bodyAlignment = true;
+    private Skin skin;
+    private UserProfile gameProfile;
     private boolean fetchingSkin = false;
     private Location sleepingBedLocation = null;
 

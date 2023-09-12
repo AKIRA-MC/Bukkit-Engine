@@ -63,11 +63,11 @@ public class BufferedNametag {
         this.playerName = playerName;
     }
 
-    public void setShowNametag(boolean showNametag) {
-        this.showNametag = showNametag;
-    }
-
     public boolean isShowNametag() {
         return showNametag;
+    }
+
+    public void setShowNametag(boolean showNametag) {
+        this.showNametag = showNametag;
     }
 }

@@ -16,6 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MaterialType implements PType<Material> {
+    public static String getItemInternalName(Material material) {
+        return CraftItemStack.asNMSCopy(new org.bukkit.inventory.ItemStack(material)).getName();
+    }
+
     @Override
     public Material transform(CommandSender sender, String string) {
         Material material = Material.matchMaterial(string);
@@ -51,9 +55,5 @@ public class MaterialType implements PType<Material> {
         }
 
         return results;
-    }
-
-    public static String getItemInternalName(Material material) {
-        return CraftItemStack.asNMSCopy(new org.bukkit.inventory.ItemStack(material)).getName();
     }
 }

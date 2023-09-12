@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.punishments;
 
-import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
 
 public class QuickPunishment {
@@ -12,19 +11,19 @@ public class QuickPunishment {
         this.duration = duration;
     }
 
-    public PunishmentType getPunishmentType() {
-        return punishmentType;
-    }
-
-    public long getDuration() {
-        return duration;
-    }
-
     public static QuickPunishment createWarnPunishment() {
         return createNonDurationPunishment(PunishmentType.WARN);
     }
 
     public static QuickPunishment createNonDurationPunishment(PunishmentType punishmentType) {
         return new QuickPunishment(punishmentType, -2L);
+    }
+
+    public PunishmentType getPunishmentType() {
+        return punishmentType;
+    }
+
+    public long getDuration() {
+        return duration;
     }
 }

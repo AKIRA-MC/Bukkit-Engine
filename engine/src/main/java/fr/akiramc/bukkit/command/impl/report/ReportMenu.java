@@ -2,7 +2,6 @@ package fr.akiramc.bukkit.command.impl.report;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.util.chat.CC;
@@ -12,7 +11,6 @@ import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;

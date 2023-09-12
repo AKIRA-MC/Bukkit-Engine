@@ -19,7 +19,6 @@ import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
@@ -31,6 +30,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ProfileMenu extends GlassMenu {
+    public ProfileMenu() {
+        this.setUpdateAfterClick(false);
+    }
+
     @Override
     public String getTitle(Player player) {
         return "Mon Profil";
@@ -39,10 +42,6 @@ public class ProfileMenu extends GlassMenu {
     @Override
     public int getGlassColor() {
         return 3;
-    }
-
-    public ProfileMenu() {
-        this.setUpdateAfterClick(false);
     }
 
     @Override
@@ -74,6 +73,11 @@ public class ProfileMenu extends GlassMenu {
         ).toItemStack()));
 
         return buttons;
+    }
+
+    @Override
+    public int getSize() {
+        return 5 * 9;
     }
 
     @RequiredArgsConstructor
@@ -173,11 +177,6 @@ public class ProfileMenu extends GlassMenu {
         }
     }
 
-    @Override
-    public int getSize() {
-        return 5 * 9;
-    }
-
     @RequiredArgsConstructor
     private class SettingsButton extends Button {
         private final Profile profile;
@@ -237,7 +236,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(player, player.getUniqueId(), player.getName(), ProfileMenu.this));
+            BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(player.getUniqueId(), player.getName(), ProfileMenu.this));
         }
     }
 

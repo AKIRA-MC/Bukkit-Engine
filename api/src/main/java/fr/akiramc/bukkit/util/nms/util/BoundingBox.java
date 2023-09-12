@@ -31,6 +31,34 @@ import java.util.Objects;
 @SerializableAs("BoundingBox")
 public class BoundingBox implements Cloneable, ConfigurationSerializable {
 
+    private double minX;
+    private double minY;
+    private double minZ;
+    private double maxX;
+    private double maxY;
+    private double maxZ;
+
+    /**
+     * Creates a new (degenerate) bounding box with all corner coordinates at
+     * <code>0</code>.
+     */
+    public BoundingBox() {
+        resize(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
+    }
+    /**
+     * Creates a new bounding box from the given corner coordinates.
+     *
+     * @param x1 the first corner's x value
+     * @param y1 the first corner's y value
+     * @param z1 the first corner's z value
+     * @param x2 the second corner's x value
+     * @param y2 the second corner's y value
+     * @param z2 the second corner's z value
+     */
+    public BoundingBox(double x1, double y1, double z1, double x2, double y2, double z2) {
+        resize(x1, y1, z1, x2, y2, z2);
+    }
+
     /**
      * Creates a new bounding box using the coordinates of the given vectors as
      * corners.
@@ -131,33 +159,34 @@ public class BoundingBox implements Cloneable, ConfigurationSerializable {
         return new BoundingBox(center.getX() - x, center.getY() - y, center.getZ() - z, center.getX() + x, center.getY() + y, center.getZ() + z);
     }
 
-    private double minX;
-    private double minY;
-    private double minZ;
-    private double maxX;
-    private double maxY;
-    private double maxZ;
+    public static BoundingBox deserialize(Map<String, Object> args) {
+        double minX = 0.0D;
+        double minY = 0.0D;
+        double minZ = 0.0D;
+        double maxX = 0.0D;
+        double maxY = 0.0D;
+        double maxZ = 0.0D;
 
-    /**
-     * Creates a new (degenerate) bounding box with all corner coordinates at
-     * <code>0</code>.
-     */
-    public BoundingBox() {
-        resize(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
-    }
+        if (args.containsKey("minX")) {
+            minX = ((Number) args.get("minX")).doubleValue();
+        }
+        if (args.containsKey("minY")) {
+            minY = ((Number) args.get("minY")).doubleValue();
+        }
+        if (args.containsKey("minZ")) {
+            minZ = ((Number) args.get("minZ")).doubleValue();
+        }
+        if (args.containsKey("maxX")) {
+            maxX = ((Number) args.get("maxX")).doubleValue();
+        }
+        if (args.containsKey("maxY")) {
+            maxY = ((Number) args.get("maxY")).doubleValue();
+        }
+        if (args.containsKey("maxZ")) {
+            maxZ = ((Number) args.get("maxZ")).doubleValue();
+        }
 
-    /**
-     * Creates a new bounding box from the given corner coordinates.
-     *
-     * @param x1 the first corner's x value
-     * @param y1 the first corner's y value
-     * @param z1 the first corner's z value
-     * @param x2 the second corner's x value
-     * @param y2 the second corner's y value
-     * @param z2 the second corner's z value
-     */
-    public BoundingBox(double x1, double y1, double z1, double x2, double y2, double z2) {
-        resize(x1, y1, z1, x2, y2, z2);
+        return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     /**
@@ -1006,35 +1035,5 @@ public class BoundingBox implements Cloneable, ConfigurationSerializable {
         result.put("maxY", maxY);
         result.put("maxZ", maxZ);
         return result;
-    }
-
-    public static BoundingBox deserialize(Map<String, Object> args) {
-        double minX = 0.0D;
-        double minY = 0.0D;
-        double minZ = 0.0D;
-        double maxX = 0.0D;
-        double maxY = 0.0D;
-        double maxZ = 0.0D;
-
-        if (args.containsKey("minX")) {
-            minX = ((Number) args.get("minX")).doubleValue();
-        }
-        if (args.containsKey("minY")) {
-            minY = ((Number) args.get("minY")).doubleValue();
-        }
-        if (args.containsKey("minZ")) {
-            minZ = ((Number) args.get("minZ")).doubleValue();
-        }
-        if (args.containsKey("maxX")) {
-            maxX = ((Number) args.get("maxX")).doubleValue();
-        }
-        if (args.containsKey("maxY")) {
-            maxY = ((Number) args.get("maxY")).doubleValue();
-        }
-        if (args.containsKey("maxZ")) {
-            maxZ = ((Number) args.get("maxZ")).doubleValue();
-        }
-
-        return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 }

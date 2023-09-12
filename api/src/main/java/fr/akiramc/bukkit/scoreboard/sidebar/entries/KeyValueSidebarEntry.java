@@ -59,6 +59,18 @@ public class KeyValueSidebarEntry extends SidebarEntry {
     }
 
     /**
+     * Defines the key of the current sidebar entry.
+     * <p>
+     * The size of the combined key and value must be 33 characters or less.
+     *
+     * @param key the key
+     */
+    public void setKey(String key) {
+        this.key = key;
+        getSidebar().update(this);
+    }
+
+    /**
      * Gets the key of this sidebar entry for a specified player.
      * <p>
      * This method should be overridden and return an appropriate
@@ -74,37 +86,12 @@ public class KeyValueSidebarEntry extends SidebarEntry {
     }
 
     /**
-     * Defines the key of the current sidebar entry.
-     * <p>
-     * The size of the combined key and value must be 33 characters or less.
-     *
-     * @param key the key
-     */
-    public void setKey(String key) {
-        this.key = key;
-        getSidebar().update(this);
-    }
-
-    /**
      * Gets the value of this sidebar entry.
      *
      * @return the value
      */
     public String getValue() {
         return value;
-    }
-
-    /**
-     * Gets the value of this sidebar entry for a specified player.
-     * <p>
-     * This method should be overridden and return an appropriate
-     * value if you want to set a different value for each player.
-     *
-     * @param player the player
-     * @return the value for the specified player
-     */
-    public String getValueFor(Player player) {
-        return getValue();
     }
 
     /**
@@ -127,6 +114,19 @@ public class KeyValueSidebarEntry extends SidebarEntry {
 
         this.value = newValue;
         getSidebar().update(this);
+    }
+
+    /**
+     * Gets the value of this sidebar entry for a specified player.
+     * <p>
+     * This method should be overridden and return an appropriate
+     * value if you want to set a different value for each player.
+     *
+     * @param player the player
+     * @return the value for the specified player
+     */
+    public String getValueFor(Player player) {
+        return getValue();
     }
 
     @Override

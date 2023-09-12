@@ -44,19 +44,6 @@ public class RegularSidebarEntry extends SidebarEntry {
     }
 
     /**
-     * Gets the value of this sidebar entry for a specified player.
-     * <p>
-     * This method should be overridden and return an appropriate
-     * value if you want to set a different value for each player.
-     *
-     * @param player the player
-     * @return the value for the specified player
-     */
-    public String getValueFor(Player player) {
-        return getValue();
-    }
-
-    /**
      * Defines the value of the current sidebar entry.
      * <p>
      * The size of the combined key and value must be 33 characters or less.
@@ -76,6 +63,19 @@ public class RegularSidebarEntry extends SidebarEntry {
 
         this.value = newValue;
         getSidebar().update(this);
+    }
+
+    /**
+     * Gets the value of this sidebar entry for a specified player.
+     * <p>
+     * This method should be overridden and return an appropriate
+     * value if you want to set a different value for each player.
+     *
+     * @param player the player
+     * @return the value for the specified player
+     */
+    public String getValueFor(Player player) {
+        return getValue();
     }
 
     @Override

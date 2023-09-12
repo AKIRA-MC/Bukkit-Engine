@@ -1,13 +1,12 @@
 package fr.akiramc.bukkit.effect.entity;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.defaults.*;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.effect.entity.handler.TickingFakeEntityHandler;
 import fr.akiramc.bukkit.event.ServerTickEvent;
-import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.effect.entity.defaults.*;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -32,10 +31,8 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
     private final static double BUKKIT_VIEW_DISTANCE = BUKKIT_RANGE * BUKKIT_RANGE;
 
     private final BukkitEngine plugin;
-
-    private List<EngineFakeEntity> fakeEntities;
-
     private final Object fakeEntitiesLock = new Object();
+    private List<EngineFakeEntity> fakeEntities;
 
     public EngineFakeEntityHandler(BukkitEngine plugin) {
         this.plugin = plugin;

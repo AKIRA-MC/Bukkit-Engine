@@ -24,9 +24,8 @@ import java.util.UUID;
 
 @Getter
 public class EngineMenuHandler implements MenuHandler {
-    private BukkitEngine bukkitEngine;
-
     private final Map<UUID, Menu> openedMenus = new HashMap<>();
+    private BukkitEngine bukkitEngine;
 
     /**
      * Create an instance of MenuHandler with support for configuration
@@ -35,7 +34,7 @@ public class EngineMenuHandler implements MenuHandler {
         this.bukkitEngine = bukkitEngine;
 
         bukkitEngine.getServer().getPluginManager().registerEvents(new MenuListener(this), bukkitEngine);
-        bukkitEngine.getServer().getScheduler().runTaskTimerAsynchronously(bukkitEngine, new MenuUpdateTask(this), 10L, 10L);
+        bukkitEngine.getServer().getScheduler().runTaskTimerAsynchronously(bukkitEngine, new MenuUpdateTask(this), 5L, 5L);
     }
 
     /**

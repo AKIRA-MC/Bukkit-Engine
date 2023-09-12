@@ -1,8 +1,8 @@
 package fr.akiramc.bukkit.scoreboard.sidebar.addons;
 
-import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
+import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;

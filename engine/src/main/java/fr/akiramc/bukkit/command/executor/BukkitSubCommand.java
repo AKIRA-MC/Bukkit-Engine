@@ -5,9 +5,9 @@ import fr.akiramc.bukkit.command.SubCommandOverrider;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
+import fr.akiramc.bukkit.command.help.HelpCommand;
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.command.help.HelpCommand;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import lombok.SneakyThrows;
@@ -381,6 +381,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             return (pType.complete(player, args[index]));
         }
     }
+
     public boolean hasPermission(Player player) {
         return hasPermission(player, true);
     }

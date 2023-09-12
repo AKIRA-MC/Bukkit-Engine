@@ -2,9 +2,9 @@ package fr.akiramc.bukkit.effect.entity.defaults;
 
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
-import fr.akiramc.bukkit.BukkitAPI;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Slime;

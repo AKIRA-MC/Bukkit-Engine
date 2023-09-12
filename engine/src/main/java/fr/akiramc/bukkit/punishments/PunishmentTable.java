@@ -14,6 +14,7 @@ public enum PunishmentTable {
 
     /**
      * Abuse category
+     *
      * @see PunishmentCategory#ABUSE
      */
     BLACKLIST(PunishmentCategory.ABUSE, "Blacklist", Material.BARRIER,
@@ -40,6 +41,7 @@ public enum PunishmentTable {
 
     /**
      * Abuse category
+     *
      * @see PunishmentCategory#CHEAT
      */
     X_RAY(PunishmentCategory.CHEAT, "X-Ray", Material.DIAMOND_ORE,
@@ -75,8 +77,14 @@ public enum PunishmentTable {
 
     /**
      * Abuse category
+     *
      * @see PunishmentCategory#GAMEPLAY
      */
+    FORBIDDEN_MODIFICATIONS(PunishmentCategory.GAMEPLAY, "Modifications interdites", Material.MAP,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("60d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("120d"))
+    ),
     GHOST_KILL(PunishmentCategory.GAMEPLAY, "Ghost Kill", Material.IRON_SWORD,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
@@ -144,6 +152,7 @@ public enum PunishmentTable {
 
     /**
      * Abuse category
+     *
      * @see PunishmentCategory#TEXT_CHAT
      */
     SPAM_AND_FLOOD(PunishmentCategory.TEXT_CHAT, "Spam / Flood", Material.PAPER,
@@ -178,6 +187,7 @@ public enum PunishmentTable {
 
     /**
      * Abuse category
+     *
      * @see PunishmentCategory#VOICE_CHAT
      */
     TROLL(PunishmentCategory.VOICE_CHAT, "Troll", Material.BLAZE_ROD,

@@ -1,10 +1,10 @@
 package fr.akiramc.bukkit.scoreboard.sidebar;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
+import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.addons.SeparatorSidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
-import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
-import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
 import fr.akiramc.shared.API;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -147,11 +147,6 @@ public class EngineSidebar implements Sidebar {
     }
 
     @Override
-    public void setDomainDisplay(boolean domainDisplay) {
-        this.domainDisplay = domainDisplay;
-    }
-
-    @Override
     public void update() {
         displayUpdate = true;
         playersDisplayUpdate.clear();
@@ -283,6 +278,11 @@ public class EngineSidebar implements Sidebar {
 
     private List<String> getDomainDisplay() {
         return Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
+    }
+
+    @Override
+    public void setDomainDisplay(boolean domainDisplay) {
+        this.domainDisplay = domainDisplay;
     }
 
     @Override

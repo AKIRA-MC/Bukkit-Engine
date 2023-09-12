@@ -2,9 +2,9 @@ package fr.akiramc.bukkit.scoreboard.options;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
-import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
+import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
+import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Objective;
@@ -14,12 +14,9 @@ import java.util.*;
 public class EngineScoreboardOptions implements ScoreboardOptions {
 
     private final EngineScoreboardHandler scoreboardManager;
-
-    private boolean showTabKills;
-
-    private boolean showTabHealth;
-
     private final Map<UUID, Integer> killScores = new HashMap<>(); // ToDo: reset scores or make a better solution
+    private boolean showTabKills;
+    private boolean showTabHealth;
 
     public EngineScoreboardOptions(EngineScoreboardHandler scoreboardManager) {
         this.scoreboardManager = scoreboardManager;

@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.menu.button;
 
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;

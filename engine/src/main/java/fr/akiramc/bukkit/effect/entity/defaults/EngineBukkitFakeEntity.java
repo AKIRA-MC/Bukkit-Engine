@@ -6,9 +6,9 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
+import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
-import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.util.BukkitDataWatcherConverter;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.bukkit.util.nms.access.NMSVersion;
@@ -33,12 +33,9 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
 
     private final Set<Integer> dataWatcherUpdateIndex = new HashSet<>();
     private final Set<UUID> dataWatcherUpdateViewers = new HashSet<>();
-
-    private Set<EquipmentSlot> equipmentSlots;
-
-    private int dataWatcherUpdated;
-
     protected boolean fixBrightness;
+    private Set<EquipmentSlot> equipmentSlots;
+    private int dataWatcherUpdated;
 
     public EngineBukkitFakeEntity(int entityId, Location location, EntityType entityType) {
         super(entityId, location);

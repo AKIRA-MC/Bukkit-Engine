@@ -3,15 +3,15 @@ package fr.akiramc.bukkit.menu.impl.statistics;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.impl.ProfileMenu;
+import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.statistic.GameMode;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
+import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -22,19 +22,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+@Setter
 public class StatisticsMenu extends SmallPaginatedMenu {
     private final String playerName;
     private final Menu oldMenu;
     private StatisticModel statisticModel = null;
 
-    public StatisticsMenu(Player opener, UUID playerId, String playerName, Menu oldMenu) {
+    public StatisticsMenu(UUID playerId, String playerName, Menu oldMenu) {
         this.playerName = playerName;
         this.oldMenu = oldMenu;
 
-        API.getStatisticsHandler().loadModel(playerId, statisticModel -> {
-            this.statisticModel = statisticModel;
-            BukkitAPI.getMenuHandler().openMenu(opener, this);
-        });
+        API.getStatisticsHandler().loadModel(playerId, statisticModel -> this.statisticModel = statisticModel);
     }
 
     @Override
@@ -43,10 +41,19 @@ public class StatisticsMenu extends SmallPaginatedMenu {
     }
 
     @Override
+    public boolean isAutoUpdate() {
+        return true;
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(0, new StatisticButton(statisticModel.getRoleJJKData(), GameMode.JJK));
+        if (statisticModel != null) {
+            buttons.put(0, new StatisticButton(statisticModel.getRoleJJKData(), GameMode.JJK));
+        } else {
+            buttons.put(0, new DisplayButton(new ItemStack(Material.AIR)));
+        }
 
         return buttons;
     }
