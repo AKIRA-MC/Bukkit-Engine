@@ -13,6 +13,8 @@ import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.concurrent.ScheduledExecutorService;
+
 public class BukkitAPI {
     private static Implementation implementation;
 
@@ -24,7 +26,7 @@ public class BukkitAPI {
         BukkitAPI.implementation = implementation;
     }
 
-    public static ListeningScheduledExecutorService getExecutorService() {
+    public static ScheduledExecutorService getExecutorService() {
         return implementation.getExecutorService();
     }
 
