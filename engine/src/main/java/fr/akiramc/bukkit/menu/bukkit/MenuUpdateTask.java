@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.menu.bukkit;
 
-import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.EngineMenuHandler;
+import fr.akiramc.bukkit.menu.Menu;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

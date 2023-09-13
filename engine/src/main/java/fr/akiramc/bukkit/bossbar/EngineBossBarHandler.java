@@ -1,8 +1,8 @@
 package fr.akiramc.bukkit.bossbar;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import org.bukkit.Bukkit;

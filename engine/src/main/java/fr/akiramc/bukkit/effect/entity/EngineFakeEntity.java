@@ -18,27 +18,19 @@ public class EngineFakeEntity implements FakeEntity {
     private final EngineFakeEntityTrackerProperties trackerProperties = new EngineFakeEntityTrackerProperties();
 
     private final Set<Player> viewers = new HashSet<>();
-
+    public int livingTicks;
+    public int maxLivingTicks;
+    public Location prevLocation;
+    public Location transformedLocation;
+    public boolean locationUpdated;
+    public boolean needToMove;
+    boolean boundingBox = true;
     private FakeEntityWrapper entityHandler;
     private FakeEntityInteractionHandler interactionHandler;
     private FakeEntityVisibilityHandler visibilityHandler;
     private FakeEntityMoveHandler moveHandler;
-
     private List<FakeEntityTicker> entityTickers;
-
-    public int livingTicks;
-    public int maxLivingTicks;
-
     private Location location;
-
-    public Location prevLocation;
-    public Location transformedLocation;
-
-    boolean boundingBox = true;
-
-    public boolean locationUpdated;
-    public boolean needToMove;
-
     private boolean alive = true;
 
     public EngineFakeEntity(int entityId, Location location) {

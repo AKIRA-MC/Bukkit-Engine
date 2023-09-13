@@ -6,7 +6,7 @@ import org.bukkit.World;
 import org.bukkit.util.Vector;
 
 import java.util.List;
- 
+
 public class Path {
 
     private final VectorNode[] path;

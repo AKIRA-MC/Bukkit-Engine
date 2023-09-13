@@ -3,7 +3,7 @@ package fr.akiramc.bukkit.effect.entity.navigation.examiner;
 import fr.akiramc.bukkit.effect.entity.navigation.VectorNode;
 import fr.akiramc.bukkit.effect.entity.navigation.source.BlockSource;
 import org.bukkit.Location;
- 
+
 public interface BlockExaminer {
 
     float getCost(BlockSource blockSource, VectorNode node);

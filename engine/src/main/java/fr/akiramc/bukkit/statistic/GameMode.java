@@ -24,15 +24,6 @@ public enum GameMode {
     private final ItemStack item;
     private final Class<? extends AbstractStatisticMenu> menuClass;
 
-    public ItemStack getItem() {
-        return item.clone();
-    }
-
-    @SneakyThrows
-    public AbstractStatisticMenu getMenu(String playerName, Menu oldMenu, StatisticData statisticData) {
-        return menuClass.getConstructor(String.class, Menu.class, StatisticData.class, GameMode.class).newInstance(playerName, oldMenu, statisticData, this);
-    }
-
     public static List<String> getLore(StatisticData statistic, boolean clickMeButton) {
         long fastestMatch = statistic.getFastestMatch();
         long longestMatch = statistic.getLongestMatch();
@@ -60,5 +51,14 @@ public enum GameMode {
         }
 
         return lore;
+    }
+
+    public ItemStack getItem() {
+        return item.clone();
+    }
+
+    @SneakyThrows
+    public AbstractStatisticMenu getMenu(String playerName, Menu oldMenu, StatisticData statisticData) {
+        return menuClass.getConstructor(String.class, Menu.class, StatisticData.class, GameMode.class).newInstance(playerName, oldMenu, statisticData, this);
     }
 }

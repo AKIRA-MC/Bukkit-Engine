@@ -13,11 +13,6 @@ public class TextLine extends Line<HologramFakeEntity> {
         this.text = text;
     }
 
-    public void setText(String text) {
-        this.text = text;
-        fakeEntity.setText(text);
-    }
-
     @Override
     public void create(Hologram hologram, Location location) {
         fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHologram(location, text);
@@ -37,5 +32,10 @@ public class TextLine extends Line<HologramFakeEntity> {
 
     public String getText() {
         return text;
+    }
+
+    public void setText(String text) {
+        this.text = text;
+        fakeEntity.setText(text);
     }
 }

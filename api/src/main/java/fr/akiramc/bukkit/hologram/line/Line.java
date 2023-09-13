@@ -23,10 +23,6 @@ public abstract class Line<T extends FakeEntity> {
         fakeEntity.teleport(location);
     }
 
-    public void setVisibilityHandler(FakeEntityVisibilityHandler visibilityHandler) {
-        setVisibilityHandler(visibilityHandler, true);
-    }
-
     public void setVisibilityHandler(FakeEntityVisibilityHandler visibilityHandler, boolean override) {
         if (override) {
             this.visibilityHandler = visibilityHandler;
@@ -34,10 +30,6 @@ public abstract class Line<T extends FakeEntity> {
         if (isCreated()) {
             fakeEntity.setVisibilityHandler(visibilityHandler);
         }
-    }
-
-    public void setInteractionHandler(FakeEntityInteractionHandler interactionHandler) {
-        setInteractionHandler(interactionHandler, true);
     }
 
     public void setInteractionHandler(FakeEntityInteractionHandler interactionHandler, boolean override) {
@@ -53,8 +45,16 @@ public abstract class Line<T extends FakeEntity> {
         return visibilityHandler;
     }
 
+    public void setVisibilityHandler(FakeEntityVisibilityHandler visibilityHandler) {
+        setVisibilityHandler(visibilityHandler, true);
+    }
+
     public FakeEntityInteractionHandler getInteractionHandler() {
         return interactionHandler;
+    }
+
+    public void setInteractionHandler(FakeEntityInteractionHandler interactionHandler) {
+        setInteractionHandler(interactionHandler, true);
     }
 
     public void remove() {

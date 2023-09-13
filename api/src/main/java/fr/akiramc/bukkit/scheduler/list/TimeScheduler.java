@@ -4,10 +4,9 @@ import fr.akiramc.bukkit.scheduler.AbstractScheduler;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 
 public class TimeScheduler extends AbstractScheduler {
-    private long ticks = 0;
-
     private final long time;
     private final Runnable onFinish;
+    private long ticks = 0;
 
     public TimeScheduler(long time) {
         this.time = time;

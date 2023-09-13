@@ -2,9 +2,9 @@ package fr.akiramc.bukkit.menu.impl.statistics.list;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.menu.impl.statistics.RoleStatisticMenu;
 import fr.akiramc.bukkit.statistic.GameMode;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.defaults.list.JJKStatisticData;
 import lombok.RequiredArgsConstructor;

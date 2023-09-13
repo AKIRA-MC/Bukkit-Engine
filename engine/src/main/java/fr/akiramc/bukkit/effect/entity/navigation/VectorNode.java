@@ -19,11 +19,9 @@ public class VectorNode implements Comparable<VectorNode> {
     private final Location end;
 
     private final VectorGoal goal;
-    private Vector location;
-
     private final BlockSource blockSource;
     private final BlockExaminer[] blockExaminers;
-
+    private Vector location;
     private int blockCost = -1;
 
     private List<VectorNode> parents;

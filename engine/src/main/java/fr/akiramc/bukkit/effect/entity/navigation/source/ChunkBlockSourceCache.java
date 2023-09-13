@@ -2,15 +2,13 @@ package fr.akiramc.bukkit.effect.entity.navigation.source;
 
 import org.bukkit.Location;
 import org.bukkit.World;
- 
+
 public abstract class ChunkBlockSourceCache<T> extends BlockSource {
 
+    protected final World world;
     private final Object[][] chunks;
-
     private final int chunkX;
     private final int chunkZ;
-
-    protected final World world;
 
     protected ChunkBlockSourceCache(Location location, float radius) {
         this(location.getWorld(), location.getBlockX(), location.getBlockZ(), radius);

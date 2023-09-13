@@ -1,13 +1,13 @@
 package fr.akiramc.bukkit.menu.impl.friend;
 
-import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import org.bukkit.Material;

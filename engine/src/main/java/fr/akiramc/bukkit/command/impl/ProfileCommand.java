@@ -1,16 +1,15 @@
 package fr.akiramc.bukkit.command.impl;
 
 
-import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.impl.statistics.StatisticsMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -47,6 +46,6 @@ public class ProfileCommand {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new StatisticsMenu(sender, target, playerName, null));
+        BukkitAPI.getMenuHandler().openMenu(sender, new StatisticsMenu(target, playerName, null));
     }
 }

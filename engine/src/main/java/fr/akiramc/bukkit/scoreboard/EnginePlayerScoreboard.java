@@ -1,9 +1,9 @@
 package fr.akiramc.bukkit.scoreboard;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.scoreboard.sidebar.EngineObjective;
 import fr.akiramc.bukkit.scoreboard.sidebar.EngineSidebar;
-import fr.akiramc.bukkit.player.BukkitPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -16,16 +16,11 @@ import java.util.Collection;
 import java.util.List;
 
 public class EnginePlayerScoreboard implements PlayerScoreboard {
-    private Scoreboard scoreboard;
-
-    private EngineObjective sidebar;
-
-    private String localTitle = "";
-
-    private int sidebarHash;
-
     private final String[] oldLines = new String[EngineSidebar.MAX_DISPLAYED_ENTRIES];
-
+    private Scoreboard scoreboard;
+    private EngineObjective sidebar;
+    private String localTitle = "";
+    private int sidebarHash;
     private Objective playerListObjective;
     private Objective playerHeadObjective;
 

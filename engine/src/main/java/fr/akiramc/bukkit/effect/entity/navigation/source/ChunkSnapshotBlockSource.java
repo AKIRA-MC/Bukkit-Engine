@@ -3,7 +3,7 @@ package fr.akiramc.bukkit.effect.entity.navigation.source;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.World;
- 
+
 public class ChunkSnapshotBlockSource extends ChunkBlockSourceCache<ChunkSnapshot> {
 
     protected ChunkSnapshotBlockSource(Location location, float radius) {

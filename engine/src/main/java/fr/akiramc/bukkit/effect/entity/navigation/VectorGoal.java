@@ -3,7 +3,7 @@ package fr.akiramc.bukkit.effect.entity.navigation;
 import fr.akiramc.bukkit.effect.entity.navigation.examiner.MinecraftBlockExaminer;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
- 
+
 public class VectorGoal {
 
     private final Vector goal;

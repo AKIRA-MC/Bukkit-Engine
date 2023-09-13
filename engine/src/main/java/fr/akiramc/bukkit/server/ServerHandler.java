@@ -1,20 +1,19 @@
 package fr.akiramc.bukkit.server;
 
-import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public class ServerHandler {
+    private final BukkitEngine bukkitEngine;
     private int ticks = 1;
     private int realTicks = 1;
     private boolean caughtLateTick;
     private int ticksExcessTime;
     private long lastTickTime;
-
-    private final BukkitEngine bukkitEngine;
 
     public ServerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;

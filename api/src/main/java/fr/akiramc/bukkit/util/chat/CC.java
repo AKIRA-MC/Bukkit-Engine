@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.util.chat;
 
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.ChatColor;
+
 public class CC {
     public static final String UNICODE_VERTICAL_BAR = StringEscapeUtils.unescapeJava("┃");
     public static final String UNICODE_CAUTION = StringEscapeUtils.unescapeJava("⚠");

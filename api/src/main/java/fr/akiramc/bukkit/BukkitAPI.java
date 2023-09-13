@@ -1,10 +1,10 @@
 package fr.akiramc.bukkit;
 
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
-import fr.akiramc.bukkit.effect.EffectHandler;
-import fr.akiramc.bukkit.menu.MenuHandler;
 import fr.akiramc.bukkit.bossbar.BossBarHandler;
 import fr.akiramc.bukkit.command.CommandHandler;
+import fr.akiramc.bukkit.effect.EffectHandler;
+import fr.akiramc.bukkit.menu.MenuHandler;
 import fr.akiramc.bukkit.nametag.NametagHandler;
 import fr.akiramc.bukkit.player.PlayerHandler;
 import fr.akiramc.bukkit.scheduler.SchedulerHandler;

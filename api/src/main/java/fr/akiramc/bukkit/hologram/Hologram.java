@@ -95,6 +95,13 @@ public class Hologram {
         return globalInteractionHandler;
     }
 
+    public void setGlobalInteractionHandler(FakeEntityInteractionHandler globalInteractionHandler) {
+        this.globalInteractionHandler = globalInteractionHandler;
+        for (Line<?> line : lines) {
+            line.setInteractionHandler(globalInteractionHandler, false);
+        }
+    }
+
     public FakeEntityVisibilityHandler getGlobalVisibilityHandler() {
         return globalVisibilityHandler;
     }
@@ -106,13 +113,6 @@ public class Hologram {
         }
     }
 
-    public void setGlobalInteractionHandler(FakeEntityInteractionHandler globalInteractionHandler) {
-        this.globalInteractionHandler = globalInteractionHandler;
-        for (Line<?> line : lines) {
-            line.setInteractionHandler(globalInteractionHandler, false);
-        }
-    }
-
     /**
      * Remove this hologram.
      * <p>
@@ -120,8 +120,10 @@ public class Hologram {
      * actions should be invoked.
      */
     public void remove() {
-        for (Line<?> line : lines) {
-            line.remove();
+        if (this.lines != null) {
+            for (Line<?> line : lines) {
+                line.remove();
+            }
         }
         location = null;
         lines = null;

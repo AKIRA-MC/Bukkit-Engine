@@ -10,7 +10,7 @@ import org.bukkit.util.Vector;
 
 import java.util.EnumSet;
 import java.util.Set;
- 
+
 public class MinecraftBlockExaminer implements BlockExaminer {
 
     private static final Vector UP = new Vector(0, 1, 0);
@@ -20,58 +20,6 @@ public class MinecraftBlockExaminer implements BlockExaminer {
     private static final Set<Material> NOT_JUMPABLE = EnumSet.of(Material.FENCE, Material.IRON_FENCE,
             Material.NETHER_FENCE, Material.COBBLE_WALL, Material.SPRUCE_FENCE, Material.BIRCH_FENCE,
             Material.JUNGLE_FENCE, Material.ACACIA_FENCE, Material.DARK_OAK_FENCE);
-
-    @Override
-    public float getCost(BlockSource blockSource, VectorNode node) {
-        Vector position = node.getVector();
-
-        Material above = blockSource.getBlockType(position.clone().add(UP));
-        Material below = blockSource.getBlockType(position.clone().add(DOWN));
-        Material posMaterial = blockSource.getBlockType(position);
-
-        if (above == Material.WEB || posMaterial == Material.WEB || below == Material.SOUL_SAND || below == Material.ICE) {
-            return 1F;
-        }
-
-        if (isLiquid(above, below, posMaterial)) {
-            return 0.5F;
-        }
-
-        return 0.5F;
-    }
-
-    @Override
-    public PassableState isPassable(BlockSource blockSource, VectorNode node, Location start, Location end) {
-        Location location = node.getLocation(start.getWorld());
-
-        /*if (location.getBlockY() != start.getFloorLevel()) {
-            return PassableState.UNPASSABLE;
-        }
-
-        if (start.isNearCorner(location)) {
-            return PassableState.UNPASSABLE;
-        }*/
-
-        Vector position = node.getVector();
-        Material below = blockSource.getBlockType(position.clone().add(DOWN));
-        if (!below.isBlock() || !canStandOn(below)) {
-            return PassableState.UNPASSABLE;
-        }
-
-        if (!canJumpOn(below)) {
-            if (node.getParent() == null) {
-                return PassableState.UNPASSABLE;
-            }
-
-            Vector parentPosition = node.getParent().getVector();
-            if ((parentPosition.getX() != position.getX() || parentPosition.getZ() != position.getZ())
-                    && position.clone().subtract(node.getParent().getVector()).getY() == 1) {
-                return PassableState.UNPASSABLE;
-            }
-        }
-
-        return PassableState.PASSABLE;
-    }
 
     public static Location findValidLocation(Location location, int radius) {
         Block base = location.getBlock();
@@ -130,5 +78,57 @@ public class MinecraftBlockExaminer implements BlockExaminer {
             }
         }
         return false;
+    }
+
+    @Override
+    public float getCost(BlockSource blockSource, VectorNode node) {
+        Vector position = node.getVector();
+
+        Material above = blockSource.getBlockType(position.clone().add(UP));
+        Material below = blockSource.getBlockType(position.clone().add(DOWN));
+        Material posMaterial = blockSource.getBlockType(position);
+
+        if (above == Material.WEB || posMaterial == Material.WEB || below == Material.SOUL_SAND || below == Material.ICE) {
+            return 1F;
+        }
+
+        if (isLiquid(above, below, posMaterial)) {
+            return 0.5F;
+        }
+
+        return 0.5F;
+    }
+
+    @Override
+    public PassableState isPassable(BlockSource blockSource, VectorNode node, Location start, Location end) {
+        Location location = node.getLocation(start.getWorld());
+
+        /*if (location.getBlockY() != start.getFloorLevel()) {
+            return PassableState.UNPASSABLE;
+        }
+
+        if (start.isNearCorner(location)) {
+            return PassableState.UNPASSABLE;
+        }*/
+
+        Vector position = node.getVector();
+        Material below = blockSource.getBlockType(position.clone().add(DOWN));
+        if (!below.isBlock() || !canStandOn(below)) {
+            return PassableState.UNPASSABLE;
+        }
+
+        if (!canJumpOn(below)) {
+            if (node.getParent() == null) {
+                return PassableState.UNPASSABLE;
+            }
+
+            Vector parentPosition = node.getParent().getVector();
+            if ((parentPosition.getX() != position.getX() || parentPosition.getZ() != position.getZ())
+                    && position.clone().subtract(node.getParent().getVector()).getY() == 1) {
+                return PassableState.UNPASSABLE;
+            }
+        }
+
+        return PassableState.PASSABLE;
     }
 }

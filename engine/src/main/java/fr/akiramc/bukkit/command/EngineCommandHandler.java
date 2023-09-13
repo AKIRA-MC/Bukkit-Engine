@@ -10,7 +10,6 @@ import fr.akiramc.bukkit.command.executor.BukkitSubCommand;
 import fr.akiramc.bukkit.command.parameter.PData;
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.command.parameter.defaults.*;
-import fr.akiramc.bukkit.command.parameter.defaults.*;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Reflection;
 import fr.akiramc.shared.rank.Rank;
@@ -32,16 +31,12 @@ import java.util.*;
 
 @Getter
 public class EngineCommandHandler implements CommandHandler {
-    private EngineCommandMap commandMap;
-
     private final BukkitEngine plugin;
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
-
     private final List<org.bukkit.command.Command> simpleCommands = new ArrayList<>();
-
     private final Map<String, String> nonFixedCommands = new HashMap<>();
     private final Map<String, Object> nonFixedObjects = new HashMap<>();
-
+    private EngineCommandMap commandMap;
     private SubCommandOverrider subCommandOverrider;
 
     @Setter

@@ -25,14 +25,12 @@ import java.util.Map;
 
 public class WitherBossBar extends InternalBossBar {
 
+    private final int entityId;
     /*
     Internal
      */
     private Entity entity;
-
     private Map<Integer, EntityData> dataWatcher = new HashMap<>();
-
-    private final int entityId;
 
     public WitherBossBar(BossBar parentBossBar, Player player, String text, float progress, boolean visible) {
         super(parentBossBar, player, text, progress, null, null, new HashSet<>(), visible);

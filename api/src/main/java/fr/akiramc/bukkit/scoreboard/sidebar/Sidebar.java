@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.scoreboard.sidebar;
 
-import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 

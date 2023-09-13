@@ -18,10 +18,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 public class EngineCommandMap extends SimpleCommandMap {
-    private static final Pattern PATTERN_ON_SPACE = Pattern.compile(" ", Pattern.LITERAL);
     public static final List<String> ADDITIONAL_COMMANDS = List.of("friend", "ignore", "msg", "reply", "msgoff", "msgon", "msgfriends",
             "guild");
-
+    private static final Pattern PATTERN_ON_SPACE = Pattern.compile(" ", Pattern.LITERAL);
     private final EngineCommandHandler commandHandler;
 
     public EngineCommandMap(EngineCommandHandler commandHandler, Server server) {

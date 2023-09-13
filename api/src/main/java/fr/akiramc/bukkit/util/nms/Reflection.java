@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+
 public class Reflection {
 
     public static Class<?> getNMSClass(final String className) {
@@ -365,6 +366,15 @@ public class Reflection {
         BOOLEAN(Boolean.TYPE, Boolean.class);
 
         private static final Map<Class<?>, DataType> CLASS_MAP;
+
+        static {
+            CLASS_MAP = new HashMap<Class<?>, DataType>();
+            for (final DataType type : values()) {
+                DataType.CLASS_MAP.put(type.primitive, type);
+                DataType.CLASS_MAP.put(type.reference, type);
+            }
+        }
+
         private final Class<?> primitive;
         private final Class<?> reference;
 
@@ -443,14 +453,6 @@ public class Reflection {
 
         public Class<?> getReference() {
             return this.reference;
-        }
-
-        static {
-            CLASS_MAP = new HashMap<Class<?>, DataType>();
-            for (final DataType type : values()) {
-                DataType.CLASS_MAP.put(type.primitive, type);
-                DataType.CLASS_MAP.put(type.reference, type);
-            }
         }
     }
 
@@ -556,6 +558,14 @@ public class Reflection {
         STATUS_OUT_SERVER_INFO("PacketStatusOutServerInfo");
 
         private static final Map<String, PacketType> NAME_MAP;
+
+        static {
+            NAME_MAP = new HashMap<>();
+            for (final PacketType type : values()) {
+                PacketType.NAME_MAP.put(type.name, type);
+            }
+        }
+
         private final String name;
         private Class<?> packet;
 
@@ -565,13 +575,6 @@ public class Reflection {
 
         public Class<?> getPacket() throws ClassNotFoundException {
             return (this.packet == null) ? (this.packet = PackageType.MINECRAFT_SERVER.getClass(this.name)) : this.packet;
-        }
-
-        static {
-            NAME_MAP = new HashMap<>();
-            for (final PacketType type : values()) {
-                PacketType.NAME_MAP.put(type.name, type);
-            }
         }
     }
 }

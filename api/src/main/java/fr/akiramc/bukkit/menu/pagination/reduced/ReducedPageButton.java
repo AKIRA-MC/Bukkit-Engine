@@ -1,9 +1,9 @@
 package fr.akiramc.bukkit.menu.pagination.reduced;
 
+import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.InventoryUpdate;
-import fr.akiramc.bukkit.menu.Button;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;

@@ -3,7 +3,7 @@ package fr.akiramc.bukkit.effect.entity.navigation.source;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.util.Vector;
- 
+
 public abstract class BlockSource {
 
     public abstract int getBlockID(int x, int y, int z);

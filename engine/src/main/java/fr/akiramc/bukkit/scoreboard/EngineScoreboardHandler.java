@@ -13,17 +13,12 @@ import java.util.*;
 
 public class EngineScoreboardHandler implements ScoreboardHandler {
     private final BukkitEngine bukkitEngine;
-
-    public Map<UUID, EngineScoreboardOptions> optionsByWorld = new HashMap<>();
-
     private final Map<UUID, EngineSidebar> sidebarByWorld = new HashMap<>();
-
     private final FancyIp fancyIp = new FancyIp();
-
+    private final Object scoreboardLock = new Object();
+    public Map<UUID, EngineScoreboardOptions> optionsByWorld = new HashMap<>();
     @Getter
     private String domainDisplay = ChatColor.YELLOW + FancyIp.IP_TEXT;
-
-    private final Object scoreboardLock = new Object();
 
     public EngineScoreboardHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;

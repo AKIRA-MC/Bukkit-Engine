@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.function.Supplier;
- 
+
 public class AStarStorage {
 
+    public static final Supplier<AStarStorage> FACTORY = AStarStorage::new;
     private final Map<VectorNode, Float> closed = Maps.newHashMap();
     private final Map<VectorNode, Float> open = Maps.newHashMap();
-
     public Queue<VectorNode> queue = new PriorityQueue<>();
 
     public void close(VectorNode node) {
@@ -48,6 +48,4 @@ public class AStarStorage {
 
         return closedFloat == null && openFloat == null;
     }
-
-    public static final Supplier<AStarStorage> FACTORY = AStarStorage::new;
 }
