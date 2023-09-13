@@ -58,10 +58,7 @@ public class ProfileMenu extends GlassMenu {
         buttons.put(3, new FriendsButton(profile, false));
         buttons.put(4, new GuildButton(profile, false));
         buttons.put(5, new BlockedPlayersButton(profile, false));
-        buttons.put(6, new DisplayButton(new ItemBuilder(Heads.SOON.toItemStack()).setName("§8§lProchainement").setLore(
-                "§fCette fonctionnalité n'est toujours pas",
-                "§fdisponible, mais elle le sera bientôt."
-        ).toItemStack()));
+        buttons.put(6, new BlacklistButton(profile, false));
 
         buttons.put(21, new SettingsButton(profile));
         buttons.put(22, new RanksButton(profile));
@@ -162,6 +159,29 @@ public class ProfileMenu extends GlassMenu {
                     "§fque vous avez §cignorés§f.",
                     " ",
                     "§8┃ §7Ignorés : " + ChatColor.GREEN + profile.getBlocks().getIgnoredPlayers().size(),
+                    " ",
+                    selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new IgnoreListMenu());
+        }
+    }
+
+    @RequiredArgsConstructor
+    public static class BlacklistButton extends Button {
+        private final Profile profile;
+        private final boolean selected;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder((selected ? Heads.ORANGE_B : Heads.GRAY_B).toItemStack()).setName("§6§lListe noire").setLore(
+                    "§fPermet d'accéder à la liste des joueurs",
+                    "§fque vous avez §6blacklist§f.",
+                    " ",
+                    "§8┃ §7Blacklist : " + ChatColor.GREEN + profile.getBlacklists().getBlacklistedPlayers().size(),
                     " ",
                     selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();

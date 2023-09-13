@@ -97,10 +97,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         buttons.put(3, new ProfileMenu.FriendsButton(profile, false));
         buttons.put(4, new ProfileMenu.GuildButton(profile, true));
         buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
-        buttons.put(6, new DisplayButton(new ItemBuilder(Heads.SOON.toItemStack()).setName("§8§lProchainement").setLore(
-                "§fCette fonctionnalité n'est toujours pas",
-                "§fdisponible, mais elle le sera bientôt."
-        ).toItemStack()));
+        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
 
         if (guild == null) {
             buttons.put(22, new EmptyButton());
