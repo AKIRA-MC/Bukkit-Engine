@@ -34,7 +34,6 @@ public class ProfileListener implements Listener {
         UUID uuid = event.getUniqueId();
         String name = event.getName();
 
-
         // load profile
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 

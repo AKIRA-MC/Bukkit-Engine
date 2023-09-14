@@ -35,7 +35,7 @@ public class StopCommand {
         sender.getServer().shutdown();
     }
 
-    private void sendDiscordMessage() {
+    public static void sendDiscordMessage() {
         ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
         if (serverData == null) {
             return;

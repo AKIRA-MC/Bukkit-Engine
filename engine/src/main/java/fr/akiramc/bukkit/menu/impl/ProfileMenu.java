@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
+import fr.akiramc.bukkit.menu.impl.blacklist.BlacklistMenu;
 import fr.akiramc.bukkit.menu.impl.friend.FriendsMenu;
 import fr.akiramc.bukkit.menu.impl.guild.GuildInfoMenu;
 import fr.akiramc.bukkit.menu.impl.ignore.IgnoreListMenu;
@@ -193,7 +194,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new IgnoreListMenu());
+            BukkitAPI.getMenuHandler().openMenu(player, new BlacklistMenu());
         }
     }
 

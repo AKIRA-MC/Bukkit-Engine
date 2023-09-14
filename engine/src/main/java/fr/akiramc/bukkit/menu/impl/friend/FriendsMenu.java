@@ -13,6 +13,7 @@ import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -176,8 +177,8 @@ public class FriendsMenu extends ReducedPaginatedMenu {
                     "§fPermet de §aafficher §fles §cdemandes d'ami",
                     "§fou les §aamis §fdepuis le menu.",
                     " ",
-                    "§8▎ " + (requests ? "§a" : "§f") + "Requêtes d'amis",
-                    "§8▎ " + (requests ? "§f" : "§a") + "Tous les amis",
+                    "§8┃ " + (requests ? "§a" : "§f") + "Requêtes d'amis",
+                    "§8┃ " + (requests ? "§f" : "§a") + "Tous les amis",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();
@@ -185,6 +186,7 @@ public class FriendsMenu extends ReducedPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1f, 1f);
             BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(!requests));
         }
     }

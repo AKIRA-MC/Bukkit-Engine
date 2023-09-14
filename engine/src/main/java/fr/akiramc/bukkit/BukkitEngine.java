@@ -14,6 +14,7 @@ import fr.akiramc.bukkit.listener.ProfileListener;
 import fr.akiramc.bukkit.menu.EngineMenuHandler;
 import fr.akiramc.bukkit.nametag.EngineNametagHandler;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
+import fr.akiramc.bukkit.protocol.HostAnnouncePacket;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
 import fr.akiramc.bukkit.protocol.link.ProfileLinkListener;
 import fr.akiramc.bukkit.protocol.menu.FriendListMenuListener;
@@ -146,5 +147,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(this));
         protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(this));
         protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
+        protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
     }
 }

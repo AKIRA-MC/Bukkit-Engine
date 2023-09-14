@@ -42,6 +42,10 @@ public class HologramBuilder {
         return hologram;
     }
 
+    public Hologram getNonRenderedHologram() {
+        return hologram;
+    }
+
     /**
      * Build the hologram and add the given players to it.
      *

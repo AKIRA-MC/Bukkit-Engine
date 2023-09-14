@@ -42,7 +42,7 @@ public abstract class EngineHologram extends EngineBukkitFakeEntity {
         clickEntity.setInteractionHandler(interactionHandler);
 
         Slime slime = clickEntity.getBukkitEntity();
-        slime.setSize(2);
+        slime.setSize(4);
 
         clickEntity.updateDataWatcher();
 
