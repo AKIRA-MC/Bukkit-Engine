@@ -27,7 +27,7 @@ public class TabListHandler {
 
     public void send(Player player) {
         int ping = ((CraftPlayer) player).getHandle().ping;
-        int players = Bukkit.getOnlinePlayers().size();
+        int players = API.getServerHandler().getNetworkPlayers().size();
 
         double tpsValue = MinecraftServer.getServer().recentTps[0];
         ChatColor tpsColor = tpsValue > 18.0 ? ChatColor.GREEN : tpsValue > 16.0 ? ChatColor.YELLOW : ChatColor.RED;
