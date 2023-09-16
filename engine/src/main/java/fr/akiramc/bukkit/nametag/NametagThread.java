@@ -36,7 +36,7 @@ public class NametagThread extends Thread {
             return;
         }
 
-        for (Player player : this.engineNameTagHandler.getPlugin().getServer().getOnlinePlayers()) {
+        for (Player player : this.engineNameTagHandler.getBukkitEngine().getServer().getOnlinePlayers()) {
             NametagBoard board = this.engineNameTagHandler.getBoards().get(player.getUniqueId());
 
             // This shouldn't happen, but just in case.

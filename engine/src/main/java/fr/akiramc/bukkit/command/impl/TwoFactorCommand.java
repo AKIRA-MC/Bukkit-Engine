@@ -29,11 +29,11 @@ import java.util.concurrent.CompletableFuture;
 @RequiredArgsConstructor
 @MainCommand(names = "2fa", displayName = "Authentification", helpCommand = "help")
 public class TwoFactorCommand {
-    private final BukkitEngine plugin;
+    private final BukkitEngine bukkitEngine;
 
     @SubCommand(names = "setup", description = "Enregistrer votre 2fa")
     public void setup(Player player) {
-        TwoFactorHandler authenticator = plugin.getClientAPI().getTwoFactorHandler();
+        TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canSetup(player.getUniqueId())) {
             player.sendMessage(CC.error("Vous êtes déjà enregistré."));
@@ -41,7 +41,7 @@ public class TwoFactorCommand {
         }
 
         GoogleAuthenticatorKey key = authenticator.setup(player.getUniqueId());
-        Profile profile = plugin.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 
         this.getImageFromKey(player, key).whenComplete((image, throwable) -> {
             if (image == null) {
@@ -64,7 +64,7 @@ public class TwoFactorCommand {
 
             profile.getTwoFactor().setEnabled(true);
             profile.getTwoFactor().setSecretKey(key.getKey());
-            plugin.getClientAPI().getProfileHandler().saveProfile(profile);
+            bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
         });
     }
 
@@ -82,7 +82,7 @@ public class TwoFactorCommand {
 
     @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentifie votre 2fa")
     public void auth(Player player, @Param(name = "code") int code) {
-        TwoFactorHandler authenticator = plugin.getClientAPI().getTwoFactorHandler();
+        TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canAuthenticate(player.getUniqueId())) {
             player.sendMessage(CC.error("Vous n'avez pas de 2fa à authentifier."));
@@ -101,7 +101,7 @@ public class TwoFactorCommand {
 
     @SubCommand(names = "forcereset", weight = RankWeight.ADMIN, async = true, description = "Reset le 2fa d'un joueur")
     public void forceReset(Player player, @Param(name = "player") String target) {
-        Profile profile = plugin.getClientAPI().getProfileHandler().loadProfile(target);
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(target);
 
         if (profile == null) {
             player.sendMessage(CC.error("Le joueur n'existe pas."));
@@ -116,14 +116,14 @@ public class TwoFactorCommand {
         profile.getTwoFactor().setAllowedIp("");
         profile.getTwoFactor().setSecretKey("");
         profile.getTwoFactor().setEnabled(false);
-        plugin.getClientAPI().getProfileHandler().saveProfile(profile);
+        bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         player.sendMessage(CC.prefix("Vous avez reset le 2fa de " + profile.getName() + "."));
     }
 
     @SubCommand(names = "reset", async = true, description = "Reset votre 2fa")
     public void reset(Player player) {
-        Profile profile = plugin.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 
         if (!profile.getTwoFactor().isEnabled()) {
             player.sendMessage(CC.error("Vous n'avez pas activé la 2fa."));
@@ -133,7 +133,7 @@ public class TwoFactorCommand {
         profile.getTwoFactor().setAllowedIp("");
         profile.getTwoFactor().setSecretKey("");
         profile.getTwoFactor().setEnabled(false);
-        plugin.getClientAPI().getProfileHandler().saveProfile(profile);
+        bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         player.kickPlayer(CC.prefix("§cVous avez reset votre §42fa§c."));
     }

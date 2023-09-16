@@ -6,13 +6,12 @@ import lombok.Getter;
 
 @Getter
 public class EngineEffectHandler implements EffectHandler {
-
-    private final BukkitEngine plugin;
+    private final BukkitEngine bukkitEngine;
 
     private final EngineFakeEntityHandler fakeEntityHandler;
 
-    public EngineEffectHandler(BukkitEngine plugin) {
-        this.plugin = plugin;
-        this.fakeEntityHandler = new EngineFakeEntityHandler(plugin);
+    public EngineEffectHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
+        this.fakeEntityHandler = new EngineFakeEntityHandler(bukkitEngine);
     }
 }

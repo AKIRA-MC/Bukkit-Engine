@@ -31,7 +31,7 @@ import java.util.*;
 
 @Getter
 public class EngineCommandHandler implements CommandHandler {
-    private final BukkitEngine plugin;
+    private final BukkitEngine bukkitEngine;
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
     private final List<org.bukkit.command.Command> simpleCommands = new ArrayList<>();
     private final Map<String, String> nonFixedCommands = new HashMap<>();
@@ -42,11 +42,11 @@ public class EngineCommandHandler implements CommandHandler {
     @Setter
     private String permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
 
-    public EngineCommandHandler(BukkitEngine plugin) {
-        this.plugin = plugin;
+    public EngineCommandHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
         this.registerDefaultTypes();
 
-        Bukkit.getScheduler().runTaskLater(plugin, this::deleteBukkitCommands, 10L);
+        Bukkit.getScheduler().runTaskLater(bukkitEngine, this::deleteBukkitCommands, 10L);
     }
 
     /**
@@ -89,12 +89,12 @@ public class EngineCommandHandler implements CommandHandler {
                 if (paramAnnotation != null) {
                     Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                     if (!this.typesMap.containsKey(paramClass)) {
-                        plugin.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
+                        bukkitEngine.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
                         return;
                     }
                     parameterData.add(new PData(paramAnnotation, paramClass));
                 } else {
-                    plugin.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
+                    bukkitEngine.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
                     return;
                 }
             }
@@ -163,12 +163,12 @@ public class EngineCommandHandler implements CommandHandler {
             if (paramAnnotation != null) {
                 Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                 if (!this.typesMap.containsKey(paramClass)) {
-                    plugin.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
+                    bukkitEngine.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
                     return;
                 }
                 parameterData.add(new PData(paramAnnotation, paramClass));
             } else {
-                plugin.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
+                bukkitEngine.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
                 return;
             }
         }
@@ -221,15 +221,15 @@ public class EngineCommandHandler implements CommandHandler {
 
     @SneakyThrows
     private void changeCommandMap() {
-        Field commandMapField = ((CraftServer) plugin.getServer()).getClass().getDeclaredField("commandMap");
+        Field commandMapField = ((CraftServer) bukkitEngine.getServer()).getClass().getDeclaredField("commandMap");
         commandMapField.setAccessible(true);
 
         Field modifiers = Reflection.getModifiersField();
         modifiers.setAccessible(true);
         modifiers.setInt(commandMapField, commandMapField.getModifiers() & ~Modifier.FINAL);
 
-        commandMap = new EngineCommandMap(this, plugin.getServer());
-        commandMapField.set(plugin.getServer(), commandMap);
+        commandMap = new EngineCommandMap(this, bukkitEngine.getServer());
+        commandMapField.set(bukkitEngine.getServer(), commandMap);
     }
 
     @Override

@@ -38,6 +38,8 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
         List<PunishmentModification> orderedModifications = new ArrayList<>(punishment.getModifications());
         orderedModifications.sort(Comparator.comparingLong(PunishmentModification::getCreationTime).reversed());
+        Collections.reverse(orderedModifications);
+
         for (PunishmentModification punishmentModification : orderedModifications) {
             buttons.put(buttons.size(), new PunishmentModificationButton(punishmentModification));
         }

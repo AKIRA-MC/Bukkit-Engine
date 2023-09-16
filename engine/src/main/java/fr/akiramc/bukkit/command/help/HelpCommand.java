@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,81 @@ public class HelpCommand {
 
     private final MainCommand mainCommand;
     private final Map<SubCommand, Method> subCommands;
+
+    public int getTotalPages() {
+        return (int) Math.ceil((double) subCommands.size() / ELEMENTS_PER_PAGE);
+    }
+
+    public void display(Player player, String command, int page) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        List<SubCommand> validCommands = this.subCommands.keySet().stream()
+                .filter(subCommand -> profile.getRanks().hasPermission(subCommand.weight()))
+                .filter(subCommand -> !subCommand.disableHelp())
+                .toList();
+        int size = validCommands.size();
+        List<SubCommand> subCommands = new ArrayList<>(validCommands).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, size));
+
+        player.sendMessage(getLineWithText(mainCommand.description()));
+
+        for (SubCommand subCommand : subCommands) {
+            Method method = this.subCommands.get(subCommand);
+
+            String message = " §8» §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method);
+            if (!subCommand.description().equals("")) {
+                message += " §8- §f" + subCommand.description();
+            }
+            player.sendMessage(message);
+        }
+
+        TextComponent textComponent = new TextComponent(CC.prefix("§7Page §a" + page + "§8/§a" + getTotalPages() + " §8- "));
+
+        TextComponent previous = new TextComponent();
+        if (page == 1) {
+            previous.setText("§8[§8§l«§7§l«§8] ");
+        } else {
+            previous.setText("§8[§6§l«§e§l«§8] ");
+            previous.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+                    new TextComponent("§f§l» §eCliquez-ici pour accéder à la page " + (page - 1))
+            }));
+            previous.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page - 1)));
+        }
+
+        TextComponent next = new TextComponent();
+        if (page == getTotalPages()) {
+            next.setText("§8[§7§l»§8§l»§8]");
+        } else {
+            next.setText("§8[§e§l»§6§l»§8]");
+            next.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+                    new TextComponent("§6§l» §eCliquez-ici pour accéder à la page " + (page + 1))
+            }));
+            next.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page + 1)));
+        }
+
+        player.sendMessage(" ");
+        player.spigot().sendMessage(textComponent, previous, next);
+        player.sendMessage(getEmptyLine());
+    }
+
+    public String getParameters(Method method) {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (Parameter parameter : method.getParameters()) {
+            if (!parameter.isAnnotationPresent(Param.class)) {
+                continue;
+            }
+
+            Param param = parameter.getAnnotation(Param.class);
+            if (param.baseValue().equals("")) {
+                stringBuilder.append(" <").append(param.name()).append(">");
+            } else {
+                stringBuilder.append(" [").append(param.name()).append("]");
+            }
+        }
+        return stringBuilder.toString();
+    }
 
     // legacy lines
     public static String getEmptyLine() {
@@ -89,85 +165,5 @@ public class HelpCommand {
         }
 
         return startBuilder + "§8( §e" + text + " §8)" + endBuilder;
-    }
-
-    public int getTotalPages() {
-        return (int) Math.ceil((double) subCommands.size() / ELEMENTS_PER_PAGE);
-    }
-
-    public void display(Player player, String command, int page) {
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        if (profile == null) {
-            return;
-        }
-
-        List<SubCommand> validCommands = this.subCommands.keySet().stream()
-                .filter(subCommand -> profile.getRanks().hasPermission(subCommand.weight()))
-                .filter(subCommand -> !subCommand.disableHelp())
-                .toList();
-        int size = validCommands.size();
-        List<SubCommand> subCommands = new ArrayList<>(validCommands).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, size));
-
-        player.sendMessage(" ");
-        player.sendMessage(" §6§l┃§e §lAide§7 » §f" + mainCommand.displayName());
-        player.sendMessage(" ");
-
-        for (SubCommand subCommand : subCommands) {
-            Method method = this.subCommands.get(subCommand);
-
-            String message = " §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method);
-            if (!subCommand.description().equals("")) {
-                message += " §8- §f" + subCommand.description();
-            }
-            player.sendMessage(message);
-        }
-
-        player.sendMessage(" ");
-
-        if (this.getTotalPages() > 1) {
-            TextComponent middle = new TextComponent("§fPage §a" + page + "§7/§a" + getTotalPages());
-            TextComponent click = new TextComponent("§8 (§e« §7Clique§8)");
-
-            TextComponent previous = new TextComponent("");
-            if (page != 1) {
-                previous.setText("§6§l«§e§l«§f  ");
-                previous.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                        new TextComponent("§e» §fAccéder à la page §e" + (page - 1))
-                }));
-                previous.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page - 1)));
-            }
-
-            TextComponent next = new TextComponent("");
-            if (page != getTotalPages()) {
-                next.setText("  §e§l»§6§l»§8");
-                next.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                        new TextComponent("§e» §fAccéder à la page §e" + (page + 1))
-                }));
-                next.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page + 1)));
-            }
-
-            player.spigot().sendMessage(new TextComponent("§f   "), previous, middle, next, click);
-            player.sendMessage(" ");
-        } else {
-            player.sendMessage("   §7Il n'y a pas d'autres pages à afficher.");
-            player.sendMessage(" ");
-        }
-    }
-
-    public String getParameters(Method method) {
-        StringBuilder stringBuilder = new StringBuilder();
-        for (Parameter parameter : method.getParameters()) {
-            if (!parameter.isAnnotationPresent(Param.class)) {
-                continue;
-            }
-
-            Param param = parameter.getAnnotation(Param.class);
-            if (param.baseValue().equals("")) {
-                stringBuilder.append(" <").append(param.name()).append(">");
-            } else {
-                stringBuilder.append(" [").append(param.name()).append("]");
-            }
-        }
-        return stringBuilder.toString();
     }
 }

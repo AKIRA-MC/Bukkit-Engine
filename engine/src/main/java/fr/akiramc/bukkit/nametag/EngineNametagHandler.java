@@ -1,11 +1,11 @@
 package fr.akiramc.bukkit.nametag;
 
+import fr.akiramc.bukkit.BukkitEngine;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Map;
 import java.util.UUID;
@@ -14,8 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Getter
 @Setter
 public class EngineNametagHandler implements NametagHandler {
-
-    private JavaPlugin plugin;
+    private BukkitEngine bukkitEngine;
 
     private NametagAdapter adapter;
     private NametagThread thread;
@@ -28,10 +27,10 @@ public class EngineNametagHandler implements NametagHandler {
     /**
      * Nametag Handler.
      *
-     * @param plugin instance.
+     * @param bukkitEngine instance.
      */
-    public EngineNametagHandler(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public EngineNametagHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
         this.boards = new ConcurrentHashMap<>();
     }
 
@@ -49,7 +48,7 @@ public class EngineNametagHandler implements NametagHandler {
         this.hook = true;
 
         this.listeners = new NametagListener(this);
-        this.plugin.getServer().getPluginManager().registerEvents(this.listeners, this.plugin);
+        this.bukkitEngine.getServer().getPluginManager().registerEvents(this.listeners, this.bukkitEngine);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.boards.putIfAbsent(player.getUniqueId(), new NametagBoard(player, this));

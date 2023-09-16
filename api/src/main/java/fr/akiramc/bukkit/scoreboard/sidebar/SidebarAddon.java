@@ -7,7 +7,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.List;
 
 public abstract class SidebarAddon {
-
     private final JavaPlugin plugin;
     private final String name;
 

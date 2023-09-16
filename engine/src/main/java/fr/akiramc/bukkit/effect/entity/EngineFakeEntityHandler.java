@@ -30,12 +30,12 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
     private final static double BUKKIT_RANGE = Bukkit.getViewDistance() << 4;
     private final static double BUKKIT_VIEW_DISTANCE = BUKKIT_RANGE * BUKKIT_RANGE;
 
-    private final BukkitEngine plugin;
+    private final BukkitEngine bukkitEngine;
     private final Object fakeEntitiesLock = new Object();
     private List<EngineFakeEntity> fakeEntities;
 
-    public EngineFakeEntityHandler(BukkitEngine plugin) {
-        this.plugin = plugin;
+    public EngineFakeEntityHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
     }
 
     public int getNextEntityId() {
@@ -73,7 +73,7 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
     private void addFakeEntity(EngineFakeEntity fakeEntity) {
         synchronized (fakeEntitiesLock) {
             if (fakeEntities == null) {
-                plugin.getServer().getPluginManager().registerEvents(this, plugin);
+                bukkitEngine.getServer().getPluginManager().registerEvents(this, bukkitEngine);
                 PacketEvents.getAPI().getEventManager().registerListener(new EngineEntityPacketAdapter(this));
                 fakeEntities = new ArrayList<>();
             }
@@ -129,7 +129,7 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
                     if ((ticks + fakeEntity.getTrackerProperties().getRandTicks()) % visibilityTicks == 0) {
                         int entityViewDistance = fakeEntity.getTrackerProperties().getViewDistance() * fakeEntity.getTrackerProperties().getViewDistance();
 
-                        for (Player player : plugin.getServer().getOnlinePlayers()) {
+                        for (Player player : bukkitEngine.getServer().getOnlinePlayers()) {
                             if (!player.getWorld().equals(fakeEntity.getLocation().getWorld())) {
                                 continue;
                             }
