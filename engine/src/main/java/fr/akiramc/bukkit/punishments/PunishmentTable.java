@@ -15,24 +15,29 @@ public enum PunishmentTable {
     /**
      * Abuse category
      *
-     * @see PunishmentCategory#ABUSE
+     * @see PunishmentCategory#OTHER
      */
-    BLACKLIST(PunishmentCategory.ABUSE, "Blacklist", Material.BARRIER,
+    REFUSAL_TO_SS(PunishmentCategory.OTHER, "Refus de SS", Material.NETHER_STAR,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("180d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("365d")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
-    GAMEPLAY(PunishmentCategory.ABUSE, "Anti-Jeu", Material.BOAT,
+    BLACKLIST(PunishmentCategory.OTHER, "Blacklist", Material.BARRIER,
+            new QuickPunishment(PunishmentType.BAN, -1L)
+    ),
+    GAMEPLAY(PunishmentCategory.OTHER, "Anti-Jeu", Material.BOAT,
             QuickPunishment.createWarnPunishment(),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("21d"))
     ),
-    PERM_ABUSE(PunishmentCategory.ABUSE, "Abus de perms", Material.BOOKSHELF,
+    PERM_ABUSE(PunishmentCategory.OTHER, "Abus de perms", Material.BOOKSHELF,
             QuickPunishment.createWarnPunishment(),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("21d"))
     ),
-    USE_BUG(PunishmentCategory.ABUSE, "Use bug", Material.EXPLOSIVE_MINECART,
+    USE_BUG(PunishmentCategory.OTHER, "Use bug", Material.EXPLOSIVE_MINECART,
             QuickPunishment.createWarnPunishment(),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("4d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),

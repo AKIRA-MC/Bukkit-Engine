@@ -1,11 +1,16 @@
 package fr.akiramc.bukkit.command.impl;
 
+import com.hazelcast.internal.management.dto.ClientBwListDTO;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.impl.staff.ViewInventoryMenu;
+import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.nms.SitUtil;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.MinecraftServer;
@@ -16,6 +21,9 @@ import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.lang.management.ManagementFactory;
 
@@ -69,9 +77,53 @@ public class ModerationCommand {
         sender.sendMessage(" ");
     }
 
+    @Command(names = "freeze", weight = RankWeight.MOD)
+    public void freezePlayer(Player sender, @Param(name = "player") Player target) {
+        boolean frozen = target.hasMetadata("frozen");
+
+        Profile playerProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
+        Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
+
+        if (!playerProfile.getRanks().hasPermission(targetProfile.getRanks().getActiveGrant().getRank().getWeight())) {
+            sender.sendMessage(CC.error("Vous n'avez pas la permission de freeze ce joueur."));
+            return;
+        }
+
+        if (frozen) {
+            target.removeMetadata("frozen", bukkitEngine);
+
+            sender.sendMessage(CC.prefix("§aVous avez unfreeze le joueur §2" + target.getName() + "§a."));
+            target.sendMessage(CC.prefix("§aVous avez été unfreeze par §2" + sender.getName() + "§a."));
+            target.removePotionEffect(PotionEffectType.BLINDNESS);
+            SitUtil.sit(target, false);
+        } else {
+            target.setMetadata("frozen", new FixedMetadataValue(bukkitEngine, true));
+            sender.sendMessage(CC.error("Vous avez freeze le joueur §4" + target.getName() + "§c."));
+
+            target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, Integer.MAX_VALUE, 100, false, false));
+
+            SitUtil.sit(target, true);
+
+            Bukkit.broadcastMessage(CC.error("Le joueur §4" + target.getName() + "§c s'est fait freeze."));
+
+            target.closeInventory();
+
+            new Scheduler.Builder()
+                    .addSupplierCanceller(() -> !target.isOnline())
+                    .addSupplierCanceller(() -> !target.hasMetadata("frozen"))
+                    .asTimerTask(10 * 20)
+                    .asTask(() -> {
+                        target.sendMessage("§8§m+-----------------------------------+");
+                        target.sendMessage(CC.error("Vous avez été §4freeze§c par §4" + sender.getName() + "§c."));
+                        target.sendMessage(" §8» §cVous avez §43 §cminutes pour rejoindre un salon vocal sur §4Discord§c.");
+                        target.sendMessage(" §8» §cDiscord : §fdiscord.gg/akiramc");
+                        target.sendMessage("§8§m+-----------------------------------+");
+                    }).run();
+        }
+    }
+
     @Command(names = "killall", weight = RankWeight.ADMIN)
     public void killAll(Player sender) {
-//        Bukkit.getWorlds().forEach(world -> world.getEntities().stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::remove));
         int count = 0;
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {

@@ -85,7 +85,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
                         break;
                     }
 
-                    lore.add(" §8» " + playerName + " §7: §f" + matches);
+                    lore.add(" §8» §7" + playerName + " §7: §f" + matches);
                 }
             }
             lore.add(" ");
@@ -121,7 +121,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
                         break;
                     }
 
-                    lore.add(" §8» " + playerName + " §7: §f" + matches);
+                    lore.add(" §8» §7" + playerName + " §7: §f" + matches);
                 }
             }
             lore.add(" ");

@@ -34,9 +34,12 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
             List<String> lore = new ArrayList<>();
 
             RoleStatisticData roleStatisticData = (RoleStatisticData) statistic;
-            Map<RoleStatisticData.RoleInfo, Integer> rolesMatches = new HashMap<>();
+            Map<String, Integer> rolesMatches = new HashMap<>();
             for (RoleStatisticData.RoleInfo role : roleStatisticData.getRoles()) {
-                rolesMatches.put(role, rolesMatches.getOrDefault(role, 0) + 1);
+                String color = role.getCampName().substring(0, 2);
+                String name = role.getRoleName();
+
+                rolesMatches.put(color + name, rolesMatches.getOrDefault(color + name, 0) + 1);
             }
 
             lore.add(" ");
@@ -46,8 +49,8 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                 lore.add(" §8» §cAucun rôle");
             } else {
                 int i = 0;
-                for (Map.Entry<RoleStatisticData.RoleInfo, Integer> entry : rolesMatches.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
-                    RoleStatisticData.RoleInfo roleName = entry.getKey();
+                for (Map.Entry<String, Integer> entry : rolesMatches.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
+                    String roleInfo = entry.getKey();
                     int matches = entry.getValue();
 
                     if (i++ >= 10) {
@@ -55,7 +58,7 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                         break;
                     }
 
-                    lore.add(" §8» " + roleName.getRoleName() + " §7: §f" + matches);
+                    lore.add(" §8» " + roleInfo + " §7: §f" + matches);
                 }
             }
             lore.add(" ");
