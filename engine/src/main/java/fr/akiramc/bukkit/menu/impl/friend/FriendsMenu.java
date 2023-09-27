@@ -117,8 +117,8 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setName("§e§l" + name).setLore(
                     " ",
-                    "§8┃ §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()),
-                    "§8┃ §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"),
+                    " §8» §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()),
+                    " §8» §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"),
                     " ",
                     "§6§l» §eTouche-drop : §cSupprimer"
             ).toItemStack();

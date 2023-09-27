@@ -51,7 +51,7 @@ public class PunishmentCategoryMenu extends SmallPaginatedMenu {
                     "§fPermet de voir la liste des §csanctions",
                     "§fliées à la catégorie §e" + value.getName() + ".",
                     " ",
-                    "§8┃ §7Taille : §e" + size,
+                    " §8» §7Taille : §e" + size,
                     " ",
                     CC.CLICK_ME
             ).toItemStack();

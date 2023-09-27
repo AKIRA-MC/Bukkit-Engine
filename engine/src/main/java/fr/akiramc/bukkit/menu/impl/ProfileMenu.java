@@ -137,7 +137,7 @@ public class ProfileMenu extends GlassMenu {
             return new ItemBuilder((selected ? Heads.RED_F : Heads.GRAY_F).toItemStack()).setName("§c§lAmis").setLore(
                     "§fPermet d'accéder à la liste de vos §camis§f.",
                     " ",
-                    "§8┃ §7Amis : " + ChatColor.GREEN + profile.getFriends().getFriends().size(),
+                    " §8» §7Amis : " + ChatColor.GREEN + profile.getFriends().getFriends().size(),
                     " ",
                     selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();
@@ -160,7 +160,7 @@ public class ProfileMenu extends GlassMenu {
                     "§fPermet d'accéder à la liste des joueurs",
                     "§fque vous avez §cignorés§f.",
                     " ",
-                    "§8┃ §7Ignorés : " + ChatColor.GREEN + profile.getBlocks().getIgnoredPlayers().size(),
+                    " §8» §7Ignorés : " + ChatColor.GREEN + profile.getBlocks().getIgnoredPlayers().size(),
                     " ",
                     selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();
@@ -183,7 +183,7 @@ public class ProfileMenu extends GlassMenu {
                     "§fPermet d'accéder à la liste des joueurs",
                     "§fque vous avez §6blacklist§f.",
                     " ",
-                    "§8┃ §7Blacklist : " + ChatColor.GREEN + profile.getBlacklists().getBlacklistedPlayers().size(),
+                    " §8» §7Blacklist : " + ChatColor.GREEN + profile.getBlacklists().getBlacklistedPlayers().size(),
                     " ",
                     selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();
@@ -225,8 +225,8 @@ public class ProfileMenu extends GlassMenu {
                     "§fPermet d'accéder à tous les §egrades§f",
                     "§fque vous possédez.",
                     " ",
-                    "§8┃ §7Grades : " + ChatColor.GREEN + profile.getRanks().getAllGrants().size(),
-                    "§8┃ §7Grades actifs : " + ChatColor.GREEN + profile.getRanks().getActiveGrants().size(),
+                    " §8» §7Grades : " + ChatColor.GREEN + profile.getRanks().getAllGrants().size(),
+                    " §8» §7Grades actifs : " + ChatColor.GREEN + profile.getRanks().getActiveGrants().size(),
                     " ",
                     CC.CLICK_ME
             ).toItemStack();
