@@ -91,13 +91,13 @@ public class ProfileMenu extends GlassMenu {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(player.getName())
                     .setName("§e§l" + player.getName()).setLore(
                             " ",
-                            "§8┃ §7Grade : " + rank.getName(),
-                            "§8┃ §7Hosts : " + ChatColor.DARK_AQUA + (profile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
-                            "§8┃ §7Coins : " + ChatColor.YELLOW + coinsFormatted + " ⛁",
+                            " §8» §7Grade : " + rank.getName(),
+                            " §8» §7Hosts : " + ChatColor.DARK_AQUA + (profile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
+                            " §8» §7Coins : " + ChatColor.YELLOW + coinsFormatted + " ⛁",
                             " ",
-                            "§8┃ §7Première connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getFirstSeen()),
-                            "§8┃ §7Dernière connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getLastSeen()),
-                            "§8┃ §7Temps de jeu : " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(profile.getPlayTime()),
+                            " §8» §7Première connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getFirstSeen()),
+                            " §8» §7Dernière connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getLastSeen()),
+                            " §8» §7Temps de jeu : " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(profile.getPlayTime()),
                             " ",
                             selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder"
                     ).toItemStack();
