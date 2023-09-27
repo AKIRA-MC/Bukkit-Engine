@@ -65,10 +65,7 @@ public class ProfileMenu extends GlassMenu {
         buttons.put(23, new StatisticsButton(profile));
         buttons.put(30, new PrestigeButton(profile));
         buttons.put(31, new SuccessButton(profile));
-        buttons.put(32, new DisplayButton(new ItemBuilder(Heads.SOON.toItemStack()).setName("§8§lProchainement").setLore(
-                "§fCette fonctionnalité n'est toujours pas",
-                "§fdisponible, mais elle le sera bientôt."
-        ).toItemStack()));
+        buttons.put(32, new HistoryButton(profile));
 
         return buttons;
     }
@@ -289,5 +286,22 @@ public class ProfileMenu extends GlassMenu {
                     "§4§l» §cCliquez-ici pour y accéder"
             ).toItemStack();
         }
+    }
+
+    @RequiredArgsConstructor
+    private class HistoryButton extends Button {
+
+        private final Profile profile;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.BOOK).setName("§e§lHistorique").setLore(
+                    "§fPermet d'accéder à l'historique de vos",
+                    "§fparties sur les différents modes de jeux.",
+                    " ",
+                    "§4§l» §cCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+
     }
 }
