@@ -18,6 +18,7 @@ import fr.akiramc.bukkit.util.nms.access.NMS;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -197,6 +198,19 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
         } else {
             sendWakeUpPackets();
         }
+    }
+
+    @Override
+    public void sendDeathAnimation() {
+        WrapperPlayServerEntityStatus deathPacket = getDeathPacket();
+
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            NMS.getPlayerAccess().sendPacket(viewer, deathPacket);
+        }
+    }
+
+    private WrapperPlayServerEntityStatus getDeathPacket() {
+        return new WrapperPlayServerEntityStatus(getEntityId(), (byte) 3);
     }
 
     private void sendSleepPackets() {

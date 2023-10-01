@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit;
 
+import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import fr.akiramc.bukkit.bossbar.BossBarHandler;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -70,6 +71,10 @@ public class BukkitAPI {
         implementation.sendMessage(player, message);
     }
 
+    public static void sendPacket(Player player, PacketWrapper<?> packet) {
+        implementation.sendPacket(player, packet);
+    }
+
     public interface Implementation {
         ListeningScheduledExecutorService getExecutorService();
 
@@ -92,5 +97,7 @@ public class BukkitAPI {
         SchedulerHandler getSchedulerHandler();
 
         void sendMessage(Player player, ComponentLike message);
+
+        void sendPacket(Player player, PacketWrapper<?> packet);
     }
 }

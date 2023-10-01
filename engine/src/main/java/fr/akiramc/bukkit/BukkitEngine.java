@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
@@ -114,6 +115,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     @Override
     public void sendMessage(Player player, ComponentLike message) {
         this.adventure.player(player).sendMessage(message);
+    }
+
+    @Override
+    public void sendPacket(Player player, PacketWrapper<?> packet) {
+        NMS.getPlayerAccess().sendPacket(player, packet);
     }
 
     private void registerCommands() {
