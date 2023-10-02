@@ -5,6 +5,8 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.history.defaults.UHCHistory;
+import fr.akiramc.shared.history.list.ClientUHCHistory;
+import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Material;
@@ -17,7 +19,7 @@ import java.util.UUID;
 
 public class UHCHistoryButton extends AbstractHistoryButton<UHCHistory> {
 
-    public UHCHistoryButton(Profile profile, UHCHistory history) {
+    public UHCHistoryButton(ClientProfile profile, ClientUHCHistory history) {
         super(profile, history);
     }
 

@@ -3,8 +3,10 @@ package fr.akiramc.bukkit.menu.impl.history;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.impl.history.button.AbstractHistoryButton;
 import fr.akiramc.bukkit.menu.impl.history.button.list.UHCHistoryButton;
+import fr.akiramc.shared.history.ClientHistory;
 import fr.akiramc.shared.history.History;
 import fr.akiramc.shared.history.defaults.UHCHistory;
+import fr.akiramc.shared.history.list.ClientUHCHistory;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,6 @@ public enum HistoryFilter {
 
     @SneakyThrows
     public Button getButton(Profile profile, History history) {
-        return buttonClass.getConstructor(profile.getClass(), history.getClass()).newInstance(profile, history);
+        return buttonClass.getDeclaredConstructor(profile.getClass(), history.getClass()).newInstance(profile, history);
     }
 }
