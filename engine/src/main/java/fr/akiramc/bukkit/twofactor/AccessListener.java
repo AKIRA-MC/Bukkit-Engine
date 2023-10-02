@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.twofactor;
 
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.nms.SitUtil;
+import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;

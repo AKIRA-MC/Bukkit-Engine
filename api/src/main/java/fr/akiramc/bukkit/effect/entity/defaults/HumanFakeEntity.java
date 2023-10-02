@@ -56,4 +56,6 @@ public interface HumanFakeEntity extends FakeEntity {
     Bed
      */
     void setSleeping(boolean sleeping);
+
+    void sendDeathAnimation();
 }

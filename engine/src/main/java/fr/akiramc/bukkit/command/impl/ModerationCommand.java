@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.command.impl;
 
-import com.hazelcast.internal.management.dto.ClientBwListDTO;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
@@ -8,7 +7,7 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.impl.staff.ViewInventoryMenu;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.nms.SitUtil;
+import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;

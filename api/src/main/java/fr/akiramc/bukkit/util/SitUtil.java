@@ -1,6 +1,5 @@
-package fr.akiramc.bukkit.util.nms;
+package fr.akiramc.bukkit.util;
 
-import lombok.experimental.UtilityClass;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -11,12 +10,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@UtilityClass
 public class SitUtil {
-
     private static final Map<UUID, Integer> entityIds = new HashMap<>();
 
-    public void sit(Player player, boolean sit) {
+    public static void sit(Player player, boolean sit) {
         if (sit) {
             EntityPlayer ep = ((CraftPlayer) player).getHandle();
             Location loc = player.getLocation();

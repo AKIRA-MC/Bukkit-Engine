@@ -6,7 +6,7 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.bukkit.util.nms.SitUtil;
+import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.totp.AuthUtils;
 import fr.akiramc.bukkit.util.totp.QrCodeMap;
 import fr.akiramc.shared.API;
