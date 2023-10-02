@@ -33,9 +33,7 @@ public class HistoryMenu extends PaginatedMenu {
         this.profile = profile;
         this.oldMenu = oldMenu;
 
-        profile.getHistory().getHistoryIds().forEach(uuid -> {
-            API.getHistoryHandler().loadHistory(uuid, histories::add);
-        });
+        profile.getHistory().getHistoryIds().forEach(uuid -> API.getHistoryHandler().loadHistory(uuid, histories::add));
     }
 
     @Override
@@ -69,9 +67,7 @@ public class HistoryMenu extends PaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        ProfileHistory profileHistory = profile.getHistory();
-
-        if (profileHistory.getHistoryIds().isEmpty()) {
+        if (histories.isEmpty()) {
             buttons.put(22, new EmptyButton());
         } else {
             buttons.put(4, new FilterButton(historyFilter));

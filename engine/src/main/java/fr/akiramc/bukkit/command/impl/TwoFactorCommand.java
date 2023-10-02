@@ -89,7 +89,7 @@ public class TwoFactorCommand {
             return;
         }
 
-        boolean success = authenticator.tryAuthentification(player.getUniqueId(), code);
+        boolean success = authenticator.tryAuthentification(player.getAddress().getAddress().getHostAddress(), player.getUniqueId(), code);
         if (success) {
             SitUtil.sit(player, false);
             player.sendMessage(CC.prefix("§aVous avez bien été authentifié."));

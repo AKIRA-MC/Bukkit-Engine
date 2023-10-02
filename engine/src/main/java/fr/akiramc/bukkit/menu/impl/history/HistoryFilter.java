@@ -30,8 +30,6 @@ public enum HistoryFilter {
 
     @SneakyThrows
     public Button getButton(Profile profile, History history) {
-        return buttonClass.getConstructor(Profile.class, UHCHistory.class).newInstance(profile, history);
+        return buttonClass.getConstructor(profile.getClass(), history.getClass()).newInstance(profile, history);
     }
-
-
 }
