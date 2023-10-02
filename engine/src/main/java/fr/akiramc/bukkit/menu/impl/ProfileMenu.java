@@ -2,11 +2,11 @@ package fr.akiramc.bukkit.menu.impl;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.menu.impl.blacklist.BlacklistMenu;
 import fr.akiramc.bukkit.menu.impl.friend.FriendsMenu;
 import fr.akiramc.bukkit.menu.impl.guild.GuildInfoMenu;
+import fr.akiramc.bukkit.menu.impl.history.HistoryMenu;
 import fr.akiramc.bukkit.menu.impl.ignore.IgnoreListMenu;
 import fr.akiramc.bukkit.menu.impl.ranks.RanksMenu;
 import fr.akiramc.bukkit.menu.impl.settings.SettingsMenu;
@@ -299,9 +299,13 @@ public class ProfileMenu extends GlassMenu {
                     "§fPermet d'accéder à l'historique de vos",
                     "§fparties sur les différents modes de jeux.",
                     " ",
-                    "§4§l» §cCliquez-ici pour y accéder"
+                    CC.CLICK_ME
             ).toItemStack();
         }
 
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new HistoryMenu(profile, ProfileMenu.this));
+        }
     }
 }
