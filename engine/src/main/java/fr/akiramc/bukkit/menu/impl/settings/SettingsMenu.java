@@ -77,9 +77,9 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     "§fPermet de modifier la reception de vos",
                     "§fmessages §aprivés§f.",
                     " ",
-                    "§8┃ " + (settings == MessagesSettings.EVERYONE ? "§a" : "§7") + "Tout le monde",
-                    "§8┃ " + (settings == MessagesSettings.FRIENDS ? "§a" : "§7") + "Uniquements vos amis",
-                    "§8┃ " + (settings == MessagesSettings.NOBODY ? "§a" : "§7") + "Aucun joueur",
+                    " §8» " + (settings == MessagesSettings.EVERYONE ? "§a" : "§7") + "Tout le monde",
+                    " §8» " + (settings == MessagesSettings.FRIENDS ? "§a" : "§7") + "Uniquements vos amis",
+                    " §8» " + (settings == MessagesSettings.NOBODY ? "§a" : "§7") + "Aucun joueur",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();
@@ -114,8 +114,8 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     "§fPermet de modifier l'envoie de votre",
                     "§aconnexion§f aux autres joueurs.",
                     " ",
-                    "§8┃ " + (settings.isJoinAnnouncement() ? "§a" : "§7") + "Activé",
-                    "§8┃ " + (!settings.isJoinAnnouncement() ? "§a" : "§7") + "Désactivé",
+                    " §8» " + (settings.isJoinAnnouncement() ? "§a" : "§7") + "Activé",
+                    " §8» " + (!settings.isJoinAnnouncement() ? "§a" : "§7") + "Désactivé",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();
@@ -148,8 +148,8 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     "§fPermet de modifier la réception de vos",
                     "§fdemandes d'§damis§f.",
                     " ",
-                    "§8┃ " + (profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Activé",
-                    "§8┃ " + (!profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Désactivé",
+                    " §8» " + (profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Activé",
+                    " §8» " + (!profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Désactivé",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();
@@ -182,8 +182,8 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     "§fPermet d'activer ou de désactiver les",
                     "§fnotifications dans le chat.",
                     " ",
-                    "§8┃ " + (profile.getSettings().isNotifications() ? "§a" : "§7") + "Activé",
-                    "§8┃ " + (!profile.getSettings().isNotifications() ? "§a" : "§7") + "Désactivé",
+                    " §8» " + (profile.getSettings().isNotifications() ? "§a" : "§7") + "Activé",
+                    " §8» " + (!profile.getSettings().isNotifications() ? "§a" : "§7") + "Désactivé",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();
@@ -216,8 +216,8 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     "§fPermet d'activer ou de désactiver",
                     "§fl'annonce des parties dans le chat.",
                     " ",
-                    "§8┃ " + (profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Activé",
-                    "§8┃ " + (!profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Désactivé",
+                    " §8» " + (profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Activé",
+                    " §8» " + (!profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Désactivé",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();

@@ -177,8 +177,8 @@ public class FriendsMenu extends ReducedPaginatedMenu {
                     "§fPermet de §aafficher §fles §cdemandes d'ami",
                     "§fou les §aamis §fdepuis le menu.",
                     " ",
-                    "§8┃ " + (requests ? "§a" : "§f") + "Requêtes d'amis",
-                    "§8┃ " + (requests ? "§f" : "§a") + "Tous les amis",
+                    " §8» " + (requests ? "§a" : "§f") + "Requêtes d'amis",
+                    " §8» " + (requests ? "§f" : "§a") + "Tous les amis",
                     " ",
                     "§6§l» §eCliquez-ici pour changer"
             ).toItemStack();

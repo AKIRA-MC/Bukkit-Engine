@@ -101,7 +101,7 @@ public class HistoryMenu extends PaginatedMenu {
 
             for (HistoryFilter value : HistoryFilter.values()) {
 
-                lore.add("§8┃ " + ((historyFilter == value ? "§a" : "§7")) + value.getName());
+                lore.add(" §8» " + ((historyFilter == value ? "§a" : "§7")) + value.getName());
             }
             lore.add(" ");
             lore.add("§6§l» §eCliquez-ici pour changer");
