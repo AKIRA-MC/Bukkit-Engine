@@ -55,6 +55,10 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 continue;
             }
 
+            if (subCommand.description().isEmpty()) {
+                continue;
+            }
+
             subCommands.put(subCommand, method);
         }
 

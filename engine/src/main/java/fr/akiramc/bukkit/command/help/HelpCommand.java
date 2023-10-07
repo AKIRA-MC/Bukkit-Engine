@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Method;
@@ -26,8 +27,13 @@ public class HelpCommand {
     private final MainCommand mainCommand;
     private final Map<SubCommand, Method> subCommands;
 
-    public int getTotalPages() {
-        return (int) Math.ceil((double) subCommands.size() / ELEMENTS_PER_PAGE);
+    public int getTotalPages(Profile profile) {
+        List<SubCommand> validCommands = this.subCommands.keySet().stream()
+                .filter(subCommand -> profile.getRanks().hasPermission(subCommand.weight()))
+                .filter(subCommand -> !subCommand.disableHelp())
+                .toList();
+
+        return (int) Math.ceil((double) validCommands.size() / ELEMENTS_PER_PAGE);
     }
 
     public void display(Player player, String command, int page) {
@@ -55,7 +61,7 @@ public class HelpCommand {
             player.sendMessage(message);
         }
 
-        TextComponent textComponent = new TextComponent(CC.prefix("§7Page §a" + page + "§8/§a" + getTotalPages() + " §8- "));
+        TextComponent textComponent = new TextComponent(CC.prefix("§7Page §a" + page + "§8/§a" + getTotalPages(profile) + " §8- "));
 
         TextComponent previous = new TextComponent();
         if (page == 1) {
@@ -69,7 +75,7 @@ public class HelpCommand {
         }
 
         TextComponent next = new TextComponent();
-        if (page == getTotalPages()) {
+        if (page == getTotalPages(profile)) {
             next.setText("§8[§7§l»§8§l»§8]");
         } else {
             next.setText("§8[§e§l»§6§l»§8]");
