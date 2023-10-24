@@ -30,7 +30,7 @@ public class EngineSidebar implements Sidebar {
     private final List<SidebarEntry> entries = new ArrayList<>();
     private final Set<UUID> playersDisplayUpdate = new HashSet<>();
 
-    private String title = ChatColor.YELLOW.toString() + ChatColor.BOLD + "AKIRA " + ChatColor.RED + "[Beta]";
+    private String title = "§8- §6§lAKIRA §8-";
 
     private boolean domainDisplay = true;
 

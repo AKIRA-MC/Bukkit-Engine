@@ -75,7 +75,7 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
             BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS" + profile.getName(), getItem(player), PunishmentCategoryListMenu.this, player1 -> {
                 Collection<Punishment> targetPunishments = API.getPunishmentHandler().getPunishments(profile.getUniqueId());
                 int punishmentsSize = (int) targetPunishments.stream()
-                        .filter(punishment -> punishment.getReason().equals(punishment.getReason()))
+                        .filter(punishment -> punishment.getReason().equals(punishmentTable.getName()))
                         .count();
 
                 int tableSize = punishmentTable.getQuickPunishments().size();

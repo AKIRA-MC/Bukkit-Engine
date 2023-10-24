@@ -26,7 +26,7 @@ public class StopCommand {
     public void stopServer(CommandSender sender) {
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
 
-        this.sendDiscordMessage();
+        sendDiscordMessage();
 
         ServerHandler serverHandler = API.getServerHandler();
         serverHandler.setStopped(true);

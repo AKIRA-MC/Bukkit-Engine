@@ -133,6 +133,6 @@ public class KeyValueSidebarEntry extends SidebarEntry {
     public String getLine(Player player, List<String> slots, int position, int remainingSize) {
         String value = getValueFor(player);
 
-        return value == null ? null : ChatColor.DARK_GRAY + "▏ " + ChatColor.GRAY + getKeyFor(player) + " : " + value;
+        return value == null ? null : ChatColor.DARK_GRAY + "» " + ChatColor.GRAY + getKeyFor(player) + " : " + value;
     }
 }

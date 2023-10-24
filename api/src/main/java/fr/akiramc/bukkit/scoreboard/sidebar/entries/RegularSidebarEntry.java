@@ -82,6 +82,6 @@ public class RegularSidebarEntry extends SidebarEntry {
     public String getLine(Player player, List<String> slots, int position, int remainingSize) {
         String value = getValueFor(player);
 
-        return value == null ? null : ChatColor.DARK_GRAY + "▏ " + ChatColor.GRAY + value;
+        return value == null ? null : ChatColor.DARK_GRAY + "» " + ChatColor.GRAY + value;
     }
 }

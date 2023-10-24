@@ -27,7 +27,7 @@ import org.bukkit.potion.PotionEffectType;
 import java.lang.management.ManagementFactory;
 
 @RequiredArgsConstructor
-public class ModerationCommand {
+public  class ModerationCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = "mod", weight = RankWeight.MOD)
@@ -91,6 +91,7 @@ public class ModerationCommand {
         if (frozen) {
             target.removeMetadata("frozen", bukkitEngine);
 
+            Bukkit.broadcastMessage(CC.prefix("§aLe joueur §2" + target.getName() + "§a a été unfreeze."));
             sender.sendMessage(CC.prefix("§aVous avez unfreeze le joueur §2" + target.getName() + "§a."));
             target.sendMessage(CC.prefix("§aVous avez été unfreeze par §2" + sender.getName() + "§a."));
             target.removePotionEffect(PotionEffectType.BLINDNESS);
