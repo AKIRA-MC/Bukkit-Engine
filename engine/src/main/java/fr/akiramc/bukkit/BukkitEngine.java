@@ -20,6 +20,7 @@ import fr.akiramc.bukkit.protocol.HostAnnouncePacket;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
 import fr.akiramc.bukkit.protocol.link.ProfileLinkListener;
 import fr.akiramc.bukkit.protocol.menu.FriendListMenuListener;
+import fr.akiramc.bukkit.protocol.menu.GrantListMenuListener;
 import fr.akiramc.bukkit.protocol.menu.GuildMenuListener;
 import fr.akiramc.bukkit.protocol.menu.IgnoreListMenuListener;
 import fr.akiramc.bukkit.protocol.message.MessageSendListener;
@@ -35,6 +36,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
+import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
@@ -152,6 +154,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
 
         protocolHandler.registerAdapter(ProfileLinkPacket.class, new ProfileLinkListener(this));
         protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(this));
+        protocolHandler.registerAdapter(GrantListMenuPacket.class, new GrantListMenuListener(this));
         protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(this));
         protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(this));
         protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(this));
