@@ -58,7 +58,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null || profile.getRanks().getAllGrants().isEmpty()) {
             buttons.put(13, new EmptyButton());
         }
@@ -122,7 +122,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            
+
             if(clickType.equals(ClickType.DROP)){
                 profile.getRanks().deleteGrant(grant);
                 API.getProfileHandler().saveProfile(profile);
