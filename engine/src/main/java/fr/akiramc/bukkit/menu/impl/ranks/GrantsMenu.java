@@ -34,16 +34,21 @@ public class GrantsMenu extends SmallPaginatedMenu {
     }
 
     @Override
+    public boolean isUpdateAfterClick() {
+        return true;
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(targetName);
+        Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
             return buttons;
         }
 
         for (ProfileGrant grant : profile.getRanks().getAllGrants()) {
-            buttons.put(buttons.size(), new GrantButton(grant));
+            buttons.put(buttons.size(), new GrantButton(profile, grant));
         }
 
         return buttons;
@@ -73,6 +78,8 @@ public class GrantsMenu extends SmallPaginatedMenu {
 
     @RequiredArgsConstructor
     private class GrantButton extends Button {
+
+        private final Profile profile;
         private final ProfileGrant grant;
 
         @Override
@@ -101,7 +108,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
                 lore.add(" §8» §7Temps restant : §e" + TimeUtil.compactedDuration(timeRemaining));
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez-ici pour rafraichir");
+            lore.add("§6§l» §eTouche-drop : §cSupprimer");
 
             ChatColor color = (active ? (isInOneWeek ? ChatColor.GOLD : ChatColor.GREEN) : ChatColor.RED);
             return new ItemBuilder((active ? (isInOneWeek ? Heads.ORANGE_DYE : Heads.LIME_DYE) : Heads.RED_DYE).toItemStack())
@@ -111,6 +118,15 @@ public class GrantsMenu extends SmallPaginatedMenu {
         @Override
         public boolean shouldUpdate(Player player, ClickType clickType) {
             return true;
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            
+            if(clickType.equals(ClickType.DROP)){
+                profile.getRanks().deleteGrant(grant);
+                API.getProfileHandler().saveProfile(profile);
+            }
         }
     }
 }
