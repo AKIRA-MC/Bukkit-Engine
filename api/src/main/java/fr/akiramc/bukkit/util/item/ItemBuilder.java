@@ -3,10 +3,13 @@ package fr.akiramc.bukkit.util.item;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import net.minecraft.server.v1_8_R3.NBTTagCompound;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.block.banner.Pattern;
+import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -16,11 +19,13 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.*;
 
 
 public class ItemBuilder {
-    private final ItemStack is;
+    private ItemStack is;
 
     /**
      * Créez un nouvel ItemBuilder à partir de zéro.
@@ -393,5 +398,177 @@ public class ItemBuilder {
      */
     public ItemStack toItemStack() {
         return is;
+    }
+
+    public Unsafe unsafe() {
+        return new Unsafe(this);
+    }
+
+    public static class Unsafe {
+        /**
+         * Do not access using this Field
+         */
+        protected final ItemBuilder builder;
+
+        /**
+         * Initalizes the Unsafe Class with a ItemBuilder
+         */
+        public Unsafe(ItemBuilder builder) {
+            this.builder = builder;
+        }
+
+        /**
+         * Sets a NBT Tag {@code String} into the NBT Tag Compound of the Item
+         *
+         * @param key   The Name on which the NBT Tag should be saved
+         * @param value The Value that should be saved
+         */
+        public Unsafe setString(String key, String value) {
+            builder.is = ReflectionUtils.setString(builder.is, key, value);
+            return this;
+        }
+
+        /**
+         * Returns the String that is saved under the key
+         */
+        public String getString(String key) {
+            return ReflectionUtils.getString(builder.is, key);
+        }
+
+        /**
+         * Sets a NBT Tag {@code Integer} into the NBT Tag Compound of the Item
+         *
+         * @param key   The Name on which the NBT Tag should be savbed
+         * @param value The Value that should be saved
+         */
+        public Unsafe setInt(String key, int value) {
+            builder.is = ReflectionUtils.setInt(builder.is, key, value);
+            return this;
+        }
+
+        /**
+         * Returns the Integer that is saved under the key
+         */
+        public int getInt(String key) {
+            return ReflectionUtils.getInt(builder.is, key);
+        }
+
+        /**
+         * Sets a NBT Tag {@code Double} into the NBT Tag Compound of the Item
+         *
+         * @param key   The Name on which the NBT Tag should be savbed
+         * @param value The Value that should be saved
+         */
+        public Unsafe setDouble(String key, double value) {
+            builder.is = ReflectionUtils.setDouble(builder.is, key, value);
+            return this;
+        }
+
+        /**
+         * Returns the Double that is saved under the key
+         */
+        public double getDouble(String key) {
+            return ReflectionUtils.getDouble(builder.is, key);
+        }
+
+        /**
+         * Sets a NBT Tag {@code Boolean} into the NBT Tag Compound of the Item
+         *
+         * @param key   The Name on which the NBT Tag should be savbed
+         * @param value The Value that should be saved
+         */
+        public Unsafe setBoolean(String key, boolean value) {
+            builder.is = ReflectionUtils.setBoolean(builder.is, key, value);
+            return this;
+        }
+
+        /**
+         * Returns the Boolean that is saved under the key
+         */
+        public boolean getBoolean(String key) {
+            return ReflectionUtils.getBoolean(builder.is, key);
+        }
+
+        /**
+         * Returns a Boolean if the Item contains the NBT Tag named key
+         */
+        public boolean containsKey(String key) {
+            return ReflectionUtils.hasKey(builder.is, key);
+        }
+
+        /**
+         * Accesses back the ItemBuilder and exists the Unsafe Class
+         */
+        public ItemBuilder builder() {
+            return builder;
+        }
+
+        /**
+         * This Class contains highly sensitive NMS Code that should not be touched unless you want to break the ItemBuilder
+         */
+        public static class ReflectionUtils {
+
+            public static String getString(ItemStack item, String key) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                return compound.getString(key);
+            }
+
+            public static ItemStack setString(ItemStack item, String key, String value) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                compound.setString(key, value);
+                nmsStack.setTag(compound);
+                return CraftItemStack.asCraftMirror(nmsStack);
+            }
+
+            public static int getInt(ItemStack item, String key) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                return compound.getInt(key);
+            }
+
+            public static ItemStack setInt(ItemStack item, String key, int value) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                compound.setInt(key, value);
+                nmsStack.setTag(compound);
+                return CraftItemStack.asCraftMirror(nmsStack);
+            }
+
+            public static double getDouble(ItemStack item, String key) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                return compound.getDouble(key);
+            }
+
+            public static ItemStack setDouble(ItemStack item, String key, double value) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                compound.setDouble(key, value);
+                nmsStack.setTag(compound);
+                return CraftItemStack.asCraftMirror(nmsStack);
+            }
+
+            public static boolean getBoolean(ItemStack item, String key) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                return compound.getBoolean(key);
+            }
+
+            public static ItemStack setBoolean(ItemStack item, String key, boolean value) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                compound.setBoolean(key, value);
+                nmsStack.setTag(compound);
+                return CraftItemStack.asCraftMirror(nmsStack);
+            }
+
+            public static boolean hasKey(ItemStack item, String key) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                return compound.hasKey(key);
+            }
+        }
     }
 }
