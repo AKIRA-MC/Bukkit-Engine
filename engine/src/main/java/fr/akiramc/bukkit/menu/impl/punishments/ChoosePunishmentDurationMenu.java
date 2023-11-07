@@ -1,0 +1,155 @@
+package fr.akiramc.bukkit.menu.impl.punishments;
+
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.AnvilButton;
+import fr.akiramc.bukkit.menu.button.BackButton;
+import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
+import fr.akiramc.bukkit.menu.defaults.GlassMenu;
+import fr.akiramc.bukkit.punishments.PunishmentTable;
+import fr.akiramc.bukkit.punishments.QuickPunishment;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.Heads;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RequiredArgsConstructor
+public class ChoosePunishmentDurationMenu extends GlassMenu {
+    private final Menu oldMenu;
+    private final Profile profile;
+    private final PunishmentTable punishmentTable;
+    private final QuickPunishment punishment;
+    private long duration = -2L;
+
+    @Override
+    public String getTitle(Player player) {
+        return "SS " + profile.getName();
+    }
+
+    @Override
+    public int getGlassColor() {
+        return 4;
+    }
+
+    @Override
+    public Map<Integer, Button> getAllButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        buttons.put(12, new HelpButton());
+
+        buttons.put(13, new AnvilButton(getAnvilItem(), "Choisir une durée", TimeUtil.compactedDurationEnglish(punishment.getDuration()), (player1, s) -> {
+            long newDuration = TimeUtil.getDuration(s);
+            long minimumDuration = punishment.getDuration();
+            long maximumDuration = punishment.getExtension();
+
+            if (minimumDuration != -2L && maximumDuration != -2L) {
+                if ((newDuration == -1L || newDuration == -2L || newDuration == 0L)) {
+                    player1.sendMessage(CC.error("Veuillez rentrer une durée valide"));
+                    BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+                    return;
+                }
+
+                if (newDuration < minimumDuration) {
+                    player1.sendMessage(CC.error("La durée doit être supérieure à " + TimeUtil.getDuration(minimumDuration)));
+                    BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+                    return;
+                }
+
+                if (newDuration > maximumDuration) {
+                    player1.sendMessage(CC.error("La durée doit être inférieure à " + TimeUtil.getDuration(maximumDuration)));
+                    BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+                    return;
+                }
+            }
+
+            duration = newDuration;
+            player1.sendMessage(CC.prefix("Vous avez choisi une durée de §e" + TimeUtil.getDuration(duration) + "§f."));
+            BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+        }));
+        buttons.put(14, new ValidateButton());
+
+        if (oldMenu != null) {
+            buttons.put(22, new BackButton(oldMenu));
+        }
+
+        return buttons;
+    }
+
+    private ItemStack getAnvilItem() {
+        return new ItemBuilder(Material.COMPASS).setName("§6§lDurée").setLore(
+                "§8┃ §7Informations :",
+                " §8» §7Minimum : §e" + TimeUtil.getDuration(punishment.getDuration()),
+                " §8» §7Maximum : §e" + TimeUtil.getDuration(punishment.getExtension()),
+                " §8» §7Durée : §e" + TimeUtil.getDuration(duration),
+                " ",
+                "§6§l» §eCliquez-ici pour changer la durée"
+        ).toItemStack();
+    }
+
+    private static class HelpButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.INFO.toItemStack()).setName("§6§lInformations").setLore(
+                    "§8┃ §7Durées :",
+                    " §8» §7Permanent : §cPerm",
+                    " §8» §71 an : §e1Y",
+                    " §8» §71 mois : §e1M",
+                    " §8» §71 jour : §e1d",
+                    " §8» §71 heure : §e1h",
+                    " §8» §71 minute : §e1m",
+                    " §8» §71 seconde : §e1s",
+                    " ",
+                    "§6§l» §eTout autre format sera refusé"
+            ).toItemStack();
+        }
+    }
+
+    private class ValidateButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§lValider").setLore(
+                    "§fPermet de valider la §esanction sur",
+                    "§fle joueur §a" + profile.getName() + "§f.",
+                    " ",
+                    "§6§l» §eCliquez-ici pour valider la sanction"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            long minimumDuration = punishment.getDuration();
+            long maximumDuration = punishment.getExtension();
+
+            if (minimumDuration != -2L && maximumDuration != -2L) {
+                if (duration == -1L || duration == -2L || duration == 0L) {
+                    player.sendMessage(CC.error("Veuillez rentrer une durée valide"));
+                    return;
+                }
+
+                if (duration < minimumDuration) {
+                    player.sendMessage(CC.error("La durée doit être supérieure à " + TimeUtil.getDuration(minimumDuration)));
+                    return;
+                }
+
+                if (duration > maximumDuration) {
+                    player.sendMessage(CC.error("La durée doit être inférieure à " + TimeUtil.getDuration(maximumDuration)));
+                    return;
+                }
+            }
+
+            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS " + profile.getName(), getItem(player), ChoosePunishmentDurationMenu.this, player1 ->
+                    BukkitEngine.getInstance().getPunishmentHandler().handlePunishmentConfirmation(player1, profile, punishmentTable, punishment, duration)));
+        }
+    }
+}

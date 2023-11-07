@@ -63,7 +63,7 @@ public class ReportMenu extends SmallPaginatedMenu {
             Bukkit.getScheduler().runTaskLater(BukkitEngine.getInstance(), () -> bukkitPlayer.setReportCooldown(false), 20 * 60 * 2);
             player.closeInventory();
 
-            API.getProtocolHandler().sendPacket(new StaffBroadcastPacket(RankWeight.MOD, CC.prefix("§c" + player.getName() + " §fa report §c" + target.getName() + " §fpour §a" + value.getName() + "§f.")));
+            API.getProtocolHandler().sendPacket(new StaffBroadcastPacket(RankWeight.MOD_TEST, CC.prefix("§c" + player.getName() + " §fa report §c" + target.getName() + " §fpour §a" + value.getName() + "§f.")));
         }
     }
 }

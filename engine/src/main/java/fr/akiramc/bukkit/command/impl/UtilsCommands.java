@@ -20,7 +20,7 @@ import org.bukkit.inventory.ItemStack;
 public class UtilsCommands {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = "setblock", weight = RankWeight.MOD)
+    @Command(names = "setblock", weight = RankWeight.MOD_TEST)
     public void setBlock(Player sender, @Param(name = "material") Material material) {
         if (!material.isBlock()) {
             sender.sendMessage(CC.error("§cL'item §4" + MaterialType.getItemInternalName(material) + "§c n'est pas un bloc."));
@@ -31,7 +31,7 @@ public class UtilsCommands {
         sender.sendMessage(CC.prefix("§fVous avez placé le bloc §e" + MaterialType.getItemInternalName(material) + " §fà votre position."));
     }
 
-    @Command(names = "give", weight = RankWeight.MOD)
+    @Command(names = "give", weight = RankWeight.MOD_TEST)
     public void giveItem(Player sender, @Param(name = "player") Player target, @Param(name = "material") Material material,
                          @Param(name = "amount", baseValue = "1") int amount, @Param(name = "data", baseValue = "0") int data) {
         ItemStack item = new ItemStack(material, amount, (short) data);

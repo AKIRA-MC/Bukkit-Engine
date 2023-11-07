@@ -56,7 +56,7 @@ public class EditPunishmentMenu extends GlassMenu {
                 " §8» §7Durée : §a" + TimeUtil.compactedDuration(duration),
                 " ",
                 "§6§l» §eCliquez-ici pour modifier"
-        ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDuration(duration), (player1, durationStr) -> {
+        ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDurationEnglish(duration), (player1, durationStr) -> {
             long duration = TimeUtil.getDuration(durationStr);
 
             if (duration != 0) {

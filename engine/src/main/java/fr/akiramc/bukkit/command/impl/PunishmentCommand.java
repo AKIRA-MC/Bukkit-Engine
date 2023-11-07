@@ -3,8 +3,9 @@ package fr.akiramc.bukkit.command.impl;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
-import fr.akiramc.bukkit.menu.impl.punishments.PunishmentCategoryMenu;
+import fr.akiramc.bukkit.menu.impl.punishments.PunishmentCategoryListMenu;
 import fr.akiramc.bukkit.menu.impl.punishments.PunishmentListMenu;
+import fr.akiramc.bukkit.punishments.PunishmentCategory;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -20,7 +21,7 @@ import java.util.Collection;
 public class PunishmentCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = {"casier", "c", "check"}, weight = RankWeight.MOD, async = true)
+    @Command(names = {"casier", "c", "check"}, weight = RankWeight.MOD_TEST, async = true)
     public void checkUser(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
@@ -34,12 +35,10 @@ public class PunishmentCommand {
             return;
         }
 
-        Collection<Punishment> punishments = API.getPunishmentHandler().getPunishments(profile.getUniqueId());
-
-        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentListMenu(profile.getName(), new ArrayList<>(punishments)));
+        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentListMenu(null, profile.getName(), profile.getUniqueId(), false));
     }
 
-    @Command(names = "ss", weight = RankWeight.MOD, async = true)
+    @Command(names = "ss", weight = RankWeight.MOD_TEST, async = true)
     public void ssPlayer(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
@@ -53,6 +52,6 @@ public class PunishmentCommand {
             return;
         }
 
-        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentCategoryMenu(profile));
+        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentCategoryListMenu(null, profile, PunishmentCategory.values()[0]));
     }
 }

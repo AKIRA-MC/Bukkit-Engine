@@ -24,6 +24,7 @@ import java.util.*;
 public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
     private final Menu oldMenu;
     private final Punishment punishment;
+    private final boolean viewing;
 
     @Override
     public String getPrePaginatedTitle(Player player) {
@@ -31,10 +32,17 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
     }
 
     @Override
+    public int getGlassColor() {
+        return 14;
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(0, new AddModificationButton());
+        if (!viewing) {
+            buttons.put(0, new AddModificationButton());
+        }
 
         List<PunishmentModification> orderedModifications = new ArrayList<>(punishment.getModifications());
         orderedModifications.sort(Comparator.comparingLong(PunishmentModification::getCreationTime).reversed());
@@ -54,7 +62,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false)));
+        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false, viewing)));
     }
 
     @RequiredArgsConstructor

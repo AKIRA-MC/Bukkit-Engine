@@ -30,24 +30,24 @@ import java.lang.management.ManagementFactory;
 public  class ModerationCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = "mod", weight = RankWeight.MOD)
+    @Command(names = "mod", weight = RankWeight.MOD_TEST)
     public void broadcastMod(Player sender, @Param(name = "message", wildcard = true) String message) {
         Bukkit.broadcastMessage(" ");
         Bukkit.broadcastMessage(CC.prefix("§9§lMOD §9" + sender.getName() + " §8» §b" + message));
         Bukkit.broadcastMessage(" ");
     }
 
-    @Command(names = {"softkick", "sotfkick"}, weight = RankWeight.MOD)
+    @Command(names = {"softkick", "sotfkick"}, weight = RankWeight.MOD_TEST)
     public void softKick(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "reason", wildcard = true) String reason) {
         target.kickPlayer("Kick : §c" + reason);
     }
 
-    @Command(names = "invsee", weight = RankWeight.MOD)
+    @Command(names = "invsee", weight = RankWeight.MOD_TEST)
     public void invsee(Player player, @Param(name = "joueur") Player target) {
         BukkitAPI.getMenuHandler().openMenu(player, new ViewInventoryMenu(target));
     }
 
-    @Command(names = {"lag", "tps"}, weight = RankWeight.MOD)
+    @Command(names = {"lag", "tps"}, weight = RankWeight.MOD_TEST)
     public void execute(Player sender) {
         StringBuilder sb = new StringBuilder(" ");
         for (double tps : MinecraftServer.getServer().recentTps) {
@@ -76,7 +76,7 @@ public  class ModerationCommand {
         sender.sendMessage(" ");
     }
 
-    @Command(names = "freeze", weight = RankWeight.MOD)
+    @Command(names = "freeze", weight = RankWeight.MOD_TEST)
     public void freezePlayer(Player sender, @Param(name = "player") Player target) {
         boolean frozen = target.hasMetadata("frozen");
 

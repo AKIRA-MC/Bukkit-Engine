@@ -22,10 +22,12 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class GuildInfoMenu extends ReducedPaginatedMenu {
+    private final Profile profile;
     private final Guild guild;
     private final Map<UUID, String> usernames;
 
-    public GuildInfoMenu(Guild guild) {
+    public GuildInfoMenu(Profile profile, Guild guild) {
+        this.profile = profile;
         this.guild = guild;
 
         if (guild != null) {
@@ -33,6 +35,11 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         } else {
             this.usernames = new HashMap<>();
         }
+    }
+
+    @Override
+    public boolean hasHeader() {
+        return profile != null;
     }
 
     @Override
@@ -49,8 +56,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        if (profile == null || guild == null) {
+        if (guild == null) {
             return buttons;
         }
 
@@ -91,18 +97,18 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, false));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, true));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
+        if (profile != null) {
+            buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
+            buttons.put(3, new ProfileMenu.FriendsButton(profile, false));
+            buttons.put(4, new ProfileMenu.GuildButton(profile, true));
+            buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
+            buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
+        }
 
         if (guild == null) {
             buttons.put(22, new EmptyButton());
         } else {
-            buttons.put(18, new GuildInfoButton());
+            buttons.put(profile == null ? 4 : 18, new GuildInfoButton());
         }
 
         return buttons;

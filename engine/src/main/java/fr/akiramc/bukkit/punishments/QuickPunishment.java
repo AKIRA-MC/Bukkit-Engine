@@ -5,18 +5,18 @@ import fr.akiramc.shared.punishment.PunishmentType;
 public class QuickPunishment {
     private final PunishmentType punishmentType;
     private final long duration;
+    private final long extension;
 
     public QuickPunishment(PunishmentType punishmentType, long duration) {
         this.punishmentType = punishmentType;
         this.duration = duration;
+        this.extension = 0L;
     }
 
-    public static QuickPunishment createWarnPunishment() {
-        return createNonDurationPunishment(PunishmentType.WARN);
-    }
-
-    public static QuickPunishment createNonDurationPunishment(PunishmentType punishmentType) {
-        return new QuickPunishment(punishmentType, -2L);
+    public QuickPunishment(PunishmentType punishmentType, long duration, long extension) {
+        this.punishmentType = punishmentType;
+        this.duration = duration;
+        this.extension = extension;
     }
 
     public PunishmentType getPunishmentType() {
@@ -25,5 +25,9 @@ public class QuickPunishment {
 
     public long getDuration() {
         return duration;
+    }
+
+    public long getExtension() {
+        return extension;
     }
 }

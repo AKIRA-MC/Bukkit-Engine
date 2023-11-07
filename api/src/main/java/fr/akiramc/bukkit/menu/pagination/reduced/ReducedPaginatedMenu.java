@@ -47,19 +47,25 @@ public abstract class ReducedPaginatedMenu extends Menu {
         int maxIndex = this.page * 10;
         HashMap<Integer, Button> buttons = new HashMap<>();
 
-        for (int i : new int[]{0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44}) {
-            buttons.put(i, new GlassButton(this.getGlassColor()));
+        if (hasHeader()) {
+            for (int i : new int[]{0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44}) {
+                buttons.put(i, new GlassButton(this.getGlassColor()));
+            }
+        } else {
+            for (int i : new int[]{0, 1, 7, 8, 9, 17, 18, 26, 27, 28, 34, 35}) {
+                buttons.put(i, new GlassButton(this.getGlassColor()));
+            }
         }
 
-        buttons.put(39, new ReducedPageButton(-1, this));
-        buttons.put(41, new ReducedPageButton(1, this));
+        buttons.put(hasHeader() ? 39 : 30, new ReducedPageButton(-1, this));
+        buttons.put(hasHeader() ? 41 : 32, new ReducedPageButton(1, this));
 
         for (Map.Entry<Integer, Button> entry : this.getAllPagesButtons(player).entrySet()) {
             int ind = entry.getKey();
             if (ind >= minIndex && ind < maxIndex) {
-                ind -= (10 * (this.page - 1)) - 20;
+                ind -= (10 * (this.page - 1)) - (hasHeader() ? 20 : 11);
 
-                if (ind > 24 && ind <= 29) {
+                if (ind > (hasHeader() ? 24 : 15) && ind <= (hasHeader() ? 29 : 20)) {
                     ind += 4;
                 }
                 buttons.put(ind, entry.getValue());
@@ -72,10 +78,14 @@ public abstract class ReducedPaginatedMenu extends Menu {
         }
 
         if (this.getOldMenu() != null) {
-            buttons.put(40, new BackButton(this.getOldMenu()));
+            buttons.put(hasHeader() ? 40 : 31, new BackButton(this.getOldMenu()));
         }
 
         return buttons;
+    }
+
+    public boolean hasHeader() {
+        return true;
     }
 
     public Map<Integer, Button> getGlobalButtons(final Player player) {

@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.menu.impl.punishments;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
@@ -13,15 +14,15 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
-import fr.akiramc.shared.util.TimeUtil;
+import fr.akiramc.shared.punishment.PunishmentType;
 import lombok.RequiredArgsConstructor;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
-import org.github.paperspigot.Title;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,12 +30,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class PunishmentCategoryListMenu extends PaginatedMenu {
     private final Menu oldMenu;
-    private final Profile profile;
-    private final PunishmentCategory value;
+    private final Profile targetProfile;
+    private final PunishmentCategory category;
 
     @Override
     public String getPrePaginatedTitle(Player p0) {
-        return "SS " + profile.getName();
+        return "SS " + targetProfile.getName();
     }
 
     @Override
@@ -43,11 +44,40 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
     }
 
     @Override
-    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+    public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
+        int i = 3;
+        for (PunishmentCategory value : PunishmentCategory.values()) {
+            buttons.put(i++, new PunishmentCategoryButton(value));
+        }
+
+        return buttons;
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return buttons;
+        }
+
+        if (!profile.getRanks().hasPermission(category.getRequiredRank())) {
+            buttons.put(7, new Button() {
+                @Override
+                public ItemStack getItem(Player player) {
+                    return new ItemBuilder(Material.BARRIER).setName("§c§lAucune Sanction").setLore(
+                            "§cIl semblerait qu'il n'y ai aucun",
+                            "§csanction à afficher"
+                    ).toItemStack();
+                }
+            });
+            return buttons;
+        }
         for (PunishmentTable punishmentTable : PunishmentTable.values()) {
-            if (punishmentTable.getCategory().equals(value)) {
+            if (punishmentTable.getCategory().equals(category)) {
                 buttons.put(buttons.size(), new PunishmentButton(punishmentTable));
             }
         }
@@ -56,14 +86,46 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
     }
 
     @RequiredArgsConstructor
-    private class PunishmentButton extends Button {
+    private class PunishmentCategoryButton extends Button {
+        private final PunishmentCategory value;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            int size = (int) Arrays.stream(PunishmentTable.values())
+                    .filter(punishmentTable -> punishmentTable.getCategory().equals(value))
+                    .count();
+
+            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : "")).setLore(
+                    "§fPermet de voir la liste des §csanctions",
+                    "§fliées à la catégorie §e" + value.getName() + ".",
+                    " ",
+                    " §8» §7Taille : §e" + size,
+                    " ",
+                    CC.CLICK_ME
+            );
+            if (value.equals(category)) {
+                itemBuilder.addEnchant(Enchantment.DURABILITY, 1).hideItemFlags();
+            } else {
+                itemBuilder.removeEnchantment(Enchantment.DURABILITY);
+            }
+            return itemBuilder.toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentCategoryListMenu(oldMenu, targetProfile, value));
+        }
+    }
+
+    @RequiredArgsConstructor
+    public class PunishmentButton extends Button {
         private final PunishmentTable punishmentTable;
 
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(punishmentTable.getDisplayItem()).setName("§e§l" + punishmentTable.getName()).setLore(
                     "§fPermet de sanctionner le joueur",
-                    "§c" + profile.getName() + " §favec la",
+                    "§c" + targetProfile.getName() + " §favec la",
                     "§fsanction §e" + punishmentTable.getName() + ".",
                     "",
                     CC.CLICK_ME
@@ -72,32 +134,25 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS" + profile.getName(), getItem(player), PunishmentCategoryListMenu.this, player1 -> {
-                Collection<Punishment> targetPunishments = API.getPunishmentHandler().getPunishments(profile.getUniqueId());
-                int punishmentsSize = (int) targetPunishments.stream()
-                        .filter(punishment -> punishment.getReason().equals(punishmentTable.getName()))
-                        .count();
+            Collection<Punishment> targetPunishments = API.getPunishmentHandler().getPunishments(targetProfile.getUniqueId());
+            int punishmentsSize = (int) targetPunishments.stream()
+                    .filter(punishment -> punishment.getReason().equals(punishmentTable.getName()))
+                    .count();
+            int tableSize = punishmentTable.getQuickPunishments().size();
+            QuickPunishment punishment;
+            if (punishmentTable.isDisabled()) {
+                punishment = new QuickPunishment(PunishmentType.BAN, -2L, -2L);
+            } else {
+                punishment = punishmentTable.getQuickPunishments().get(punishmentsSize >= tableSize ? tableSize - 1 : punishmentsSize);
+            }
 
-                int tableSize = punishmentTable.getQuickPunishments().size();
-                QuickPunishment quickPunishment = punishmentTable.getQuickPunishments().get(punishmentsSize >= tableSize ? tableSize - 1 : punishmentsSize);
+            if (punishment.getExtension() != 0L) {
+                BukkitAPI.getMenuHandler().openMenu(player, new ChoosePunishmentDurationMenu(PunishmentCategoryListMenu.this, targetProfile, punishmentTable, punishment));
+                return;
+            }
 
-                TextComponent textComponent = new TextComponent(CC.prefix("§aCliquez-ici §fpour confirmer la sanction envers §c" + profile.getName() + "§f."));
-                String commandLabel = quickPunishment.getPunishmentType().getCommand();
-                textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + commandLabel + " " + profile.getName() + " " +
-                        TimeUtil.formattedDuration(quickPunishment.getDuration()) + " " + punishmentTable.getName()));
-                textComponent.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                        new TextComponent("§6§l» §eSanction"),
-                        new TextComponent("\n §8┃ §fRaison: §e" + punishmentTable.getName()),
-                        new TextComponent("\n §8┃ §fDurée: §e" + TimeUtil.getDuration(quickPunishment.getDuration())),
-                        new TextComponent("\n §8┃ §fType: §e" + quickPunishment.getPunishmentType().getName()),
-                        new TextComponent("\n §8┃ §fJoueur: §e" + profile.getName()),
-                        new TextComponent("\n\n§6§l» §eCliquez pour confirmer la sanction.")
-                }));
-                player1.spigot().sendMessage(textComponent);
-
-                player1.closeInventory();
-                player1.sendTitle(new Title("§c§lSanction", "§fRegardez votre §4chat §fpour §cconfirmer", 10, 40, 10));
-            }));
+            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS " + targetProfile.getName(), getItem(player), PunishmentCategoryListMenu.this, player1 ->
+                    BukkitEngine.getInstance().getPunishmentHandler().handlePunishmentConfirmation(player1, targetProfile, punishmentTable, punishment, punishment.getDuration())));
         }
     }
 }

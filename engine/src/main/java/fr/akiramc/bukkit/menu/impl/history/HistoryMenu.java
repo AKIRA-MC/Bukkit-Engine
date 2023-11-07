@@ -27,13 +27,31 @@ public class HistoryMenu extends PaginatedMenu {
     private HistoryFilter historyFilter = HistoryFilter.UHC;
     private final Menu oldMenu;
 
-    private final List<History> histories = new ArrayList<>();
+    private List<History> histories = null;
 
     public HistoryMenu(Profile profile, Menu oldMenu) {
         this.profile = profile;
         this.oldMenu = oldMenu;
 
-        profile.getHistory().getHistoryIds().forEach(uuid -> API.getHistoryHandler().loadHistory(uuid, histories::add));
+        Collection<UUID> historyIds = profile.getHistory().getHistoryIds();
+        if (historyIds.isEmpty()) {
+            histories = new ArrayList<>();
+            return;
+        }
+
+        for (UUID historyId : historyIds) {
+            API.getHistoryHandler().loadHistory(historyId, history -> {
+                if (history == null) {
+                    return;
+                }
+
+                if (histories == null) {
+                    histories = new ArrayList<>();
+                }
+
+                histories.add(history);
+            });
+        }
     }
 
     @Override
@@ -54,7 +72,11 @@ public class HistoryMenu extends PaginatedMenu {
             return new HashMap<>();
         }
 
-        for(History history : histories) {
+        if (histories == null) {
+            return buttons;
+        }
+
+        for (History history : histories) {
             if (historyFilter.getPredicate().test(history)) {
                 buttons.put(buttons.size(), historyFilter.getButton(profile, history));
             }
@@ -64,8 +86,17 @@ public class HistoryMenu extends PaginatedMenu {
     }
 
     @Override
+    public int getGlassColor() {
+        return 4;
+    }
+
+    @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
+
+        if (histories == null) {
+            return buttons;
+        }
 
         if (histories.isEmpty()) {
             buttons.put(22, new EmptyButton());

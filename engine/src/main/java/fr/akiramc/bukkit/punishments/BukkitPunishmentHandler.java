@@ -1,0 +1,39 @@
+package fr.akiramc.bukkit.punishments;
+
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.util.TimeUtil;
+import lombok.Getter;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.entity.Player;
+import org.github.paperspigot.Title;
+
+@Getter
+public class BukkitPunishmentHandler {
+    private final BukkitEngine bukkitEngine;
+
+    public BukkitPunishmentHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
+    }
+
+    public void handlePunishmentConfirmation(Player player, Profile targetProfile, PunishmentTable punishmentTable, QuickPunishment quickPunishment, long duration) {
+        TextComponent textComponent = new TextComponent(CC.prefix("§aCliquez-ici §fpour confirmer la sanction envers §c" + targetProfile.getName() + "§f."));
+        String commandLabel = quickPunishment.getPunishmentType().getCommand();
+        textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + commandLabel + " " + targetProfile.getName() + " " +
+                TimeUtil.formattedDuration(duration) + " " + punishmentTable.getName()));
+        textComponent.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+                new TextComponent("§8┃ §7Sanction"),
+                new TextComponent("\n §8» §7Raison: §a" + punishmentTable.getName()),
+                new TextComponent("\n §8» §7Durée: §a" + TimeUtil.getDuration(duration)),
+                new TextComponent("\n §8» §7Type: §a" + quickPunishment.getPunishmentType().getName()),
+                new TextComponent("\n §8» §7Joueur: §a" + targetProfile.getName()),
+                new TextComponent("\n\n§6§l» §eCliquez pour confirmer la sanction.")
+        }));
+        player.spigot().sendMessage(textComponent);
+
+        player.closeInventory();
+        player.sendTitle(new Title("§c§lSanction", "§fRegardez votre §4chat §fpour §cconfirmer", 10, 40, 10));
+    }
+}

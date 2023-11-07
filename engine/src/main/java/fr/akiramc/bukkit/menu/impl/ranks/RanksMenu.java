@@ -20,6 +20,7 @@ import java.util.*;
 
 @RequiredArgsConstructor
 public class RanksMenu extends SmallPaginatedMenu {
+    private final Profile profile;
     private final Menu oldMenu;
 
     @Override
@@ -36,7 +37,6 @@ public class RanksMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
             return buttons;
         }
@@ -52,7 +52,6 @@ public class RanksMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null || profile.getRanks().getAllGrants().isEmpty()) {
             buttons.put(13, new EmptyButton());
         }

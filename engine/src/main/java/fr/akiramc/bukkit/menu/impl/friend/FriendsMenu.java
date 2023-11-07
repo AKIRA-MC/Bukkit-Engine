@@ -11,25 +11,22 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.Sound;
+import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
+@RequiredArgsConstructor
 public class FriendsMenu extends ReducedPaginatedMenu {
+    private final Profile profile;
     private final boolean requests;
-
-    public FriendsMenu(boolean requests) {
-        this.requests = requests;
-    }
 
     @Override
     public String getPrePaginatedTitle(Player p0) {
@@ -45,7 +42,6 @@ public class FriendsMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (requests) {
             Map<UUID, String> usernames = API.getProfileHandler().getUsernames(new HashSet<>(profile.getFriends().getFriendRequests()));
 
@@ -69,15 +65,17 @@ public class FriendsMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-
         buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
         buttons.put(3, new ProfileMenu.FriendsButton(profile, true));
         buttons.put(4, new ProfileMenu.GuildButton(profile, false));
         buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
         buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
 
-        buttons.put(18, new ToggleRequestsButton());
+        boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+
+        if (!viewing) {
+            buttons.put(18, new ToggleRequestsButton());
+        }
 
         if (requests) {
             if (profile.getFriends().getFriendRequests().isEmpty()) {
@@ -115,17 +113,27 @@ public class FriendsMenu extends ReducedPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setName("§e§l" + name).setLore(
-                    " ",
-                    " §8» §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()),
-                    " §8» §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"),
-                    " ",
-                    "§6§l» §eTouche-drop : §cSupprimer"
-            ).toItemStack();
+            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.add(" §8» §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()));
+            lore.add(" §8» §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"));
+            if (!viewing) {
+                lore.add(" ");
+                lore.add("§6§l» §eTouche-drop : §cSupprimer");
+            }
+
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setName("§e§l" + name).setLore(lore).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+
+            if (viewing) {
+                return;
+            }
+
             if (clickType == ClickType.DROP) {
                 profile.getFriends().removeFriend(friend.getUniqueId());
                 API.getProfileHandler().saveProfile(profile);
@@ -187,7 +195,7 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1f, 1f);
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(!requests));
+            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(profile, !requests));
         }
     }
 }

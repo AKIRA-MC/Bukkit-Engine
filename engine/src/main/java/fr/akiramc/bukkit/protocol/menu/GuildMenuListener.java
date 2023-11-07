@@ -21,7 +21,7 @@ public class GuildMenuListener implements PacketListener {
         Player player = bukkitEngine.getServer().getPlayer(uniqueId);
 
         if (player != null) {
-            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu(packet.getClientGuild()));
+            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu(null, packet.getClientGuild()));
         }
     }
 }

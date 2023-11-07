@@ -12,14 +12,14 @@ import org.bukkit.entity.Player;
 public class TeleportCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = "tp", weight = RankWeight.MOD)
+    @Command(names = "tp", weight = RankWeight.MOD_TEST)
     public void teleport(Player sender, @Param(name = "joueur") Player target) {
         sender.sendMessage(CC.prefix("§fVous avez été téléporté à §a" + target.getName() + "§f."));
 
         sender.teleport(target);
     }
 
-    @Command(names = {"tphere", "s"}, weight = RankWeight.MOD)
+    @Command(names = {"tphere", "s"}, weight = RankWeight.MOD_TEST)
     public void teleportHere(Player sender, @Param(name = "joueur") Player target) {
         sender.sendMessage(CC.prefix("§fVous avez téléporté §a" + target.getName() + "§f à vous."));
 

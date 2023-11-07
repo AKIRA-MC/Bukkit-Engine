@@ -25,6 +25,7 @@ import fr.akiramc.bukkit.protocol.menu.GuildMenuListener;
 import fr.akiramc.bukkit.protocol.menu.IgnoreListMenuListener;
 import fr.akiramc.bukkit.protocol.message.MessageSendListener;
 import fr.akiramc.bukkit.protocol.queue.QueueProtocolListener;
+import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
@@ -65,6 +66,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineBossBarHandler bossBarHandler;
     private EngineSchedulerHandler schedulerHandler;
 
+    private BukkitPunishmentHandler punishmentHandler;
     private BukkitAudiences adventure;
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
@@ -98,6 +100,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
 
+        this.punishmentHandler = new BukkitPunishmentHandler(this);
         this.adventure = BukkitAudiences.create(this);
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);

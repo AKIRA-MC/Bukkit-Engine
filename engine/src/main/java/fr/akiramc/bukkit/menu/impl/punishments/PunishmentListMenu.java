@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.menu.impl.punishments;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -20,12 +21,118 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
-@RequiredArgsConstructor
 public class PunishmentListMenu extends PaginatedMenu {
+    private final Menu oldMenu;
     private final String username;
-    private final List<Punishment> punishments;
+    private final boolean viewing;
+    private List<Punishment> punishments = null;
 
-    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore) {
+    public PunishmentListMenu(Menu oldMenu, String username, UUID uniqueId, boolean viewing) {
+        this.oldMenu = oldMenu;
+        this.username = username;
+        this.viewing = viewing;
+
+        API.getExecutorService().execute(() -> {
+            Collection<Punishment> loadedPunishments = API.getPunishmentHandler().getPunishments(uniqueId);
+            punishments = new ArrayList<>();
+
+            if (loadedPunishments != null) {
+                punishments.addAll(loadedPunishments);
+            }
+        });
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
+    }
+
+    @Override
+    public boolean isAutoUpdate() {
+        return true;
+    }
+
+    @Override
+    public String getPrePaginatedTitle(Player player) {
+        return "Casier de " + username;
+    }
+
+    @Override
+    public int getGlassColor() {
+        return 14;
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        if (punishments != null) {
+            if (punishments.isEmpty()) {
+                buttons.put(7, new EmptyButton());
+                return buttons;
+            }
+
+            List<Punishment> orderedPunishments = new ArrayList<>(punishments);
+            orderedPunishments.sort(Comparator.comparingLong(Punishment::getCreationTime).reversed());
+            for (Punishment punishment : orderedPunishments) {
+                buttons.put(buttons.size(), new PunishmentButton(punishment));
+            }
+        }
+
+        return buttons;
+    }
+
+    private static class EmptyButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.BARRIER).setName("§c§lAucune Sanction").setLore(
+                    "§cIl semblerait qu'il n'y ai aucune",
+                    "§csanction à afficher"
+            ).toItemStack();
+        }
+    }
+
+    @RequiredArgsConstructor
+    private class PunishmentButton extends Button {
+        private final Punishment punishment;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return getPunishmentItem(punishment, true, viewing);
+        }
+
+        @Override
+        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            if (viewing) {
+                BukkitAPI.getMenuHandler().openMenu(player, new ViewPunishmentModificationsMenu(PunishmentListMenu.this, punishment, true));
+                return;
+            }
+
+            if (clickType == ClickType.RIGHT || clickType == ClickType.SHIFT_RIGHT) {
+                BukkitAPI.getMenuHandler().openMenu(player, new ViewPunishmentModificationsMenu(PunishmentListMenu.this, punishment, false));
+            } else if (clickType == ClickType.DROP) {
+                Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
+                    player.sendMessage(CC.error("Vous n'avez pas la permission de supprimer une sanction"));
+                    return;
+                }
+
+                API.getPunishmentHandler().removePunishment(punishment);
+                punishments.remove(punishment);
+            }
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            if (viewing) {
+                return false;
+            }
+
+            return clickType == ClickType.DROP;
+        }
+    }
+
+    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing) {
         PunishmentType type = punishment.getType();
         Material material = switch (type) {
             case BAN -> Material.IRON_FENCE;
@@ -57,87 +164,15 @@ public class PunishmentListMenu extends PaginatedMenu {
             lore.add(" §8» §7Date : §a" + TimeUtil.formatDate(lastModification.getCreationTime()));
             lore.add(" §8» §7Durée : §a" + TimeUtil.compactedDuration(lastModification.getLastDuration()) + " §7> §a" + TimeUtil.compactedDuration(lastModification.getNewDuration()));
         }
-        if (showLore) {
+        if (viewing) {
+            lore.add(" ");
+            lore.add("§6§l» §eAccéder aux modifications");
+        } else if (showLore) {
             lore.add(" ");
             lore.add("§6§l» §eClic-droit : §aModifier");
             lore.add("§6§l» §eTouche-drop : §cSupprimer");
         }
 
         return new ItemBuilder(material).setName("§e§lSanction " + punishment.getId().toString().substring(0, 6)).setLore(lore).toItemStack();
-    }
-
-    @Override
-    public String getPrePaginatedTitle(Player player) {
-        return "Casier de " + username;
-    }
-
-    @Override
-    public int getGlassColor() {
-        return 14;
-    }
-
-    @Override
-    public Map<Integer, Button> getAllPagesButtons(Player player) {
-        Map<Integer, Button> buttons = new HashMap<>();
-
-        List<Punishment> orderedPunishments = new ArrayList<>(punishments);
-        orderedPunishments.sort(Comparator.comparingLong(Punishment::getCreationTime).reversed());
-        for (Punishment punishment : orderedPunishments) {
-            buttons.put(buttons.size(), new PunishmentButton(punishment));
-        }
-
-        return buttons;
-    }
-
-    @Override
-    public Map<Integer, Button> getGlobalButtons(Player player) {
-        Map<Integer, Button> buttons = new HashMap<>();
-
-        if (punishments.isEmpty()) {
-            buttons.put(22, new EmptyButton());
-        }
-
-        return buttons;
-    }
-
-    private static class EmptyButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucune Sanction").setLore(
-                    "§cIl semblerait qu'il n'y ai aucune",
-                    "§csanction à afficher"
-            ).toItemStack();
-        }
-    }
-
-    @RequiredArgsConstructor
-    private class PunishmentButton extends Button {
-        private final Punishment punishment;
-
-        @Override
-        public ItemStack getItem(Player player) {
-            return getPunishmentItem(punishment, true);
-        }
-
-        @Override
-        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            if (clickType == ClickType.RIGHT || clickType == ClickType.SHIFT_RIGHT) {
-                BukkitAPI.getMenuHandler().openMenu(player, new ViewPunishmentModificationsMenu(PunishmentListMenu.this, punishment));
-            } else if (clickType == ClickType.DROP) {
-                Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-                if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
-                    player.sendMessage(CC.error("Vous n'avez pas la permission de supprimer une sanction"));
-                    return;
-                }
-
-                API.getPunishmentHandler().removePunishment(punishment);
-                punishments.remove(punishment);
-            }
-        }
-
-        @Override
-        public boolean shouldUpdate(Player player, ClickType clickType) {
-            return clickType == ClickType.DROP;
-        }
     }
 }

@@ -9,6 +9,7 @@ import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.impl.statistics.StatisticsMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
@@ -18,9 +19,20 @@ import java.util.UUID;
 public class ProfileCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = {"profil", "profile"})
-    public void seeProfile(Player sender) {
-        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu());
+    @Command(names = {"profil", "profile"}, async = true)
+    public void seeProfile(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true, baseValue = "self") String searchName) {
+        Profile profile = null;
+        if (searchName.equalsIgnoreCase("self")) {
+            profile = API.getProfileHandler().getProfile(sender.getUniqueId());
+        } else {
+            profile = API.getProfileHandler().loadProfile(searchName);
+        }
+        if (profile == null) {
+            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(profile));
     }
 
     @Command(names = {"stats"}, async = true)

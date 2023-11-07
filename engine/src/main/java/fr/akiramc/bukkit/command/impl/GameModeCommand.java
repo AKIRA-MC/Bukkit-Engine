@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 public class GameModeCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD)
+    @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD_TEST)
     public void changeGameMode(Player sender, @Param(name = "gamemode") GameMode gameMode, @Param(name = "player", baseValue = "self") Player target) {
         target.setGameMode(gameMode);
         if (!target.equals(sender)) {
