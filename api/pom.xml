@@ -6,7 +6,7 @@
     <parent>
         <groupId>fr.akiramc</groupId>
         <artifactId>akira-bukkit</artifactId>
-        <version>1.0.1</version>
+        <version>1.0.2</version>
     </parent>
 
     <artifactId>bukkit-api</artifactId>
