@@ -2,12 +2,12 @@ package fr.akiramc.bukkit.menu.impl.friend;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.util.TimeUtil;
@@ -15,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.Sound;
-import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -27,6 +26,7 @@ import java.util.stream.Collectors;
 public class FriendsMenu extends ReducedPaginatedMenu {
     private final Profile profile;
     private final boolean requests;
+    private final Guild guild;
 
     @Override
     public String getPrePaginatedTitle(Player p0) {
@@ -65,11 +65,11 @@ public class FriendsMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, true));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, false));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
+        buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
+        buttons.put(3, new ProfileMenu.FriendsButton(profile, true, guild));
+        buttons.put(4, new ProfileMenu.GuildButton(profile, false, guild));
+        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false, guild));
+        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false, guild));
 
         boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
 
@@ -195,7 +195,7 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1f, 1f);
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(profile, !requests));
+            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(profile, !requests, guild));
         }
     }
 }

@@ -9,6 +9,7 @@ import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.impl.statistics.StatisticsMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -21,7 +22,7 @@ public class ProfileCommand {
 
     @Command(names = {"profil", "profile"}, async = true)
     public void seeProfile(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true, baseValue = "self") String searchName) {
-        Profile profile = null;
+        Profile profile;
         if (searchName.equalsIgnoreCase("self")) {
             profile = API.getProfileHandler().getProfile(sender.getUniqueId());
         } else {
@@ -32,7 +33,12 @@ public class ProfileCommand {
             return;
         }
 
-        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(profile));
+        Guild guild = profile.getGuild();
+        if (guild == null && profile.getGuildId() != null) {
+            guild = API.getGuildHandler().loadGuildSync(profile.getGuildId());
+        }
+
+        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(profile, guild));
     }
 
     @Command(names = {"stats"}, async = true)

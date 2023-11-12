@@ -31,6 +31,6 @@ public class FriendListMenuListener implements PacketListener {
         }
 
         boolean requests = packet.isRequests();
-        bukkitEngine.getMenuHandler().openMenu(player, new FriendsMenu(profile, requests));
+        bukkitEngine.getMenuHandler().openMenu(player, new FriendsMenu(profile, requests, profile.getGuild()));
     }
 }

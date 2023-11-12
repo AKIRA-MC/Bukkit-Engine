@@ -98,11 +98,11 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         if (profile != null) {
-            buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
-            buttons.put(3, new ProfileMenu.FriendsButton(profile, false));
-            buttons.put(4, new ProfileMenu.GuildButton(profile, true));
-            buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
-            buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
+            buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
+            buttons.put(3, new ProfileMenu.FriendsButton(profile, false, guild));
+            buttons.put(4, new ProfileMenu.GuildButton(profile, true, guild));
+            buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false, guild));
+            buttons.put(6, new ProfileMenu.BlacklistButton(profile, false, guild));
         }
 
         if (guild == null) {

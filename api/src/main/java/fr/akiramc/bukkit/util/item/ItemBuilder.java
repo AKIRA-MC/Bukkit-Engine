@@ -536,6 +536,14 @@ public class ItemBuilder {
                 return CraftItemStack.asCraftMirror(nmsStack);
             }
 
+            public static ItemStack removeKey(ItemStack item, String key) {
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
+                NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();
+                compound.remove(key);
+                nmsStack.setTag(compound);
+                return CraftItemStack.asCraftMirror(nmsStack);
+            }
+
             public static double getDouble(ItemStack item, String key) {
                 net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
                 NBTTagCompound compound = (nmsStack.hasTag()) ? nmsStack.getTag() : new NBTTagCompound();

@@ -1,13 +1,13 @@
 package fr.akiramc.bukkit.menu.impl.ignore;
 
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
-import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -17,7 +17,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
+@RequiredArgsConstructor
 public class IgnoreListMenu extends ReducedPaginatedMenu {
+    private final Guild guild;
+
     @Override
     public String getPrePaginatedTitle(Player p0) {
         return "Joueurs ignorés";
@@ -50,11 +53,11 @@ public class IgnoreListMenu extends ReducedPaginatedMenu {
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, false));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, false));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, true));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false));
+        buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
+        buttons.put(3, new ProfileMenu.FriendsButton(profile, false, guild));
+        buttons.put(4, new ProfileMenu.GuildButton(profile, false, guild));
+        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, true, guild));
+        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false, guild));
 
         if (profile.getBlocks().getIgnoredPlayers().isEmpty()) {
             buttons.put(22, new EmptyButton());

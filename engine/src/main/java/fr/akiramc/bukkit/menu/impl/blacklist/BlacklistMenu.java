@@ -1,15 +1,15 @@
 package fr.akiramc.bukkit.menu.impl.blacklist;
 
-import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.blacklist.ProfileBlacklist;
 import fr.akiramc.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -19,7 +19,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
+@RequiredArgsConstructor
 public class BlacklistMenu extends ReducedPaginatedMenu {
+    private final Guild guild;
+
     @Override
     public String getPrePaginatedTitle(Player p0) {
         return "Liste noire";
@@ -52,11 +55,11 @@ public class BlacklistMenu extends ReducedPaginatedMenu {
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, false));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, false));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, true));
+        buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
+        buttons.put(3, new ProfileMenu.FriendsButton(profile, false, guild));
+        buttons.put(4, new ProfileMenu.GuildButton(profile, false, guild));
+        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false, guild));
+        buttons.put(6, new ProfileMenu.BlacklistButton(profile, true, guild));
 
         if (profile.getBlacklists().getBlacklistedPlayers().isEmpty()) {
             buttons.put(22, new EmptyButton());

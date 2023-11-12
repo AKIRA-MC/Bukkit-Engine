@@ -2,6 +2,8 @@ package fr.akiramc.bukkit.protocol.menu;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.impl.ignore.IgnoreListMenu;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
@@ -22,7 +24,8 @@ public class IgnoreListMenuListener implements PacketListener {
         if (player == null) {
             return;
         }
+        Profile profile = API.getProfileHandler().getProfile(uniqueId);
 
-        bukkitEngine.getMenuHandler().openMenu(player, new IgnoreListMenu());
+        bukkitEngine.getMenuHandler().openMenu(player, new IgnoreListMenu(profile.getGuild()));
     }
 }

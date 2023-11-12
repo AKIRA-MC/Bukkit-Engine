@@ -17,6 +17,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.NumberUtils;
@@ -36,10 +37,12 @@ import java.util.Map;
 
 public class ProfileMenu extends GlassMenu {
     private final Profile targetProfile;
+    private final Guild guild;
 
-    public ProfileMenu(Profile targetProfile) {
+    public ProfileMenu(Profile targetProfile, Guild guild) {
         this.setUpdateAfterClick(false);
         this.targetProfile = targetProfile;
+        this.guild = guild;
     }
 
     @Override
@@ -62,11 +65,11 @@ public class ProfileMenu extends GlassMenu {
 
         boolean viewing = !player.getUniqueId().equals(targetProfile.getUniqueId());
 
-        buttons.put(2, new ProfileButton(targetProfile, true));
-        buttons.put(3, new FriendsButton(targetProfile, false));
-        buttons.put(4, new GuildButton(targetProfile, false));
-        buttons.put(5, new BlockedPlayersButton(targetProfile, false));
-        buttons.put(6, new BlacklistButton(targetProfile, false));
+        buttons.put(2, new ProfileButton(targetProfile, true, guild));
+        buttons.put(3, new FriendsButton(targetProfile, false, guild));
+        buttons.put(4, new GuildButton(targetProfile, false, guild));
+        buttons.put(5, new BlockedPlayersButton(targetProfile, false, guild));
+        buttons.put(6, new BlacklistButton(targetProfile, false, guild));
 
         buttons.put(21, new RanksButton(targetProfile));
         buttons.put(22, new StatisticsButton(targetProfile));
@@ -87,7 +90,7 @@ public class ProfileMenu extends GlassMenu {
                         return;
                     }
 
-                    BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(profile));
+                    BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(profile, guild));
                 });
             }));
         } else {
@@ -106,6 +109,7 @@ public class ProfileMenu extends GlassMenu {
     public static class ProfileButton extends Button {
         private final Profile profile;
         private final boolean selected;
+        private final Guild guild;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -129,7 +133,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(profile));
+            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(profile, guild));
         }
     }
 
@@ -137,6 +141,7 @@ public class ProfileMenu extends GlassMenu {
     public static class GuildButton extends Button {
         private final Profile profile;
         private final boolean selected;
+        private final Guild guild;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -149,7 +154,7 @@ public class ProfileMenu extends GlassMenu {
                 lore.add("§fque vous avez §arejoint§f.");
             }
             lore.add(" ");
-            lore.add(" §8» §7Guilde : " + ChatColor.GREEN + (profile.getGuild() == null ? "Aucune" : profile.getGuild().getName()));
+            lore.add(" §8» §7Guilde : " + ChatColor.GREEN + (guild == null ? "Aucune" : guild.getName()));
             lore.add(" ");
             lore.add(selected ? "§4§l» §cVous êtes déjà sur cette page" : "§6§l» §eCliquez-ici pour y accéder");
 
@@ -158,7 +163,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu(profile, profile.getGuild()));
+            BukkitAPI.getMenuHandler().openMenu(player, new GuildInfoMenu(profile, guild));
         }
     }
 
@@ -166,6 +171,7 @@ public class ProfileMenu extends GlassMenu {
     public static class FriendsButton extends Button {
         private final Profile profile;
         private final boolean selected;
+        private final Guild guild;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -186,7 +192,7 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(profile, false));
+            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(profile, false, guild));
         }
     }
 
@@ -194,6 +200,7 @@ public class ProfileMenu extends GlassMenu {
     public static class BlockedPlayersButton extends Button {
         private final Profile profile;
         private final boolean selected;
+        private final Guild guild;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -220,7 +227,7 @@ public class ProfileMenu extends GlassMenu {
                 return;
             }
 
-            BukkitAPI.getMenuHandler().openMenu(player, new IgnoreListMenu());
+            BukkitAPI.getMenuHandler().openMenu(player, new IgnoreListMenu(guild));
         }
     }
 
@@ -228,6 +235,7 @@ public class ProfileMenu extends GlassMenu {
     public static class BlacklistButton extends Button {
         private final Profile profile;
         private final boolean selected;
+        private final Guild guild;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -254,7 +262,7 @@ public class ProfileMenu extends GlassMenu {
                 return;
             }
 
-            BukkitAPI.getMenuHandler().openMenu(player, new BlacklistMenu());
+            BukkitAPI.getMenuHandler().openMenu(player, new BlacklistMenu(guild));
         }
     }
 
