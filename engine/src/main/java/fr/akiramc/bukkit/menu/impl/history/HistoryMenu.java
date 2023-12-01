@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.menu.impl.history;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
@@ -12,6 +13,7 @@ import fr.akiramc.shared.profile.modules.history.ProfileHistory;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -32,16 +34,27 @@ public class HistoryMenu extends PaginatedMenu {
     public HistoryMenu(Profile profile, Menu oldMenu) {
         this.profile = profile;
         this.oldMenu = oldMenu;
+    }
+
+    @Override
+    public void onOpen(Player player) {
+        if (this.alreadyRequested) {
+            return;
+        }
+        alreadyRequested = true;
 
         Collection<UUID> historyIds = profile.getHistory().getHistoryIds();
         if (historyIds.isEmpty()) {
             histories = new ArrayList<>();
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
             return;
         }
 
         for (UUID historyId : historyIds) {
             API.getHistoryHandler().loadHistory(historyId, history -> {
                 if (history == null) {
+                    histories = new ArrayList<>();
+                    Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
                     return;
                 }
 
@@ -50,6 +63,7 @@ public class HistoryMenu extends PaginatedMenu {
                 }
 
                 histories.add(history);
+                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
             });
         }
     }

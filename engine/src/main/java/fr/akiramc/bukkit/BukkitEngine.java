@@ -132,10 +132,9 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         commandHandler.registerCommands(new StopCommand(this));
         commandHandler.registerCommands(new ProfileCommand(this));
         commandHandler.registerCommands(new SettingsCommand(this));
-        commandHandler.registerCommands(new TeleportCommand(this));
+        commandHandler.registerCommands(new UtilitiesCommand(this));
         commandHandler.registerCommands(new PunishmentCommand(this));
         commandHandler.registerCommands(new HelpCommand(this));
-        commandHandler.registerCommands(new UtilsCommands(this));
         commandHandler.registerCommands(new ModerationCommand(this));
         commandHandler.registerCommands(new ReportCommand(this));
         commandHandler.registerCommands(new ForwardStatsCommand());

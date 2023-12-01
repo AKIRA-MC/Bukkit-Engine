@@ -86,7 +86,7 @@ public class Cuboid {
     public List<BlockLocation> getBlockList() {
         List<BlockLocation> blocks = new ArrayList<>();
         for (int x = this.minX; x <= this.maxX; x++) {
-            for (int y = this.minY; y <= this.maxY; y++) {
+            for (int y = Math.max(this.minY, 0); y <= Math.min(this.maxY, 256); y++) {
                 for (int z = this.minZ; z <= this.maxZ; z++) {
                     blocks.add(new BlockLocation(getWorld(), x, y, z));
                 }

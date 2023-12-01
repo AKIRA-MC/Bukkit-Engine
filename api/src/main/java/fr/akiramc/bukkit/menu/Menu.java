@@ -1,5 +1,7 @@
 package fr.akiramc.bukkit.menu;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 
@@ -15,6 +17,8 @@ public abstract class Menu {
     private boolean openedByMenu = false;
     private boolean bordered = false;
     private boolean inventoryChanged = false;
+    private long firstOpen = -1L;
+    protected boolean alreadyRequested = false;
 
     /**
      * Returns the size of buttons
@@ -32,6 +36,20 @@ public abstract class Menu {
         }
 
         return (int) (Math.ceil((highest + 1) / 9D) * 9D);
+    }
+
+    public void autoUpdate(Player player) {
+        if (!player.isOnline() || !player.isValid() || player.isDead()) {
+            return;
+        }
+
+        Menu openedMenu = BukkitAPI.getMenuHandler().getOpenedMenus().get(player.getUniqueId());
+        if (openedMenu == null || !openedMenu.equals(this)) {
+            return;
+        }
+
+        this.setOpenedByMenu(true);
+        BukkitAPI.getMenuHandler().openMenu(player, this);
     }
 
     /**
@@ -77,9 +95,12 @@ public abstract class Menu {
      *
      * @param player {@link Player} player viewing the menu
      */
+    public final void _onOpen(Player player) {
+        firstOpen = System.currentTimeMillis();
+        this.onOpen(player);
+    }
     public void onOpen(Player player) {
     }
-
     /**
      * This method runs when the menu is closed
      *

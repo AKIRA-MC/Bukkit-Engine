@@ -12,6 +12,7 @@ import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -27,12 +28,25 @@ public class StatisticsMenu extends SmallPaginatedMenu {
     private final String playerName;
     private final Menu oldMenu;
     private StatisticModel statisticModel = null;
+    private final UUID playerId;
 
     public StatisticsMenu(UUID playerId, String playerName, Menu oldMenu) {
+        this.playerId = playerId;
         this.playerName = playerName;
         this.oldMenu = oldMenu;
+    }
 
-        API.getStatisticsHandler().loadModel(playerId, statisticModel -> this.statisticModel = statisticModel);
+    @Override
+    public void onOpen(Player player) {
+        if (this.alreadyRequested) {
+            return;
+        }
+        alreadyRequested = true;
+
+        API.getStatisticsHandler().loadModel(playerId, statisticModel -> {
+            this.statisticModel = statisticModel;
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+        });
     }
 
     @Override

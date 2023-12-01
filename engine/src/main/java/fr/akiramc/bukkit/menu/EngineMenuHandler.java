@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.menu;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.bukkit.MenuListener;
 import fr.akiramc.bukkit.menu.bukkit.MenuUpdateTask;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -34,7 +35,7 @@ public class EngineMenuHandler implements MenuHandler {
         this.bukkitEngine = bukkitEngine;
 
         bukkitEngine.getServer().getPluginManager().registerEvents(new MenuListener(this), bukkitEngine);
-        bukkitEngine.getServer().getScheduler().runTaskTimerAsynchronously(bukkitEngine, new MenuUpdateTask(this), 5L, 5L);
+        bukkitEngine.getServer().getScheduler().runTaskTimer(bukkitEngine, new MenuUpdateTask(this), 5L, 5L);
     }
 
     /**
@@ -55,6 +56,7 @@ public class EngineMenuHandler implements MenuHandler {
      * @param player {@link Player}
      * @return {@link Menu} queried menu
      */
+    @Override
     public Menu getByPlayer(UUID player) {
         return this.openedMenus.get(player);
     }
@@ -118,7 +120,6 @@ public class EngineMenuHandler implements MenuHandler {
             }
         }
 
-
         if (update) {
             Inventory temporaryInventory;
             if (type == null) {
@@ -147,7 +148,7 @@ public class EngineMenuHandler implements MenuHandler {
         }
 
         openedMenus.put(player.getUniqueId(), menu);
-        menu.onOpen(player);
+        menu._onOpen(player);
     }
 
     public void addBorderButtons(Menu menu, int size) {

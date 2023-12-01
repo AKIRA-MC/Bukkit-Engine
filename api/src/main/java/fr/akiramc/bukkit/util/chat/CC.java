@@ -1,5 +1,7 @@
 package fr.akiramc.bukkit.util.chat;
 
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.ChatColor;
 
@@ -25,5 +27,9 @@ public class CC {
 
     public static String stripColor(String message) {
         return ChatColor.stripColor(message);
+    }
+
+    public static HoverEvent hover(String s) {
+        return new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(s)});
     }
 }

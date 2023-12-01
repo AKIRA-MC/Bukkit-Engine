@@ -14,6 +14,7 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -22,15 +23,25 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
 public class PunishmentListMenu extends PaginatedMenu {
+    private final UUID uniqueId;
     private final Menu oldMenu;
     private final String username;
     private final boolean viewing;
     private List<Punishment> punishments = null;
 
     public PunishmentListMenu(Menu oldMenu, String username, UUID uniqueId, boolean viewing) {
+        this.uniqueId = uniqueId;
         this.oldMenu = oldMenu;
         this.username = username;
         this.viewing = viewing;
+    }
+
+    @Override
+    public void onOpen(Player player) {
+        if (this.alreadyRequested) {
+            return;
+        }
+        alreadyRequested = true;
 
         API.getExecutorService().execute(() -> {
             Collection<Punishment> loadedPunishments = API.getPunishmentHandler().getPunishments(uniqueId);
@@ -39,6 +50,8 @@ public class PunishmentListMenu extends PaginatedMenu {
             if (loadedPunishments != null) {
                 punishments.addAll(loadedPunishments);
             }
+
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
         });
     }
 
@@ -147,6 +160,7 @@ public class PunishmentListMenu extends PaginatedMenu {
                 "§8┃ §7Informations :",
                 " §8» §7Type : §a" + type.getName(),
                 " §8» §7Éxécuteur : §a" + executorName,
+                " §8» §7Date : §a" + TimeUtil.formatDate(punishment.getCreationTime()),
                 " §8» §7Raison : §a" + punishment.getReason(),
                 " §8» §7Modifications : §a" + punishment.getModifications().size()
         ));

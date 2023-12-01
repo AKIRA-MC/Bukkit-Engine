@@ -19,9 +19,12 @@ import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.craftbukkit.v1_8_R3.CraftServer;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffectType;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -38,6 +41,7 @@ public class EngineCommandHandler implements CommandHandler {
     private final Map<String, Object> nonFixedObjects = new HashMap<>();
     private EngineCommandMap commandMap;
     private SubCommandOverrider subCommandOverrider;
+    private boolean deletedCommands = false;
 
     @Setter
     private String permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
@@ -59,6 +63,10 @@ public class EngineCommandHandler implements CommandHandler {
         for (Method method : object.getClass().getDeclaredMethods()) {
             if (!method.isAnnotationPresent(Command.class)) continue;
             registerMethod(method, object);
+        }
+
+        if (deletedCommands) {
+            deleteBukkitCommands();
         }
     }
 
@@ -127,6 +135,10 @@ public class EngineCommandHandler implements CommandHandler {
 
         BukkitSubCommand subCommand = new BukkitSubCommand(this, object, mainCommandAnnotation, mainUsage, aliases, forcedName, methodList.toArray(new Method[0]));
         this.simpleCommands.add(subCommand);
+
+        if (deletedCommands) {
+            deleteBukkitCommands();
+        }
     }
 
     /**
@@ -195,15 +207,21 @@ public class EngineCommandHandler implements CommandHandler {
         registerType(new DoubleType(), double.class);
         registerType(new FloatType(), float.class);
         registerType(new IntegerType(), int.class);
+        registerType(new BooleanType(), boolean.class);
         registerType(new GameModeType(), GameMode.class);
         registerType(new MaterialType(), Material.class);
+        registerType(new PotionType(), PotionEffectType.class);
+        registerType(new EnchantType(), Enchantment.class);
         registerType(new StringType(), String.class);
         registerType(new PlayerType(), Player.class);
         registerType(new RankType(), Rank.class);
+        registerType(new WorldType(), World.class);
     }
 
     @SneakyThrows
     public void deleteBukkitCommands() {
+        deletedCommands = true;
+
         this.changeCommandMap();
 
         getCommandMap().getKnownCommands().clear();

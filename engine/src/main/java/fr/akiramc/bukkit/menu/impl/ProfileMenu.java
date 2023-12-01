@@ -317,9 +317,9 @@ public class ProfileMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
-            return new ItemBuilder(Material.ITEM_FRAME).setName("§e§lStatistiques").setLore(
+            return new ItemBuilder(Material.ITEM_FRAME).setName("§a§lStatistiques").setLore(
                     "§fPermet d'accéder à toutes les §estatistiques",
-                    (viewing ? "§fde §e" + profile.getName() + "§f." : "§fdes différents modes de jeux."),
+                    (viewing ? "§fde §a" + profile.getName() + "§f." : "§fdes différents modes de jeux."),
                     " ",
                     CC.CLICK_ME
             ).toItemStack();
@@ -354,9 +354,9 @@ public class ProfileMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
-            return new ItemBuilder(Material.IRON_FENCE).setName("§e§lSanctions").setLore(
+            return new ItemBuilder(Material.IRON_FENCE).setName("§c§lSanctions").setLore(
                     "§fPermet d'accéder à la liste de sanctions",
-                    "§fque " + (viewing ? "§e" + profile.getName() + "§f a reçu." : "§fque vous avez reçu."),
+                    "§fque " + (viewing ? "§c" + profile.getName() + "§f a reçu." : "§fque vous avez reçu."),
                     " ",
                     "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();
@@ -379,7 +379,7 @@ public class ProfileMenu extends GlassMenu {
             List<String> lore = new ArrayList<>();
             if (viewing) {
                 lore.add("§fPermet d'accéder à l'historique de parties");
-                lore.add("§fde §e" + profile.getName() + "§f sur les différents");
+                lore.add("§fde §6" + profile.getName() + "§f sur les différents");
                 lore.add("§fmodes de jeux.");
             } else {
                 lore.add("§fPermet d'accéder à vos parties");
@@ -388,7 +388,7 @@ public class ProfileMenu extends GlassMenu {
             lore.add(" ");
             lore.add("§6§l» §eCliquez-ici pour y accéder");
 
-            return new ItemBuilder(Material.BOOK).setName("§e§lHistorique").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BOOK).setName("§6§lHistorique").setLore(lore).toItemStack();
         }
 
         @Override

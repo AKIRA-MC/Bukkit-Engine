@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.util.schematics;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.schematics.util.*;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
@@ -37,191 +38,204 @@ public class Schematic {
     }
 
     public void paste(Location loc, boolean log) {
-        this.paste(loc, log, defEvent);
+        this.paste(loc, log, new SchematicEvent() {
+            @Override
+            public BlockInfo onPaste(Location loc, BlockInfo info) {
+                return info;
+            }
+
+            @Override
+            public void onPasteEnd(Short width, Short length) {
+            }
+
+            @Override
+            public void onFileNotFound() {
+            }
+        });
     }
 
     @SuppressWarnings("deprecation")
     public void paste(Location loc, boolean log, SchematicEvent event) {
-        if (event == null)
-            event = new SchematicEvent() {
-                @Override
-                public BlockInfo onPaste(Location loc, BlockInfo info) {
-                    return info;
+        BukkitAPI.getExecutorService().execute(() -> {
+            try {
+                long start = System.currentTimeMillis();
+                if (log)
+                    Bukkit.getLogger().info("Pasting " + schematicFile.getAbsolutePath() + "...");
+
+                if (!schematicFile.exists()) {
+                    event.onFileNotFound();
+                    return;
                 }
 
-                @Override
-                public void onPasteEnd(Short width, Short length) {
+                NBTInputStream nbtStream = new NBTInputStream(
+                        new GZIPInputStream(new FileInputStream(schematicFile)));
+
+
+                NamedTag rootTag = nbtStream.readNamedTag();
+                nbtStream.close();
+                if (!rootTag.getName().equals("Schematic")) {
+                    throw new DataException("Tag \"Schematic\" does not exist or is not first");
                 }
 
-                @Override
-                public void onFileNotFound() {
+                CompoundTag schematicTag = (CompoundTag) rootTag.getTag();
+
+                // Check
+                Map<String, Tag> schematic = schematicTag.getValue();
+                if (!schematic.containsKey("Blocks")) {
+                    throw new DataException("Schematic file is missing a \"Blocks\" tag");
                 }
-            };
-        try {
-            long start = System.currentTimeMillis();
-            if (log)
-                Bukkit.getLogger().info("Pasting " + schematicFile.getAbsolutePath() + "...");
 
-            if (!schematicFile.exists()) {
-                event.onFileNotFound();
-                return;
-            }
-
-            NBTInputStream nbtStream = new NBTInputStream(
-                    new GZIPInputStream(new FileInputStream(schematicFile)));
+                // Get information
+                short width = getChildTag(schematic, "Width", ShortTag.class).getValue();
+                short length = getChildTag(schematic, "Length", ShortTag.class).getValue();
+                short height = getChildTag(schematic, "Height", ShortTag.class).getValue();
 
 
-            NamedTag rootTag = nbtStream.readNamedTag();
-            nbtStream.close();
-            if (!rootTag.getName().equals("Schematic")) {
-                throw new DataException("Tag \"Schematic\" does not exist or is not first");
-            }
+                // Get blocks
+                final byte[] blockId = getChildTag(schematic, "Blocks", ByteArrayTag.class).getValue();
+                final byte[] blockData = getChildTag(schematic, "Data", ByteArrayTag.class).getValue();
 
-            CompoundTag schematicTag = (CompoundTag) rootTag.getTag();
+                byte[] addId = new byte[0];
+                short[] blocks = new short[blockId.length]; // Have to later combine IDs
 
-            // Check
-            Map<String, Tag> schematic = schematicTag.getValue();
-            if (!schematic.containsKey("Blocks")) {
-                throw new DataException("Schematic file is missing a \"Blocks\" tag");
-            }
+                // We support 4096 block IDs using the same method as vanilla Minecraft, where
+                // the highest 4 bits are stored in a separate byte array.
+                if (schematic.containsKey("AddBlocks")) {
+                    addId = getChildTag(schematic, "AddBlocks", ByteArrayTag.class).getValue();
+                }
 
-            // Get information
-            short width = getChildTag(schematic, "Width", ShortTag.class).getValue();
-            short length = getChildTag(schematic, "Length", ShortTag.class).getValue();
-            short height = getChildTag(schematic, "Height", ShortTag.class).getValue();
-
-
-            // Get blocks
-            final byte[] blockId = getChildTag(schematic, "Blocks", ByteArrayTag.class).getValue();
-            final byte[] blockData = getChildTag(schematic, "Data", ByteArrayTag.class).getValue();
-
-            byte[] addId = new byte[0];
-            short[] blocks = new short[blockId.length]; // Have to later combine IDs
-
-            // We support 4096 block IDs using the same method as vanilla Minecraft, where
-            // the highest 4 bits are stored in a separate byte array.
-            if (schematic.containsKey("AddBlocks")) {
-                addId = getChildTag(schematic, "AddBlocks", ByteArrayTag.class).getValue();
-            }
-
-            // Combine the AddBlocks data with the first 8-bit block ID
-            for (int index = 0; index < blockId.length; index++) {
-                if ((index >> 1) >= addId.length) { // No corresponding AddBlocks index
-                    blocks[index] = (short) (blockId[index] & 0xFF);
-                } else {
-                    if ((index & 1) == 0) {
-                        blocks[index] = (short) (((addId[index >> 1] & 0x0F) << 8) + (blockId[index] & 0xFF));
+                // Combine the AddBlocks data with the first 8-bit block ID
+                for (int index = 0; index < blockId.length; index++) {
+                    if ((index >> 1) >= addId.length) { // No corresponding AddBlocks index
+                        blocks[index] = (short) (blockId[index] & 0xFF);
                     } else {
-                        blocks[index] = (short) (((addId[index >> 1] & 0xF0) << 4) + (blockId[index] & 0xFF));
-                    }
-                }
-            }
-
-            // Need to pull out tile entities
-            List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class)
-                    .getValue();
-            Map<BlockPosition, Map<String, Tag>> tileEntitiesMap =
-                    new HashMap<BlockPosition, Map<String, Tag>>();
-
-            for (Tag tag : tileEntities) {
-                if (!(tag instanceof CompoundTag)) {
-                    continue;
-                }
-                CompoundTag t = (CompoundTag) tag;
-
-                int x = 0;
-                int y = 0;
-                int z = 0;
-
-                Map<String, Tag> values = new HashMap<String, Tag>();
-
-                for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
-                    if (entry.getKey().equals("x")) {
-                        if (entry.getValue() instanceof IntTag) {
-                            x = ((IntTag) entry.getValue()).getValue();
-                        }
-                    } else if (entry.getKey().equals("y")) {
-                        if (entry.getValue() instanceof IntTag) {
-                            y = ((IntTag) entry.getValue()).getValue();
-                        }
-                    } else if (entry.getKey().equals("z")) {
-                        if (entry.getValue() instanceof IntTag) {
-                            z = ((IntTag) entry.getValue()).getValue();
+                        if ((index & 1) == 0) {
+                            blocks[index] = (short) (((addId[index >> 1] & 0x0F) << 8) + (blockId[index] & 0xFF));
+                        } else {
+                            blocks[index] = (short) (((addId[index >> 1] & 0xF0) << 4) + (blockId[index] & 0xFF));
                         }
                     }
-
-                    values.put(entry.getKey(), entry.getValue());
                 }
 
-                BlockPosition vec = new BlockPosition(x, y, z);
-                tileEntitiesMap.put(vec, values);
-            }
+                List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class)
+                        .getValue();
+                Map<BlockPosition, Map<String, Tag>> tileEntitiesMap = new HashMap<BlockPosition, Map<String, Tag>>();
 
-            if (log)
-                Bukkit.getLogger().info("Starting paste of " + (width * height * length) + " blocks");
+                for (Tag tag : tileEntities) {
+                    if (!(tag instanceof CompoundTag)) {
+                        continue;
+                    }
+                    CompoundTag t = (CompoundTag) tag;
 
-            Long lastLog = System.currentTimeMillis();
+                    int x = 0;
+                    int y = 0;
+                    int z = 0;
 
-            for (int x = 0; x < width; ++x) {
-                for (int y = 0; y < height; ++y) {
-                    for (int z = 0; z < length; ++z) {
-                        int index = y * width * length + z * width + x;
-                        BlockPosition pt = new BlockPosition(x, y, z);
-                        Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
-                        Block block = l.getBlock();
-                        byte d = blockData[index];
-                        Material m = Material.getMaterial(blocks[index]);
+                    Map<String, Tag> values = new HashMap<String, Tag>();
 
-                        if (m == Material.AIR)
-                            continue;
-
-                        BlockInfo info = event.onPaste(l, new BlockInfo(m, d));
-
-                        if (info != null) {
-                            m = info.material;
-                            d = info.data;
-                        }
-
-                        if (info.material == Material.AIR) // On paste pas les block d'air
-                            continue;
-
-                        block.setTypeIdAndData(m.getId(), d, false);
-
-                        if (tileEntitiesMap.containsKey(pt)) {
-                            CraftWorld cw = ((CraftWorld) l.getWorld());
-                            TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(block.getX(), block.getY(), block.getZ()));
-                            CompoundTag nativeTag = new CompoundTag((Map<String, Tag>) tileEntitiesMap.get(pt));
-
-                            if (tileEntity != null) {
-                                NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
-                                tag.set("x", new NBTTagInt(l.getBlockX()));
-                                tag.set("y", new NBTTagInt(l.getBlockY()));
-                                tag.set("z", new NBTTagInt(l.getBlockZ()));
-                                tileEntity.a(tag);
+                    for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
+                        if (entry.getKey().equals("x")) {
+                            if (entry.getValue() instanceof IntTag) {
+                                x = ((IntTag) entry.getValue()).getValue();
+                            }
+                        } else if (entry.getKey().equals("y")) {
+                            if (entry.getValue() instanceof IntTag) {
+                                y = ((IntTag) entry.getValue()).getValue();
+                            }
+                        } else if (entry.getKey().equals("z")) {
+                            if (entry.getValue() instanceof IntTag) {
+                                z = ((IntTag) entry.getValue()).getValue();
                             }
                         }
 
-                        if (log) {
-                            if (System.currentTimeMillis() - lastLog > 10000) {
-                                float paste = (float) (x * height * length + y * length + z);
-                                float total = (float) (width * height * length);
-                                Float progression = paste / total;
-                                Integer remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
-                                Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % (" + remaining + " seconds remaining)");
-                                lastLog = System.currentTimeMillis();
+                        values.put(entry.getKey(), entry.getValue());
+                    }
+
+                    BlockPosition vec = new BlockPosition(x, y, z);
+                    tileEntitiesMap.put(vec, values);
+                }
+
+                if (log)
+                    Bukkit.getLogger().info("Starting paste of " + (width * height * length) + " blocks");
+
+                Long lastLog = System.currentTimeMillis();
+
+                for (int x = 0; x < width; ++x) {
+                    for (int y = 0; y < height; ++y) {
+                        for (int z = 0; z < length; ++z) {
+                            int index = y * width * length + z * width + x;
+                            BlockPosition pt = new BlockPosition(x, y, z);
+                            Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
+                            Block block = l.getBlock();
+                            byte d = blockData[index];
+                            Material m = Material.getMaterial(blocks[index]);
+
+                            if (m == Material.AIR)
+                                continue;
+
+                            BlockInfo info = event.onPaste(l, new BlockInfo(m, d));
+
+                            if (info != null) {
+                                m = info.material;
+                                d = info.data;
+                            }
+
+                            if (info.material == Material.AIR) // On paste pas les block d'air
+                                continue;
+
+                            setBlockInNativeDataPalette(block.getWorld(), block.getX(), block.getY(), block.getZ(), m.getId(), d);
+
+                            if (tileEntitiesMap.containsKey(pt)) {
+                                CraftWorld cw = ((CraftWorld) l.getWorld());
+                                TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(block.getX(), block.getY(), block.getZ()));
+                                CompoundTag nativeTag = new CompoundTag((Map<String, Tag>) tileEntitiesMap.get(pt));
+
+                                if (tileEntity != null) {
+                                    NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
+                                    tag.set("x", new NBTTagInt(l.getBlockX()));
+                                    tag.set("y", new NBTTagInt(l.getBlockY()));
+                                    tag.set("z", new NBTTagInt(l.getBlockZ()));
+                                    tileEntity.a(tag);
+                                }
+                            }
+
+                            if (log) {
+                                if (System.currentTimeMillis() - lastLog > 10000) {
+                                    float paste = (float) (x * height * length + y * length + z);
+                                    float total = (float) (width * height * length);
+                                    Float progression = paste / total;
+                                    Integer remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
+                                    Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % (" + remaining + " seconds remaining)");
+                                    lastLog = System.currentTimeMillis();
+                                }
                             }
                         }
                     }
                 }
+
+                if (log)
+                    Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
+
+                event.onPasteEnd(width, length);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
+        });
+    }
 
-            if (log)
-                Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
+    public void setBlockInNativeDataPalette(org.bukkit.World world, int x, int y, int z, int blockId, byte data) {
+        net.minecraft.server.v1_8_R3.World nmsWorld = ((CraftWorld) world).getHandle();
+        net.minecraft.server.v1_8_R3.Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
+        IBlockData ibd = net.minecraft.server.v1_8_R3.Block.getByCombinedId(blockId + (data << 12));
 
-            event.onPasteEnd(width, length);
-        } catch (Exception e) {
-            e.printStackTrace();
+        ChunkSection cs = nmsChunk.getSections()[y >> 4];
+        if (cs == null) {
+            cs = new ChunkSection(y >> 4 << 4, !nmsWorld.worldProvider.o());
+            nmsChunk.getSections()[y >> 4] = cs;
         }
+
+        cs.setType(x & 15, y & 15, z & 15, ibd);
+        nmsWorld.notify(new BlockPosition(x, y, z));
     }
 
     public Map<Material, List<Location>> search(Location loc, Collection<Material> types) {
