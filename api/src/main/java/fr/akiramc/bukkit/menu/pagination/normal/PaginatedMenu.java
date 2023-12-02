@@ -13,7 +13,7 @@ import java.util.Map;
 
 public abstract class PaginatedMenu extends Menu {
     private int page;
-    private int glassColor;
+    private int glassColor = 4;
     private Menu oldMenu;
 
     public PaginatedMenu() {
