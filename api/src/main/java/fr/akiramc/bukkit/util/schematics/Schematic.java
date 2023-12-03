@@ -342,12 +342,16 @@ public class Schematic {
         throw new IllegalArgumentException("Don't know how to make NMS " + foreign.getClass().getCanonicalName());
     }
 
-    public interface SchematicEvent {
-        BlockInfo onPaste(Location loc, BlockInfo info);
+    public static class SchematicEvent {
+        public BlockInfo onPaste(Location loc, BlockInfo info) {
+            return info;
+        }
 
-        void onPasteEnd(Short width, Short length);
+        public void onPasteEnd(Short width, Short length) {
+        }
 
-        void onFileNotFound();
+        public void onFileNotFound() {
+        }
     }
 
     public static class BlockInfo {

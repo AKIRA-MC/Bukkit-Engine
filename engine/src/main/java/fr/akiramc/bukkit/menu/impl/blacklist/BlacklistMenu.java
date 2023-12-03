@@ -98,21 +98,8 @@ public class BlacklistMenu extends ReducedPaginatedMenu {
                             "§8┃ §7Informations :",
                             " §8» §7Joueur : §e" + username,
                             " §8» §7Date : §e" + TimeUtil.formatDate(profileBlacklist.getExecutedAt()),
-                            " §8» §7Raison : §e" + profileBlacklist.getReason(),
-                            " ",
-                            "§6§l» §eCliquez-ici pour enlever ce joueur"
+                            " §8» §7Raison : §e" + profileBlacklist.getReason()
                     ).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, ClickType clickType) {
-            profile.getBlacklists().deleteBlacklist(profileBlacklist);
-            API.getProfileHandler().saveProfile(profile);
-        }
-
-        @Override
-        public boolean shouldUpdate(Player player, ClickType clickType) {
-            return true;
         }
     }
 }
