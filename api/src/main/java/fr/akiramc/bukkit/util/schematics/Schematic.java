@@ -166,7 +166,6 @@ public class Schematic {
                             int index = y * width * length + z * width + x;
                             BlockPosition pt = new BlockPosition(x, y, z);
                             Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
-                            Block block = l.getBlock();
                             byte d = blockData[index];
                             Material m = Material.getMaterial(blocks[index]);
 
@@ -180,14 +179,22 @@ public class Schematic {
                                 d = info.data;
                             }
 
-                            if (info.material == Material.AIR) // On paste pas les block d'air
+                            if (info.material == Material.AIR)
                                 continue;
 
-                            setBlockInNativeDataPalette(block.getWorld(), block.getX(), block.getY(), block.getZ(), m.getId(), d);
+                            if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
+                                Material finalM = m;
+                                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                                    Block b = l.getBlock();
+                                    b.setType(finalM);
+                                });
+                            } else {
+                                setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
+                            }
 
                             if (tileEntitiesMap.containsKey(pt)) {
                                 CraftWorld cw = ((CraftWorld) l.getWorld());
-                                TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(block.getX(), block.getY(), block.getZ()));
+                                TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(l.getX(), l.getY(), l.getZ()));
                                 CompoundTag nativeTag = new CompoundTag((Map<String, Tag>) tileEntitiesMap.get(pt));
 
                                 if (tileEntity != null) {
