@@ -8,6 +8,8 @@ import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.history.History;
+import fr.akiramc.shared.history.data.ClientHistoryData;
+import fr.akiramc.shared.history.data.HistoryData;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.history.ProfileHistory;
 import lombok.Getter;
@@ -29,7 +31,7 @@ public class HistoryMenu extends PaginatedMenu {
     private HistoryFilter historyFilter = HistoryFilter.UHC;
     private final Menu oldMenu;
 
-    private List<History> histories = null;
+    private List<HistoryData> histories = null;
 
     public HistoryMenu(Profile profile, Menu oldMenu) {
         this.profile = profile;
@@ -90,9 +92,9 @@ public class HistoryMenu extends PaginatedMenu {
             return buttons;
         }
 
-        for (History history : histories) {
-            if (historyFilter.getPredicate().test(history)) {
-                buttons.put(buttons.size(), historyFilter.getButton(profile, history));
+        for (HistoryData historyData : histories) {
+            if (historyFilter.getPredicate().test(historyData)) {
+                buttons.put(buttons.size(), historyFilter.getButton(profile, (ClientHistoryData<?>) historyData));
             }
         }
 
