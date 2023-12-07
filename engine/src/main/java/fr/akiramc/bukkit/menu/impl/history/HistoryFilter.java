@@ -2,16 +2,15 @@ package fr.akiramc.bukkit.menu.impl.history;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.impl.history.button.AbstractHistoryButton;
-import fr.akiramc.bukkit.menu.impl.history.button.list.UHCHistoryButton;
+import fr.akiramc.bukkit.menu.impl.history.button.list.HistoryJJKButton;
+import fr.akiramc.bukkit.menu.impl.history.button.list.HistoryJumpForceButton;
 import fr.akiramc.shared.history.ClientHistory;
 import fr.akiramc.shared.history.data.ClientHistoryData;
 import fr.akiramc.shared.history.data.HistoryData;
-import fr.akiramc.shared.history.defaults.UHCHistory;
-import fr.akiramc.shared.history.impl.ClientUHCHistory;
+import fr.akiramc.shared.history.impl.ClientHistoryJJK;
+import fr.akiramc.shared.history.impl.ClientHistoryJumpForce;
 import fr.akiramc.shared.profile.Profile;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
+import lombok.*;
 
 import java.util.function.Predicate;
 
@@ -19,7 +18,9 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 public enum HistoryFilter {
 
-    UHC("UHC", UHCHistoryButton.class, historyData -> historyData.getHistory() instanceof ClientUHCHistory),
+    ALL("Toutes les parties", null, historyData -> true),
+    JJK("Jujutsu Kaisen UHC", HistoryJJKButton.class, historyData -> historyData.getHistory() instanceof ClientHistoryJJK),
+    JUMP_FORCE("Jump Force", HistoryJumpForceButton.class, historyData -> historyData.getHistory() instanceof ClientHistoryJumpForce)
 
     ;
 

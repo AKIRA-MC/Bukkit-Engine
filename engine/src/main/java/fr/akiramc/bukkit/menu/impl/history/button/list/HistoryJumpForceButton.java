@@ -1,10 +1,13 @@
 package fr.akiramc.bukkit.menu.impl.history.button.list;
 
 import fr.akiramc.bukkit.menu.impl.history.button.AbstractHistoryButton;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.history.data.ClientHistoryData;
-import fr.akiramc.shared.history.impl.ClientUHCHistory;
+import fr.akiramc.shared.history.impl.ClientHistoryJJK;
+import fr.akiramc.shared.history.impl.ClientHistoryJumpForce;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Material;
@@ -14,9 +17,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
-public class UHCHistoryButton extends AbstractHistoryButton<ClientHistoryData<ClientUHCHistory>> {
+public class HistoryJumpForceButton extends AbstractHistoryButton<ClientHistoryData<ClientHistoryJumpForce>> {
 
-    public UHCHistoryButton(ClientProfile profile, ClientHistoryData<ClientUHCHistory> historyData) {
+    public HistoryJumpForceButton(ClientProfile profile, ClientHistoryData<ClientHistoryJumpForce> historyData) {
         super(profile, historyData);
     }
 
@@ -24,15 +27,19 @@ public class UHCHistoryButton extends AbstractHistoryButton<ClientHistoryData<Cl
     public ItemStack getItem(Player player) {
         ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
         builder.setDurability(SkullType.PLAYER.ordinal());
-        builder.setTexture(Heads.GOLDEN_APPLE.getBase());
+        builder.setTexture(Heads.TANJIRO.getBase());
 
-        ClientHistoryData<ClientUHCHistory> historyData = getHistoryData();
+        ClientHistoryData<ClientHistoryJumpForce> historyData = getHistoryData();
+        ClientHistoryJumpForce history = historyData.getHistory();
         builder.setName("§6§l" + historyData.getId().toString().substring(0, 8));
 
         List<String> lore = List.of(
                 " ",
                 "§8┃ §7Informations :",
-                " §8» §7Date : " + TimeUtil.formatDate(historyData.getTime())
+                " §8» §7Durée : §a" + TimeUtil.niceTime(history.getDuration()),
+                " §8» §7Date : §a" + TimeUtil.formatDate(historyData.getTime()),
+                " ",
+                CC.CLICK_ME
         );
 
         builder.setLore(lore);

@@ -7,7 +7,6 @@ import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.history.History;
 import fr.akiramc.shared.history.data.ClientHistoryData;
 import fr.akiramc.shared.history.data.HistoryData;
 import fr.akiramc.shared.profile.Profile;
@@ -28,7 +27,7 @@ import java.util.*;
 public class HistoryMenu extends PaginatedMenu {
 
     private final Profile profile;
-    private HistoryFilter historyFilter = HistoryFilter.UHC;
+    private HistoryFilter historyFilter = HistoryFilter.ALL;
     private final Menu oldMenu;
 
     private List<HistoryData> histories = null;
@@ -92,6 +91,24 @@ public class HistoryMenu extends PaginatedMenu {
             return buttons;
         }
 
+        histories.sort(Comparator.comparing(HistoryData::getTime));
+
+        if (historyFilter == HistoryFilter.ALL) {
+            for (HistoryData historyData : histories) {
+                for (HistoryFilter historyFilter : HistoryFilter.values()) {
+
+                    if (historyFilter == HistoryFilter.ALL) {
+                        continue;
+                    }
+
+                    if (historyFilter.getPredicate().test(historyData)) {
+                        buttons.put(buttons.size(), historyFilter.getButton(profile, (ClientHistoryData<?>) historyData));
+                    }
+                }
+            }
+            return buttons;
+        }
+
         for (HistoryData historyData : histories) {
             if (historyFilter.getPredicate().test(historyData)) {
                 buttons.put(buttons.size(), historyFilter.getButton(profile, (ClientHistoryData<?>) historyData));
@@ -147,7 +164,6 @@ public class HistoryMenu extends PaginatedMenu {
             ));
 
             for (HistoryFilter value : HistoryFilter.values()) {
-
                 lore.add(" §8» " + ((historyFilter == value ? "§a" : "§7")) + value.getName());
             }
             lore.add(" ");
@@ -159,6 +175,11 @@ public class HistoryMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             HistoryMenu.this.setHistoryFilter(historyFilter.next());
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
         }
     }
 
