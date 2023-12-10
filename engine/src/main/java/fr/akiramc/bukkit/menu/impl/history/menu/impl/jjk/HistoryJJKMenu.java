@@ -1,0 +1,97 @@
+package fr.akiramc.bukkit.menu.impl.history.menu.impl.jjk;
+
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.impl.history.menu.AbstractHistoryMenu;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.history.data.HistoryData;
+import fr.akiramc.shared.history.defaults.HistoryJJK;
+import fr.akiramc.shared.history.profile.HistoryProfile;
+import fr.akiramc.shared.history.profile.defaults.HistoryJJKProfile;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>> {
+
+    private final Map<UUID, String> usernames = new HashMap<>();
+
+    public HistoryJJKMenu(Menu oldMenu, Profile profile, HistoryData<HistoryJJK> historyData) {
+        super(oldMenu, profile, historyData);
+    }
+
+    @Override
+    public void onOpen(Player player) {
+        if (this.alreadyRequested) {
+            return;
+        }
+
+        alreadyRequested = true;
+
+        Set<UUID> uuids = getHistoryData().getHistory().getProfiles().stream().map(HistoryProfile::getUniqueId).collect(Collectors.toSet());
+        Map<UUID, String> usernames = API.getProfileHandler().getUsernames(uuids);
+
+        this.usernames.putAll(usernames);
+        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+    }
+
+    @Override
+    public String getPrePaginatedTitle(Player p0) {
+        return "Historique - " + getHistoryData().getId().toString().substring(0, 8);
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        for (HistoryJJKProfile jjkProfile : getHistoryData().getHistory().getProfiles()) {
+            buttons.put(buttons.size(), new GameProfileButton(jjkProfile, usernames.get(jjkProfile.getUniqueId())));
+        }
+
+        return buttons;
+    }
+
+    @RequiredArgsConstructor
+    private class GameProfileButton extends Button {
+
+        private final HistoryJJKProfile jjkProfile;
+        private final String username;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
+            builder.setDurability(SkullType.PLAYER.ordinal());
+            builder.setSkullOwner(username);
+            builder.setName("§6§l" + username);
+
+            List<String> lore = List.of(
+                    " ",
+                    "§8┃ §7Informations :",
+                    " §8» §7Rôle : §a" + jjkProfile.getRoleName(),
+                    " §8» §7Camp : §a" + jjkProfile.getCampName(),
+                    " ",
+                    CC.CLICK_ME
+            );
+
+            builder.setLore(lore);
+            return builder.toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new HistoryJJKInfoMenu(HistoryJJKMenu.this, usernames, getProfile(), getHistoryData(), jjkProfile));
+        }
+    }
+}

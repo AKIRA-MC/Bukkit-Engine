@@ -1,14 +1,14 @@
-package fr.akiramc.bukkit.menu.impl.history.button.list;
+package fr.akiramc.bukkit.menu.impl.history.button.impl;
 
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.impl.history.HistoryFilter;
 import fr.akiramc.bukkit.menu.impl.history.button.AbstractHistoryButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.shared.API;
-import fr.akiramc.shared.history.data.ClientHistoryData;
-import fr.akiramc.shared.history.impl.ClientHistoryJJK;
-import fr.akiramc.shared.history.impl.ClientHistoryJumpForce;
-import fr.akiramc.shared.profile.ClientProfile;
+import fr.akiramc.shared.history.data.HistoryData;
+import fr.akiramc.shared.history.defaults.HistoryJumpForce;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
@@ -17,10 +17,10 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
-public class HistoryJumpForceButton extends AbstractHistoryButton<ClientHistoryData<ClientHistoryJumpForce>> {
+public class HistoryJumpForceButton extends AbstractHistoryButton<HistoryData<HistoryJumpForce>> {
 
-    public HistoryJumpForceButton(ClientProfile profile, ClientHistoryData<ClientHistoryJumpForce> historyData) {
-        super(profile, historyData);
+    public HistoryJumpForceButton(Menu oldMenu, Profile profile, HistoryData<HistoryJumpForce> historyData) {
+        super(oldMenu, profile, historyData, null);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class HistoryJumpForceButton extends AbstractHistoryButton<ClientHistoryD
         builder.setDurability(SkullType.PLAYER.ordinal());
         builder.setTexture(Heads.TANJIRO.getBase());
 
-        ClientHistoryData<ClientHistoryJumpForce> historyData = getHistoryData();
-        ClientHistoryJumpForce history = historyData.getHistory();
+        HistoryData<HistoryJumpForce> historyData = getHistoryData();
+        HistoryJumpForce history = historyData.getHistory();
         builder.setName("§6§l" + historyData.getId().toString().substring(0, 8));
 
         List<String> lore = List.of(

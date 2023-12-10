@@ -21,6 +21,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.function.ToLongFunction;
 
 @Getter
 @Setter
@@ -91,7 +92,7 @@ public class HistoryMenu extends PaginatedMenu {
             return buttons;
         }
 
-        histories.sort(Comparator.comparing(HistoryData::getTime));
+        histories.sort(Comparator.comparingLong((ToLongFunction<HistoryData>) HistoryData::getTime).reversed());
 
         if (historyFilter == HistoryFilter.ALL) {
             for (HistoryData historyData : histories) {
@@ -102,7 +103,7 @@ public class HistoryMenu extends PaginatedMenu {
                     }
 
                     if (historyFilter.getPredicate().test(historyData)) {
-                        buttons.put(buttons.size(), historyFilter.getButton(profile, (ClientHistoryData<?>) historyData));
+                        buttons.put(buttons.size(), historyFilter.getButton(this, profile, (ClientHistoryData<?>) historyData));
                     }
                 }
             }
@@ -111,7 +112,7 @@ public class HistoryMenu extends PaginatedMenu {
 
         for (HistoryData historyData : histories) {
             if (historyFilter.getPredicate().test(historyData)) {
-                buttons.put(buttons.size(), historyFilter.getButton(profile, (ClientHistoryData<?>) historyData));
+                buttons.put(buttons.size(), historyFilter.getButton(this, profile, (ClientHistoryData<?>) historyData));
             }
         }
 
