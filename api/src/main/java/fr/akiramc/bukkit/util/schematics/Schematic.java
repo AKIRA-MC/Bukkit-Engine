@@ -8,15 +8,17 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
 
 
-@SuppressWarnings("all")
 public class Schematic {
     private File schematicFile;
     private Method nbtCreateTagMethod;
@@ -54,7 +56,6 @@ public class Schematic {
         });
     }
 
-    @SuppressWarnings("deprecation")
     public void paste(Location loc, boolean log, SchematicEvent event) {
         BukkitAPI.getExecutorService().execute(() -> {
             try {
@@ -119,7 +120,7 @@ public class Schematic {
 
                 List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class)
                         .getValue();
-                Map<BlockPosition, Map<String, Tag>> tileEntitiesMap = new HashMap<BlockPosition, Map<String, Tag>>();
+                Map<BlockPosition, Map<String, Tag>> tileEntitiesMap = new HashMap<>();
 
                 for (Tag tag : tileEntities) {
                     if (!(tag instanceof CompoundTag)) {
@@ -131,7 +132,7 @@ public class Schematic {
                     int y = 0;
                     int z = 0;
 
-                    Map<String, Tag> values = new HashMap<String, Tag>();
+                    Map<String, Tag> values = new HashMap<>();
 
                     for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
                         if (entry.getKey().equals("x")) {
@@ -158,7 +159,7 @@ public class Schematic {
                 if (log)
                     Bukkit.getLogger().info("Starting paste of " + (width * height * length) + " blocks");
 
-                Long lastLog = System.currentTimeMillis();
+                long lastLog = System.currentTimeMillis();
 
                 for (int x = 0; x < width; ++x) {
                     for (int y = 0; y < height; ++y) {
@@ -184,9 +185,10 @@ public class Schematic {
 
                             if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
                                 Material finalM = m;
+                                byte finalD = d;
                                 Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
                                     Block b = l.getBlock();
-                                    b.setType(finalM);
+                                    b.setTypeIdAndData(finalM.getId(), finalD, false);
                                 });
                             } else {
                                 setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
@@ -195,7 +197,7 @@ public class Schematic {
                             if (tileEntitiesMap.containsKey(pt)) {
                                 CraftWorld cw = ((CraftWorld) l.getWorld());
                                 TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(l.getX(), l.getY(), l.getZ()));
-                                CompoundTag nativeTag = new CompoundTag((Map<String, Tag>) tileEntitiesMap.get(pt));
+                                CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(pt));
 
                                 if (tileEntity != null) {
                                     NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
@@ -210,8 +212,8 @@ public class Schematic {
                                 if (System.currentTimeMillis() - lastLog > 10000) {
                                     float paste = (float) (x * height * length + y * length + z);
                                     float total = (float) (width * height * length);
-                                    Float progression = paste / total;
-                                    Integer remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
+                                    float progression = paste / total;
+                                    int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
                                     Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % (" + remaining + " seconds remaining)");
                                     lastLog = System.currentTimeMillis();
                                 }
@@ -242,7 +244,11 @@ public class Schematic {
         }
 
         cs.setType(x & 15, y & 15, z & 15, ibd);
-        nmsWorld.notify(new BlockPosition(x, y, z));
+        world.getNearbyEntities(new Location(world, x, y, z), 128, 128, 128).forEach(entity -> {
+            if (entity instanceof Player player) {
+                player.sendBlockChange(new Location(world, x, y, z), Material.getMaterial(blockId), data);
+            }
+        });
     }
 
     public Map<Material, List<Location>> search(Location loc, Collection<Material> types) {
