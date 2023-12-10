@@ -5,12 +5,14 @@ import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityMoveHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.*;
 
+@Getter
 public class EngineFakeEntity implements FakeEntity {
 
     private final int entityId;
@@ -143,10 +145,6 @@ public class EngineFakeEntity implements FakeEntity {
         alive = false;
     }
 
-    public FakeEntityWrapper getEntityHandler() {
-        return entityHandler;
-    }
-
     public void setEntityHandler(FakeEntityWrapper entityHandler) {
         this.entityHandler = entityHandler;
     }
@@ -176,17 +174,9 @@ public class EngineFakeEntity implements FakeEntity {
         return entityTickers;
     }
 
-    public FakeEntityInteractionHandler getInteractionHandler() {
-        return interactionHandler;
-    }
-
     @Override
     public void setInteractionHandler(FakeEntityInteractionHandler interactionHandler) {
         this.interactionHandler = interactionHandler;
-    }
-
-    public FakeEntityVisibilityHandler getVisibilityHandler() {
-        return visibilityHandler;
     }
 
     @Override
