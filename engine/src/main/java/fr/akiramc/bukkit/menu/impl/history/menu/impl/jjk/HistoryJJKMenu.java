@@ -74,7 +74,7 @@ public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>>
             ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
             builder.setDurability(SkullType.PLAYER.ordinal());
             builder.setSkullOwner(username);
-            builder.setName("§6§l" + username);
+            builder.setName("§6§l" + (username == null ? "§c§lChargement..." : username));
 
             List<String> lore = List.of(
                     " ",
