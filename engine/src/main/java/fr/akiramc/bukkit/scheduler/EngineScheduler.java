@@ -1,12 +1,14 @@
 package fr.akiramc.bukkit.scheduler;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 
 import java.util.List;
 
+@Getter
 public class EngineScheduler implements Scheduler {
-    private final Runnable runnable;
+    private final ActionRunnable runnable;
     private final List<AbstractScheduler> schedulers;
     private final SchedulerType schedulerType;
 
@@ -15,7 +17,7 @@ public class EngineScheduler implements Scheduler {
 
     private long ticks;
 
-    public EngineScheduler(Runnable runnable, List<AbstractScheduler> schedulers, SchedulerType schedulerType, long period, long time) {
+    public EngineScheduler(ActionRunnable runnable, List<AbstractScheduler> schedulers, SchedulerType schedulerType, long period, long time) {
         this.runnable = runnable;
         this.schedulers = schedulers;
         this.schedulerType = schedulerType;

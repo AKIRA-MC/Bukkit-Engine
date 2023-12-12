@@ -13,7 +13,7 @@ public class EngineSchedulerHandler implements SchedulerHandler {
     private final BukkitEngine bukkitEngine;
 
     private final SchedulerTask schedulerTask;
-    private final Set<Scheduler> schedulers = Sets.newConcurrentHashSet();
+    private final Set<EngineScheduler> schedulers = Sets.newConcurrentHashSet();
 
     public EngineSchedulerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
@@ -21,8 +21,8 @@ public class EngineSchedulerHandler implements SchedulerHandler {
     }
 
     @Override
-    public Scheduler runTaskTimer(Runnable runnable, long period, long time, AbstractScheduler... schedulers) {
-        Scheduler scheduler = new EngineScheduler(runnable, Arrays.asList(schedulers), SchedulerType.TIMER, period, time);
+    public Scheduler runTaskTimer(ActionRunnable runnable, long period, long time, AbstractScheduler... schedulers) {
+        EngineScheduler scheduler = new EngineScheduler(runnable, Arrays.asList(schedulers), SchedulerType.TIMER, period, time);
 
         this.schedulers.add(scheduler);
 
@@ -30,16 +30,21 @@ public class EngineSchedulerHandler implements SchedulerHandler {
     }
 
     @Override
-    public Scheduler runTaskTimer(Runnable runnable, long time, AbstractScheduler... schedulers) {
+    public Scheduler runTaskTimer(ActionRunnable runnable, long time, AbstractScheduler... schedulers) {
         return this.runTaskTimer(runnable, 0, time, schedulers);
     }
 
     @Override
-    public Scheduler runTaskLater(Runnable runnable, long time) {
-        Scheduler scheduler = new EngineScheduler(runnable, new ArrayList<>(), SchedulerType.LATER, 0, time);
+    public Scheduler runTaskLater(ActionRunnable runnable, long time) {
+        EngineScheduler scheduler = new EngineScheduler(runnable, new ArrayList<>(), SchedulerType.LATER, 0, time);
 
         this.schedulers.add(scheduler);
 
         return scheduler;
+    }
+
+    @Override
+    public void cancelTask(ActionRunnable runnable) {
+        this.schedulers.removeIf(scheduler -> scheduler.getRunnable().equals(runnable));
     }
 }

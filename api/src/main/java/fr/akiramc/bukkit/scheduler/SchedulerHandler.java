@@ -1,9 +1,11 @@
 package fr.akiramc.bukkit.scheduler;
 
 public interface SchedulerHandler {
-    Scheduler runTaskTimer(Runnable runnable, long period, long time, AbstractScheduler... schedulers);
+    Scheduler runTaskTimer(ActionRunnable runnable, long period, long time, AbstractScheduler... schedulers);
 
-    Scheduler runTaskTimer(Runnable runnable, long time, AbstractScheduler... schedulers);
+    Scheduler runTaskTimer(ActionRunnable runnable, long time, AbstractScheduler... schedulers);
 
-    Scheduler runTaskLater(Runnable runnable, long time);
+    Scheduler runTaskLater(ActionRunnable runnable, long time);
+
+    void cancelTask(ActionRunnable runnable);
 }
