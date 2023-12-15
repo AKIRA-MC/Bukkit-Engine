@@ -19,7 +19,7 @@ public interface Scheduler {
     class Builder {
         private final List<AbstractScheduler> schedulers = new ArrayList<>();
         private SchedulerType type;
-        private Runnable runnable;
+        private ActionRunnable runnable;
         private long period = 0;
         private long time = 0;
 
@@ -42,7 +42,7 @@ public interface Scheduler {
             return this;
         }
 
-        public Builder asTask(Runnable runnable) {
+        public Builder asTask(ActionRunnable runnable) {
             this.runnable = runnable;
 
             return this;
@@ -68,12 +68,6 @@ public interface Scheduler {
 
         public Builder addSupplierCanceller(Supplier<Boolean> supplier) {
             this.schedulers.add(new SupplierScheduler(supplier));
-
-            return this;
-        }
-
-        public Builder withTimerPeriod(long period) {
-            this.period = period;
 
             return this;
         }
