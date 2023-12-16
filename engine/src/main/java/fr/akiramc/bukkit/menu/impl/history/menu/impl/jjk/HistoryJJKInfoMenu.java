@@ -3,11 +3,11 @@ package fr.akiramc.bukkit.menu.impl.history.menu.impl.jjk;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
-import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.history.data.HistoryData;
+import fr.akiramc.shared.history.data.HistoryKillData;
 import fr.akiramc.shared.history.defaults.HistoryJJK;
 import fr.akiramc.shared.history.profile.defaults.HistoryJJKProfile;
 import fr.akiramc.shared.profile.Profile;
@@ -18,6 +18,7 @@ import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.text.DecimalFormat;
 import java.util.*;
 
 @RequiredArgsConstructor
@@ -31,7 +32,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "Historique de " + profile.getName();
+        return "Historique de " + usernames.get(historyJJKProfile.getUniqueId());
     }
 
     @Override
@@ -43,7 +44,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
     public Map<Integer, Button> getAllButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(4, new HostButton());
+        buttons.put(4, new ProfileButton());
 
         buttons.put(11, new UHCButton());
         buttons.put(12, new MiningButton());
@@ -56,27 +57,40 @@ public class HistoryJJKInfoMenu extends GlassMenu {
         return buttons;
     }
 
-    private class HostButton extends Button {
+    private class ProfileButton extends Button {
 
         @Override
         public ItemStack getItem(Player player) {
             ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
             builder.hideItemFlags();
             builder.setDurability(SkullType.PLAYER.ordinal());
-            builder.setTexture(Heads.COMMAND_BLOCK.getBase());
-            builder.setName("§6§lHôte");
 
-            List<String> lore = List.of(
+            String name = usernames.get(historyJJKProfile.getUniqueId());
+            builder.setSkullOwner(name);
+            builder.setName("§6§l" + name);
+
+            List<String> lore = new ArrayList<>(List.of(
                     " ",
                     "§8┃ §7Informations :",
-                    " §8» §7Host : §a" + usernames.get(historyData.getHistory().getHostUniqueId()),
-                    " §8» §7Name : §a" + historyData.getHistory().getGameName(),
-                    " §8» §7Durée : §a" + TimeUtil.niceTime(historyData.getHistory().getDuration()),
                     " §8» §7Date : §a" + TimeUtil.formatDate(historyData.getTime()),
-                    " ",
-                    "§4§l» §c§mCliquez-ici pour y accéder"
-            );
+                    " §8» §7Rôle : §a" + historyJJKProfile.getRoleName()
 
+            ));
+
+            if (historyJJKProfile.isDead()){
+                lore.add(" ");
+                lore.add("§8┃ §7Status :");
+                UUID killer = historyJJKProfile.getDeathData().getUniqueId();
+                if(!killer.equals(new UUID(0, 0))){
+                    lore.add(" §8» §7Tueur : §c" + usernames.get(killer));
+                } else {
+                    lore.add(" §8» §7Tueur : §cInconnu");
+                }
+                lore.add(" §8» §7Survie : §c" + TimeUtil.niceTime(historyJJKProfile.getDeathData().getTime()));
+            }
+
+            lore.add(" ");
+            lore.add("§4§l» §c§mCliquez-ici pour y accéder");
             builder.setLore(lore);
             return builder.toItemStack();
         }
@@ -128,8 +142,8 @@ public class HistoryJJKInfoMenu extends GlassMenu {
                     "§8┃ §7Informations :",
                     " §8» §7Flêches touchées : §a" + historyJJKProfile.getArrowHit(),
                     " §8» §7Flêches tirées : §a" + historyJJKProfile.getArrowShot(),
-                    " §8» §7Dégâts infligés : §a" + historyJJKProfile.getDamageDealt(),
-                    " §8» §7Dégâts reçus : §a" + historyJJKProfile.getDamageTaken(),
+                    " §8» §7Dégâts infligés : §c" + getFormat(historyJJKProfile.getDamageDealt()) + " ❤",
+                    " §8» §7Dégâts reçus : §c" + getFormat(historyJJKProfile.getDamageTaken()) + " ❤",
                     " ",
                     "§8┃ §7Pourcentage :",
                     " §8» §7Flêches touchées : §a" + getRate(historyJJKProfile.getArrowHit(), historyJJKProfile.getArrowShot()) + "%",
@@ -139,6 +153,11 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             builder.setLore(lore);
             return builder.toItemStack();
+        }
+
+        private String getFormat(double value) {
+            DecimalFormat format = new DecimalFormat("##.##");
+            return format.format(value);
         }
 
         private int getRate(int value, int maxValue) {
@@ -181,14 +200,27 @@ public class HistoryJJKInfoMenu extends GlassMenu {
             builder.setName("§6§lTués");
             builder.hideItemFlags();
 
-            List<String> lore = List.of(
+            List<String> lore = new ArrayList<>(List.of(
                     " ",
                     "§8┃ §7Informations :",
                     " §8» §7Tués : §a" + historyJJKProfile.getKills(),
                     " §8» §7Assists : §a" + historyJJKProfile.getAssists(),
-                    " ",
-                    "§4§l» §c§mCliquez-ici pour y accéder"
-            );
+                    " "
+            ));
+
+            if (historyJJKProfile.getKillData().isEmpty()) {
+                lore.add(" §8» §7Joueurs : §cAucun");
+            } else {
+                lore.add(" §8» §7Joueurs :");
+                for (HistoryKillData killData : historyJJKProfile.getKillData()) {
+                    UUID killer = killData.getUniqueId();
+                    HistoryJJKProfile killerProfile = historyData.getHistory().getProfile(killer);
+                    lore.add("  §8» " + killerProfile.getRoleName().substring(0, 2) + usernames.get(killer) + " §8(" + killerProfile.getRoleName() + "§8) (§e" + TimeUtil.niceTime(killData.getTime()) + "§8)");
+                }
+            }
+
+            lore.add(" ");
+            lore.add("§4§l» §c§mCliquez-ici pour y accéder");
 
             builder.setLore(lore);
             return builder.toItemStack();
