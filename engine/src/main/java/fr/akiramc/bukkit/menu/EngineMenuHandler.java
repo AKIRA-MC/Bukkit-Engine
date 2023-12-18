@@ -61,11 +61,14 @@ public class EngineMenuHandler implements MenuHandler {
         return this.openedMenus.get(player);
     }
 
-    public void openMenuForceSync(Menu menu, Player player) {
-        openMenu(menu, player);
-    }
 
+    @Override
     public void openMenu(Player player, Menu menu) {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(bukkitEngine, () -> openMenu(player, menu));
+            return;
+        }
+
         openMenu(menu, player);
     }
 

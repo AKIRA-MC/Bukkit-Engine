@@ -17,7 +17,6 @@ public abstract class Menu {
     private boolean openedByMenu = false;
     private boolean bordered = false;
     private boolean inventoryChanged = false;
-    private long firstOpen = -1L;
     protected boolean alreadyRequested = false;
 
     /**
@@ -96,7 +95,7 @@ public abstract class Menu {
      * @param player {@link Player} player viewing the menu
      */
     public final void _onOpen(Player player) {
-        firstOpen = System.currentTimeMillis();
+        long firstOpen = System.currentTimeMillis();
         this.onOpen(player);
     }
     public void onOpen(Player player) {
