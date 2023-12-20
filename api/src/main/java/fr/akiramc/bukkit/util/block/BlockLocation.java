@@ -180,15 +180,14 @@ public class BlockLocation extends BlockVector implements Cloneable {
             return false;
         }
 
-        if (o instanceof BlockLocation) {
-            BlockLocation that = (BlockLocation) o;
+        if (o instanceof BlockLocation that) {
             return x == that.x && y == that.y && z == that.z && ((worldName != null)
                     ? (that.worldName != null && worldName.equals(that.worldName)) : (that.worldName == null));
         }
 
-        if (o instanceof Block) {
-            Block that2 = (Block) o;
-            return x == that2.getX() && y == that2.getY() && z == that2.getZ() && worldName != null && worldName.equals(that2.getWorld().getName());
+        if (o instanceof Block that2) {
+            return x == that2.getX() && y == that2.getY() && z == that2.getZ() && worldName != null
+                    && worldName.equals(that2.getWorld().getName());
         }
 
         return false;

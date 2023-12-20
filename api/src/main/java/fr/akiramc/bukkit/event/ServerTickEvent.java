@@ -4,8 +4,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.server.ServerEvent;
 
 public class ServerTickEvent extends ServerEvent {
-
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLERS = new HandlerList();
 
     private final int ticks;
     private final boolean caughtLateTick;
@@ -20,12 +19,12 @@ public class ServerTickEvent extends ServerEvent {
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLERS;
     }
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLERS;
     }
 
     public int getTicks() {

@@ -187,19 +187,24 @@ public class Reflection {
         throw new NoSuchMethodException("There is no such constructor in this class with the specified parameter types");
     }
 
-    public static Constructor<?> getConstructor(final String className, final PackageType packageType, final Class<?>... parameterTypes) throws NoSuchMethodException, ClassNotFoundException {
+    public static Constructor<?> getConstructor(final String className, final PackageType packageType, final Class<?>... parameterTypes)
+            throws NoSuchMethodException, ClassNotFoundException {
         return getConstructor(packageType.getClass(className), parameterTypes);
     }
 
-    public static Object instantiateObject(final Class<?> clazz, final Object... arguments) throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
+    public static Object instantiateObject(final Class<?> clazz, final Object... arguments)
+            throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
         return getConstructor(clazz, DataType.getPrimitive(arguments)).newInstance(arguments);
     }
 
-    public static Object instantiateObject(final String className, final PackageType packageType, final Object... arguments) throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException, ClassNotFoundException {
+    public static Object instantiateObject(final String className, final PackageType packageType, final Object... arguments)
+            throws InstantiationException, IllegalAccessException, IllegalArgumentException,
+            InvocationTargetException, NoSuchMethodException, ClassNotFoundException {
         return instantiateObject(packageType.getClass(className), arguments);
     }
 
-    public static Method getMethod(final Class<?> clazz, final String methodName, final Class<?>... parameterTypes) throws NoSuchMethodException {
+    public static Method getMethod(final Class<?> clazz, final String methodName, final Class<?>... parameterTypes)
+            throws NoSuchMethodException {
         final Class<?>[] primitiveTypes = DataType.getPrimitive(parameterTypes);
         for (final Method method : clazz.getMethods()) {
             if (method.getName().equals(methodName) && DataType.compare(DataType.getPrimitive(method.getParameterTypes()), primitiveTypes)) {
@@ -209,57 +214,75 @@ public class Reflection {
         throw new NoSuchMethodException("There is no such method in this class with the specified name and parameter types");
     }
 
-    public static Method getMethod(final String className, final PackageType packageType, final String methodName, final Class<?>... parameterTypes) throws NoSuchMethodException, ClassNotFoundException {
+    public static Method getMethod(final String className, final PackageType packageType,
+                                   final String methodName, final Class<?>... parameterTypes)
+            throws NoSuchMethodException, ClassNotFoundException {
         return getMethod(packageType.getClass(className), methodName, parameterTypes);
     }
 
-    public static Object invokeMethod(final Object instance, final String methodName, final Object... arguments) throws IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
+    public static Object invokeMethod(final Object instance, final String methodName, final Object... arguments)
+            throws IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
         return getMethod(instance.getClass(), methodName, DataType.getPrimitive(arguments)).invoke(instance, arguments);
     }
 
-    public static Object invokeMethod(final Object instance, final Class<?> clazz, final String methodName, final Object... arguments) throws IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
+    public static Object invokeMethod(final Object instance, final Class<?> clazz, final String methodName, final Object... arguments)
+            throws IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
         return getMethod(clazz, methodName, DataType.getPrimitive(arguments)).invoke(instance, arguments);
     }
 
-    public static Object invokeMethod(final Object instance, final String className, final PackageType packageType, final String methodName, final Object... arguments) throws IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException, ClassNotFoundException {
+    public static Object invokeMethod(final Object instance, final String className,
+                                      final PackageType packageType, final String methodName, final Object... arguments)
+            throws IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException, ClassNotFoundException {
         return invokeMethod(instance, packageType.getClass(className), methodName, arguments);
     }
 
-    public static Field getField(final Class<?> clazz, final boolean declared, final String fieldName) throws NoSuchFieldException, SecurityException {
+    public static Field getField(final Class<?> clazz, final boolean declared, final String fieldName)
+            throws NoSuchFieldException, SecurityException {
         final Field field = declared ? clazz.getDeclaredField(fieldName) : clazz.getField(fieldName);
         field.setAccessible(true);
         return field;
     }
 
-    public static Field getField(final String className, final PackageType packageType, final boolean declared, final String fieldName) throws NoSuchFieldException, SecurityException, ClassNotFoundException {
+    public static Field getField(final String className, final PackageType packageType, final boolean declared, final String fieldName)
+            throws NoSuchFieldException, SecurityException, ClassNotFoundException {
         return getField(packageType.getClass(className), declared, fieldName);
     }
 
-    public static Object getValue(final Object instance, final Class<?> clazz, final boolean declared, final String fieldName) throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
+    public static Object getValue(final Object instance, final Class<?> clazz, final boolean declared, final String fieldName)
+            throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
         return getField(clazz, declared, fieldName).get(instance);
     }
 
-    public static Object getValue(final Object instance, final String className, final PackageType packageType, final boolean declared, final String fieldName) throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException, ClassNotFoundException {
+    public static Object getValue(final Object instance, final String className, final PackageType packageType,
+                                  final boolean declared, final String fieldName)
+            throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException, ClassNotFoundException {
         return getValue(instance, packageType.getClass(className), declared, fieldName);
     }
 
-    public static Object getValue(final Object instance, final boolean declared, final String fieldName) throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
+    public static Object getValue(final Object instance, final boolean declared, final String fieldName)
+            throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
         return getValue(instance, instance.getClass(), declared, fieldName);
     }
 
-    public static void setValue(final Object instance, final Class<?> clazz, final boolean declared, final String fieldName, final Object value) throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
+    public static void setValue(final Object instance, final Class<?> clazz, final boolean declared,
+                                final String fieldName, final Object value)
+            throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
         getField(clazz, declared, fieldName).set(instance, value);
     }
 
-    public static void setValue(final Object instance, final String className, final PackageType packageType, final boolean declared, final String fieldName, final Object value) throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException, ClassNotFoundException {
+    public static void setValue(final Object instance, final String className, final PackageType packageType,
+                                final boolean declared, final String fieldName, final Object value)
+            throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException, ClassNotFoundException {
         setValue(instance, packageType.getClass(className), declared, fieldName, value);
     }
 
-    public static void setValue(final Object instance, final boolean declared, final String fieldName, final Object value) throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
+    public static void setValue(final Object instance, final boolean declared, final String fieldName, final Object value)
+            throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException, SecurityException {
         setValue(instance, instance.getClass(), declared, fieldName, value);
     }
 
-    public static void setValue(final Object instance, final String fieldName, final Object value) throws NoSuchFieldException, IllegalAccessException {
+    public static void setValue(final Object instance, final String fieldName, final Object value)
+            throws NoSuchFieldException, IllegalAccessException {
         setValue(instance, true, fieldName, value);
     }
 

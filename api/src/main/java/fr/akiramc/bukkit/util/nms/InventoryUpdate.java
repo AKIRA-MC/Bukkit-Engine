@@ -42,21 +42,25 @@ public final class InventoryUpdate {
 
             // Get InventoryView from activeContainer.
             InventoryView bukkitView = activeContainer.getBukkitView();
-            if (!(bukkitView instanceof InventoryView)) return;
+            if (!(bukkitView instanceof InventoryView))
+                return;
 
             InventoryType type = bukkitView.getTopInventory().getType();
 
             // Workbenchs and anvils can change their title since 1.14.
-            if ((type == InventoryType.WORKBENCH || type == InventoryType.ANVIL)) return;
+            if ((type == InventoryType.WORKBENCH || type == InventoryType.ANVIL))
+                return;
 
             // You can't reopen crafting, creative and player inventory.
-            if (Arrays.asList("CRAFTING", "CREATIVE", "PLAYER").contains(type.name())) return;
+            if (Arrays.asList("CRAFTING", "CREATIVE", "PLAYER").contains(type.name()))
+                return;
 
             int size = bukkitView.getTopInventory().getSize();
 
             // Get container, check is not null.
             Containers container = Containers.getType(type, size);
-            if (container == null) return;
+            if (container == null)
+                return;
 
             Object object;
             // Dispensers and droppers use the same container, but in previous versions, use a diferrent minecraft name.
@@ -113,7 +117,6 @@ public final class InventoryUpdate {
         // Added in 1.14, functional since 1.16.
         SMITHING(16, null, "SMITHING");
 
-        private final static char[] alphabet = "abcdefghijklmnopqrstuvwxyz".toCharArray();
         private final int containerVersion;
         private final String minecraftName;
         private final String[] inventoryTypesNames;
@@ -124,12 +127,6 @@ public final class InventoryUpdate {
             this.inventoryTypesNames = inventoryTypesNames;
         }
 
-        /**
-         * Get the container based on the current open inventory of the player.
-         *
-         * @param type type of inventory.
-         * @return the container.
-         */
         public static Containers getType(InventoryType type, int size) {
             if (type == InventoryType.CHEST) {
                 return Containers.valueOf("GENERIC_9X" + size / 9);

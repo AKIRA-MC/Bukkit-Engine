@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class SitUtil {
-    private static final Map<UUID, Integer> entityIds = new HashMap<>();
+    private static final Map<UUID, Integer> ENTITY_IDS = new HashMap<>();
 
     public static void sit(Player player, boolean sit) {
         if (sit) {
@@ -23,15 +23,15 @@ public class SitUtil {
             bat.setInvisible(true);
             bat.setHealth(6F);
 
-            entityIds.put(player.getUniqueId(), bat.getId());
+            ENTITY_IDS.put(player.getUniqueId(), bat.getId());
 
             ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(bat));
             ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, bat));
         } else {
-            if (entityIds.containsKey(player.getUniqueId())) {
-                ((CraftPlayer) player).getHandle().playerConnection.sendPacket(new PacketPlayOutEntityDestroy(entityIds.get(player.getUniqueId())));
+            if (ENTITY_IDS.containsKey(player.getUniqueId())) {
+                ((CraftPlayer) player).getHandle().playerConnection.sendPacket(
+                        new PacketPlayOutEntityDestroy(ENTITY_IDS.get(player.getUniqueId())));
             }
         }
     }
-
 }

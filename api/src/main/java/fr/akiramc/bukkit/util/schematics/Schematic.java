@@ -16,7 +16,6 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
 
-
 public class Schematic {
     private File schematicFile;
     private Method nbtCreateTagMethod;
@@ -69,7 +68,6 @@ public class Schematic {
                 NBTInputStream nbtStream = new NBTInputStream(
                         new GZIPInputStream(new FileInputStream(schematicFile)));
 
-
                 NamedTag rootTag = nbtStream.readNamedTag();
                 nbtStream.close();
                 if (!rootTag.getName().equals("Schematic")) {
@@ -89,8 +87,6 @@ public class Schematic {
                 short length = getChildTag(schematic, "Length", ShortTag.class).getValue();
                 short height = getChildTag(schematic, "Height", ShortTag.class).getValue();
 
-
-                // Get blocks
                 final byte[] blockId = getChildTag(schematic, "Blocks", ByteArrayTag.class).getValue();
                 final byte[] blockData = getChildTag(schematic, "Data", ByteArrayTag.class).getValue();
 
@@ -212,7 +208,8 @@ public class Schematic {
                                     float total = (float) (width * height * length);
                                     float progression = paste / total;
                                     int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
-                                    Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % (" + remaining + " seconds remaining)");
+                                    Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % " +
+                                            "(" + remaining + " seconds remaining)");
                                     lastLog = System.currentTimeMillis();
                                 }
                             }
@@ -276,16 +273,6 @@ public class Schematic {
         return found;
     }
 
-    /**
-     * Get child tag of a NBT structure.
-     *
-     * @param items    The parent tag map
-     * @param key      The name of the tag to get
-     * @param expected The expected type of the tag
-     * @return child tag cast to the expected type
-     * @throws DataException if the tag does not exist or the tag is not of the
-     *                       expected type
-     */
     private <T extends Tag> T getChildTag(Map<String, Tag> items, String key, Class<T> expected) throws IllegalArgumentException {
         if (!items.containsKey(key)) {
             throw new IllegalArgumentException("Schematic file is missing a \"" + key + "\" tag");

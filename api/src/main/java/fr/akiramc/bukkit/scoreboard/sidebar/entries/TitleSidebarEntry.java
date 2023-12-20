@@ -81,7 +81,6 @@ public class TitleSidebarEntry extends SidebarEntry {
         getSidebar().update(this);
     }
 
-
     /**
      * Gets the title of this sidebar entry for a specified player.
      * <p>

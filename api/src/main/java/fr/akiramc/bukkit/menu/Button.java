@@ -11,9 +11,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.List;
 
 public abstract class Button {
-    /**
-     * Create a quick and easy placeholder Button
-     */
     public static Button placeholder(Material material, byte data, String... title) {
         return (new Button() {
             public ItemStack getItem(Player player) {
@@ -50,7 +47,6 @@ public abstract class Button {
             }
         });
     }
-
 
     public static Button placeholder(ItemStack itemStack) {
         return (new Button() {
@@ -146,6 +142,4 @@ public abstract class Button {
     public boolean shouldUpdate(Player player, ClickType clickType) {
         return false;
     }
-
-
 }

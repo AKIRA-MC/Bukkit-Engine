@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 import java.util.HashMap;
 import java.util.Map;
 
-
 public abstract class SmallPaginatedMenu extends Menu {
     private int page;
 

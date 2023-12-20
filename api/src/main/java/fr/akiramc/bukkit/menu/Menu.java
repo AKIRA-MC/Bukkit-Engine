@@ -58,11 +58,6 @@ public abstract class Menu {
         return -1;
     }
 
-    /**
-     * Get slot at a particular x and y
-     *
-     * @return The slot
-     */
     public int getSlot(int x, int y) {
         return ((9 * y) + x);
     }
@@ -86,16 +81,6 @@ public abstract class Menu {
      * @return {@link Map}
      */
     public abstract Map<Integer, Button> getButtons(Player player);
-
-    /**
-     * This method runs when the menu is opened
-     *
-     * @param player {@link Player} player viewing the menu
-     */
-    public final void _onOpen(Player player) {
-        long firstOpen = System.currentTimeMillis();
-        this.onOpen(player);
-    }
 
     public void onOpen(Player player) {
     }

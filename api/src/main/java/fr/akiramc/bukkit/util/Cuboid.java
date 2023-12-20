@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-
 public class Cuboid {
     private final Location minLoc;
 
@@ -59,13 +58,15 @@ public class Cuboid {
     }
 
     public Location getCenter() {
-        return new Location(getWorld(), ((this.maxX - this.minX) / 2 + this.minX), ((this.maxY - this.minY) / 2 + this.minY), ((this.maxZ - this.minZ) / 2 + this.minZ));
+        return new Location(getWorld(), ((this.maxX - this.minX) / 2 + this.minX), ((this.maxY - this.minY) / 2 + this.minY),
+                ((this.maxZ - this.minZ) / 2 + this.minZ));
     }
 
     public boolean isInside(Location location) {
         if (getWorld() == null)
             return false;
-        return (location.getWorld().equals(getWorld()) && location.getX() >= this.minX && location.getX() <= this.maxX && location.getY() >= this.minY && location.getY() <= this.maxY && location.getZ() >= this.minZ && location
+        return (location.getWorld().equals(getWorld()) && location.getX() >= this.minX && location.getX() <= this.maxX
+                && location.getY() >= this.minY && location.getY() <= this.maxY && location.getZ() >= this.minZ && location
                 .getZ() <= this.maxZ);
     }
 

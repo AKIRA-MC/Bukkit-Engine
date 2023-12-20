@@ -462,7 +462,8 @@ public enum ParticleEffect {
      * @return Whether the data type is correct or not
      */
     private static boolean isDataCorrect(ParticleEffect effect, ParticleData data) {
-        return ((effect == BLOCK_CRACK || effect == BLOCK_DUST) && data instanceof BlockData) || (effect == ITEM_CRACK && data instanceof ItemData);
+        return ((effect == BLOCK_CRACK || effect == BLOCK_DUST) && data instanceof BlockData)
+                || (effect == ITEM_CRACK && data instanceof ItemData);
     }
 
     /**
@@ -473,7 +474,8 @@ public enum ParticleEffect {
      * @return Whether the color type is correct or not
      */
     private static boolean isColorCorrect(ParticleEffect effect, ParticleColor color) {
-        return ((effect == SPELL_MOB || effect == SPELL_MOB_AMBIENT || effect == REDSTONE) && color instanceof OrdinaryColor) || (effect == NOTE && color instanceof NoteColor);
+        return ((effect == SPELL_MOB || effect == SPELL_MOB_AMBIENT || effect == REDSTONE) && color instanceof OrdinaryColor)
+                || (effect == NOTE && color instanceof NoteColor);
     }
 
     /**
@@ -503,20 +505,10 @@ public enum ParticleEffect {
         return requiredVersion;
     }
 
-    /**
-     * Determine if this particle effect has a specific property
-     *
-     * @return Whether it has the property or not
-     */
     public boolean hasProperty(ParticleProperty property) {
         return properties.contains(property);
     }
 
-    /**
-     * Determine if this particle effect is supported by your current server version
-     *
-     * @return Whether the particle effect is supported or not
-     */
     public boolean isSupported() {
         if (requiredVersion == -1) {
             return true;
@@ -540,7 +532,8 @@ public enum ParticleEffect {
      * @see ParticlePacket
      * @see ParticlePacket#sendTo(Location, double)
      */
-    public void display(float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, double range) throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
+    public void display(float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, double range)
+            throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -569,7 +562,8 @@ public enum ParticleEffect {
      * @see ParticlePacket
      * @see ParticlePacket#sendTo(Location, List)
      */
-    public void display(float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, List<Player> players) throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
+    public void display(float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, List<Player> players)
+            throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -597,12 +591,14 @@ public enum ParticleEffect {
      * @throws IllegalArgumentException If the particle effect requires water and none is at the center location
      * @see #display(float, float, float, float, int, Location, List)
      */
-    public void display(float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, Player... players) throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
+    public void display(float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, Player... players)
+            throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
         display(offsetX, offsetY, offsetZ, speed, amount, center, Arrays.asList(players));
     }
 
     /**
-     * Displays a single particle which flies into a determined direction and is only visible for all players within a certain range in the world of @param center
+     * Displays a single particle which flies into a determined direction and is only visible for all players within a
+     * certain range in the world of @param center
      *
      * @param direction Direction of the particle
      * @param speed     Display speed of the particle
@@ -613,7 +609,8 @@ public enum ParticleEffect {
      * @throws IllegalArgumentException If the particle effect is not directional or if it requires water and none is at the center location
      * @see ParticlePacket#sendTo(Location, double)
      */
-    public void display(Vector direction, float speed, Location center, double range) throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
+    public void display(Vector direction, float speed, Location center, double range)
+            throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -641,7 +638,8 @@ public enum ParticleEffect {
      * @throws IllegalArgumentException If the particle effect is not directional or if it requires water and none is at the center location
      * @see ParticlePacket#sendTo(Location, List)
      */
-    public void display(Vector direction, float speed, Location center, List<Player> players) throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
+    public void display(Vector direction, float speed, Location center, List<Player> players)
+            throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -669,7 +667,8 @@ public enum ParticleEffect {
      * @throws IllegalArgumentException If the particle effect is not directional or if it requires water and none is at the center location
      * @see #display(Vector, float, Location, List)
      */
-    public void display(Vector direction, float speed, Location center, Player... players) throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
+    public void display(Vector direction, float speed, Location center, Player... players)
+            throws ParticleVersionException, ParticleDataException, IllegalArgumentException {
         display(direction, speed, center, Arrays.asList(players));
     }
 
@@ -706,8 +705,10 @@ public enum ParticleEffect {
      * @throws ParticleColorException   If the particle effect is not colorable or the color type is incorrect
      * @see ParticlePacket#sendTo(Location, List)
      */
-    public void display(ParticleColor color, Location center, List<Player> players) throws ParticleVersionException, ParticleColorException {
-        if (players.isEmpty()) players = new ArrayList<>(Bukkit.getOnlinePlayers());
+    public void display(ParticleColor color, Location center, List<Player> players)
+            throws ParticleVersionException, ParticleColorException {
+        if (players.isEmpty())
+            players = new ArrayList<>(Bukkit.getOnlinePlayers());
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -730,12 +731,14 @@ public enum ParticleEffect {
      * @throws ParticleColorException   If the particle effect is not colorable or the color type is incorrect
      * @see #display(ParticleColor, Location, List)
      */
-    public void display(ParticleColor color, Location center, Player... players) throws ParticleVersionException, ParticleColorException {
+    public void display(ParticleColor color, Location center, Player... players)
+            throws ParticleVersionException, ParticleColorException {
         display(color, center, Arrays.asList(players));
     }
 
     /**
-     * Displays a particle effect which requires additional data and is only visible for all players within a certain range in the world of @param center
+     * Displays a particle effect which requires additional data and is only visible for all players within a certain range in
+     * the world of @param center
      *
      * @param data    Data of the effect
      * @param offsetX Maximum distance particles can fly away from the center on the x-axis
@@ -750,7 +753,9 @@ public enum ParticleEffect {
      * @see ParticlePacket
      * @see ParticlePacket#sendTo(Location, double)
      */
-    public void display(ParticleData data, float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, double range) throws ParticleVersionException, ParticleDataException {
+    public void display(ParticleData data, float offsetX, float offsetY, float offsetZ, float speed,
+                        int amount, Location center, double range)
+            throws ParticleVersionException, ParticleDataException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -779,7 +784,9 @@ public enum ParticleEffect {
      * @see ParticlePacket
      * @see ParticlePacket#sendTo(Location, List)
      */
-    public void display(ParticleData data, float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, List<Player> players) throws ParticleVersionException, ParticleDataException {
+    public void display(ParticleData data, float offsetX, float offsetY, float offsetZ, float speed,
+                        int amount, Location center, List<Player> players)
+            throws ParticleVersionException, ParticleDataException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -807,12 +814,15 @@ public enum ParticleEffect {
      * @throws ParticleDataException    If the particle effect does not require additional data or if the data type is incorrect
      * @see #display(ParticleData, float, float, float, float, int, Location, List)
      */
-    public void display(ParticleData data, float offsetX, float offsetY, float offsetZ, float speed, int amount, Location center, Player... players) throws ParticleVersionException, ParticleDataException {
+    public void display(ParticleData data, float offsetX, float offsetY, float offsetZ,
+                        float speed, int amount, Location center, Player... players)
+            throws ParticleVersionException, ParticleDataException {
         display(data, offsetX, offsetY, offsetZ, speed, amount, center, Arrays.asList(players));
     }
 
     /**
-     * Displays a single particle which requires additional data that flies into a determined direction and is only visible for all players within a certain range in the world of @param center
+     * Displays a single particle which requires additional data that flies into a determined direction and is only visible
+     * for all players within a certain range in the world of @param center
      *
      * @param data      Data of the effect
      * @param direction Direction of the particle
@@ -824,7 +834,8 @@ public enum ParticleEffect {
      * @see ParticlePacket
      * @see ParticlePacket#sendTo(Location, double)
      */
-    public void display(ParticleData data, Vector direction, float speed, Location center, double range) throws ParticleVersionException, ParticleDataException {
+    public void display(ParticleData data, Vector direction, float speed, Location center, double range)
+            throws ParticleVersionException, ParticleDataException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -838,7 +849,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Displays a single particle which requires additional data that flies into a determined direction and is only visible for the specified players
+     * Displays a single particle which requires additional data that flies into a determined direction and is only visible
+     * for the specified players
      *
      * @param data      Data of the effect
      * @param direction Direction of the particle
@@ -850,7 +862,8 @@ public enum ParticleEffect {
      * @see ParticlePacket
      * @see ParticlePacket#sendTo(Location, List)
      */
-    public void display(ParticleData data, Vector direction, float speed, Location center, List<Player> players) throws ParticleVersionException, ParticleDataException {
+    public void display(ParticleData data, Vector direction, float speed, Location center, List<Player> players)
+            throws ParticleVersionException, ParticleDataException {
         if (!isSupported()) {
             throw new ParticleVersionException("This particle effect is not supported by your server version");
         }
@@ -864,7 +877,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Displays a single particle which requires additional data that flies into a determined direction and is only visible for the specified players
+     * Displays a single particle which requires additional data that flies into a determined direction and is
+     * only visible for the specified players
      *
      * @param data      Data of the effect
      * @param direction Direction of the particle
@@ -875,7 +889,8 @@ public enum ParticleEffect {
      * @throws ParticleDataException    If the particle effect does not require additional data or if the data type is incorrect
      * @see #display(ParticleData, Vector, float, Location, List)
      */
-    public void display(ParticleData data, Vector direction, float speed, Location center, Player... players) throws ParticleVersionException, ParticleDataException {
+    public void display(ParticleData data, Vector direction, float speed, Location center, Player... players)
+            throws ParticleVersionException, ParticleDataException {
         display(data, direction, speed, center, Arrays.asList(players));
     }
 
@@ -911,7 +926,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Represents the particle data for effects like {@link ParticleEffect#ITEM_CRACK}, {@link ParticleEffect#BLOCK_CRACK} and {@link ParticleEffect#BLOCK_DUST}
+     * Represents the particle data for effects like {@link ParticleEffect#ITEM_CRACK},
+     * {@link ParticleEffect#BLOCK_CRACK} and {@link ParticleEffect#BLOCK_DUST}
      * <p>
      * This class is part of the <b>ParticleEffect Library</b> and follows the same usage conditions
      *
@@ -1020,7 +1036,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Represents the color for effects like {@link ParticleEffect#SPELL_MOB}, {@link ParticleEffect#SPELL_MOB_AMBIENT}, {@link ParticleEffect#REDSTONE} and {@link ParticleEffect#NOTE}
+     * Represents the color for effects like {@link ParticleEffect#SPELL_MOB}, {@link ParticleEffect#SPELL_MOB_AMBIENT},
+     * {@link ParticleEffect#REDSTONE} and {@link ParticleEffect#NOTE}
      * <p>
      * This class is part of the <b>ParticleEffect Library</b> and follows the same usage conditions
      *
@@ -1051,7 +1068,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Represents the color for effects like {@link ParticleEffect#SPELL_MOB}, {@link ParticleEffect#SPELL_MOB_AMBIENT} and {@link ParticleEffect#NOTE}
+     * Represents the color for effects like {@link ParticleEffect#SPELL_MOB}, {@link ParticleEffect#SPELL_MOB_AMBIENT}
+     * and {@link ParticleEffect#NOTE}
      * <p>
      * This class is part of the <b>ParticleEffect Library</b> and follows the same usage conditions
      *
@@ -1261,7 +1279,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Represents a runtime exception that is thrown either if the displayed particle effect requires data and has none or vice-versa or if the data type is incorrect
+     * Represents a runtime exception that is thrown either if the displayed particle effect requires data and
+     * has none or vice-versa or if the data type is incorrect
      * <p>
      * This class is part of the <b>ParticleEffect Library</b> and follows the same usage conditions
      *
@@ -1282,7 +1301,8 @@ public enum ParticleEffect {
     }
 
     /**
-     * Represents a runtime exception that is thrown either if the displayed particle effect is not colorable or if the particle color type is incorrect
+     * Represents a runtime exception that is thrown either if the displayed particle effect is not
+     * colorable or if the particle color type is incorrect
      * <p>
      * This class is part of the <b>ParticleEffect Library</b> and follows the same usage conditions
      *
@@ -1361,7 +1381,8 @@ public enum ParticleEffect {
          * @throws IllegalArgumentException If the speed or amount is lower than 0
          * @see #initialize()
          */
-        public ParticlePacket(ParticleEffect effect, float offsetX, float offsetY, float offsetZ, float speed, int amount, ParticleData data) throws IllegalArgumentException {
+        public ParticlePacket(ParticleEffect effect, float offsetX, float offsetY, float offsetZ, float speed, int amount, ParticleData data)
+                throws IllegalArgumentException {
             initialize();
             if (speed < 0) {
                 throw new IllegalArgumentException("The speed is lower than 0");
@@ -1405,9 +1426,11 @@ public enum ParticleEffect {
         }
 
         /**
-         * Initializes {@link #packetConstructor}, {@link #getHandle}, {@link #playerConnection} and {@link #sendPacket} and sets {@link #initialized} to <code>true</code> if it succeeds
+         * Initializes {@link #packetConstructor}, {@link #getHandle}, {@link #playerConnection} and {@link #sendPacket} and
+         * sets {@link #initialized} to <code>true</code> if it succeeds
          * <p>
-         * <b>Note:</b> These fields only have to be initialized once, so it will return if {@link #initialized} is already set to <code>true</code>
+         * <b>Note:</b> These fields only have to be initialized once, so it will return if {@link #initialized} is already
+         * set to <code>true</code>
          *
          * @throws VersionIncompatibleException if your bukkit version is not supported by this library
          */
@@ -1420,11 +1443,15 @@ public enum ParticleEffect {
                 if (version > 7) {
                     enumParticle = ReflectionUtils.PackageType.MINECRAFT_SERVER.getClass("EnumParticle");
                 }
-                Class<?> packetClass = ReflectionUtils.PackageType.MINECRAFT_SERVER.getClass(version < 7 ? "Packet63WorldParticles" : "PacketPlayOutWorldParticles");
+                Class<?> packetClass = ReflectionUtils.PackageType.MINECRAFT_SERVER
+                        .getClass(version < 7 ? "Packet63WorldParticles" : "PacketPlayOutWorldParticles");
                 packetConstructor = ReflectionUtils.getConstructor(packetClass);
-                getHandle = ReflectionUtils.getMethod("CraftPlayer", ReflectionUtils.PackageType.CRAFTBUKKIT_ENTITY, "getHandle");
-                playerConnection = ReflectionUtils.getField("EntityPlayer", ReflectionUtils.PackageType.MINECRAFT_SERVER, false, "playerConnection");
-                sendPacket = ReflectionUtils.getMethod(playerConnection.getType(), "sendPacket", ReflectionUtils.PackageType.MINECRAFT_SERVER.getClass("Packet"));
+                getHandle = ReflectionUtils.getMethod("CraftPlayer",
+                        ReflectionUtils.PackageType.CRAFTBUKKIT_ENTITY, "getHandle");
+                playerConnection = ReflectionUtils.getField("EntityPlayer",
+                        ReflectionUtils.PackageType.MINECRAFT_SERVER, false, "playerConnection");
+                sendPacket = ReflectionUtils.getMethod(playerConnection.getType(), "sendPacket",
+                        ReflectionUtils.PackageType.MINECRAFT_SERVER.getClass("Packet"));
             } catch (Exception exception) {
                 throw new VersionIncompatibleException("Your current bukkit version seems to be incompatible with this library", exception);
             }
@@ -1475,7 +1502,8 @@ public enum ParticleEffect {
                     ReflectionUtils.setValue(packet, true, "a", enumParticle.getEnumConstants()[effect.getId()]);
                     if (data != null) {
                         int[] packetData = data.getPacketData();
-                        ReflectionUtils.setValue(packet, true, "k", effect == ParticleEffect.ITEM_CRACK ? packetData : new int[]{packetData[0] | (packetData[1] << 12)});
+                        ReflectionUtils.setValue(packet, true, "k", effect == ParticleEffect.ITEM_CRACK ?
+                                packetData : new int[]{packetData[0] | (packetData[1] << 12)});
                     }
                 }
                 ReflectionUtils.setValue(packet, true, "b", (float) center.getX());
@@ -1524,14 +1552,6 @@ public enum ParticleEffect {
             }
         }
 
-        /**
-         * Sends the packet to all players in a certain range
-         *
-         * @param center Center location of the effect
-         * @param range  Range in which players will receive the packet (Maximum range for particles is usually 16, but it can differ for some types)
-         * @throws IllegalArgumentException If the range is lower than 1
-         * @see #sendTo(Location center, Player player)
-         */
         public void sendTo(Location center, double range) throws IllegalArgumentException {
             if (range < 1) {
                 throw new IllegalArgumentException("The range is lower than 1");

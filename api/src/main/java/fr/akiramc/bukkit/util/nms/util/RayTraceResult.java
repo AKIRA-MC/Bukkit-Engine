@@ -8,7 +8,6 @@ import org.bukkit.util.Vector;
 
 import java.util.Objects;
 
-
 /**
  * The hit result of a ray trace.
  * <p>
@@ -153,6 +152,7 @@ public class RayTraceResult {
 
     @Override
     public String toString() {
-        return "RayTraceResult [hitPosition=" + hitPosition + ", hitBlock=" + hitBlock + ", hitBlockFace=" + hitBlockFace + ", hitEntity=" + hitEntity + "]";
+        return "RayTraceResult [hitPosition=" + hitPosition + ", hitBlock=" + hitBlock + ", " +
+                "hitBlockFace=" + hitBlockFace + ", hitEntity=" + hitEntity + "]";
     }
 }

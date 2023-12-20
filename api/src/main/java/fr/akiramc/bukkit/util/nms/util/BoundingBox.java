@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.util.nms.util;
 
-
 import org.apache.commons.lang.Validate;
 import org.bukkit.Location;
 import org.bukkit.block.Block;

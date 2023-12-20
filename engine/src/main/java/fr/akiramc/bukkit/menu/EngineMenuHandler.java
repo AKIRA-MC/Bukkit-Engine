@@ -151,7 +151,7 @@ public class EngineMenuHandler implements MenuHandler {
         }
 
         openedMenus.put(player.getUniqueId(), menu);
-        menu._onOpen(player);
+        menu.onOpen(player);
     }
 
     public void addBorderButtons(Menu menu, int size) {

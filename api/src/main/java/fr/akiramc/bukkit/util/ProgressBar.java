@@ -8,7 +8,8 @@ public class ProgressBar {
         return getProgressBar(current, max, totalBars, '|', ChatColor.GREEN, ChatColor.GOLD, ChatColor.GRAY);
     }
 
-    public static String getProgressBar(int current, int max, int totalBars, char symbol, ChatColor completedColor, ChatColor middleColor, ChatColor notCompletedColor) {
+    public static String getProgressBar(int current, int max, int totalBars, char symbol, ChatColor completedColor,
+                                        ChatColor middleColor, ChatColor notCompletedColor) {
         float percent = (float) current / max;
         int progressBars = (int) (totalBars * percent);
 
@@ -22,7 +23,8 @@ public class ProgressBar {
         return "";
     }
 
-    public static String getSimpleProgressBar(int current, int max, int totalBars, char symbol, ChatColor completedColor, ChatColor notCompletedColor) {
+    public static String getSimpleProgressBar(int current, int max, int totalBars, char symbol,
+                                              ChatColor completedColor, ChatColor notCompletedColor) {
         if (current > max) {
             current = max;
         }
@@ -30,6 +32,7 @@ public class ProgressBar {
         float percent = (float) current / max;
         int progressBars = (int) (totalBars * percent);
 
-        return completedColor.toString() + Strings.repeat(String.valueOf(symbol), progressBars) + notCompletedColor.toString() + (Strings.repeat(String.valueOf(symbol), totalBars - progressBars));
+        return completedColor.toString() + Strings.repeat(String.valueOf(symbol), progressBars) +
+                notCompletedColor.toString() + (Strings.repeat(String.valueOf(symbol), totalBars - progressBars));
     }
 }

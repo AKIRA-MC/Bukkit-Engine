@@ -38,7 +38,7 @@ public class SeparatorSidebarAddon extends SidebarAddon {
 
     public static class SeparatorEntry extends SidebarEntry {
 
-        private static final ChatColor[] invisibleChars = ChatColor.values();
+        private static final ChatColor[] INVISIBLE_CHARS = ChatColor.values();
 
         /**
          * Creates a new separator sidebar entry.
@@ -50,8 +50,8 @@ public class SeparatorSidebarAddon extends SidebarAddon {
         }
 
         public static String getInvisibleLine(int position) {
-            return invisibleChars[position / invisibleChars.length % invisibleChars.length].toString()
-                    + invisibleChars[position % invisibleChars.length];
+            return INVISIBLE_CHARS[position / INVISIBLE_CHARS.length % INVISIBLE_CHARS.length].toString()
+                    + INVISIBLE_CHARS[position % INVISIBLE_CHARS.length];
         }
 
         @Override

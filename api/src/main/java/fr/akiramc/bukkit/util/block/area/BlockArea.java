@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.util.block.area;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 
-
 /**
  * The block area interface.
  */
