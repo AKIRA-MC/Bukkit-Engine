@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.menu;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.bukkit.MenuListener;
 import fr.akiramc.bukkit.menu.bukkit.MenuUpdateTask;
-import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -30,6 +29,8 @@ public class EngineMenuHandler implements MenuHandler {
 
     /**
      * Create an instance of MenuHandler with support for configuration
+     *
+     * @param bukkitEngine {@link BukkitEngine}
      */
     public EngineMenuHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
@@ -60,7 +61,6 @@ public class EngineMenuHandler implements MenuHandler {
     public Menu getByPlayer(UUID player) {
         return this.openedMenus.get(player);
     }
-
 
     @Override
     public void openMenu(Player player, Menu menu) {

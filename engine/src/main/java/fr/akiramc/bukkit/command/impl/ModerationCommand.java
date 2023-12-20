@@ -6,8 +6,8 @@ import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.impl.staff.ViewInventoryMenu;
 import fr.akiramc.bukkit.scheduler.Scheduler;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
@@ -27,7 +27,7 @@ import org.bukkit.potion.PotionEffectType;
 import java.lang.management.ManagementFactory;
 
 @RequiredArgsConstructor
-public  class ModerationCommand {
+public class ModerationCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = "mod", weight = RankWeight.MOD_TEST)
@@ -71,7 +71,8 @@ public  class ModerationCommand {
         sender.sendMessage("§e§lMondes§7:");
 
         for (World world : Bukkit.getWorlds()) {
-            sender.sendMessage(" §7» §6" + world.getName() + "§7: §eChunks Load§7: §6" + world.getLoadedChunks().length + "§7, §eEntités§7: §6" + world.getEntities().size());
+            sender.sendMessage(" §7» §6" + world.getName() + "§7: §eChunks Load§7: §6" + world.getLoadedChunks().length +
+                    "§7, §eEntités§7: §6" + world.getEntities().size());
         }
         sender.sendMessage(" ");
     }

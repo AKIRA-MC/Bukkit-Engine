@@ -2,7 +2,6 @@ package fr.akiramc.bukkit.menu;
 
 import org.bukkit.entity.Player;
 
-import java.rmi.server.UID;
 import java.util.Map;
 import java.util.UUID;
 

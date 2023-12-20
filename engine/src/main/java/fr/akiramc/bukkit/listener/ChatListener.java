@@ -83,7 +83,7 @@ public class ChatListener implements Listener {
             }
 
             event.setCancelled(true);
-            player.sendMessage(ChatColor.DARK_RED + "┃ " + ChatColor.RED + "Veuillez patienter avant d'envoyer votre prochain message (" + time + "s).");
+            player.sendMessage(CC.error("Veuillez patienter avant d'envoyer votre prochain message (" + time + "s)."));
             return;
         }
 
@@ -106,14 +106,15 @@ public class ChatListener implements Listener {
 
         TextComponent guildTag = new TextComponent(guild == null ? "" : " §7[" + guild.getTag() + "]");
         if (guild != null) {
-            guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent("§e§l" + guild.getName() + "\n" +
-                    " " + "\n" +
-                    "§8┃ §7Informations :" + "\n" +
-                    " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
-                    " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
-                    " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
-                    " " + "\n" +
-                    "§6§l» §eGuilde : §c" + guild.getName()
+            guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(
+                    "§e§l" + guild.getName() + "\n" +
+                            " " + "\n" +
+                            "§8┃ §7Informations :" + "\n" +
+                            " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
+                            " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
+                            " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
+                            " " + "\n" +
+                            "§6§l» §eGuilde : §c" + guild.getName()
             )}));
             guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
         }
@@ -124,7 +125,8 @@ public class ChatListener implements Listener {
         message.setColor(chatColor.asBungee());
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            if (message.getText().startsWith(onlinePlayer.getName()) || message.getText().contains(onlinePlayer.getName() + " ") || message.getText().endsWith(" " + onlinePlayer.getName())) {
+            if (message.getText().startsWith(onlinePlayer.getName()) || message.getText().contains(onlinePlayer.getName() + " ")
+                    || message.getText().endsWith(" " + onlinePlayer.getName())) {
                 message.setText(message.getText().replace(onlinePlayer.getName(), "§e@" + onlinePlayer.getName() + chatColor));
                 onlinePlayer.playSound(onlinePlayer.getLocation(), Sound.NOTE_PLING, 1.0F, 1.0F);
             }

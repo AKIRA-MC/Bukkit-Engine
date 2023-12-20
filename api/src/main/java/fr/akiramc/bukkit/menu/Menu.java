@@ -1,7 +1,6 @@
 package fr.akiramc.bukkit.menu;
 
 import fr.akiramc.bukkit.BukkitAPI;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 
@@ -9,15 +8,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 public abstract class Menu {
+    protected boolean alreadyRequested = false;
     private Map<Integer, Button> buttons = new HashMap<>();
-
     private boolean autoUpdate = false;
     private boolean updateAfterClick = true;
     private boolean closedByMenu = false;
     private boolean openedByMenu = false;
     private boolean bordered = false;
     private boolean inventoryChanged = false;
-    protected boolean alreadyRequested = false;
 
     /**
      * Returns the size of buttons
@@ -98,8 +96,10 @@ public abstract class Menu {
         long firstOpen = System.currentTimeMillis();
         this.onOpen(player);
     }
+
     public void onOpen(Player player) {
     }
+
     /**
      * This method runs when the menu is closed
      *

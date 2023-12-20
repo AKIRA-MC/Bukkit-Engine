@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.command.parameter.defaults;
 
-
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
 import org.bukkit.command.CommandSender;
@@ -28,8 +27,9 @@ public class DoubleType implements PType<Double> {
 
             return (parsed);
         } catch (NumberFormatException exception) {
-            if (sender instanceof Player)
+            if (sender instanceof Player) {
                 sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            }
             return (null);
         }
     }

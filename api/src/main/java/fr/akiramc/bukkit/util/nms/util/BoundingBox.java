@@ -45,6 +45,7 @@ public class BoundingBox implements Cloneable, ConfigurationSerializable {
     public BoundingBox() {
         resize(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
     }
+
     /**
      * Creates a new bounding box from the given corner coordinates.
      *

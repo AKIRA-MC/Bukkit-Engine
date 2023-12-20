@@ -41,7 +41,8 @@ public class ViewInventoryMenu extends Menu {
 
         buttons.put(5, new DisplayButton(new ItemBuilder(Material.COOKED_BEEF).setName("§8» §7Saturation: §c" + (int) target.getSaturation())
                 .setLore("§8» §7Nourriture: §c" + target.getFoodLevel()).toItemStack()));
-        buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE).setName("§8» §7Vie: §c" + (int) target.getHealth() + "§r§c ❤").toItemStack()));
+        buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE)
+                .setName("§8» §7Vie: §c" + (int) target.getHealth() + "§r§c ❤").toItemStack()));
 
         int i = 18;
         for (ItemStack content : inv.getContents()) {

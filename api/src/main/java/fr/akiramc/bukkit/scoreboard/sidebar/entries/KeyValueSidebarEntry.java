@@ -132,7 +132,7 @@ public class KeyValueSidebarEntry extends SidebarEntry {
     @Override
     public String getLine(Player player, List<String> slots, int position, int remainingSize) {
         String value = getValueFor(player);
-        if(value == null) {
+        if (value == null) {
             return null;
         }
 

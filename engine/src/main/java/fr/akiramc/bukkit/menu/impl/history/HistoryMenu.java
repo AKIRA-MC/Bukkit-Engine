@@ -28,9 +28,8 @@ import java.util.function.ToLongFunction;
 public class HistoryMenu extends PaginatedMenu {
 
     private final Profile profile;
-    private HistoryFilter historyFilter = HistoryFilter.ALL;
     private final Menu oldMenu;
-
+    private HistoryFilter historyFilter = HistoryFilter.ALL;
     private List<HistoryData> histories = null;
 
     public HistoryMenu(Profile profile, Menu oldMenu) {

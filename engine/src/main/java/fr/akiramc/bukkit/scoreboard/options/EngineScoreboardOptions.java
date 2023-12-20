@@ -139,7 +139,6 @@ public class EngineScoreboardOptions implements ScoreboardOptions {
             return;
         }
 
-
         int kills = killScores.getOrDefault(player.getUniqueId(), 0);
         if (addKill) {
             kills += 1;
@@ -148,7 +147,8 @@ public class EngineScoreboardOptions implements ScoreboardOptions {
 
         if (forPlayer == null) {
             for (Player otherPlayer : player.getWorld().getPlayers()) {
-                EnginePlayerScoreboard otherPlayerScoreboard = BukkitEngine.getInstance().getPlayerHandler().getPlayer(otherPlayer).getPlayerScoreboard();
+                EnginePlayerScoreboard otherPlayerScoreboard = BukkitEngine.getInstance().getPlayerHandler()
+                        .getPlayer(otherPlayer).getPlayerScoreboard();
 
                 if (otherPlayerScoreboard != null) {
                     return;
@@ -161,8 +161,8 @@ public class EngineScoreboardOptions implements ScoreboardOptions {
                 }
             }
         } else {
-            EnginePlayerScoreboard forPlayerScoreboard = BukkitEngine.getInstance().getPlayerHandler().getPlayer(forPlayer).getPlayerScoreboard();
-
+            EnginePlayerScoreboard forPlayerScoreboard = BukkitEngine.getInstance().getPlayerHandler()
+                    .getPlayer(forPlayer).getPlayerScoreboard();
             if (forPlayerScoreboard == null) {
                 return;
             }

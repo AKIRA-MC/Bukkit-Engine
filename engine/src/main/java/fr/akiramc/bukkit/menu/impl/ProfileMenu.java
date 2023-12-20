@@ -120,7 +120,8 @@ public class ProfileMenu extends GlassMenu {
                     .setName("§e§l" + profile.getName()).setLore(
                             " ",
                             " §8» §7Grade : " + rank.getName(),
-                            " §8» §7Hosts : " + ChatColor.DARK_AQUA + (profile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
+                            " §8» §7Hosts : " + ChatColor.DARK_AQUA +
+                                    (profile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
                             " §8» §7Coins : " + ChatColor.YELLOW + coinsFormatted + " ⛁",
                             " ",
                             " §8» §7Première connexion : " + ChatColor.GREEN + TimeUtil.formatDate(profile.getFirstSeen()),
@@ -215,9 +216,11 @@ public class ProfileMenu extends GlassMenu {
                 lore.add(" §8» §7Ignorés : " + ChatColor.GREEN + profile.getBlocks().getIgnoredPlayers().size());
             }
             lore.add(" ");
-            lore.add(selected ? "§4§l» §cVous êtes déjà sur cette page" : (viewing ? "§4§l» §cVous ne pouvez pas accéder à cette page" : "§6§l» §eCliquez-ici pour y accéder"));
+            lore.add(selected ? "§4§l» §cVous êtes déjà sur cette page" :
+                    (viewing ? "§4§l» §cVous ne pouvez pas accéder à cette page" : "§6§l» §eCliquez-ici pour y accéder"));
 
-            return new ItemBuilder((selected ? Heads.YELLOW_I : Heads.GRAY_I).toItemStack()).setName("§c§lJoueurs Ignorés").setLore(lore).toItemStack();
+            return new ItemBuilder((selected ? Heads.YELLOW_I : Heads.GRAY_I).toItemStack())
+                    .setName("§c§lJoueurs Ignorés").setLore(lore).toItemStack();
         }
 
         @Override
@@ -250,9 +253,11 @@ public class ProfileMenu extends GlassMenu {
                 lore.add(" §8» §7Blacklist : " + ChatColor.GREEN + profile.getBlacklists().getBlacklistedPlayers().size());
             }
             lore.add(" ");
-            lore.add(selected ? "§4§l» §cVous êtes déjà sur cette page" : (viewing ? "§4§l» §cVous ne pouvez pas accéder à cette page" : "§6§l» §eCliquez-ici pour y accéder"));
+            lore.add(selected ? "§4§l» §cVous êtes déjà sur cette page" : (viewing ? "§4§l» §cVous ne pouvez pas accéder à cette page" :
+                    "§6§l» §eCliquez-ici pour y accéder"));
 
-            return new ItemBuilder((selected ? Heads.ORANGE_B : Heads.GRAY_B).toItemStack()).setName("§6§lListe noire").setLore(lore).toItemStack();
+            return new ItemBuilder((selected ? Heads.ORANGE_B : Heads.GRAY_B).toItemStack())
+                    .setName("§6§lListe noire").setLore(lore).toItemStack();
         }
 
         @Override
@@ -364,7 +369,8 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentListMenu(ProfileMenu.this, profile.getName(), profile.getUniqueId(), true));
+            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentListMenu(ProfileMenu.this, profile.getName(),
+                    profile.getUniqueId(), true));
         }
     }
 

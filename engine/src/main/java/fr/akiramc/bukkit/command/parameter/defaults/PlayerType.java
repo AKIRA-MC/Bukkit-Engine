@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.command.parameter.defaults;
 
-
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
 import org.bukkit.Bukkit;

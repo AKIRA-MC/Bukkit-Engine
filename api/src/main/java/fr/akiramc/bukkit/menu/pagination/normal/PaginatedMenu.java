@@ -80,6 +80,16 @@ public abstract class PaginatedMenu extends Menu {
         return buttons;
     }
 
+    public boolean onChangePage() {
+        return true;
+    }
+
+    public boolean isOnPage(int index) {
+        int minIndex = (this.page - 1) * 15;
+        int maxIndex = this.page * 15;
+        return index >= minIndex && index < maxIndex;
+    }
+
     public Map<Integer, Button> getGlobalButtons(final Player player) {
         return null;
     }

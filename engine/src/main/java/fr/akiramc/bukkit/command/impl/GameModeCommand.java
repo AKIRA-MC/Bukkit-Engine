@@ -14,7 +14,9 @@ public class GameModeCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD_TEST)
-    public void changeGameMode(Player sender, @Param(name = "gamemode") GameMode gameMode, @Param(name = "player", baseValue = "self") Player target) {
+    public void changeGameMode(Player sender,
+                               @Param(name = "gamemode") GameMode gameMode,
+                               @Param(name = "player", baseValue = "self") Player target) {
         target.setGameMode(gameMode);
         if (!target.equals(sender)) {
             target.sendMessage(CC.prefix("§fVous êtes désormais en gamemode §a" + getNiceGameModeName(gameMode) + "§f."));

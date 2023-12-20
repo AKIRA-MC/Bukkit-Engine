@@ -9,7 +9,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.function.BiConsumer;
 
-
 public class AnvilButton extends Button {
     private final ItemStack item;
     private final String menuName, initialText;

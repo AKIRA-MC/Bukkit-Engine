@@ -260,15 +260,6 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
         @Override
         public void onMove(FakeEntity entity, Collection<Player> viewers, Location from) {
             onTeleport(entity, viewers, from);
-//            if (from == null) {
-//                from = entity.getRealLocation();
-//            }
-//
-//            Object moveLookPacket = NMS.getProtocolAccess().createPlayServerEntityMoveLookPacket(getEntityId(), from, entity.getRealLocation(), true);
-//
-//            for (Player viewer : viewers) {
-//                NMS.getPlayerAccess().sendPacket(viewer, moveLookPacket);
-//            }
         }
 
         @Override

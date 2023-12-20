@@ -31,7 +31,9 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         this.guild = guild;
 
         if (guild != null) {
-            this.usernames = API.getProfileHandler().getUsernames(guild.getMembers().stream().map(GuildMember::getUniqueId).collect(Collectors.toSet()));
+            this.usernames = API.getProfileHandler().getUsernames(guild.getMembers().stream()
+                    .map(GuildMember::getUniqueId)
+                    .collect(Collectors.toSet()));
         } else {
             this.usernames = new HashMap<>();
         }
@@ -131,15 +133,15 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setName("§e§l" + name).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
                     " ",
                     "§8┃ §7Informations :",
                     " §8» §7Rôle : §a" + member.getRole().getName(),
-                    " §8» §7Tag : §a" + (member.getTag().equals("") ? "§cAucun" : member.getTag()),
+                    " §8» §7Tag : §a" + (member.getTag().isEmpty() ? "§cAucun" : member.getTag()),
                     " §8» §7Join : §a" + TimeUtil.formatDate(member.getJoinTime()),
                     " ",
                     "§6§l» §eGuilde : §c" + guild.getName()
-            ).toItemStack();
+            ).setName("§e§l" + name).toItemStack();
         }
     }
 

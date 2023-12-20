@@ -41,9 +41,9 @@ public class EngineHologramFakeEntity extends EngineHologram implements Hologram
 
     @Override
     public Location transformLocation(Location old) {
-        Location _new = old.clone();
-        _new.setYaw(0.0f);
-        _new.setPitch(0.0f);
-        return _new.add(0.0, -0.23, 0.0);
+        Location newLocation = old.clone();
+        newLocation.setYaw(0.0f);
+        newLocation.setPitch(0.0f);
+        return newLocation.add(0.0, -0.23, 0.0);
     }
 }

@@ -123,7 +123,8 @@ public class FriendsMenu extends ReducedPaginatedMenu {
                 lore.add("§6§l» §eTouche-drop : §cSupprimer");
             }
 
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setName("§e§l" + name).setLore(lore).toItemStack();
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
+                    .setName("§e§l" + name).setLore(lore).toItemStack();
         }
 
         @Override
@@ -164,12 +165,12 @@ public class FriendsMenu extends ReducedPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setName("§e§l" + name).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
                     "§fPermet d'§aaccepter §fou de §crefuser §fune",
                     "§fdemande d'ami.",
                     " ",
                     "§6§l» §eCliquez-ici pour le gérer"
-            ).toItemStack();
+            ).setName("§e§l" + name).toItemStack();
         }
 
         @Override

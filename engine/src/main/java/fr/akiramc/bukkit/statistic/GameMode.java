@@ -34,11 +34,13 @@ public enum GameMode {
                 "§8┃ §7Games :",
                 " §8» §7Kills : §e" + statistic.getKills(),
                 " §8» §7Morts : §e" + statistic.getDeaths(),
-                " §8» §7KDR : §e" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f", (double) statistic.getKills() / (double) statistic.getDeaths())),
+                " §8» §7KDR : §e" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f",
+                        (double) statistic.getKills() / (double) statistic.getDeaths())),
                 " §8» §7Matchs : §e" + statistic.getMatches(),
                 " §8» §7Victoires : §e" + statistic.getWins(),
                 " §8» §7Défaites : §e" + statistic.getLosses(),
-                " §8» §7WLR : §e" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f", (double) statistic.getWins() / (double) statistic.getLosses())),
+                " §8» §7WLR : §e" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
+                        (double) statistic.getWins() / (double) statistic.getLosses())),
                 " ",
                 "§8┃ §7Statistiques :",
                 " §8» §7Killstreak : §e" + statistic.getKillStreak(),
@@ -61,6 +63,7 @@ public enum GameMode {
 
     @SneakyThrows
     public AbstractStatisticMenu getMenu(String playerName, Menu oldMenu, StatisticData statisticData) {
-        return menuClass.getConstructor(String.class, Menu.class, StatisticData.class, GameMode.class).newInstance(playerName, oldMenu, statisticData, this);
+        return menuClass.getConstructor(String.class, Menu.class, StatisticData.class, GameMode.class)
+                .newInstance(playerName, oldMenu, statisticData, this);
     }
 }

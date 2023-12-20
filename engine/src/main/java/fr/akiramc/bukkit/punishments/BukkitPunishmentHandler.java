@@ -6,6 +6,7 @@ import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.entity.Player;
 import org.github.paperspigot.Title;
@@ -18,12 +19,14 @@ public class BukkitPunishmentHandler {
         this.bukkitEngine = bukkitEngine;
     }
 
-    public void handlePunishmentConfirmation(Player player, Profile targetProfile, PunishmentTable punishmentTable, QuickPunishment quickPunishment, long duration) {
-        TextComponent textComponent = new TextComponent(CC.prefix("§aCliquez-ici §fpour confirmer la sanction envers §c" + targetProfile.getName() + "§f."));
+    public void handlePunishmentConfirmation(Player player, Profile targetProfile, PunishmentTable punishmentTable,
+                                             QuickPunishment quickPunishment, long duration) {
+        TextComponent textComponent = new TextComponent(CC.prefix("§aCliquez-ici §fpour confirmer la sanction envers §c" +
+                targetProfile.getName() + "§f."));
         String commandLabel = quickPunishment.getPunishmentType().getCommand();
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + commandLabel + " " + targetProfile.getName() + " " +
                 TimeUtil.formattedDuration(duration) + " " + punishmentTable.getName()));
-        textComponent.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
+        textComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
                 new TextComponent("§8┃ §7Sanction"),
                 new TextComponent("\n §8» §7Raison: §a" + punishmentTable.getName()),
                 new TextComponent("\n §8» §7Durée: §a" + TimeUtil.getDuration(duration)),

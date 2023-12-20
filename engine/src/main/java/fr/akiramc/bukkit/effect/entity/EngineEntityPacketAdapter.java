@@ -100,7 +100,8 @@ public class EngineEntityPacketAdapter extends PacketListenerAbstract {
 
         if (fakeEntity.getInteractionHandler() != null) {
             EngineFakeEntity finalFakeEntity = fakeEntity;
-            Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () -> finalFakeEntity.getInteractionHandler().onInteract(finalFakeEntity, player, action.equals(InteractAction.ATTACK)));
+            Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () ->
+                    finalFakeEntity.getInteractionHandler().onInteract(finalFakeEntity, player, action.equals(InteractAction.ATTACK)));
         }
     }
 }

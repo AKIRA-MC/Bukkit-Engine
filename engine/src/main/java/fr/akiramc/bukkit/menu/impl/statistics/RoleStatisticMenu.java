@@ -49,7 +49,8 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                 lore.add(" §8» §cAucun rôle");
             } else {
                 int i = 0;
-                for (Map.Entry<String, Integer> entry : rolesMatches.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
+                for (Map.Entry<String, Integer> entry : rolesMatches.entrySet().stream().sorted(
+                        Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
                     String roleInfo = entry.getKey();
                     int matches = entry.getValue();
 

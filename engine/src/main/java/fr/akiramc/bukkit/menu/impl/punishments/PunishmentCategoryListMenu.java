@@ -95,20 +95,20 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
                     .filter(punishmentTable -> punishmentTable.getCategory().equals(value))
                     .count();
 
-            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : "")).setLore(
+            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setLore(
                     "§fPermet de voir la liste des §csanctions",
                     "§fliées à la catégorie §e" + value.getName() + ".",
                     " ",
                     " §8» §7Taille : §e" + size,
                     " ",
                     CC.CLICK_ME
-            );
+            ).setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : ""));
             if (value.equals(category)) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1).hideItemFlags();
             } else {
                 itemBuilder.removeEnchantment(Enchantment.DURABILITY);
             }
-            return itemBuilder.toItemStack();
+            return itemBuilder.setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : "")).toItemStack();
         }
 
         @Override
@@ -147,12 +147,14 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
             }
 
             if (punishment.getExtension() != 0L) {
-                BukkitAPI.getMenuHandler().openMenu(player, new ChoosePunishmentDurationMenu(PunishmentCategoryListMenu.this, targetProfile, punishmentTable, punishment));
+                BukkitAPI.getMenuHandler().openMenu(player, new PunishmentDurationMenu(PunishmentCategoryListMenu.this,
+                        targetProfile, punishmentTable, punishment));
                 return;
             }
 
-            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS " + targetProfile.getName(), getItem(player), PunishmentCategoryListMenu.this, player1 ->
-                    BukkitEngine.getInstance().getPunishmentHandler().handlePunishmentConfirmation(player1, targetProfile, punishmentTable, punishment, punishment.getDuration())));
+            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS " + targetProfile.getName(), getItem(player),
+                    PunishmentCategoryListMenu.this, player1 -> BukkitEngine.getInstance().getPunishmentHandler()
+                    .handlePunishmentConfirmation(player1, targetProfile, punishmentTable, punishment, punishment.getDuration())));
         }
     }
 }

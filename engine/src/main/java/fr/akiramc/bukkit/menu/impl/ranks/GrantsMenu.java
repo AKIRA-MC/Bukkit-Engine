@@ -1,7 +1,6 @@
 package fr.akiramc.bukkit.menu.impl.ranks;
 
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -123,7 +122,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
 
-            if(clickType.equals(ClickType.DROP)){
+            if (clickType.equals(ClickType.DROP)) {
                 profile.getRanks().deleteGrant(grant);
                 API.getProfileHandler().saveProfile(profile);
             }

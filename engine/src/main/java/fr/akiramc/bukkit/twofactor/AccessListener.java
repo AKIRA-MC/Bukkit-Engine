@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.twofactor;
 
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
@@ -31,7 +31,8 @@ public class AccessListener implements Listener {
         if (profile.getDiscordId() == null) {
             SitUtil.sit(player, true);
 
-            player.sendMessage(CC.error("Votre compte §4Discord §cdoit être lié à votre compte §4Minecraft §cpour pouvoir jouer sur le serveur."));
+            player.sendMessage(CC.error("Votre compte §4Discord §cdoit être lié à votre compte §4Minecraft §cpour pouvoir jouer sur le " +
+                    "serveur."));
             player.sendMessage(CC.error("Utilisez la commande §4/§clink pour recevoir votre code de vérification à mettre sur Discord."));
             player.sendMessage(CC.error("§4⚠ §cÉvitez de montrer le code de vérification à d'autres personnes."));
             player.sendMessage("§8» §fDiscord : §6discord.gg/§eakiramc");
@@ -41,8 +42,9 @@ public class AccessListener implements Listener {
         }
 
         if (profile.getTwoFactor().isEnabled()) {
-            if (profile.getTwoFactor().getAllowedIp().equals(HashUtils.hash(player.getAddress().getAddress().getHostAddress())))
+            if (profile.getTwoFactor().getAllowedIp().equals(HashUtils.hash(player.getAddress().getAddress().getHostAddress()))) {
                 return;
+            }
 
             player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f. §7(/2fa auth <code>)"));
             SitUtil.sit(player, true);
@@ -51,7 +53,8 @@ public class AccessListener implements Listener {
 
         if (profile.getRanks().isModerator()) {
             player.sendMessage(CC.prefix("Vous n'avez pas activé la 2fa, veuillez l'§eactiver§f. §7(/2fa setup)"));
-            player.sendMessage(CC.prefix("Une fois la 2fa activée, vous pourrez vous §eauthentifier§f en utilisant la commande §6/§e2fa auth §7<code>§f."));
+            player.sendMessage(CC.prefix("Une fois la 2fa activée, vous pourrez vous §eauthentifier§f en utilisant la commande §6/§e2fa " +
+                    "auth §7<code>§f."));
             SitUtil.sit(player, true);
         }
     }
@@ -82,7 +85,8 @@ public class AccessListener implements Listener {
             return;
         }
 
-        if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress) && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
+        if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)
+                && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(CC.error("Vous devez vous authentifier avant d'utiliser cette commande."));
         }

@@ -13,11 +13,13 @@ public class AuthUtils {
 
     public static String getQrImageURL(Player player, String key, String name) {
         Escaper urlEscaper = UrlEscapers.urlFragmentEscaper();
-        return "https://chart.googleapis.com/chart?chs=128x128&cht=qr&chl=200x200&chld=M|0&cht=qr&chl=" + URLEncoder.encode("otpauth://totp/" + urlEscaper.escape(player.getName()) + "?secret=" + key + "&issuer=" + urlEscaper.escape(name));
+        return "https://chart.googleapis.com/chart?chs=128x128&cht=qr&chl=200x200&chld=M|0&cht=qr&chl=" + URLEncoder.encode("otpauth://totp/" +
+                urlEscaper.escape(player.getName()) + "?secret=" + key + "&issuer=" + urlEscaper.escape(name));
     }
 
     public static int getHotbarSlotOfItem(ItemStack item, Player player) {
-        if (item == null) return -1;
+        if (item == null)
+            return -1;
         for (int i = 0; i < 9; i++) {
             if (player.getInventory().getItem(i) != null && player.getInventory().getItem(i).equals(item)) {
                 return i;

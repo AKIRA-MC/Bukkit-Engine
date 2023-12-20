@@ -59,7 +59,8 @@ public class EngineScheduler implements Scheduler {
 
     @Override
     public void cancel() {
-        Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () -> BukkitEngine.getInstance().getSchedulerHandler().getSchedulers().remove(this));
+        Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () ->
+                BukkitEngine.getInstance().getSchedulerHandler().getSchedulers().remove(this));
     }
 
     @Override

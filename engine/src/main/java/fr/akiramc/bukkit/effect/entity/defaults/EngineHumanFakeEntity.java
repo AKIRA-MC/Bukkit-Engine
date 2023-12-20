@@ -214,9 +214,11 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
     }
 
     private void sendSleepPackets() {
-        Vector3i bedVector = new Vector3i(this.sleepingBedLocation.getBlockX(), this.sleepingBedLocation.getBlockY(), this.sleepingBedLocation.getBlockZ());
+        Vector3i bedVector = new Vector3i(this.sleepingBedLocation.getBlockX(),
+                this.sleepingBedLocation.getBlockY(), this.sleepingBedLocation.getBlockZ());
         WrapperPlayServerUseBed bedPacket = new WrapperPlayServerUseBed(getEntityId(), bedVector);
-        WrapperPlayServerEntityTeleport teleportPacket = new WrapperPlayServerEntityTeleport(getEntityId(), SpigotConversionUtil.fromBukkitLocation(getLocation().clone().add(0.0D, 0.15D, 0.0D)), true);
+        WrapperPlayServerEntityTeleport teleportPacket = new WrapperPlayServerEntityTeleport(getEntityId(),
+                SpigotConversionUtil.fromBukkitLocation(getLocation().clone().add(0.0D, 0.15D, 0.0D)), true);
         WrapperPlayServerEntityHeadLook headRotationPacket = getHeadRotationPacket();
 
         for (Player viewer : getViewers()) {
@@ -230,7 +232,8 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
 
     private void sendWakeUpPackets() {
         playAnimation(EntityAnimationType.WAKE_UP);
-        WrapperPlayServerEntityTeleport teleportPacket = new WrapperPlayServerEntityTeleport(getEntityId(), SpigotConversionUtil.fromBukkitLocation(getLocation().clone().add(0.0D, 0.15D, 0.0D)), true);
+        WrapperPlayServerEntityTeleport teleportPacket = new WrapperPlayServerEntityTeleport(getEntityId(),
+                SpigotConversionUtil.fromBukkitLocation(getLocation().clone().add(0.0D, 0.15D, 0.0D)), true);
         WrapperPlayServerEntityHeadLook headRotationPacket = getHeadRotationPacket();
 
         for (Player viewer : getViewers()) {
@@ -309,7 +312,8 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
                             WrapperPlayServerTeams.NameTagVisibility.NEVER, WrapperPlayServerTeams.CollisionRule.NEVER,
                             NamedTextColor.DARK_GRAY, WrapperPlayServerTeams.OptionData.FRIENDLY_FIRE), name);
         } else {
-            return new WrapperPlayServerTeams(teamName, WrapperPlayServerTeams.TeamMode.REMOVE, (WrapperPlayServerTeams.ScoreBoardTeamInfo) null);
+            return new WrapperPlayServerTeams(teamName, WrapperPlayServerTeams.TeamMode.REMOVE,
+                    (WrapperPlayServerTeams.ScoreBoardTeamInfo) null);
         }
     }
 

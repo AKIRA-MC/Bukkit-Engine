@@ -183,8 +183,7 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"), TimeUtil.getDuration("2M")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1M"), TimeUtil.getDuration("3M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
-    ),
-    ;
+    );
 
     private final PunishmentCategory category;
     private final String name;

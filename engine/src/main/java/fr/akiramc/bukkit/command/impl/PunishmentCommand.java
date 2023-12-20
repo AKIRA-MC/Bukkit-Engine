@@ -9,13 +9,9 @@ import fr.akiramc.bukkit.punishments.PunishmentCategory;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.Collection;
 
 @RequiredArgsConstructor
 public class PunishmentCommand {

@@ -75,23 +75,28 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             if (nameMatches.isEmpty()) {
                 lore.add(" §8» §cAucun joueur tué");
             } else {
-                int i = 0;
-                for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
-                    String playerName = entry.getKey();
-                    int matches = entry.getValue();
-
-                    if (i++ >= 10) {
-                        lore.add(" §8» §7et " + (nameMatches.size() - i + 1) + " autres joueurs");
-                        break;
-                    }
-
-                    lore.add(" §8» §7" + playerName + " §7: §f" + matches);
-                }
+                sortNameMatch(lore, nameMatches);
             }
             lore.add(" ");
             lore.add("§6§l» §eCliquez pour voir les joueurs");
 
             return new ItemBuilder(Material.DIAMOND_AXE).setName("§e§lJoueurs tués").hideItemFlags().setLore(lore).toItemStack();
+        }
+
+        private static void sortNameMatch(List<String> lore, Map<String, Integer> nameMatches) {
+            int i = 0;
+            for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(
+                    Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
+                String playerName = entry.getKey();
+                int matches = entry.getValue();
+
+                if (i++ >= 10) {
+                    lore.add(" §8» §7et " + (nameMatches.size() - i + 1) + " autres joueurs");
+                    break;
+                }
+
+                lore.add(" §8» §7" + playerName + " §7: §f" + matches);
+            }
         }
     }
 
@@ -111,18 +116,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             if (nameMatches.isEmpty()) {
                 lore.add(" §8» §cAucun joueurs ne vous a tué");
             } else {
-                int i = 0;
-                for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
-                    String playerName = entry.getKey();
-                    int matches = entry.getValue();
-
-                    if (i++ >= 10) {
-                        lore.add(" §8» §7et " + (nameMatches.size() - i + 1) + " autres joueurs");
-                        break;
-                    }
-
-                    lore.add(" §8» §7" + playerName + " §7: §f" + matches);
-                }
+                PlayerKilledButton.sortNameMatch(lore, nameMatches);
             }
             lore.add(" ");
             lore.add("§6§l» §eCliquez pour voir les joueurs");
@@ -134,13 +128,13 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
     private class ProfileInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setName("§e§l" + playerName).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(
                     "§fVous pouvez voir sur cette §apage§f",
                     "§ftoutes les §astatistiques de",
                     "§fce joueur.",
                     " ",
                     "§6§l» §eCliquez-ici pour rafrachir"
-            ).toItemStack();
+            ).setName("§e§l" + playerName).toItemStack();
         }
     }
 }

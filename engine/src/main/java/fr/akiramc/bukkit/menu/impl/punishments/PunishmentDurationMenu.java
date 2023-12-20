@@ -8,6 +8,7 @@ import fr.akiramc.bukkit.menu.button.AnvilButton;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
+import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.punishments.PunishmentTable;
 import fr.akiramc.bukkit.punishments.QuickPunishment;
 import fr.akiramc.bukkit.util.chat.CC;
@@ -25,7 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RequiredArgsConstructor
-public class ChoosePunishmentDurationMenu extends GlassMenu {
+public class PunishmentDurationMenu extends GlassMenu {
     private final Menu oldMenu;
     private final Profile profile;
     private final PunishmentTable punishmentTable;
@@ -48,7 +49,8 @@ public class ChoosePunishmentDurationMenu extends GlassMenu {
 
         buttons.put(12, new HelpButton());
 
-        buttons.put(13, new AnvilButton(getAnvilItem(), "Choisir une durée", TimeUtil.compactedDurationEnglish(punishment.getDuration()), (player1, s) -> {
+        buttons.put(13, new AnvilButton(getAnvilItem(), "Choisir une durée",
+                TimeUtil.compactedDurationEnglish(punishment.getDuration()), (player1, s) -> {
             long newDuration = TimeUtil.getDuration(s);
             long minimumDuration = punishment.getDuration();
             long maximumDuration = punishment.getExtension();
@@ -56,26 +58,26 @@ public class ChoosePunishmentDurationMenu extends GlassMenu {
             if (minimumDuration != -2L && maximumDuration != -2L) {
                 if ((newDuration == -1L || newDuration == -2L || newDuration == 0L)) {
                     player1.sendMessage(CC.error("Veuillez rentrer une durée valide"));
-                    BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+                    BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
 
                 if (newDuration < minimumDuration) {
                     player1.sendMessage(CC.error("La durée doit être supérieure à " + TimeUtil.getDuration(minimumDuration)));
-                    BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+                    BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
 
                 if (newDuration > maximumDuration) {
                     player1.sendMessage(CC.error("La durée doit être inférieure à " + TimeUtil.getDuration(maximumDuration)));
-                    BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+                    BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
             }
 
             duration = newDuration;
             player1.sendMessage(CC.prefix("Vous avez choisi une durée de §e" + TimeUtil.getDuration(duration) + "§f."));
-            BukkitAPI.getMenuHandler().openMenu(player1, ChoosePunishmentDurationMenu.this);
+            BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
         }));
         buttons.put(14, new ValidateButton());
 
@@ -148,8 +150,10 @@ public class ChoosePunishmentDurationMenu extends GlassMenu {
                 }
             }
 
-            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS " + profile.getName(), getItem(player), ChoosePunishmentDurationMenu.this, player1 ->
-                    BukkitEngine.getInstance().getPunishmentHandler().handlePunishmentConfirmation(player1, profile, punishmentTable, punishment, duration)));
+            BukkitPunishmentHandler punishmentHandler = BukkitEngine.getInstance().getPunishmentHandler();
+            BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("SS " + profile.getName(), getItem(player),
+                    PunishmentDurationMenu.this, player1 ->
+                    punishmentHandler.handlePunishmentConfirmation(player1, profile, punishmentTable, punishment, duration)));
         }
     }
 }

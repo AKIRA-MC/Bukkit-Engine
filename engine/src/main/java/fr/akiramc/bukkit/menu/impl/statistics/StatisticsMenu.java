@@ -27,8 +27,8 @@ import java.util.UUID;
 public class StatisticsMenu extends SmallPaginatedMenu {
     private final String playerName;
     private final Menu oldMenu;
-    private StatisticModel statisticModel = null;
     private final UUID playerId;
+    private StatisticModel statisticModel = null;
 
     public StatisticsMenu(UUID playerId, String playerName, Menu oldMenu) {
         this.playerId = playerId;
@@ -94,7 +94,8 @@ public class StatisticsMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(gameMode.getItem()).setName("§6§l" + statistic.getName()).setLore(GameMode.getLore(statistic, true)).toItemStack();
+            return new ItemBuilder(gameMode.getItem()).setName("§6§l" + statistic.getName())
+                    .setLore(GameMode.getLore(statistic, true)).toItemStack();
         }
 
         @Override
@@ -106,13 +107,13 @@ public class StatisticsMenu extends SmallPaginatedMenu {
     private class ProfileInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setName("§e§l" + playerName).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(
                     "§fVous pouvez voir sur cette §apage§f",
                     "§ftoutes les §astatistiques de",
                     "§fce joueur.",
                     " ",
                     "§6§l» §eCliquez-ici pour rafrachir"
-            ).toItemStack();
+            ).setName("§e§l" + playerName).toItemStack();
         }
     }
 }

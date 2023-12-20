@@ -16,13 +16,12 @@ import java.lang.reflect.Method;
 import java.util.function.Consumer;
 
 public class PlayerAccess {
-
-    private static final Method propertyMapDelegateMethod;
+    private static final Method PROPERTY_MAP_DELEGATE_METHOD;
 
     static {
         try {
-            propertyMapDelegateMethod = PropertyMap.class.getDeclaredMethod("delegate");
-            propertyMapDelegateMethod.setAccessible(true);
+            PROPERTY_MAP_DELEGATE_METHOD = PropertyMap.class.getDeclaredMethod("delegate");
+            PROPERTY_MAP_DELEGATE_METHOD.setAccessible(true);
         } catch (NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
@@ -35,7 +34,7 @@ public class PlayerAccess {
     public Multimap<String, Property> getProfileProperties(Player player) {
         try {
             EntityPlayer nmsPlayer = getNmsPlayer(player);
-            return (Multimap<String, Property>) propertyMapDelegateMethod.invoke(nmsPlayer.getProfile().getProperties(), new Object[0]);
+            return (Multimap<String, Property>) PROPERTY_MAP_DELEGATE_METHOD.invoke(nmsPlayer.getProfile().getProperties(), new Object[0]);
         } catch (IllegalAccessException | InvocationTargetException e) {
             throw new RuntimeException(e);
         }

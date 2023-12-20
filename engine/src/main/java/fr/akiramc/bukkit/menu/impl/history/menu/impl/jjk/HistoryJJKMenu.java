@@ -12,7 +12,6 @@ import fr.akiramc.shared.history.defaults.HistoryJJK;
 import fr.akiramc.shared.history.profile.HistoryProfile;
 import fr.akiramc.shared.history.profile.defaults.HistoryJJKProfile;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -65,7 +64,6 @@ public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>>
 
     @RequiredArgsConstructor
     private class GameProfileButton extends Button {
-
         private final HistoryJJKProfile jjkProfile;
         private final String username;
 
@@ -91,7 +89,7 @@ public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>>
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new HistoryJJKInfoMenu(HistoryJJKMenu.this, usernames, getProfile(), getHistoryData(), jjkProfile));
+            BukkitAPI.getMenuHandler().openMenu(player, new HistoryJJKInfoMenu(HistoryJJKMenu.this, usernames, getHistoryData(), jjkProfile));
         }
     }
 }

@@ -27,7 +27,8 @@ public class BukkitCommand extends org.bukkit.command.Command {
     private final Method method;
     private final Object instance;
 
-    public BukkitCommand(EngineCommandHandler engineCommandHandler, Method method, Object instance, Command command, String usage, List<String> aliases) {
+    public BukkitCommand(EngineCommandHandler engineCommandHandler, Method method, Object instance, Command command,
+                         String usage, List<String> aliases) {
         super(command.names()[0], command.description(), usage, aliases);
 
         this.handler = engineCommandHandler;
@@ -55,7 +56,9 @@ public class BukkitCommand extends org.bukkit.command.Command {
             }
 
             parameters.add(commandSender);
-        } else parameters.add(commandSender);
+        } else {
+            parameters.add(commandSender);
+        }
 
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -89,9 +92,12 @@ public class BukkitCommand extends org.bukkit.command.Command {
                         for (Annotation annotation : annotationArray) {
                             if (annotation instanceof Param) {
                                 param = (Param) annotation;
-                                if (param.baseValue().equalsIgnoreCase("")) bool = true;
-                                else
-                                    parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i]).transform(commandSender, param.baseValue()));
+                                if (param.baseValue().equalsIgnoreCase("")) {
+                                    bool = true;
+                                } else {
+                                    parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i])
+                                            .transform(commandSender, param.baseValue()));
+                                }
                             }
                         }
                         i++;
@@ -102,7 +108,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
                             for (Annotation annotation : annotations) {
                                 if (annotation instanceof Param) {
                                     param = (Param) annotation;
-                                    usage.append(!param.baseValue().equals("") ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
+                                    usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
                                 }
                             }
                         }
@@ -113,44 +119,36 @@ public class BukkitCommand extends org.bukkit.command.Command {
                         return false;
                     }
                 } else {
-                    if (args.length <= index - 1 || args[index - 1] == null || args[index - 1].equals("")) {
+                    if (args.length <= index - 1 || args[index - 1] == null || args[index - 1].isEmpty()) {
                         if (param.baseValue().equalsIgnoreCase("")) {
                             StringBuilder usage = new StringBuilder();
                             for (Annotation[] annotations : method.getParameterAnnotations()) {
                                 for (Annotation annotation : annotations) {
                                     if (annotation instanceof Param) {
                                         param = (Param) annotation;
-                                        usage.append(!param.baseValue().equals("") ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
+                                        usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' +
+                                                param.name() + '>').append(" ");
                                     }
                                 }
                             }
 
-                            if (commandSender instanceof Player)
-                                commandSender.sendMessage(CC.prefix("Merci d'utiliser §6/§e" + alias + " §7" + usage));
+                            commandSender.sendMessage(CC.prefix("Merci d'utiliser §6/§e" + alias + " §7" + usage));
                             return false;
                         }
 
                         if (param.wildcard()) {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, param.baseValue()));
+                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
+                                    .transform(commandSender, param.baseValue()));
                             break;
                         } else {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, param.baseValue()));
+                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
+                                    .transform(commandSender, param.baseValue()));
                         }
-                    } else if (param.wildcard()) {
-                        StringBuilder sb = new StringBuilder();
-
-                        for (int arg = index - 1; arg < args.length; arg++) {
-                            if (!sb.isEmpty()) {
-                                sb.append(" ");
-                            }
-
-                            sb.append(args[arg]);
+                    } else {
+                        if (handleCommand(commandSender, args, parameters, index, param, handler, method)) {
+                            break;
                         }
-
-                        parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, sb.toString()));
-                        break;
-                    } else
-                        parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, args[index - 1]));
+                    }
                 }
             }
         }
@@ -174,10 +172,33 @@ public class BukkitCommand extends org.bukkit.command.Command {
         return false;
     }
 
+    static boolean handleCommand(CommandSender commandSender, String[] args, List<Object> parameters, int index, Param param,
+                                 EngineCommandHandler handler, Method method) {
+        if (param.wildcard()) {
+            StringBuilder sb = new StringBuilder();
+
+            for (int arg = index - 1; arg < args.length; arg++) {
+                if (!sb.isEmpty()) {
+                    sb.append(" ");
+                }
+
+                sb.append(args[arg]);
+            }
+
+            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, sb.toString()));
+            return true;
+        } else {
+            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, args[index - 1]));
+        }
+        return false;
+    }
+
     @Override
     @SneakyThrows
     public List<String> tabComplete(CommandSender commandSender, String alias, String[] args) {
-        if (!(commandSender instanceof Player player)) return (new ArrayList<>());
+        if (!(commandSender instanceof Player player)) {
+            return new ArrayList<>();
+        }
 
         Param param = null;
 
@@ -229,15 +250,12 @@ public class BukkitCommand extends org.bukkit.command.Command {
             }
 
             return (pType.complete(player, sb.toString()));
-
-        } else return (pType.complete(player, args[index]));
+        } else {
+            return (pType.complete(player, args[index]));
+        }
     }
 
     public boolean hasPermission(Player player) {
-        return hasPermission(player, true);
-    }
-
-    public boolean hasPermission(Player player, boolean sendMessage) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         return profile.getRanks().hasPermission(command.weight());

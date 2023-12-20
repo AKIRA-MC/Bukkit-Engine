@@ -22,19 +22,6 @@ import java.util.List;
 public class StopCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = "stop", weight = RankWeight.ADMIN)
-    public void stopServer(CommandSender sender) {
-        Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
-
-        sendDiscordMessage();
-
-        ServerHandler serverHandler = API.getServerHandler();
-        serverHandler.setStopped(true);
-        serverHandler.removeServer(Bukkit.getPort());
-
-        sender.getServer().shutdown();
-    }
-
     public static void sendDiscordMessage() {
         ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
         if (serverData == null) {
@@ -56,5 +43,18 @@ public class StopCommand {
                 Color.RED
         );
         API.getProtocolHandler().sendPacket(packet);
+    }
+
+    @Command(names = "stop", weight = RankWeight.ADMIN)
+    public void stopServer(CommandSender sender) {
+        Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
+
+        sendDiscordMessage();
+
+        ServerHandler serverHandler = API.getServerHandler();
+        serverHandler.setStopped(true);
+        serverHandler.removeServer(Bukkit.getPort());
+
+        sender.getServer().shutdown();
     }
 }

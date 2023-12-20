@@ -4,7 +4,6 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.impl.history.HistoryFilter;
-import fr.akiramc.shared.history.History;
 import fr.akiramc.shared.history.data.HistoryData;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
@@ -23,7 +22,7 @@ public abstract class AbstractHistoryButton<T extends HistoryData> extends Butto
 
     @Override
     public final void clicked(Player player, ClickType clickType) {
-        if(historyFilter.getMenuClass() == null){
+        if (historyFilter.getMenuClass() == null) {
             return;
         }
         BukkitAPI.getMenuHandler().openMenu(player, historyFilter.getMenu(oldMenu, profile, historyData));

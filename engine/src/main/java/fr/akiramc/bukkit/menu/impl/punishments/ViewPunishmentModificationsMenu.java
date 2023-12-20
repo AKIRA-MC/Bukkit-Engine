@@ -76,7 +76,8 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
                     " §8» §7Raison : §a" + modification.getReason(),
                     " §8» §7Éxécuteur : §a" + API.getProfileHandler().getUsername(modification.getModifier()),
                     " §8» §7Date : §a" + TimeUtil.formatDate(modification.getCreationTime()),
-                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(modification.getLastDuration()) + " §7> §a" + TimeUtil.compactedDuration(modification.getNewDuration())
+                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(modification.getLastDuration()) + " §7> §a" +
+                            TimeUtil.compactedDuration(modification.getNewDuration())
             ).toItemStack();
         }
     }

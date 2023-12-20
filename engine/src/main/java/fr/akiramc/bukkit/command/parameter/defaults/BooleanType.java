@@ -9,6 +9,7 @@ import java.util.List;
 
 public class BooleanType implements PType<Boolean> {
     private final List<String> possible = List.of("true", "false");
+
     @Override
     public Boolean transform(CommandSender sender, String string) {
         if (string.equalsIgnoreCase("true")) {

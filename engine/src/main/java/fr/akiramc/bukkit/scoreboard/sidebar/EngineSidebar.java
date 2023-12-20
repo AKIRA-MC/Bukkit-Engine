@@ -7,7 +7,6 @@ import fr.akiramc.bukkit.scoreboard.sidebar.addons.SeparatorSidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import fr.akiramc.shared.API;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.craftbukkit.libs.jline.internal.Preconditions;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;

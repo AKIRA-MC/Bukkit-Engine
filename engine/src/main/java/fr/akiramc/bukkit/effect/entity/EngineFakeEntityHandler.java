@@ -127,7 +127,8 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
                     }
 
                     if ((ticks + fakeEntity.getTrackerProperties().getRandTicks()) % visibilityTicks == 0) {
-                        int entityViewDistance = fakeEntity.getTrackerProperties().getViewDistance() * fakeEntity.getTrackerProperties().getViewDistance();
+                        int entityViewDistance = fakeEntity.getTrackerProperties().getViewDistance() *
+                                fakeEntity.getTrackerProperties().getViewDistance();
 
                         for (Player player : bukkitEngine.getServer().getOnlinePlayers()) {
                             if (!player.getWorld().equals(fakeEntity.getLocation().getWorld())) {

@@ -1,8 +1,8 @@
 package fr.akiramc.bukkit.protocol.link;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;

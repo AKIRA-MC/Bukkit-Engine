@@ -24,7 +24,8 @@ public class NametagBoard {
     /**
      * Nametag Board.
      *
-     * @param player that board belongs to.
+     * @param player               that board belongs to.
+     * @param engineNametagHandler of board.
      */
     public NametagBoard(Player player, EngineNametagHandler engineNametagHandler) {
         this.uuid = player.getUniqueId();
@@ -206,7 +207,6 @@ public class NametagBoard {
         this.bufferedPlayers.clear();
         this.bufferedTeams.clear();
     }
-
 
     private String translate(String s) {
         return ChatColor.translateAlternateColorCodes('&', s);

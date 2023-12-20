@@ -23,7 +23,8 @@ public class NametagListener implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        this.engineNameTagHandler.getBoards().putIfAbsent(event.getPlayer().getUniqueId(), new NametagBoard(event.getPlayer(), this.engineNameTagHandler));
+        this.engineNameTagHandler.getBoards().putIfAbsent(event.getPlayer().getUniqueId(),
+                new NametagBoard(event.getPlayer(), this.engineNameTagHandler));
     }
 
     @EventHandler

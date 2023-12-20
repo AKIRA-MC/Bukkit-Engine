@@ -18,17 +18,16 @@ import org.bukkit.util.Vector;
 import java.lang.reflect.Field;
 
 public class EntityAccess {
-
-    private static final Field entityCountStaticField;
-    private static final Field invulnerableField;
+    private static final Field ENTITY_COUNT_STATIC_FIELD;
+    private static final Field INVULNERABLE_FIELD;
 
     static {
         try {
-            entityCountStaticField = net.minecraft.server.v1_8_R3.Entity.class.getDeclaredField("entityCount");
-            entityCountStaticField.setAccessible(true);
+            ENTITY_COUNT_STATIC_FIELD = net.minecraft.server.v1_8_R3.Entity.class.getDeclaredField("entityCount");
+            ENTITY_COUNT_STATIC_FIELD.setAccessible(true);
 
-            invulnerableField = net.minecraft.server.v1_8_R3.Entity.class.getDeclaredField("invulnerable");
-            invulnerableField.setAccessible(true);
+            INVULNERABLE_FIELD = net.minecraft.server.v1_8_R3.Entity.class.getDeclaredField("invulnerable");
+            INVULNERABLE_FIELD.setAccessible(true);
         } catch (NoSuchFieldException e) {
             throw new RuntimeException(e);
         }
@@ -36,8 +35,8 @@ public class EntityAccess {
 
     public int getNextEntityId() {
         try {
-            int entityId = entityCountStaticField.getInt(null);
-            entityCountStaticField.setInt(null, entityId + 1);
+            int entityId = ENTITY_COUNT_STATIC_FIELD.getInt(null);
+            ENTITY_COUNT_STATIC_FIELD.setInt(null, entityId + 1);
             return entityId;
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
@@ -66,7 +65,7 @@ public class EntityAccess {
         // ToDo: this is too heavy, find a new solution
         net.minecraft.server.v1_8_R3.Entity nmsEntity = ((CraftEntity) entity).getHandle();
         try {
-            invulnerableField.set(nmsEntity, invulnerable);
+            INVULNERABLE_FIELD.set(nmsEntity, invulnerable);
         } catch (IllegalAccessException exception) {
             throw new RuntimeException(exception);
         }

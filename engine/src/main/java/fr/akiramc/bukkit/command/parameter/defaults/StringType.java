@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.command.parameter.defaults;
 
-
 import fr.akiramc.bukkit.command.parameter.PType;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StringType implements PType<String> {
-
     public String transform(CommandSender sender, String source) {
         return source;
     }
@@ -17,5 +15,4 @@ public class StringType implements PType<String> {
     public List<String> complete(Player sender, String source) {
         return (new ArrayList<>());
     }
-
 }

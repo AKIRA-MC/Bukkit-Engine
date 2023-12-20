@@ -8,11 +8,8 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.parameter.defaults.EnchantType;
 import fr.akiramc.bukkit.command.parameter.defaults.MaterialType;
 import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
-import fr.akiramc.bukkit.util.Cuboid;
-import fr.akiramc.bukkit.util.block.BlockLocation;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.schematics.Schematic;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -37,13 +34,31 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.io.File;
 import java.text.DecimalFormat;
-import java.util.List;
 
 @RequiredArgsConstructor
 public class UtilitiesCommand {
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("##.0");
 
     private final BukkitEngine bukkitEngine;
+
+    public static String getProgressBar(int current, int max, int totalBars) {
+        return getProgressBar(current, max, totalBars, '|', ChatColor.GREEN, ChatColor.GOLD, ChatColor.GRAY);
+    }
+
+    public static String getProgressBar(int current, int max, int totalBars, char symbol, ChatColor completedColor,
+                                        ChatColor middleColor, ChatColor notCompletedColor) {
+        float percent = (float) current / max;
+        int progressBars = (int) (totalBars * percent);
+
+        try {
+            return Strings.repeat(completedColor.toString() + symbol, progressBars)
+                    + middleColor.toString() + symbol
+                    + Strings.repeat(notCompletedColor.toString() + symbol, totalBars - progressBars);
+        } catch (Exception ignored) {
+        }
+
+        return "";
+    }
 
     @Command(names = "tp", weight = RankWeight.MOD_TEST)
     public void teleport(Player sender, @Param(name = "joueur") Player target) {
@@ -60,7 +75,8 @@ public class UtilitiesCommand {
         }
 
         sender.getWorld().getBlockAt(sender.getLocation()).setType(material);
-        sender.sendMessage(CC.prefix("§fVous avez placé le bloc §e" + MaterialType.getItemInternalName(material) + " §fà votre position."));
+        sender.sendMessage(CC.prefix("§fVous avez placé le bloc §e" + MaterialType.getItemInternalName(material) +
+                " §fà votre position."));
     }
 
     @Command(names = "give", weight = RankWeight.MOD_TEST)
@@ -68,8 +84,8 @@ public class UtilitiesCommand {
                          @Param(name = "amount", baseValue = "1") int amount, @Param(name = "data", baseValue = "0") int data) {
         ItemStack item = new ItemStack(material, amount, (short) data);
 
-        TextComponent textComponent = new TextComponent(CC.prefix("§fVous avez donné l'item §e" + MaterialType.getItemInternalName(material) + " §fau joueur §a" +
-                target.getName() + "§f."));
+        TextComponent textComponent = new TextComponent(CC.prefix("§fVous avez donné l'item §e" + MaterialType.getItemInternalName(material) +
+                " §fau joueur §a" + target.getName() + "§f."));
         HoverEvent hoverEvent = new HoverEvent(HoverEvent.Action.SHOW_ITEM, new BaseComponent[]{
                 new TextComponent(CraftItemStack.asNMSCopy(item).save(new NBTTagCompound()).toString())
         });
@@ -100,7 +116,8 @@ public class UtilitiesCommand {
         target.removePotionEffect(effectType);
         target.addPotionEffect(new PotionEffect(effectType, seconds * 20, level, false, particles));
 
-        sender.sendMessage(CC.prefix("§fVous avez ajouté l'effet §a" + PotionType.TYPE_TO_NAME.get(effectType) + "§f à §a" + target.getName() + "§f."));
+        sender.sendMessage(CC.prefix("§fVous avez ajouté l'effet §a" + PotionType.TYPE_TO_NAME.get(effectType) +
+                "§f à §a" + target.getName() + "§f."));
     }
 
     @Command(names = {"clear"}, weight = RankWeight.MOD_TEST)
@@ -124,7 +141,8 @@ public class UtilitiesCommand {
         builder.addEnchant(enchantment, level);
         target.setItemInHand(builder.toItemStack());
 
-        sender.sendMessage(CC.prefix("§fVous avez ajouté l'enchantement §a" + EnchantType.TYPE_TO_NAME.get(enchantment) + "§f à l'item de §a" + target.getName() + "§f."));
+        sender.sendMessage(CC.prefix("§fVous avez ajouté l'enchantement §a" + EnchantType.TYPE_TO_NAME.get(enchantment) +
+                "§f à l'item de §a" + target.getName() + "§f."));
     }
 
     @Command(names = {"paste"}, weight = RankWeight.RESP)
@@ -181,25 +199,8 @@ public class UtilitiesCommand {
                     }
                 }
             }
-            sender.sendMessage(CC.prefix("§aSuppression §fdes blocks autour de vous terminée. §8(§7" + size + "x§8) §7(" + (System.currentTimeMillis() - start) + "ms)"));
+            sender.sendMessage(CC.prefix("§aSuppression §fdes blocks autour de vous terminée. §8(§7" + size + "x§8) §7("
+                    + (System.currentTimeMillis() - start) + "ms)"));
         });
-    }
-
-    public static String getProgressBar(int current, int max, int totalBars) {
-        return getProgressBar(current, max, totalBars, '|', ChatColor.GREEN, ChatColor.GOLD, ChatColor.GRAY);
-    }
-
-    public static String getProgressBar(int current, int max, int totalBars, char symbol, ChatColor completedColor, ChatColor middleColor, ChatColor notCompletedColor) {
-        float percent = (float) current / max;
-        int progressBars = (int) (totalBars * percent);
-
-        try {
-            return Strings.repeat(completedColor.toString() + symbol, progressBars)
-                    + middleColor.toString() + symbol
-                    + Strings.repeat(notCompletedColor.toString() + symbol, totalBars - progressBars);
-        } catch (Exception ignored) {
-        }
-
-        return "";
     }
 }

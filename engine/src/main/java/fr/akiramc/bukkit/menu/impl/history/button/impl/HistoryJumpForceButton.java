@@ -1,7 +1,6 @@
 package fr.akiramc.bukkit.menu.impl.history.button.impl;
 
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.impl.history.HistoryFilter;
 import fr.akiramc.bukkit.menu.impl.history.button.AbstractHistoryButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
@@ -45,6 +44,4 @@ public class HistoryJumpForceButton extends AbstractHistoryButton<HistoryData<Hi
         builder.setLore(lore);
         return builder.toItemStack();
     }
-
-
 }

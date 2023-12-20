@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.command.impl;
 
-
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;

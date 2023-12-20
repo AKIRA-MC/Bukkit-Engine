@@ -159,7 +159,6 @@ public class EngineBossBar implements BossBar {
             bossBar.hide();
         }
 
-
         return this;
     }
 

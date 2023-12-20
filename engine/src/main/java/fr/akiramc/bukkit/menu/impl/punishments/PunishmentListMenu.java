@@ -36,6 +36,52 @@ public class PunishmentListMenu extends PaginatedMenu {
         this.viewing = viewing;
     }
 
+    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing) {
+        PunishmentType type = punishment.getType();
+        Material material = switch (type) {
+            case BAN -> Material.IRON_FENCE;
+            case MUTE -> Material.BOOK_AND_QUILL;
+            case KICK -> Material.ARROW;
+            default -> Material.REDSTONE_TORCH_ON;
+        };
+
+        String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
+        List<String> lore = new ArrayList<>(List.of(
+                " ",
+                "§8┃ §7Informations :",
+                " §8» §7Type : §a" + type.getName(),
+                " §8» §7Éxécuteur : §a" + executorName,
+                " §8» §7Date : §a" + TimeUtil.formatDate(punishment.getCreationTime()),
+                " §8» §7Raison : §a" + punishment.getReason(),
+                " §8» §7Modifications : §a" + punishment.getModifications().size()
+        ));
+        if (punishment.getType().isDuration()) {
+            lore.add(" §8» §7Durée : §a" + TimeUtil.compactedDuration(punishment.getDuration()));
+            lore.add(" §8» §7Expiration : §a" + TimeUtil.formatDate(punishment.getExpirationDate()));
+        }
+
+        if (!punishment.getModifications().isEmpty()) {
+            PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
+            lore.add(" ");
+            lore.add("§8┃ §7Dernière Modification :");
+            lore.add(" §8» §7Raison : §a" + lastModification.getReason());
+            lore.add(" §8» §7Éxécuteur : §a" + API.getProfileHandler().getUsername(lastModification.getModifier()));
+            lore.add(" §8» §7Date : §a" + TimeUtil.formatDate(lastModification.getCreationTime()));
+            lore.add(" §8» §7Durée : §a" + TimeUtil.compactedDuration(lastModification.getLastDuration()) + " §7> §a" +
+                    TimeUtil.compactedDuration(lastModification.getNewDuration()));
+        }
+        if (viewing) {
+            lore.add(" ");
+            lore.add("§6§l» §eAccéder aux modifications");
+        } else if (showLore) {
+            lore.add(" ");
+            lore.add("§6§l» §eClic-droit : §aModifier");
+            lore.add("§6§l» §eTouche-drop : §cSupprimer");
+        }
+
+        return new ItemBuilder(material).setName("§e§lSanction " + punishment.getId().toString().substring(0, 6)).setLore(lore).toItemStack();
+    }
+
     @Override
     public void onOpen(Player player) {
         if (this.alreadyRequested) {
@@ -143,50 +189,5 @@ public class PunishmentListMenu extends PaginatedMenu {
 
             return clickType == ClickType.DROP;
         }
-    }
-
-    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing) {
-        PunishmentType type = punishment.getType();
-        Material material = switch (type) {
-            case BAN -> Material.IRON_FENCE;
-            case MUTE -> Material.BOOK_AND_QUILL;
-            case KICK -> Material.ARROW;
-            default -> Material.REDSTONE_TORCH_ON;
-        };
-
-        String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
-        List<String> lore = new ArrayList<>(List.of(
-                " ",
-                "§8┃ §7Informations :",
-                " §8» §7Type : §a" + type.getName(),
-                " §8» §7Éxécuteur : §a" + executorName,
-                " §8» §7Date : §a" + TimeUtil.formatDate(punishment.getCreationTime()),
-                " §8» §7Raison : §a" + punishment.getReason(),
-                " §8» §7Modifications : §a" + punishment.getModifications().size()
-        ));
-        if (punishment.getType().isDuration()) {
-            lore.add(" §8» §7Durée : §a" + TimeUtil.compactedDuration(punishment.getDuration()));
-            lore.add(" §8» §7Expiration : §a" + TimeUtil.formatDate(punishment.getExpirationDate()));
-        }
-
-        if (!punishment.getModifications().isEmpty()) {
-            PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
-            lore.add(" ");
-            lore.add("§8┃ §7Dernière Modification :");
-            lore.add(" §8» §7Raison : §a" + lastModification.getReason());
-            lore.add(" §8» §7Éxécuteur : §a" + API.getProfileHandler().getUsername(lastModification.getModifier()));
-            lore.add(" §8» §7Date : §a" + TimeUtil.formatDate(lastModification.getCreationTime()));
-            lore.add(" §8» §7Durée : §a" + TimeUtil.compactedDuration(lastModification.getLastDuration()) + " §7> §a" + TimeUtil.compactedDuration(lastModification.getNewDuration()));
-        }
-        if (viewing) {
-            lore.add(" ");
-            lore.add("§6§l» §eAccéder aux modifications");
-        } else if (showLore) {
-            lore.add(" ");
-            lore.add("§6§l» §eClic-droit : §aModifier");
-            lore.add("§6§l» §eTouche-drop : §cSupprimer");
-        }
-
-        return new ItemBuilder(material).setName("§e§lSanction " + punishment.getId().toString().substring(0, 6)).setLore(lore).toItemStack();
     }
 }

@@ -26,7 +26,6 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
     private final Menu oldMenu;
     private final Map<UUID, String> usernames;
-    private final Profile profile;
     private final HistoryData<HistoryJJK> historyData;
     private final HistoryJJKProfile historyJJKProfile;
 
@@ -77,11 +76,11 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             ));
 
-            if (historyJJKProfile.isDead()){
+            if (historyJJKProfile.isDead()) {
                 lore.add(" ");
                 lore.add("§8┃ §7Status :");
                 UUID killer = historyJJKProfile.getDeathData().getUniqueId();
-                if(!killer.equals(new UUID(0, 0))){
+                if (!killer.equals(new UUID(0, 0))) {
                     lore.add(" §8» §7Tueur : §c" + usernames.get(killer));
                 } else {
                     lore.add(" §8» §7Tueur : §cInconnu");
@@ -115,7 +114,8 @@ public class HistoryJJKInfoMenu extends GlassMenu {
             lore.add(" §8» §7Joueurs :");
             for (UUID winner : historyData.getHistory().getWinData().getWinners()) {
                 HistoryJJKProfile winnerProfile = historyData.getHistory().getProfile(winner);
-                lore.add("  §8» " + winnerProfile.getRoleName().substring(0, 2) + usernames.get(winner) + " §8(" + winnerProfile.getRoleName() + "§8)");
+                lore.add("  §8» " + winnerProfile.getRoleName().substring(0, 2) + usernames.get(winner) +
+                        " §8(" + winnerProfile.getRoleName() + "§8)");
             }
 
             lore.add(" ");
@@ -135,7 +135,6 @@ public class HistoryJJKInfoMenu extends GlassMenu {
             builder.setTexture(Heads.UHC.getBase());
             builder.setName("§6§lUHC");
             builder.hideItemFlags();
-
 
             List<String> lore = List.of(
                     " ",
@@ -177,7 +176,6 @@ public class HistoryJJKInfoMenu extends GlassMenu {
             builder.setName("§6§lMinage");
             builder.hideItemFlags();
 
-
             List<String> lore = List.of(
                     " ",
                     "§8┃ §7Informations :",
@@ -215,7 +213,8 @@ public class HistoryJJKInfoMenu extends GlassMenu {
                 for (HistoryKillData killData : historyJJKProfile.getKillData()) {
                     UUID killer = killData.getUniqueId();
                     HistoryJJKProfile killerProfile = historyData.getHistory().getProfile(killer);
-                    lore.add("  §8» " + killerProfile.getRoleName().substring(0, 2) + usernames.get(killer) + " §8(" + killerProfile.getRoleName() + "§8) (§e" + TimeUtil.niceTime(killData.getTime()) + "§8)");
+                    lore.add("  §8» " + killerProfile.getRoleName().substring(0, 2) + usernames.get(killer) +
+                            " §8(" + killerProfile.getRoleName() + "§8) (§e" + TimeUtil.niceTime(killData.getTime()) + "§8)");
                 }
             }
 

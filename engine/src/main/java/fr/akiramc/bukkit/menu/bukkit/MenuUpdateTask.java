@@ -26,7 +26,8 @@ public class MenuUpdateTask implements Runnable {
     public void run() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             Menu menu = handler.getByPlayer(player);
-            if (menu == null) continue;
+            if (menu == null)
+                continue;
 
             if (menu.isAutoUpdate()) {
                 menu.setOpenedByMenu(true);

@@ -51,8 +51,7 @@ public enum ReportType {
     USE_BUG("Utilisation de bug", new ItemStack(Material.BOOK_AND_QUILL),
             "§fPour signaler un §ajoueur§f qui utilise",
             "§fun §abug§f."
-    ),
-    ;
+    );
 
     private final String name;
     private final ItemStack displayItem;
