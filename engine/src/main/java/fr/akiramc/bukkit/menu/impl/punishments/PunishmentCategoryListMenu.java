@@ -69,7 +69,7 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
                 @Override
                 public ItemStack getItem(Player player) {
                     return new ItemBuilder(Material.BARRIER).setName("§c§lAucune Sanction").setLore(
-                            "§cIl semblerait qu'il n'y ai aucun",
+                            "§cIl semblerait qu'il n'y ait aucun",
                             "§csanction à afficher"
                     ).toItemStack();
                 }

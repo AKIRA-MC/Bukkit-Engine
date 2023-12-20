@@ -31,10 +31,11 @@ public class PageButton extends Button {
 
     @Override
     public void clicked(final Player player, final int i, final ClickType clickType, final int hb) {
-        if (this.hasNext(player) && menu.onChangePage()) {
+        if (this.hasNext(player) && menu.onChangePage(player, this.menu.getPage() + this.mod)) {
             this.menu.modPage(player, this.mod);
             Button.playNeutral(player);
             InventoryUpdate.updateInventory(player, menu.getTitle(player));
+            menu.onPostChangePage(player, this.menu.getPage() + this.mod);
         }
     }
 

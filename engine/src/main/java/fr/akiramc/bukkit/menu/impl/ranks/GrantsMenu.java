@@ -69,7 +69,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Grade").setLore(
-                    "§cIl semblerait qu'il n'y ai aucun",
+                    "§cIl semblerait qu'il n'y ait aucun",
                     "§cgrade à afficher"
             ).toItemStack();
         }
