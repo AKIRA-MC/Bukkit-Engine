@@ -91,9 +91,12 @@ public abstract class PaginatedMenu extends Menu {
 
     public abstract String getPrePaginatedTitle(final Player p0);
 
-    public abstract boolean onChangePage(Player player, int newPage);
+    public boolean onChangePage(Player player, int newPage) {
+        return true;
+    }
 
-    public abstract void onPostChangePage(Player player, int newPage);
+    public void onPostChangePage(Player player, int newPage) {
+    }
 
     public abstract Map<Integer, Button> getAllPagesButtons(final Player p0);
 
