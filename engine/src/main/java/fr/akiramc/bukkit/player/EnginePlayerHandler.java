@@ -1,6 +1,8 @@
 package fr.akiramc.bukkit.player;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.disguise.EngineBukkitDisguiseHandler;
+import lombok.Getter;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -10,6 +12,8 @@ import java.util.UUID;
 public class EnginePlayerHandler implements PlayerHandler {
     private final BukkitEngine bukkitEngine;
     private final Map<UUID, EngineBukkitPlayer> players = new HashMap<>();
+    @Getter
+    private final EngineBukkitDisguiseHandler bukkitDisguiseHandler = new EngineBukkitDisguiseHandler();
 
     public EnginePlayerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
@@ -28,4 +32,5 @@ public class EnginePlayerHandler implements PlayerHandler {
     public void unregisterPlayer(Player player) {
         players.remove(player.getUniqueId());
     }
+
 }
