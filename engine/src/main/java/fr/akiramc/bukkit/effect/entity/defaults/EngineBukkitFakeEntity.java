@@ -24,18 +24,18 @@ import java.util.*;
 
 public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFakeEntity {
 
-    private final EntityType entityType;
-    private final Entity bukkitEntity;
+    protected final EntityType entityType;
+    protected final Entity bukkitEntity;
 
-    private final boolean living;
+    protected final boolean living;
 
-    private final Map<Integer, EntityData> dataWatcher = new HashMap<>();
+    protected final Map<Integer, EntityData> dataWatcher = new HashMap<>();
 
-    private final Set<Integer> dataWatcherUpdateIndex = new HashSet<>();
-    private final Set<UUID> dataWatcherUpdateViewers = new HashSet<>();
+    protected final Set<Integer> dataWatcherUpdateIndex = new HashSet<>();
+    protected final Set<UUID> dataWatcherUpdateViewers = new HashSet<>();
     protected boolean fixBrightness;
-    private Set<EquipmentSlot> equipmentSlots;
-    private int dataWatcherUpdated;
+    protected Set<EquipmentSlot> equipmentSlots;
+    protected int dataWatcherUpdated;
 
     public EngineBukkitFakeEntity(int entityId, Location location, EntityType entityType) {
         super(entityId, location);

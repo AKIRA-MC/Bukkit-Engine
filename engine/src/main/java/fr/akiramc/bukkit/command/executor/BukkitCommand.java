@@ -221,7 +221,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
             return (Arrays.asList(param.tabCompleteFlags()));
         }
 
-        if (param.shouldTabCompletePlayers()) {
+        if (param.completePlayers()) {
             List<String> onlinePlayers = new ArrayList<>();
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 if (args[0].isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(args[0].toLowerCase())) {

@@ -20,7 +20,7 @@ public class ProfileCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = {"profil", "profile"}, async = true)
-    public void seeProfile(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true, baseValue = "self") String searchName) {
+    public void seeProfile(Player sender, @Param(name = "joueur", completePlayers = true, baseValue = "self") String searchName) {
         Profile profile;
         if (searchName.equalsIgnoreCase("self")) {
             profile = API.getProfileHandler().getProfile(sender.getUniqueId());
@@ -41,7 +41,7 @@ public class ProfileCommand {
     }
 
     @Command(names = {"stats"}, async = true)
-    public void seeStats(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true, baseValue = "self") String searchName) {
+    public void seeStats(Player sender, @Param(name = "joueur", completePlayers = true, baseValue = "self") String searchName) {
         UUID target;
         String playerName;
         if (!searchName.equalsIgnoreCase("self")) {

@@ -97,7 +97,7 @@ public class UtilitiesCommand {
     }
 
     @Command(names = "tppos", description = "Se téléporter dans un monde à une position", weight = RankWeight.ADMIN)
-    public void teleportToWorld(Player player, @Param(name = "x") int x, @Param(name = "y") int y, @Param(name = "z") int z) {
+    public void teleportToWorld(Player player, @Param(name = "x") float x, @Param(name = "y") float y, @Param(name = "z") float z) {
         player.teleport(new Location(player.getWorld(), x, y, z));
         player.sendMessage(CC.prefix("Vous avez été téléporté dans le monde §e" + player.getWorld().getName() + "§f."));
     }

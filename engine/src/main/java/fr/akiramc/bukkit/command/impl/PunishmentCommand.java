@@ -18,7 +18,7 @@ public class PunishmentCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = {"casier", "c", "check"}, weight = RankWeight.MOD_TEST, async = true)
-    public void checkUser(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName) {
+    public void checkUser(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
             sender.sendMessage(CC.error("Vous n'avez pas la permission d'éxécuter cette commande."));
@@ -35,7 +35,7 @@ public class PunishmentCommand {
     }
 
     @Command(names = "ss", weight = RankWeight.MOD_TEST, async = true)
-    public void ssPlayer(Player sender, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName) {
+    public void ssPlayer(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
             sender.sendMessage(CC.error("Vous n'avez pas la permission d'éxécuter cette commande."));
