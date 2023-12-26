@@ -10,7 +10,6 @@ import fr.akiramc.shared.history.data.HistoryData;
 import fr.akiramc.shared.history.data.HistoryKillData;
 import fr.akiramc.shared.history.defaults.HistoryJJK;
 import fr.akiramc.shared.history.profile.defaults.HistoryJJKProfile;
-import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;

@@ -60,6 +60,22 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
     public abstract List<Button> getOtherButtons(Player player);
 
     private class PlayerKilledButton extends Button {
+        private static void sortNameMatch(List<String> lore, Map<String, Integer> nameMatches) {
+            int i = 0;
+            for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(
+                    Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
+                String playerName = entry.getKey();
+                int matches = entry.getValue();
+
+                if (i++ >= 10) {
+                    lore.add(" §8» §7et " + (nameMatches.size() - i + 1) + " autres joueurs");
+                    break;
+                }
+
+                lore.add(" §8» §7" + playerName + " §7: §f" + matches);
+            }
+        }
+
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
@@ -81,22 +97,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             lore.add("§6§l» §eCliquez pour voir les joueurs");
 
             return new ItemBuilder(Material.DIAMOND_AXE).setName("§e§lJoueurs tués").hideItemFlags().setLore(lore).toItemStack();
-        }
-
-        private static void sortNameMatch(List<String> lore, Map<String, Integer> nameMatches) {
-            int i = 0;
-            for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(
-                    Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
-                String playerName = entry.getKey();
-                int matches = entry.getValue();
-
-                if (i++ >= 10) {
-                    lore.add(" §8» §7et " + (nameMatches.size() - i + 1) + " autres joueurs");
-                    break;
-                }
-
-                lore.add(" §8» §7" + playerName + " §7: §f" + matches);
-            }
         }
     }
 
