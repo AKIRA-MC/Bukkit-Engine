@@ -48,7 +48,7 @@ public class HelpCommand {
         shopComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
                 new TextComponent(CC.prefix("§fCliquez-§aici§f pour rejoindre notre §eBoutique §f!"))
         }));
-        shopComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/"));
+        shopComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://store.akiramc.fr/"));
 
         TextComponent prefixComponent = new TextComponent(CC.prefix(" "));
         TextComponent click = new TextComponent("§8 (§e« §7Clique§8)");
