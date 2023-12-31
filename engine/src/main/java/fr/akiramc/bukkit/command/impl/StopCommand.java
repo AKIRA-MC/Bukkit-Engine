@@ -2,6 +2,8 @@ package fr.akiramc.bukkit.command.impl;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.hastebin.HasteBin;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.protocol.packets.discord.Channel;
 import fr.akiramc.shared.protocol.packets.discord.DiscordMessagePacket;
@@ -15,6 +17,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
 import java.awt.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +27,7 @@ import java.util.List;
 public class StopCommand {
     private final BukkitEngine bukkitEngine;
 
-    public static void sendDiscordMessage() {
+    public static void sendDiscordMessage(String logsUrl) {
         ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
         if (serverData == null) {
             return;
@@ -34,9 +39,13 @@ public class StopCommand {
         fields.add(new Field("Type", serverData.getServerType().getName(), true));
         fields.add(new Field("Nom", serverData.getName(), true));
 
+        if (logsUrl != null) {
+            fields.add(new Field("Logs", logsUrl, true));
+        }
+
         DiscordMessagePacket packet = new DiscordMessagePacket(
                 Channel.SERVERS,
-                "Nouveau Serveur",
+                "Serveur Supprimé",
                 "Un nouveau serveur vient de se fermer. Voici les informations sur le serveur.",
                 "",
                 fields,
@@ -49,12 +58,43 @@ public class StopCommand {
     public void stopServer(CommandSender sender) {
         Bukkit.getOnlinePlayers().forEach(player -> player.kickPlayer("§cArrêt du serveur..."));
 
-        sendDiscordMessage();
+        sendDiscordMessage(null);
 
         ServerHandler serverHandler = API.getServerHandler();
         serverHandler.setStopped(true);
         serverHandler.removeServer(Bukkit.getPort());
 
         sender.getServer().shutdown();
+    }
+
+    @Command(names = "uploadLogs", weight = RankWeight.ADMIN)
+    public void uploadLogs(CommandSender sender) {
+        String logsPath = Bukkit.getWorldContainer().getAbsolutePath().replace("/./", "/") + "/logs/latest.log";
+
+        API.getExecutorService().execute(() -> {
+            try {
+                List<String> logs = Files.readAllLines(Path.of(logsPath), StandardCharsets.UTF_8);
+                String url = HasteBin.paste(String.join("\n", logs));
+                sender.sendMessage(CC.prefix("Logs uploadés: §a" + url));
+            } catch (Exception e) {
+                sender.sendMessage(CC.error("Erreur lors de l'upload des logs"));
+                e.printStackTrace();
+            }
+        });
+    }
+
+    public static void uploadLogs() {
+        String logsPath = Bukkit.getWorldContainer().getAbsolutePath().replace("/./", "/") + "/logs/latest.log";
+
+        API.getExecutorService().execute(() -> {
+            try {
+                List<String> logs = Files.readAllLines(Path.of(logsPath), StandardCharsets.UTF_8);
+                String url = HasteBin.paste(String.join("\n", logs));
+
+                sendDiscordMessage(url);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 }
