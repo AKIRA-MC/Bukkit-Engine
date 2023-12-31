@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 public class HelpCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = {"aide", "help"})
+    @Command(names = {"aide", "help", "store", "boutique", "shop", "discord", "twitter"})
     public void helpCommand(Player sender) {
         sender.sendMessage(" ");
         sender.sendMessage(" §6§l┃§e §lAide§7 » §fCommandes du Serveur");
