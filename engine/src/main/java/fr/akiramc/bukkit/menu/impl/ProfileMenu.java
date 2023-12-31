@@ -361,7 +361,7 @@ public class ProfileMenu extends GlassMenu {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
             return new ItemBuilder(Material.IRON_FENCE).setName("§c§lSanctions").setLore(
                     "§fPermet d'accéder à la liste de sanctions",
-                    "§fque " + (viewing ? "§c" + profile.getName() + "§f a reçu." : "§fque vous avez reçu."),
+                    "§fque " + (viewing ? "§c" + profile.getName() + "§f a reçu." : "§fvous avez reçu."),
                     " ",
                     "§6§l» §eCliquez-ici pour y accéder"
             ).toItemStack();
