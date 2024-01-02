@@ -28,7 +28,7 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1Y"))
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("365D"))
     ),
     USE_BUG(PunishmentCategory.GAME, "Abus de Bugs", Material.COMMAND, true),
     EVADING(PunishmentCategory.GAME, "Evading", Material.COMPASS,
@@ -36,11 +36,11 @@ public enum PunishmentTable {
     ),
     X_RAY(PunishmentCategory.GAME, "X-Ray", Material.DIAMOND_ORE,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1Y")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("365D")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     CHEAT(PunishmentCategory.GAME, "Triche", Material.DIAMOND_AXE,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1Y")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("365D")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     FORBIDDEN_MOD(PunishmentCategory.GAME, "Mod Interdit", Material.NETHER_STAR,
