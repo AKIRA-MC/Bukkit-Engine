@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 public class ServerHandler {
     private final BukkitEngine bukkitEngine;
     private int ticks = 1;
-    private int realTicks = 1;
     private boolean caughtLateTick;
     private int ticksExcessTime;
     private long lastTickTime;
@@ -30,8 +29,6 @@ public class ServerHandler {
                     ticksExcessTime = 1000;
                 }
             }
-
-            ++realTicks;
 
             while (true) {
                 bukkitEngine.getServer().getPluginManager().callEvent(new ServerTickEvent(ticks, caughtLateTick));
