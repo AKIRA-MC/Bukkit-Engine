@@ -142,6 +142,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
                     " §8» §7Flêches tirées : §a" + historyJJKProfile.getArrowShot(),
                     " §8» §7Dégâts infligés : §c" + getFormat(historyJJKProfile.getDamageDealt()) + " ❤",
                     " §8» §7Dégâts reçus : §c" + getFormat(historyJJKProfile.getDamageTaken()) + " ❤",
+                    " §8» §7Pommes d'or mangées : §e" + historyJJKProfile.getGoldenAppleEaten(),
                     " ",
                     "§8┃ §7Pourcentage :",
                     " §8» §7Flêches touchées : §a" + getRate(historyJJKProfile.getArrowHit(), historyJJKProfile.getArrowShot()) + "%",
