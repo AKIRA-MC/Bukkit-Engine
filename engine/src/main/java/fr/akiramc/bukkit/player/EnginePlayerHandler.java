@@ -12,8 +12,8 @@ import java.util.UUID;
 public class EnginePlayerHandler implements PlayerHandler {
     private final BukkitEngine bukkitEngine;
     private final Map<UUID, EngineBukkitPlayer> players = new HashMap<>();
-    @Getter
-    private final EngineBukkitDisguiseHandler bukkitDisguiseHandler = new EngineBukkitDisguiseHandler();
+//    @Getter
+//    private final EngineBukkitDisguiseHandler bukkitDisguiseHandler = new EngineBukkitDisguiseHandler();
 
     public EnginePlayerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;

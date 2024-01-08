@@ -35,12 +35,13 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     X_RAY(PunishmentCategory.GAME, "X-Ray", Material.DIAMOND_ORE,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1M")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("365D")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("9M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     CHEAT(PunishmentCategory.GAME, "Triche", Material.DIAMOND_AXE,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("365D")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3m")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     FORBIDDEN_MOD(PunishmentCategory.GAME, "Mod Interdit", Material.NETHER_STAR,
@@ -52,7 +53,7 @@ public enum PunishmentTable {
     KILL(PunishmentCategory.GAME, "Ghost-Kill & AFK-Kill", Material.GOLD_AXE,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1M")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3M")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("9M")),
+                new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("9M")),
             new QuickPunishment(PunishmentType.BAN, -1L)
     ),
     KILL_AND_PUNCH(PunishmentCategory.GAME, "FreeKill & FreePunch", Material.GOLD_SWORD,
