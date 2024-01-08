@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.util.item;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import fr.akiramc.shared.API;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
@@ -111,11 +112,16 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setSkullOwner(String owner) {
-        try {
+        if (owner == null)
+            return this;
+
+        String texture = API.getProfileHandler().getProfileTexture(owner.toLowerCase());
+        if (texture != null) {
+            setTexture(texture);
+        } else {
             SkullMeta im = (SkullMeta) is.getItemMeta();
             im.setOwner(owner);
             is.setItemMeta(im);
-        } catch (ClassCastException ignored) {
         }
         return this;
     }

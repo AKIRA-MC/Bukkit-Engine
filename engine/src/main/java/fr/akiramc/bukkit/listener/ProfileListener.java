@@ -15,6 +15,7 @@ import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -32,17 +33,11 @@ public class ProfileListener implements Listener {
     @EventHandler
     public void onLogin(AsyncPlayerPreLoginEvent event) {
         UUID uuid = event.getUniqueId();
-        String name = event.getName();
 
-        // load profile
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
-
         ClientProfile profile = profileHandler.loadProfile(uuid);
         profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
-
-        // load guild
         ClientGuildHandler guildHandler = bukkitEngine.getClientAPI().getGuildHandler();
-
         if (profile.getGuildId() != null) {
             if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
                 Guild guild = guildHandler.loadGuildSync(profile.getGuildId());
@@ -52,12 +47,9 @@ public class ProfileListener implements Listener {
                     return;
                 }
 
-                bukkitEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
                 guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
             }
         }
-
-        bukkitEngine.getLogger().info("Loaded profile " + name + " with unique id " + uuid.toString() + ".");
     }
 
     @EventHandler
@@ -75,6 +67,15 @@ public class ProfileListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+
+        String texture = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures").iterator().next().getValue();
+        if (!texture.equals(profile.getTexture())) {
+            profile.setTexture(texture);
+            profileHandler.saveProfile(profile);
+            profileHandler.getNameToTextureCache().put(profile.getName().toLowerCase(), texture);
+        }
 
         bukkitEngine.getScoreboardHandler().onPlayerJoin(player);
     }
@@ -99,7 +100,6 @@ public class ProfileListener implements Listener {
         if (guild != null) {
             if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
                     .noneMatch(member -> Bukkit.getPlayer(member.getUniqueId()) != null)) {
-                bukkitEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
                 bukkitEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
             }
         }
