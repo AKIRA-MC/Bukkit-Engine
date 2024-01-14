@@ -13,7 +13,7 @@ public class AuthUtils {
 
     public static String getQrImageURL(Player player, String key, String name) {
         Escaper urlEscaper = UrlEscapers.urlFragmentEscaper();
-        return "https://api.qrserver.com/v1/create-qr-code/chart?size=128x128&ecc=M&qzone=5&data=" + URLEncoder.encode("otpauth://totp/" +
+        return "https://api.qrserver.com/v1/create-qr-code/?size=128x128&ecc=M&qzone=2&data=" + URLEncoder.encode("otpauth://totp/" +
                 urlEscaper.escape(player.getName()) + "?secret=" + key + "&issuer=" + urlEscaper.escape(name));
     }
 
