@@ -1,19 +1,21 @@
 package fr.akiramc.bukkit.menu.impl.staff;
 
+import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.potion.PotionEffect;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class ViewInventoryMenu extends Menu {
@@ -43,6 +45,30 @@ public class ViewInventoryMenu extends Menu {
                 .setLore("§8» §7Nourriture: §c" + target.getFoodLevel()).toItemStack()));
         buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE)
                 .setName("§8» §7Vie: §c" + (int) target.getHealth() + "§r§c ❤").toItemStack()));
+
+        List<String> lore = new ArrayList<>(Arrays.asList(
+                " ",
+                "§8┃ §7Effets :"
+        ));
+
+        HumanEntity holder = inv.getHolder();
+
+        if (holder.getActivePotionEffects().isEmpty()) {
+            lore.add(" §8» §cAucun effet de potion");
+        } else {
+            for (PotionEffect potionEffect : holder.getActivePotionEffects()) {
+                String duration = potionEffect.getDuration() > 99999 * 20L
+                        ? "§a∞" : TimeUtil.niceTimeOM(potionEffect.getDuration() / 20);
+
+                lore.add(" §8» §6" + PotionType.TYPE_TO_NAME.get(potionEffect.getType())
+                        + " " + (potionEffect.getAmplifier() + 1) +
+                        " §8(§e" + duration + "§8)");
+            }
+        }
+
+        lore.add(" ");
+        buttons.put(7, new DisplayButton(new ItemBuilder(Material.BREWING_STAND_ITEM)
+                .setName("§e§lEffets de potions").hideItemFlags().setLore(lore).toItemStack()));
 
         int i = 18;
         for (ItemStack content : inv.getContents()) {
