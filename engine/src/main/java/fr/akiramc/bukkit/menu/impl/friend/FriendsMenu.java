@@ -118,8 +118,8 @@ public class FriendsMenu extends ReducedPaginatedMenu {
             lore.add(" ");
             lore.add(" §8» §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()));
             lore.add(" §8» §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"));
+            lore.add(" ");
             if (!viewing) {
-                lore.add(" ");
                 lore.add("§6§l» §eTouche-drop : §cSupprimer");
             }
 
