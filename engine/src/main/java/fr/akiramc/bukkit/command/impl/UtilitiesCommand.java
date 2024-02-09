@@ -8,6 +8,7 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.parameter.defaults.EnchantType;
 import fr.akiramc.bukkit.command.parameter.defaults.MaterialType;
 import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
+import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.schematics.Schematic;
@@ -16,15 +17,11 @@ import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
-import net.minecraft.server.v1_8_R3.BlockPosition;
-import net.minecraft.server.v1_8_R3.ChunkSection;
-import net.minecraft.server.v1_8_R3.IBlockData;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -153,21 +150,6 @@ public class UtilitiesCommand {
         schematic.paste(sender.getLocation(), true);
     }
 
-    public void setBlockInNativeDataPalette(World world, int x, int y, int z, int blockId, byte data) {
-        net.minecraft.server.v1_8_R3.World nmsWorld = ((CraftWorld) world).getHandle();
-        net.minecraft.server.v1_8_R3.Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
-        IBlockData ibd = net.minecraft.server.v1_8_R3.Block.getByCombinedId(blockId + (data << 12));
-
-        ChunkSection cs = nmsChunk.getSections()[y >> 4];
-        if (cs == null) {
-            cs = new ChunkSection(y >> 4 << 4, !nmsWorld.worldProvider.o());
-            nmsChunk.getSections()[y >> 4] = cs;
-        }
-
-        cs.setType(x & 15, y & 15, z & 15, ibd);
-        nmsWorld.notify(new BlockPosition(x, y, z));
-    }
-
     @Command(names = {"removenear"}, weight = RankWeight.RESP)
     public void paste(Player sender, @Param(name = "size") int size) {
         long start = System.currentTimeMillis();
@@ -189,7 +171,7 @@ public class UtilitiesCommand {
                     }
 
                     while (y < playerY + size && y < 255) {
-                        setBlockInNativeDataPalette(world, x, y, z, 0, (byte) 0);
+                        BlockUtils.setBlockInNativeDataPalette(world, x, y, z, 0, (byte) 0);
                         y++;
                         count++;
 
