@@ -1,21 +1,28 @@
 package fr.akiramc.bukkit.menu.impl.guild;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
-import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.guild.GuildMember;
+import fr.akiramc.shared.guild.GuildRole;
+import fr.akiramc.shared.guild.banner.GuildBanner;
+import fr.akiramc.shared.guild.banner.GuildPattern;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
+import org.bukkit.block.banner.Pattern;
+import org.bukkit.block.banner.PatternType;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -148,6 +155,28 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
     private class GuildInfoButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
+            ItemBuilder builder = new ItemBuilder(Material.BANNER);
+            GuildBanner banner = guild.getBanner();
+
+            builder.setName("§e§l" + guild.getName());
+            builder.setBannerColor(DyeColor.getByDyeData(banner.getDyeColor()));
+
+            for(GuildPattern pattern : banner.getPatterns()) {
+                builder.addBannerPattern(new Pattern(DyeColor.getByDyeData(pattern.getDyeData()), PatternType.getByIdentifier(pattern.getPattern())));
+            }
+
+            builder.hideItemFlags();
+            builder.setLore(" ",
+                    "§8┃ §7Informations :",
+                    " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10",
+                    " §8» §7Leader : §e" + usernames.get(guild.getLeader().getUniqueId()),
+                    " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()),
+                    " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
+                    " ",
+                    "§6§l» §eGuilde : §c" + guild.getName());
+            return builder.toItemStack();
+
+            /*
             return new ItemBuilder(Heads.INFO.toItemStack()).setName("§e§l" + guild.getName()).setLore(
                     " ",
                     "§8┃ §7Informations :",
@@ -158,6 +187,15 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                     " ",
                     "§6§l» §eGuilde : §c" + guild.getName()
             ).toItemStack();
+             */
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            GuildMember member = guild.getMember(player.getUniqueId());
+            if(member != null && member.getRole() == GuildRole.LEADER) {
+                BukkitAPI.getMenuHandler().openMenu(player, new GuildBannerMenu(GuildInfoMenu.this, guild, guild.getBanner()));
+            }
         }
     }
 }
