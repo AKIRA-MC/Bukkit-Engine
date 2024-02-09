@@ -115,7 +115,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 SubCommandOverrider overrider = handler.getSubCommandOverrider();
 
                 if (overrider == null || !overrider.overrideSubCommand(player, mainCommand, commandName, args)) {
-                    commandSender.sendMessage(CC.error("La sous-commande §4" + commandName + " §cn'existe pas."));
+                    commandSender.sendMessage(CC.error("Il semblerait que cette sous-commande n'existe pas."));
                 }
             }
             return false;

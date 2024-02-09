@@ -69,13 +69,15 @@ public class GrantsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Grade").setLore(
-                    "§cIl n'y a aucun grade à afficher"
+                    "§cIl semblerait qu'il n'y ait aucun",
+                    "§cgrade à afficher"
             ).toItemStack();
         }
     }
 
     @RequiredArgsConstructor
     private class GrantButton extends Button {
+
         private final Profile profile;
         private final ProfileGrant grant;
 
@@ -119,6 +121,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+
             if (clickType.equals(ClickType.DROP)) {
                 profile.getRanks().deleteGrant(grant);
                 API.getProfileHandler().saveProfile(profile);

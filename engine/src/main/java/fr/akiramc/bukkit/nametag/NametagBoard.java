@@ -5,7 +5,6 @@ import lombok.Getter;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
 
@@ -78,19 +77,19 @@ public class NametagBoard {
         return team;
     }
 
+    private void updateHideNameTag(Player player, Scoreboard scoreboard, boolean hide) {
+
+    }
+
     private void updateHealthBelow(Player player, Scoreboard scoreboard) {
-        HealthView healthView = this.engineNametagHandler.getAdapter().showHealthBelowName(player);
-        if (healthView != null) {
+        if (this.engineNametagHandler.getAdapter().showHealthBelowName(player)) {
             if (scoreboard.getObjective(DisplaySlot.BELOW_NAME) == null) {
-                Objective objective = scoreboard.registerNewObjective("nametaghealth", "nametaghealth");
+                Objective objective = scoreboard.registerNewObjective("showhealth", "health");
                 objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
                 objective.setDisplayName(ChatColor.DARK_RED + StringEscapeUtils.unescapeJava("❤"));
 
                 for (Player loopPlayer : Bukkit.getOnlinePlayers()) {
-                    int absorption = (int) Math.floor(((CraftPlayer) player).getHandle().getAbsorptionHearts());
-                    int health = (int) Math.floor(loopPlayer.getHealth());
-                    int percent = (int) (20 * health * player.getMaxHealth() / 100) + (absorption * 5);
-                    objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? health + absorption : percent);
+                    objective.getScore(loopPlayer).setScore((int) Math.floor(loopPlayer.getHealth()));
                 }
             }
         } else {
