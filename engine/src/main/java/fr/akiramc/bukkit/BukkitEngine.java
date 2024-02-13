@@ -9,10 +9,7 @@ import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.command.impl.*;
 import fr.akiramc.bukkit.command.impl.report.ReportCommand;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
-import fr.akiramc.bukkit.listener.ChatListener;
-import fr.akiramc.bukkit.listener.FreezeListener;
-import fr.akiramc.bukkit.listener.PlayerListener;
-import fr.akiramc.bukkit.listener.ProfileListener;
+import fr.akiramc.bukkit.listener.*;
 import fr.akiramc.bukkit.menu.EngineMenuHandler;
 import fr.akiramc.bukkit.nametag.EngineNametagHandler;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
@@ -149,6 +146,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         pluginManager.registerEvents(new PlayerListener(this), this);
         pluginManager.registerEvents(new FreezeListener(this), this);
         pluginManager.registerEvents(new AccessListener(clientAPI), this);
+        pluginManager.registerEvents(new FixListener(this), this);
     }
 
     private void registerPackets() {

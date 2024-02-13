@@ -165,8 +165,8 @@ public class GuildBannerMenu extends PaginatedMenu {
         public ItemStack getItem(Player player) {
 
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    "§fPermet de §achanger §fle filtrage du",
-                    "§fmenu §edes configurations§f.",
+                    "§7Permet de §achanger §7le filtrage du",
+                    "§7menu des configurations.",
                     " "
             ));
 
@@ -174,7 +174,7 @@ public class GuildBannerMenu extends PaginatedMenu {
                 lore.add(" §8» " + (bannerFilter == value ? "§a" : "§7") + value.getName());
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez-ici pour changer");
+            lore.add("§f§l» §eCliquez-ici pour changer");
 
             return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§lFiltrage").hideItemFlags().setLore(lore).toItemStack();
 
@@ -199,8 +199,8 @@ public class GuildBannerMenu extends PaginatedMenu {
             List<String> lore = new ArrayList<>();
             builder.setName("§6§lVisuel de la bannière");
 
-            lore.add("§fVoici une §apré-visualisation");
-            lore.add("§fde la §bbannière§f.");
+            lore.add("§7Voici une §apré-visualisation");
+            lore.add("§7de la §bbannière§f.");
             lore.add(" ");
             lore.add("§6§l» §eTouche-Drop : §cRéinitialiser");
 
@@ -249,8 +249,8 @@ public class GuildBannerMenu extends PaginatedMenu {
             builder.setName("§6§l" + reformatDyeColor(dyeColor));
 
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    "§fPermet de §asupprimer §fle motif de",
-                    "§fla bannière.",
+                    "§7Permet de §asupprimer §7le motif de",
+                    "§7la bannière.",
                     " ",
                     "§6§l» §eTouche-Drop : §cSupprimer"
             ));
@@ -289,8 +289,8 @@ public class GuildBannerMenu extends PaginatedMenu {
             builder.setName("§6§l" + dyeColorName);
 
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    "§fPermet de §achanger §fla couleur de",
-                    "§fla bannière.",
+                    "§7Permet de §achanger §7la couleur de",
+                    "§7la bannière.",
                     " "
             ));
 
@@ -327,8 +327,8 @@ public class GuildBannerMenu extends PaginatedMenu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
 
-            lore.add("§fPermet de §achanger §fle motif de");
-            lore.add("§fla bannière.");
+            lore.add("§7Permet de §achanger §7le motif de");
+            lore.add("§7la bannière.");
             lore.add(" ");
             lore.add("§6§l» §eCliquez-ici pour ajouter");
 
@@ -349,8 +349,8 @@ public class GuildBannerMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.LIME_PLUS.toItemStack()).setName("§e§lSauvegarder").setLore(Arrays.asList(
-                    "§fPermet de §asauvegarder §fla configuration",
-                    "§fde la bannière.",
+                    "§7Permet de §asauvegarder §7la configuration",
+                    "§7de la bannière.",
                     "",
                     "§6§l» §eCliquez-ici pour sauvegarder"
             )).toItemStack();

@@ -108,11 +108,10 @@ public class StatisticsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(
-                    "§fVous pouvez voir sur cette §apage§f",
-                    "§ftoutes les §astatistiques de",
-                    "§fce joueur.",
+                    "§7Vous pouvez voir sur cette §apage§7 toutes",
+                    "§7les §astatistiques§7 de ce joueur.",
                     " ",
-                    "§6§l» §eCliquez-ici pour rafrachir"
+                    "§f§l» §eCliquez-ici pour rafrachir"
             ).setName("§e§l" + playerName).toItemStack();
         }
     }

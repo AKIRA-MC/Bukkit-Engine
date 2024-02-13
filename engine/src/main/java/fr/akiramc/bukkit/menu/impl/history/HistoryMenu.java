@@ -158,8 +158,8 @@ public class HistoryMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    "§fPermet de §achanger §fle filtrage du",
-                    "§fmenu §edes historiques§f.",
+                    "§7Permet de §achanger §7le filtrage du",
+                    "§7menu §edes historiques§7.",
                     " "
             ));
 
@@ -167,7 +167,7 @@ public class HistoryMenu extends PaginatedMenu {
                 lore.add(" §8» " + ((historyFilter == value ? "§a" : "§7")) + value.getName());
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez-ici pour changer");
+            lore.add("§f§l» §eCliquez-ici pour changer");
 
             return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§lFiltrage").setLore(lore).toItemStack();
         }

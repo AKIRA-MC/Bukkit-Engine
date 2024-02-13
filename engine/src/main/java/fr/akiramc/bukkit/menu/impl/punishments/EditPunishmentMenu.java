@@ -50,12 +50,12 @@ public class EditPunishmentMenu extends GlassMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(12, new AnvilButton(new ItemBuilder(Material.WATCH).setName("§e§lNouvelle Durée").setLore(
-                "§fPermet de §amodifier§f la durée de",
-                "§fla sanction",
+                "§7Permet de §amodifier§7 la durée de",
+                "§7la sanction",
                 " ",
-                " §8» §7Durée : §a" + TimeUtil.compactedDuration(duration),
+                " §8» §7Durée: §a" + TimeUtil.compactedDuration(duration),
                 " ",
-                "§6§l» §eCliquez-ici pour modifier"
+                "§f§l» §eCliquez-ici pour modifier"
         ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDurationEnglish(duration), (player1, durationStr) -> {
             long duration = TimeUtil.getDuration(durationStr);
 
@@ -65,12 +65,12 @@ public class EditPunishmentMenu extends GlassMenu {
             }
         }));
         buttons.put(13, new AnvilButton(new ItemBuilder(Material.SIGN).setName("§e§lRaison").setLore(
-                "§fPermet de §amodifier§f la raison de",
-                "§fvotre modification",
+                "§7Permet de §amodifier§7 la raison de",
+                "§7votre modification",
                 " ",
-                " §8» §7Raison : §a" + reason,
+                " §8» §7Raison: §a" + reason,
                 " ",
-                "§6§l» §eCliquez-ici pour modifier"
+                "§f§l» §eCliquez-ici pour modifier"
         ).toItemStack(), "Raison", reason, (player1, reason) -> {
             this.reason = reason;
 
@@ -89,18 +89,23 @@ public class EditPunishmentMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§lValider").setLore(
-                    "§fPermet de valider la §amodification§f de",
-                    "§fla sanction",
+                    "§7Permet de valider la §amodification§7 de",
+                    "§7la sanction",
                     " ",
-                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(duration),
-                    " §8» §7Raison : §a" + reason,
+                    " §8» §7Durée: §a" + TimeUtil.compactedDuration(duration),
+                    " §8» §7Raison: §a" + reason,
                     " ",
-                    "§6§l» §eCliquez-ici pour valider"
+                    "§f§l» §eCliquez-ici pour valider"
             ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            if (reason == null || reason.isEmpty() || reason.equalsIgnoreCase("Aucune Raison")) {
+                player.sendMessage("§cVous devez spécifier une raison.");
+                return;
+            }
+
             punishment.addModification(new ClientPunishmentModification(player.getUniqueId(), reason, duration, punishment.getDuration()));
             API.getPunishmentHandler().updatePunishment(punishment);
 

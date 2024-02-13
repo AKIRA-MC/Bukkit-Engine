@@ -86,9 +86,6 @@ public class EngineCommandHandler implements CommandHandler {
             if (!method.isAnnotationPresent(SubCommand.class)) {
                 continue;
             }
-            SubCommand commandAnnotation = method.getAnnotation(SubCommand.class);
-            List<PData> parameterData = new ArrayList<>();
-
             for (int parameterIndex = 1; parameterIndex < method.getParameterTypes().length; parameterIndex++) {
                 Param paramAnnotation = null;
 
@@ -106,7 +103,6 @@ public class EngineCommandHandler implements CommandHandler {
                                 "does not have an assigned type adapter (did you register it?)");
                         return;
                     }
-                    parameterData.add(new PData(paramAnnotation, paramClass));
                 } else {
                     bukkitEngine.getLogger().warning("[CommandHandler] Method '" + method.getName() + "' has a parameter without a " +
                             "@Param annotation.");

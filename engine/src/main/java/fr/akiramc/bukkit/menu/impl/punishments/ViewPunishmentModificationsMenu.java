@@ -86,11 +86,11 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.LIME_PLUS.toItemStack()).setName("§a§lModifier la Sanction").setLore(
-                    "§fVous pouvez §emodifier§f la sanction",
-                    "§fpour §aajouter§f ou §cretirer§f du temps",
-                    "§fde sanction",
+                    "§7Vous pouvez §emodifier§f la sanction",
+                    "§7pour §aajouter§7 ou §cretirer§7 du temps",
+                    "§7de sanction",
                     " ",
-                    "§6§l» §eCliquez-ici pour modifier la sanction"
+                    "§f§l» §eCliquez-ici pour modifier la sanction"
             ).toItemStack();
         }
 

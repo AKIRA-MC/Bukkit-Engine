@@ -72,7 +72,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
                     break;
                 }
 
-                lore.add(" §8» §7" + playerName + " §7: §f" + matches);
+                lore.add(" §8» §7" + playerName + "§7: §f" + matches);
             }
         }
 
@@ -94,7 +94,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
                 sortNameMatch(lore, nameMatches);
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez pour voir les joueurs");
+            lore.add("§f§l» §eCliquez pour voir les joueurs");
 
             return new ItemBuilder(Material.DIAMOND_AXE).setName("§e§lJoueurs tués").hideItemFlags().setLore(lore).toItemStack();
         }
@@ -129,9 +129,9 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(
-                    "§fVous pouvez voir sur cette §apage§f",
-                    "§ftoutes les §astatistiques de",
-                    "§fce joueur.",
+                    "§7Vous pouvez voir sur cette §apage§7",
+                    "§7toutes les §astatistiques de",
+                    "§7ce joueur.",
                     " ",
                     "§6§l» §eCliquez-ici pour rafrachir"
             ).setName("§e§l" + playerName).toItemStack();

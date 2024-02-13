@@ -51,7 +51,7 @@ public enum GameMode {
         ));
         if (clickMeButton) {
             lore.add(" ");
-            lore.add("§6§l» §eCliquez-ici pour plus de détails");
+            lore.add("§f§l» §eCliquez-ici pour plus de détails");
         }
 
         return lore;

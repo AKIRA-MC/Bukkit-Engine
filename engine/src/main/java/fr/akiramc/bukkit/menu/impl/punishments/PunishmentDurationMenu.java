@@ -95,7 +95,7 @@ public class PunishmentDurationMenu extends GlassMenu {
                 " §8» §7Maximum : §e" + TimeUtil.getDuration(punishment.getExtension()),
                 " §8» §7Durée : §e" + TimeUtil.getDuration(duration),
                 " ",
-                "§6§l» §eCliquez-ici pour changer la durée"
+                "§f§l» §eCliquez-ici pour changer la durée"
         ).toItemStack();
     }
 
@@ -112,7 +112,7 @@ public class PunishmentDurationMenu extends GlassMenu {
                     " §8» §71 minute : §e1m",
                     " §8» §71 seconde : §e1s",
                     " ",
-                    "§6§l» §eTout autre format sera refusé"
+                    "§f§l» §eTout autre format sera refusé"
             ).toItemStack();
         }
     }
@@ -121,10 +121,10 @@ public class PunishmentDurationMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§lValider").setLore(
-                    "§fPermet de valider la §esanction sur",
-                    "§fle joueur §a" + profile.getName() + "§f.",
+                    "§7Permet de valider la §esanction§7 sur",
+                    "§7le joueur §a" + profile.getName() + "§7.",
                     " ",
-                    "§6§l» §eCliquez-ici pour valider la sanction"
+                    "§f§l» §eCliquez-ici pour valider la sanction"
             ).toItemStack();
         }
 

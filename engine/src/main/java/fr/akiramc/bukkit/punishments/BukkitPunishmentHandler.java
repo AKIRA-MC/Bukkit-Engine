@@ -32,7 +32,7 @@ public class BukkitPunishmentHandler {
                 new TextComponent("\n §8» §7Durée: §a" + TimeUtil.getDuration(duration)),
                 new TextComponent("\n §8» §7Type: §a" + quickPunishment.getPunishmentType().getName()),
                 new TextComponent("\n §8» §7Joueur: §a" + targetProfile.getName()),
-                new TextComponent("\n\n§6§l» §eCliquez pour confirmer la sanction.")
+                new TextComponent("\n\n§f§l» §eCliquez pour confirmer la sanction.")
         }));
         player.spigot().sendMessage(textComponent);
 

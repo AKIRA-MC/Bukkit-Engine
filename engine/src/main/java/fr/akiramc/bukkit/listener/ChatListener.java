@@ -114,7 +114,7 @@ public class ChatListener implements Listener {
                             " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
                             " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
                             " " + "\n" +
-                            "§6§l» §eGuilde : §c" + guild.getName()
+                            "§f§l» §eGuilde : §c" + guild.getName()
             )}));
             guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
         }

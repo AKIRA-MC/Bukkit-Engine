@@ -147,7 +147,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                     " §8» §7Tag : §a" + (member.getTag().isEmpty() ? "§cAucun" : member.getTag()),
                     " §8» §7Join : §a" + TimeUtil.formatDate(member.getJoinTime()),
                     " ",
-                    "§6§l» §eGuilde : §c" + guild.getName()
+                    "§f§l» §eGuilde : §c" + guild.getName()
             ).setName("§e§l" + name).toItemStack();
         }
     }
@@ -173,7 +173,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                     " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()),
                     " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
                     " ",
-                    "§6§l» §eGuilde : §c" + guild.getName());
+                    "§f§l» §eGuilde : §c" + guild.getName());
             return builder.toItemStack();
 
             /*
@@ -185,7 +185,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                     " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()),
                     " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
                     " ",
-                    "§6§l» §eGuilde : §c" + guild.getName()
+                    "§f§l» §eGuilde : §c" + guild.getName()
             ).toItemStack();
              */
         }

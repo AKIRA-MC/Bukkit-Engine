@@ -57,9 +57,9 @@ public class ConfirmationMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§l✔ Valider").setLore(
-                    "§fPermet de valider votre §achoix§f.",
+                    "§7Permet de valider votre §achoix§7.",
                     " ",
-                    "§6§l» §eCliquez-ici pour valider"
+                    "§f§l» §eCliquez-ici pour valider"
             ).toItemStack();
         }
 
@@ -74,9 +74,9 @@ public class ConfirmationMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.RED_FORWARD.toItemStack()).setName("§c§l✗ Annuler").setLore(
-                    "§fPermet d'§cannuler§f votre §fchoix§f.",
+                    "§7Permet d'§cannuler§f votre §7choix§f.",
                     " ",
-                    "§6§l» §eCliquez-ici pour annuler"
+                    "§f§l» §eCliquez-ici pour annuler"
             ).toItemStack();
         }
 
@@ -91,7 +91,7 @@ public class ConfirmationMenu extends Menu {
         public ItemStack getItem(Player player) {
             List<String> lore = displayItem.getItemMeta().getLore();
             String lastLine = lore.get(lore.size() - 1);
-            lastLine = lastLine.replace("§6§l» §e", "§4§l» §c§m");
+            lastLine = lastLine.replace("§f§l» §e", "§4§l» §c§m");
             lore.set(lore.size() - 1, lastLine);
 
             return new ItemBuilder(displayItem).setLore(lore).toItemStack();

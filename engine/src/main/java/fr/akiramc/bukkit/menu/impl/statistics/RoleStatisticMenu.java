@@ -59,11 +59,11 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                         break;
                     }
 
-                    lore.add(" §8» " + roleInfo + " §7: §f" + matches);
+                    lore.add(" §8» " + roleInfo + "§7: §f" + matches);
                 }
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez pour voir les rôles");
+            lore.add("§f§l» §eCliquez pour voir les rôles");
 
             return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§e§lRôles").setLore(lore).toItemStack();
         }

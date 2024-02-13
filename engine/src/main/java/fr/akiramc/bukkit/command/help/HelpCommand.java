@@ -144,9 +144,9 @@ public class HelpCommand {
         if (page == getTotalPages(profile)) {
             next.setText("§8[§7§l»§8§l»§8]");
         } else {
-            next.setText("§8[§e§l»§6§l»§8]");
+            next.setText("§8[§e§l»§f§l»§8]");
             next.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                    new TextComponent("§6§l» §eCliquez-ici pour accéder à la page " + (page + 1))
+                    new TextComponent("§f§l» §eCliquez-ici pour accéder à la page " + (page + 1))
             }));
             next.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page + 1)));
         }

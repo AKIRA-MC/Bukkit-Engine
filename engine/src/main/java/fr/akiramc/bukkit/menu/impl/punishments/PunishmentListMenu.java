@@ -64,19 +64,19 @@ public class PunishmentListMenu extends PaginatedMenu {
             PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
             lore.add(" ");
             lore.add("§8┃ §7Dernière Modification :");
-            lore.add(" §8» §7Raison : §a" + lastModification.getReason());
-            lore.add(" §8» §7Éxécuteur : §a" + API.getProfileHandler().getUsername(lastModification.getModifier()));
-            lore.add(" §8» §7Date : §a" + TimeUtil.formatDate(lastModification.getCreationTime()));
-            lore.add(" §8» §7Durée : §a" + TimeUtil.compactedDuration(lastModification.getLastDuration()) + " §7> §a" +
+            lore.add(" §8» §7Raison: §a" + lastModification.getReason());
+            lore.add(" §8» §7Éxécuteur: §a" + API.getProfileHandler().getUsername(lastModification.getModifier()));
+            lore.add(" §8» §7Date: §a" + TimeUtil.formatDate(lastModification.getCreationTime()));
+            lore.add(" §8» §7Durée: §a" + TimeUtil.compactedDuration(lastModification.getLastDuration()) + " §7> §a" +
                     TimeUtil.compactedDuration(lastModification.getNewDuration()));
         }
         if (viewing) {
             lore.add(" ");
-            lore.add("§6§l» §eAccéder aux modifications");
+            lore.add("§f§l» §eAccéder aux modifications");
         } else if (showLore) {
             lore.add(" ");
-            lore.add("§6§l» §eClic-droit : §aModifier");
-            lore.add("§6§l» §eTouche-drop : §cSupprimer");
+            lore.add("§f§l» §eClic-droit: §aModifier");
+            lore.add("§f§l» §eTouche-drop: §cSupprimer");
         }
 
         return new ItemBuilder(material).setName("§e§lSanction " + punishment.getId().toString().substring(0, 6)).setLore(lore).toItemStack();

@@ -120,7 +120,7 @@ public class FriendsMenu extends ReducedPaginatedMenu {
             lore.add(" §8» §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"));
             lore.add(" ");
             if (!viewing) {
-                lore.add("§6§l» §eTouche-drop : §cSupprimer");
+                lore.add("§f§l» §eTouche-drop : §cSupprimer");
             }
 
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
@@ -166,10 +166,10 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
-                    "§fPermet d'§aaccepter §fou de §crefuser §fune",
-                    "§fdemande d'ami.",
+                    "§7Permet d'§aaccepter §7ou de §crefuser §7une",
+                    "§7demande d'ami.",
                     " ",
-                    "§6§l» §eCliquez-ici pour le gérer"
+                    "§f§l» §eCliquez-ici pour le gérer"
             ).setName("§e§l" + name).toItemStack();
         }
 
@@ -183,13 +183,10 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§e§lFiltre").setLore(
-                    "§fPermet de §aafficher §fles §cdemandes d'ami",
-                    "§fou les §aamis §fdepuis le menu.",
+                    "§7Permet de afficher les §cdemandes d'ami",
+                    "§7ou les §aamis §7depuis le menu.",
                     " ",
-                    " §8» " + (requests ? "§a" : "§f") + "Requêtes d'amis",
-                    " §8» " + (requests ? "§f" : "§a") + "Tous les amis",
-                    " ",
-                    "§6§l» §eCliquez-ici pour changer"
+                    "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 

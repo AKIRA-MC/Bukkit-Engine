@@ -105,7 +105,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
                 lore.add(" §8» §7Temps restant : §e" + TimeUtil.compactedDuration(timeRemaining));
             }
             lore.add(" ");
-            lore.add("§6§l» §eTouche-drop : §cSupprimer");
+            lore.add("§f§l» §eTouche-drop : §cSupprimer");
 
             ChatColor color = (active ? (isInOneWeek ? ChatColor.GOLD : ChatColor.GREEN) : ChatColor.RED);
             return new ItemBuilder((active ? (isInOneWeek ? Heads.ORANGE_DYE : Heads.LIME_DYE) : Heads.RED_DYE).toItemStack())

@@ -74,14 +74,14 @@ public class SettingsMenu extends SmallPaginatedMenu {
             MessagesSettings settings = profile.getSettings().getMessagesSettings();
 
             return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§e§lMessages Privés").setLore(
-                    "§fPermet de modifier la reception de vos",
-                    "§fmessages §aprivés§f.",
+                    "§7Permet de modifier la reception de vos",
+                    "§7messages §aprivés§7.",
                     " ",
                     " §8» " + (settings == MessagesSettings.EVERYONE ? "§a" : "§7") + "Tout le monde",
                     " §8» " + (settings == MessagesSettings.FRIENDS ? "§a" : "§7") + "Uniquements vos amis",
                     " §8» " + (settings == MessagesSettings.NOBODY ? "§a" : "§7") + "Aucun joueur",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer"
+                    "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 
@@ -111,13 +111,13 @@ public class SettingsMenu extends SmallPaginatedMenu {
             ProfileSettings settings = profile.getSettings();
 
             return new ItemBuilder(Material.NAME_TAG).setName("§e§lAnnonce de Connexion").setLore(
-                    "§fPermet de modifier l'envoie de votre",
-                    "§aconnexion§f aux autres joueurs.",
+                    "§7Permet de modifier l'envoie de votre",
+                    "§aconnexion§7 aux autres joueurs.",
                     " ",
                     " §8» " + (settings.isJoinAnnouncement() ? "§a" : "§7") + "Activé",
                     " §8» " + (!settings.isJoinAnnouncement() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer"
+                    "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 
@@ -145,13 +145,13 @@ public class SettingsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.PRISMARINE_SHARD).setName("§e§lDemandes d'amis").setLore(
-                    "§fPermet de modifier la réception de vos",
-                    "§fdemandes d'§damis§f.",
+                    "§7Permet de modifier la réception de vos",
+                    "§7demandes d'§damis§7.",
                     " ",
                     " §8» " + (profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Activé",
                     " §8» " + (!profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer"
+                    "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 
@@ -179,13 +179,13 @@ public class SettingsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.EXP_BOTTLE).setName("§e§lNotifications").setLore(
-                    "§fPermet d'activer ou de désactiver les",
-                    "§fnotifications dans le chat.",
+                    "§7Permet d'activer ou de désactiver les",
+                    "§7notifications dans le chat.",
                     " ",
                     " §8» " + (profile.getSettings().isNotifications() ? "§a" : "§7") + "Activé",
                     " §8» " + (!profile.getSettings().isNotifications() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer"
+                    "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 
@@ -213,13 +213,13 @@ public class SettingsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.NETHER_STAR).setName("§e§lNotifications de parties").setLore(
-                    "§fPermet d'activer ou de désactiver",
-                    "§fl'annonce des parties dans le chat.",
+                    "§7Permet d'activer ou de désactiver",
+                    "§7l'annonce des parties dans le chat.",
                     " ",
                     " §8» " + (profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Activé",
                     " §8» " + (!profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer"
+                    "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
         }
 

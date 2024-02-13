@@ -59,7 +59,7 @@ public class FriendRequestManageMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.INK_SACK).setName("§c§lRefuser").setDurability(1).setLore(
-                    "§fRefuser la demande d'ami de §c" + name,
+                    "§7Refuser la demande d'ami de §c" + name,
                     " ",
                     "§4§l» §cCliquez-ici pour refuser"
             ).toItemStack();
@@ -78,7 +78,7 @@ public class FriendRequestManageMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.INK_SACK).setName("§a§lAccepter").setDurability(10).setLore(
-                    "§fAccepter la demande d'ami de §a" + name,
+                    "§7Accepter la demande d'ami de §a" + name,
                     " ",
                     "§2§l» §aCliquez-ici pour refuser"
             ).toItemStack();

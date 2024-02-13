@@ -95,11 +95,9 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
                     .filter(punishmentTable -> punishmentTable.getCategory().equals(value))
                     .count();
 
-            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setLore(
-                    "§fPermet de voir la liste des §csanctions",
-                    "§fliées à la catégorie §e" + value.getName() + ".",
-                    " ",
-                    " §8» §7Taille : §e" + size,
+            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setAmount(size).setLore(
+                    "§7Permet de voir la liste des §csanctions",
+                    "§7liées à la catégorie §e" + value.getName() + "§7.",
                     " ",
                     CC.CLICK_ME
             ).setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : ""));
@@ -124,9 +122,9 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(punishmentTable.getDisplayItem()).setName("§e§l" + punishmentTable.getName()).setLore(
-                    "§fPermet de sanctionner le joueur",
-                    "§c" + targetProfile.getName() + " §favec la",
-                    "§fsanction §e" + punishmentTable.getName() + ".",
+                    "§7Permet de sanctionner le joueur",
+                    "§c" + targetProfile.getName() + " §7avec la",
+                    "§7sanction §e" + punishmentTable.getName() + "§7.",
                     "",
                     CC.CLICK_ME
             ).toItemStack();

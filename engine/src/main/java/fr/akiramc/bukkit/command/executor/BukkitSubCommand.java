@@ -143,7 +143,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(subCommand.weight())) {
-                player.sendMessage(handler.getPermissionMessage());
+                commandSender.sendMessage(CC.error("La sous-commande §4" + commandName + " §cn'existe pas."));
                 return false;
             }
         }
@@ -275,6 +275,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             return null;
         }
 
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (strings.length == 0 || strings[0] == null || strings[0].isEmpty()) {
             List<String> toReturn = new ArrayList<>();
             for (Method m : methods) {
@@ -300,7 +301,12 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (method == null) {
             List<String> toReturn = new ArrayList<>();
             for (Method m : methods) {
-                for (String str : m.getDeclaredAnnotation(SubCommand.class).names()) {
+                SubCommand subCommand = m.getDeclaredAnnotation(SubCommand.class);
+                if (!profile.getRanks().hasPermission(subCommand.weight())) {
+                    continue;
+                }
+
+                for (String str : subCommand.names()) {
                     if (str.toLowerCase().startsWith(commandName.toLowerCase())) {
                         toReturn.add(str);
                     }
@@ -365,7 +371,6 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             }
 
             return (pType.complete(player, sb.toString()));
-
         } else {
             return (pType.complete(player, args[index]));
         }
