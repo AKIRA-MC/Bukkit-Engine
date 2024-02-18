@@ -1,8 +1,7 @@
 package fr.akiramc.bukkit.menu.impl.ignore;
 
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.impl.ProfileMenu;
-import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
@@ -18,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RequiredArgsConstructor
-public class IgnoreListMenu extends ReducedPaginatedMenu {
+public class IgnoreListMenu extends PaginatedMenu {
     private final Guild guild;
 
     @Override
@@ -52,13 +51,6 @@ public class IgnoreListMenu extends ReducedPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, false, guild));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, false, guild));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, true, guild));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false, guild));
-
         if (profile.getBlocks().getIgnoredPlayers().isEmpty()) {
             buttons.put(22, new EmptyButton());
         }
@@ -88,9 +80,10 @@ public class IgnoreListMenu extends ReducedPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(ignoredPlayer)
-                    .setName("§e§l" + ignoredPlayer).setLore(
-                            "§7Vous ne recevrez ni §amessage§7, ni demande",
-                            "§dami§7 de la part de ce joueur.",
+                    .setName("§6§l" + ignoredPlayer).setLore(
+                            "§7Vous ne recevrez ni §amessage§7",
+                            "§7ni demande d'§aami§7 de la part",
+                            "§7de §b" + ignoredPlayer + "§7.",
                             " ",
                             "§f§l» §eCliquez-ici pour débloquer ce joueur"
                     ).toItemStack();

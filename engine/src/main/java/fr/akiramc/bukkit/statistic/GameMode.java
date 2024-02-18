@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.statistic;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.impl.statistics.AbstractStatisticMenu;
 import fr.akiramc.bukkit.menu.impl.statistics.list.JJKStatisticMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.util.TimeUtil;
@@ -12,8 +13,8 @@ import lombok.SneakyThrows;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.text.DecimalFormat;
+import java.util.*;
 
 @Getter
 @RequiredArgsConstructor
@@ -24,37 +25,66 @@ public enum GameMode {
     private final ItemStack item;
     private final Class<? extends AbstractStatisticMenu> menuClass;
 
-    public static List<String> getLore(StatisticData statistic, boolean clickMeButton) {
-        long fastestMatch = statistic.getFastestMatch();
-        long longestMatch = statistic.getLongestMatch();
+    public static List<String> getLore(int season, StatisticData statistic, boolean clickMeButton) {
         long playTime = statistic.getPlayTime();
 
         List<String> lore = new ArrayList<>(List.of(
                 " ",
-                "§8┃ §7Games :",
-                " §8» §7Kills : §e" + statistic.getKills(),
-                " §8» §7Morts : §e" + statistic.getDeaths(),
-                " §8» §7KDR : §e" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f",
+                "§8┃ §7Games:",
+                " §8» §7Kills: §b" + statistic.getKills(),
+                " §8» §7Ratio: §b" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f",
                         (double) statistic.getKills() / (double) statistic.getDeaths())),
-                " §8» §7Matchs : §e" + statistic.getMatches(),
-                " §8» §7Victoires : §e" + statistic.getWins(),
-                " §8» §7Défaites : §e" + statistic.getLosses(),
-                " §8» §7WLR : §e" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
+                " §8» §7Matchs: §b" + statistic.getMatches(),
+                " §8» §7Victoires: §b" + statistic.getWins(),
+                " §8» §7Win Ratio: §b" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
                         (double) statistic.getWins() / (double) statistic.getLosses())),
-                " ",
-                "§8┃ §7Statistiques :",
-                " §8» §7Killstreak : §e" + statistic.getKillStreak(),
-                " §8» §7Meilleur killstreak : §e" + statistic.getHighestKills(),
-                " §8» §7Match le plus rapide : §e" + (fastestMatch == -1L ? "§cAucun" : TimeUtil.compactedDuration(fastestMatch)),
-                " §8» §7Match le plus long : §e" + (longestMatch == -1L ? "§cAucun" : TimeUtil.compactedDuration(longestMatch)),
-                " §8» §7Temps de jeu : §e" + (playTime == -0L ? "§e0s" : TimeUtil.compactedDuration(playTime))
+                " "
         ));
+        lore.addAll(List.of(
+                "§8┃ §7Statistiques:",
+                " §8» §7Killstreak: §b" + statistic.getKillStreak(),
+                " §8» §7Temps de jeu: §b" + (playTime == -0L ? "§c0s" : TimeUtil.compactedDuration(playTime))
+        ));
+        if (season > 0) {
+            lore.add(" §8» §7Dégâts: §c" + getFormat(statistic.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(statistic.getDamageTaken()) + "§4❤");
+        }
+        lore.add(" ");
+        lore.add("§8┃ §7Kills:");
+        int i = 3;
+        if (!statistic.getPlayerKills().isEmpty()) {
+            Map<String, Integer> nameMatches = new HashMap<>();
+            for (String playerName : statistic.getPlayerDeaths()) {
+                nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
+            }
+
+            for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(
+                    Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
+                String playerName = entry.getKey();
+                int matches = entry.getValue();
+
+                if (i == 0) {
+                    lore.add(" §8» §7§oet " + (nameMatches.size() - 3) + " autres...");
+                    break;
+                }
+
+                lore.add(" §8» §7" + playerName + " §8[§c" + matches + "§8]");
+                i--;
+            }
+        } else {
+            lore.add(" §8» §cAucun kill");
+        }
+        lore.add(" ");
+
         if (clickMeButton) {
-            lore.add(" ");
-            lore.add("§f§l» §eCliquez-ici pour plus de détails");
+            lore.add(CC.CLICK_ME);
         }
 
         return lore;
+    }
+
+    private static String getFormat(double value) {
+        DecimalFormat format = new DecimalFormat("##.#");
+        return format.format(value);
     }
 
     public ItemStack getItem() {
@@ -62,8 +92,8 @@ public enum GameMode {
     }
 
     @SneakyThrows
-    public AbstractStatisticMenu getMenu(String playerName, Menu oldMenu, StatisticData statisticData) {
-        return menuClass.getConstructor(String.class, Menu.class, StatisticData.class, GameMode.class)
-                .newInstance(playerName, oldMenu, statisticData, this);
+    public AbstractStatisticMenu getMenu(int season, String playerName, Menu oldMenu, StatisticData statisticData) {
+        return menuClass.getConstructor(int.class, String.class, Menu.class, StatisticData.class, GameMode.class)
+                .newInstance(season, playerName, oldMenu, statisticData, this);
     }
 }

@@ -26,7 +26,6 @@ import java.util.function.ToLongFunction;
 @Getter
 @Setter
 public class HistoryMenu extends PaginatedMenu {
-
     private final Profile profile;
     private final Menu oldMenu;
     private HistoryFilter historyFilter = HistoryFilter.ALL;
@@ -119,11 +118,6 @@ public class HistoryMenu extends PaginatedMenu {
     }
 
     @Override
-    public int getGlassColor() {
-        return 4;
-    }
-
-    @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
@@ -132,7 +126,7 @@ public class HistoryMenu extends PaginatedMenu {
         }
 
         if (histories.isEmpty()) {
-            buttons.put(22, new EmptyButton());
+            buttons.put(10, new EmptyButton());
         } else {
             buttons.put(4, new FilterButton(historyFilter));
         }
@@ -140,13 +134,20 @@ public class HistoryMenu extends PaginatedMenu {
         return buttons;
     }
 
-    private static class EmptyButton extends Button {
+    private class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucune Partie").setLore(
-                    "§cIl semblerait qu'il n'y ai aucune",
-                    "§cpartie à afficher"
-            ).toItemStack();
+            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            List<String> lore = new ArrayList<>();
+            if (viewing) {
+                lore.add("§7Le joueur §b" + profile.getName() + "§7 n'a");
+                lore.add("§7joué aucune partie.");
+            } else {
+                lore.add("§7Vous n'avez joué aucune");
+                lore.add("§7partie.");
+            }
+
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Partie").setLore(lore).toItemStack();
         }
     }
 
@@ -158,8 +159,8 @@ public class HistoryMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    "§7Permet de §achanger §7le filtrage du",
-                    "§7menu §edes historiques§7.",
+                    "§7Permet de changer le paramètre",
+                    "§7d'affichage des parties.",
                     " "
             ));
 
@@ -169,7 +170,7 @@ public class HistoryMenu extends PaginatedMenu {
             lore.add(" ");
             lore.add("§f§l» §eCliquez-ici pour changer");
 
-            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§lFiltrage").setLore(lore).toItemStack();
+            return new ItemBuilder(Heads.INFO.toItemStack()).setName("§6§lParamètre").setLore(lore).toItemStack();
         }
 
         @Override

@@ -2,14 +2,15 @@ package fr.akiramc.bukkit.menu.impl.friend;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.impl.ProfileMenu;
-import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.ProfileHandler;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
+import fr.akiramc.shared.server.ServerHandler;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -23,81 +24,51 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public class FriendsMenu extends ReducedPaginatedMenu {
+public class FriendsMenu extends PaginatedMenu {
+    private final Menu oldMenu;
     private final Profile profile;
-    private final boolean requests;
-    private final Guild guild;
 
     @Override
     public String getPrePaginatedTitle(Player p0) {
-        return requests ? "Requêtes d'amis" : "Amis";
-    }
-
-    @Override
-    public int getGlassColor() {
-        return requests ? 5 : 14;
+        return "Liste d'Amis";
     }
 
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (requests) {
-            Map<UUID, String> usernames = API.getProfileHandler().getUsernames(new HashSet<>(profile.getFriends().getFriendRequests()));
+        ServerHandler serverHandler = API.getServerHandler();
 
-            for (UUID friendRequest : profile.getFriends().getFriendRequests()) {
-                buttons.put(buttons.size(), new FriendRequestButton(profile, usernames.get(friendRequest), friendRequest));
-            }
-        } else {
-            Map<UUID, String> usernames = API.getProfileHandler().getUsernames(profile.getFriends().getFriends().stream()
-                    .map(ProfileFriend::getUniqueId)
-                    .collect(Collectors.toSet()));
+        buttons.put(0, new AddButton());
 
-            for (ProfileFriend friend : profile.getFriends().getFriends()) {
-                buttons.put(buttons.size(), new FriendButton(profile, friend, usernames.get(friend.getUniqueId())));
-            }
+        Map<UUID, String> usernames = API.getProfileHandler().getUsernames(profile.getFriends().getFriends().stream()
+                .map(ProfileFriend::getUniqueId)
+                .collect(Collectors.toSet()));
+
+        List<ProfileFriend> friends = new ArrayList<>(profile.getFriends().getFriends());
+        friends.sort((o1, o2) -> Boolean.compare(serverHandler.isPlayerOnline(o2.getUniqueId()), serverHandler.isPlayerOnline(o1.getUniqueId())));
+        for (ProfileFriend friend : friends) {
+            buttons.put(buttons.size(), new FriendButton(profile, friend, usernames.get(friend.getUniqueId())));
         }
 
         return buttons;
     }
 
     @Override
+    public Menu getOldMenu() {
+        return oldMenu;
+    }
+
+    @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, true, guild));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, false, guild));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false, guild));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, false, guild));
-
         boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
-
         if (!viewing) {
-            buttons.put(18, new ToggleRequestsButton());
-        }
-
-        if (requests) {
-            if (profile.getFriends().getFriendRequests().isEmpty()) {
-                buttons.put(22, new EmptyButton());
-            }
-        } else {
-            if (profile.getFriends().getFriends().isEmpty()) {
-                buttons.put(22, new EmptyButton());
-            }
+            buttons.put(4, new ToggleRequestsButton());
         }
 
         return buttons;
-    }
-
-    private static class EmptyButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Joueur").setLore(
-                    "§cIl semblerait qu'il n'y ait aucun",
-                    "§cjoueur à afficher"
-            ).toItemStack();
-        }
     }
 
     private static class FriendButton extends Button {
@@ -114,22 +85,27 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean online = API.getServerHandler().isPlayerOnline(friend.getUniqueId());
+            String dateFormat = TimeUtil.formatDate(friend.getFriendSince());
+            dateFormat = dateFormat.substring(0, dateFormat.length() - 6);
+
             List<String> lore = new ArrayList<>();
             lore.add(" ");
-            lore.add(" §8» §7Ami depuis : §e" + TimeUtil.formatDate(friend.getFriendSince()));
-            lore.add(" §8» §7Status : " + (API.getServerHandler().isPlayerOnline(friend.getUniqueId()) ? "§aEn ligne" : "§cHors ligne"));
+            lore.add(" §8» §7Ami depuis: §e" + dateFormat);
+            lore.add(" §8» §7Status : " + (online ? "§aEn ligne" : "§cHors ligne"));
             lore.add(" ");
             if (!viewing) {
-                lore.add("§f§l» §eTouche-drop : §cSupprimer");
+                lore.add("§f§l» §eTouche-drop: §cSupprimer");
             }
 
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
-                    .setName("§e§l" + name).setLore(lore).toItemStack();
+            return new ItemBuilder(Material.SKULL_ITEM).setAmount(online ? 1 : 0).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
+                    .setName("§6§l" + name).setLore(lore).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            ProfileHandler profileHandler = API.getProfileHandler();
 
             if (viewing) {
                 return;
@@ -137,11 +113,11 @@ public class FriendsMenu extends ReducedPaginatedMenu {
 
             if (clickType == ClickType.DROP) {
                 profile.getFriends().removeFriend(friend.getUniqueId());
-                API.getProfileHandler().saveProfile(profile);
+                profileHandler.saveProfile(profile);
 
-                API.getProfileHandler().loadProfile(friend.getUniqueId(), profile1 -> {
+                profileHandler.loadProfile(friend.getUniqueId(), profile1 -> {
                     profile1.getFriends().removeFriend(player.getUniqueId());
-                    API.getProfileHandler().saveProfile(profile1);
+                    profileHandler.saveProfile(profile1);
                 });
             }
         }
@@ -152,39 +128,16 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         }
     }
 
-    private class FriendRequestButton extends Button {
-        private final Profile profile;
-        private final String name;
-        private final UUID friendRequest;
-
-        public FriendRequestButton(Profile profile, String name, UUID friendRequest) {
-            this.profile = profile;
-            this.name = name;
-            this.friendRequest = friendRequest;
-        }
-
-        @Override
-        public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
-                    "§7Permet d'§aaccepter §7ou de §crefuser §7une",
-                    "§7demande d'ami.",
-                    " ",
-                    "§f§l» §eCliquez-ici pour le gérer"
-            ).setName("§e§l" + name).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendRequestManageMenu(FriendsMenu.this, profile, name, friendRequest));
-        }
-    }
-
     private class ToggleRequestsButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§e§lFiltre").setLore(
-                    "§7Permet de afficher les §cdemandes d'ami",
-                    "§7ou les §aamis §7depuis le menu.",
+            return new ItemBuilder(Heads.INFO.toItemStack()).setName("§6§lParamètre").setLore(
+                    "§7Permet de afficher les",
+                    "§7demandes d'ami ou les amis",
+                    "§7depuis le menu.",
+                    " ",
+                    " §8» §7Demandes d'ami",
+                    " §8» §aListe d'Amis",
                     " ",
                     "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();
@@ -193,7 +146,26 @@ public class FriendsMenu extends ReducedPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1f, 1f);
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(profile, !requests, guild));
+            BukkitAPI.getMenuHandler().openMenu(player, new FriendRequestsMenu(oldMenu, profile));
+        }
+    }
+
+    private static class AddButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.LIME_PLUS.toItemStack()).setName("§a§lAjouter un Ami").setLore(
+                    "§7Vous pouvez ajouter un ami",
+                    "§7en utilisant la commande",
+                    "§b/friend add <joueur>§7.",
+                    " ",
+                    "§f§l» §eCliquez-ici pour ajouter"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            player.closeInventory();
+            player.sendMessage("§8» §fUtilisez §b/friend add <joueur> §fpour ajouter un ami.");
         }
     }
 }

@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.menu.impl.guild;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
-import fr.akiramc.bukkit.menu.impl.ProfileMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -29,12 +28,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class GuildInfoMenu extends ReducedPaginatedMenu {
-    private final Profile profile;
     private final Guild guild;
     private final Map<UUID, String> usernames;
 
-    public GuildInfoMenu(Profile profile, Guild guild) {
-        this.profile = profile;
+    public GuildInfoMenu(Guild guild) {
         this.guild = guild;
 
         if (guild != null) {
@@ -44,11 +41,6 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         } else {
             this.usernames = new HashMap<>();
         }
-    }
-
-    @Override
-    public boolean hasHeader() {
-        return profile != null;
     }
 
     @Override
@@ -106,18 +98,10 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (profile != null) {
-            buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
-            buttons.put(3, new ProfileMenu.FriendsButton(profile, false, guild));
-            buttons.put(4, new ProfileMenu.GuildButton(profile, true, guild));
-            buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false, guild));
-            buttons.put(6, new ProfileMenu.BlacklistButton(profile, false, guild));
-        }
-
         if (guild == null) {
             buttons.put(22, new EmptyButton());
         } else {
-            buttons.put(profile == null ? 4 : 18, new GuildInfoButton());
+            buttons.put(4, new GuildInfoButton());
         }
 
         return buttons;
@@ -142,12 +126,12 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
                     " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Rôle : §a" + member.getRole().getName(),
-                    " §8» §7Tag : §a" + (member.getTag().isEmpty() ? "§cAucun" : member.getTag()),
-                    " §8» §7Join : §a" + TimeUtil.formatDate(member.getJoinTime()),
+                    "§8┃ §7Informations:",
+                    " §8» §7Rôle: §a" + member.getRole().getName(),
+                    " §8» §7Tag: §a" + (member.getTag().isEmpty() ? "§cAucun" : member.getTag()),
+                    " §8» §7Join: §a" + TimeUtil.formatDate(member.getJoinTime()),
                     " ",
-                    "§f§l» §eGuilde : §c" + guild.getName()
+                    "§f§l» §eGuilde: §c" + guild.getName()
             ).setName("§e§l" + name).toItemStack();
         }
     }
@@ -161,39 +145,26 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
             builder.setName("§e§l" + guild.getName());
             builder.setBannerColor(DyeColor.getByDyeData(banner.getDyeColor()));
 
-            for(GuildPattern pattern : banner.getPatterns()) {
+            for (GuildPattern pattern : banner.getPatterns()) {
                 builder.addBannerPattern(new Pattern(DyeColor.getByDyeData(pattern.getDyeData()), PatternType.getByIdentifier(pattern.getPattern())));
             }
 
             builder.hideItemFlags();
             builder.setLore(" ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10",
-                    " §8» §7Leader : §e" + usernames.get(guild.getLeader().getUniqueId()),
-                    " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()),
-                    " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
+                    "§8┃ §7Informations:",
+                    " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10",
+                    " §8» §7Leader: §e" + usernames.get(guild.getLeader().getUniqueId()),
+                    " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()),
+                    " §8» §7Experience: §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
                     " ",
-                    "§f§l» §eGuilde : §c" + guild.getName());
+                    "§f§l» §eGuilde: §c" + guild.getName());
             return builder.toItemStack();
-
-            /*
-            return new ItemBuilder(Heads.INFO.toItemStack()).setName("§e§l" + guild.getName()).setLore(
-                    " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10",
-                    " §8» §7Leader : §e" + usernames.get(guild.getLeader().getUniqueId()),
-                    " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()),
-                    " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
-                    " ",
-                    "§f§l» §eGuilde : §c" + guild.getName()
-            ).toItemStack();
-             */
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             GuildMember member = guild.getMember(player.getUniqueId());
-            if(member != null && member.getRole() == GuildRole.LEADER) {
+            if (member != null && member.getRole() == GuildRole.LEADER) {
                 BukkitAPI.getMenuHandler().openMenu(player, new GuildBannerMenu(GuildInfoMenu.this, guild, guild.getBanner()));
             }
         }

@@ -90,10 +90,10 @@ public class PunishmentDurationMenu extends GlassMenu {
 
     private ItemStack getAnvilItem() {
         return new ItemBuilder(Material.COMPASS).setName("§6§lDurée").setLore(
-                "§8┃ §7Informations :",
-                " §8» §7Minimum : §e" + TimeUtil.getDuration(punishment.getDuration()),
-                " §8» §7Maximum : §e" + TimeUtil.getDuration(punishment.getExtension()),
-                " §8» §7Durée : §e" + TimeUtil.getDuration(duration),
+                "§8┃ §7Informations:",
+                " §8» §7Minimum: §e" + TimeUtil.getDuration(punishment.getDuration()),
+                " §8» §7Maximum: §e" + TimeUtil.getDuration(punishment.getExtension()),
+                " §8» §7Durée: §e" + TimeUtil.getDuration(duration),
                 " ",
                 "§f§l» §eCliquez-ici pour changer la durée"
         ).toItemStack();
@@ -103,14 +103,14 @@ public class PunishmentDurationMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.INFO.toItemStack()).setName("§6§lInformations").setLore(
-                    "§8┃ §7Durées :",
-                    " §8» §7Permanent : §cPerm",
-                    " §8» §71 an : §e1Y",
-                    " §8» §71 mois : §e1M",
-                    " §8» §71 jour : §e1d",
-                    " §8» §71 heure : §e1h",
-                    " §8» §71 minute : §e1m",
-                    " §8» §71 seconde : §e1s",
+                    "§8┃ §7Durées:",
+                    " §8» §7Permanent: §cPerm",
+                    " §8» §71 an: §e1Y",
+                    " §8» §71 mois: §e1M",
+                    " §8» §71 jour: §e1d",
+                    " §8» §71 heure: §e1h",
+                    " §8» §71 minute: §e1m",
+                    " §8» §71 seconde: §e1s",
                     " ",
                     "§f§l» §eTout autre format sera refusé"
             ).toItemStack();

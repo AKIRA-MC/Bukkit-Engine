@@ -10,10 +10,9 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public abstract class AbstractHistoryMenu<T extends HistoryData> extends PaginatedMenu {
-
-    private final Menu oldMenu;
-    private final Profile profile;
-    private final T historyData;
+    protected final Menu oldMenu;
+    protected final Profile profile;
+    protected final T historyData;
 
     @Override
     public boolean isAutoUpdate() {

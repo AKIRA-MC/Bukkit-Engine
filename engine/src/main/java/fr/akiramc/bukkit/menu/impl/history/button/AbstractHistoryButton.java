@@ -14,11 +14,10 @@ import org.bukkit.event.inventory.ClickType;
 @RequiredArgsConstructor
 @Getter
 public abstract class AbstractHistoryButton<T extends HistoryData> extends Button {
-
-    private final Menu oldMenu;
-    private final Profile profile;
-    private final T historyData;
-    private final HistoryFilter historyFilter;
+    protected final Menu oldMenu;
+    protected final Profile profile;
+    protected final T historyData;
+    protected final HistoryFilter historyFilter;
 
     @Override
     public final void clicked(Player player, ClickType clickType) {

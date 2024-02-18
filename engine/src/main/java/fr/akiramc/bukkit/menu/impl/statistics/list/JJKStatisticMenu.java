@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JJKStatisticMenu extends RoleStatisticMenu {
-    public JJKStatisticMenu(String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
-        super(playerName, oldMenu, statistic, gameMode);
+    public JJKStatisticMenu(int season, String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
+        super(season, playerName, oldMenu, statistic, gameMode);
     }
 
     @Override
@@ -37,19 +37,20 @@ public class JJKStatisticMenu extends RoleStatisticMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.EXP_BOTTLE).setName("§e§lStatistiques JJK").setLore(
+            return new ItemBuilder(Material.EXP_BOTTLE).setName("§6§lStatistiques JJK").setLore(
                     " ",
-                    "§8┃ §7Statistiques :",
-                    " §8» §7Fléaux Maudits tués : §e" + jjkData.getCursedSpiritsKills(),
-                    " §8» §7Extensions reçus : §e" + jjkData.getExtensionsReceived(),
-                    " §8» §7Extensions utilisées : §e" + jjkData.getExtensionsGiven(),
-                    " §8» §7Corps signalés : §e" + jjkData.getCorpsesReported(),
+                    "§8┃ §7Statistiques:",
+                    " §8» §7Fléaux Maudits tués: §b" + jjkData.getCursedSpiritsKills(),
+                    " §8» §7Extensions reçus: §b" + jjkData.getExtensionsReceived(),
+                    " §8» §7Extensions utilisées: §b" + jjkData.getExtensionsGiven(),
+                    " §8» §7Corps signalés: §b" + jjkData.getCorpsesReported(),
                     " ",
-                    "§8┃ §7Taux par game :",
-                    " §8» §7Fléaux Maudits tués : §e" + getRate(jjkData.getCursedSpiritsKills()) + "%",
-                    " §8» §7Extensions reçus : §e" + getRate(jjkData.getExtensionsReceived()) + "%",
-                    " §8» §7Extensions utilisées : §e" + getRate(jjkData.getExtensionsGiven()) + "%",
-                    " §8» §7Corps signalés : §e" + getRate(jjkData.getCorpsesReported()) + "%"
+                    "§8┃ §7Taux par game:",
+                    " §8» §7Fléaux Maudits tués: §b" + getRate(jjkData.getCursedSpiritsKills()) + "%",
+                    " §8» §7Extensions reçus: §b" + getRate(jjkData.getExtensionsReceived()) + "%",
+                    " §8» §7Extensions utilisées: §b" + getRate(jjkData.getExtensionsGiven()) + "%",
+                    " §8» §7Corps signalés: §b" + getRate(jjkData.getCorpsesReported()) + "%",
+                    " "
             ).toItemStack();
         }
 

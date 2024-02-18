@@ -5,18 +5,22 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.statistic.GameMode;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.statistics.StatisticData;
-import lombok.RequiredArgsConstructor;
+import fr.akiramc.shared.statistics.model.StatisticModel;
+import lombok.AllArgsConstructor;
 import org.bukkit.Material;
-import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
-@RequiredArgsConstructor
+@AllArgsConstructor
 public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
+    protected int season;
     protected final String playerName;
     protected final Menu oldMenu;
     protected final StatisticData statistic;
@@ -32,7 +36,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new DisplayButton(new ItemBuilder(gameMode.getItem()).setName("§6§l" + statistic.getName())
-                .setLore(GameMode.getLore(statistic, false)).toItemStack()));
+                .setLore(GameMode.getLore(season, statistic, false)).toItemStack()));
         buttons.put(1, new PlayerKilledButton());
         buttons.put(2, new PlayerDeathsButton());
 
@@ -40,12 +44,25 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             buttons.put(buttons.size(), otherButton);
         }
 
+
         return buttons;
     }
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        return Map.of(4, new ProfileInformationButton());
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        buttons.put(4, new SeasonInformationButton());
+
+        if (season >= 1) {
+            buttons.put(21, new PreviousSeasonButton());
+        }
+
+        if (season < StatisticModel.SEASON_CURRENT) {
+            buttons.put(23, new NextSeasonButton());
+        }
+
+        return buttons;
     }
 
     @Override
@@ -86,17 +103,17 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ §7Joueurs :");
+            lore.add("§8┃ §7Joueurs:");
 
             if (nameMatches.isEmpty()) {
-                lore.add(" §8» §cAucun joueur tué");
+                lore.add(" §8» §cAucun joueur");
             } else {
                 sortNameMatch(lore, nameMatches);
             }
             lore.add(" ");
-            lore.add("§f§l» §eCliquez pour voir les joueurs");
+            lore.add(CC.CLICK_ME);
 
-            return new ItemBuilder(Material.DIAMOND_AXE).setName("§e§lJoueurs tués").hideItemFlags().setLore(lore).toItemStack();
+            return new ItemBuilder(Material.DIAMOND_AXE).setName("§6§lJoueurs Tués").hideItemFlags().setLore(lore).toItemStack();
         }
     }
 
@@ -111,30 +128,60 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ §7Joueurs :");
+            lore.add("§8┃ §7Joueurs:");
 
             if (nameMatches.isEmpty()) {
-                lore.add(" §8» §cAucun joueurs ne vous a tué");
+                lore.add(" §8» §cAucun joueurs");
             } else {
                 PlayerKilledButton.sortNameMatch(lore, nameMatches);
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez pour voir les joueurs");
+            lore.add(CC.CLICK_ME);
 
-            return new ItemBuilder(Material.GOLD_CHESTPLATE).setName("§e§lMorts").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.GOLD_CHESTPLATE).setName("§6§lMorts").setLore(lore).toItemStack();
         }
     }
 
-    private class ProfileInformationButton extends Button {
+    private class SeasonInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(
-                    "§7Vous pouvez voir sur cette §apage§7",
-                    "§7toutes les §astatistiques de",
-                    "§7ce joueur.",
-                    " ",
-                    "§6§l» §eCliquez-ici pour rafrachir"
-            ).setName("§e§l" + playerName).toItemStack();
+            return new ItemBuilder(Material.COMPASS).setName("§f§l» §6Saison §l" + season).toItemStack();
+        }
+    }
+
+    private class NextSeasonButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.RED_ARROW_RIGHT.toItemStack()).setName("§f§l» §cSaison §c§l" + (season + 1)).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            playNeutral(player);
+            season++;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class PreviousSeasonButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.LIME_ARROW_LEFT.toItemStack()).setName("§f§l« §aSaison §a§l" + (season - 1)).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            playNeutral(player);
+            season--;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
         }
     }
 }

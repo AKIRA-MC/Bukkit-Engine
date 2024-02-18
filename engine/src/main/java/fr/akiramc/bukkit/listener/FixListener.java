@@ -40,22 +40,22 @@ public class FixListener implements Listener {
 
     private final BukkitEngine bukkitEngine;
 
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        ItemStack itemStack = event.getItem();
-        int currentSlot = player.getInventory().getHeldItemSlot();
-
-        if (itemStack == null || event.getAction().name().contains("LEFT")) {
-            return;
-        }
-
-        if (FLAG_MATERIALS.contains(itemStack.getType())) {
-            Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> {
-                if (player.getOpenInventory() != null && player.getOpenInventory().getType() != InventoryType.CRAFTING) {
-                    player.getInventory().setHeldItemSlot(currentSlot == 0 ? 1 : 0);
-                }
-            }, 1);
-        }
-    }
+//    @EventHandler
+//    public void onInteract(PlayerInteractEvent event) {
+//        Player player = event.getPlayer();
+//        ItemStack itemStack = event.getItem();
+//        int currentSlot = player.getInventory().getHeldItemSlot();
+//
+//        if (itemStack == null || event.getAction().name().contains("LEFT")) {
+//            return;
+//        }
+//
+//        if (FLAG_MATERIALS.contains(itemStack.getType())) {
+//            Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> {
+//                if (player.getOpenInventory() != null && player.getOpenInventory().getType() != InventoryType.CRAFTING) {
+//                    player.getInventory().setHeldItemSlot(currentSlot == 0 ? 1 : 0);
+//                }
+//            }, 1);
+//        }
+//    }
 }

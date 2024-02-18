@@ -9,7 +9,6 @@ import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -65,12 +64,14 @@ public class GrantsMenu extends SmallPaginatedMenu {
         return buttons;
     }
 
-    private static class EmptyButton extends Button {
+    private class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Grade").setLore(
-                    "§cIl n'y a aucun grade à afficher"
-            ).toItemStack();
+            List<String> lore = new ArrayList<>();
+            lore.add("§7Le joueur §b" + targetName + " §7n'a");
+            lore.add("§7aucun grade sur le serveur.");
+
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Grade").setLore(lore).toItemStack();
         }
     }
 
@@ -89,27 +90,26 @@ public class GrantsMenu extends SmallPaginatedMenu {
             String status = (active ? "§aActif" : "§cExpiré");
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Grade : " + grant.getRank().getName(),
-                    " §8» §7Date : §a" + TimeUtil.formatDate(grant.getExecutedAt()),
-                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(grant.getDuration()),
-                    " §8» §7Status : " + status,
+                    "§8┃ §7Informations:",
+                    " §8» §7Grade: " + grant.getRank().getName(),
+                    " §8» §7Date: §b" + TimeUtil.formatDate(grant.getExecutedAt()),
+                    " §8» §7Durée: §b" + TimeUtil.compactedDuration(grant.getDuration()),
+                    " §8» §7Status: " + status,
                     " ",
-                    "§8┃ §7Auteur :",
-                    " §8» §7Pseudo : §b" + API.getProfileHandler().getUsername(grant.getIssuer()),
-                    " §8» §7Raison : §b" + grant.getReason()));
+                    "§8┃ §7Auteur:",
+                    " §8» §7Pseudo: §b" + API.getProfileHandler().getUsername(grant.getIssuer()),
+                    " §8» §7Raison: §b" + grant.getReason()));
             if (active && grant.getDuration() != -1) {
                 lore.add(" ");
-                lore.add("§8┃ §7Temps :");
-                lore.add(" §8» §7Expiration : §e" + TimeUtil.formatDate(grant.getExpiration()));
-                lore.add(" §8» §7Temps restant : §e" + TimeUtil.compactedDuration(timeRemaining));
+                lore.add("§8┃ §7Temps:");
+                lore.add(" §8» §7Expiration: §b" + TimeUtil.formatDate(grant.getExpiration()));
+                lore.add(" §8» §7Temps restant: §b" + TimeUtil.compactedDuration(timeRemaining));
             }
             lore.add(" ");
-            lore.add("§f§l» §eTouche-drop : §cSupprimer");
+            lore.add("§f§l» §eTouche-drop: §cSupprimer");
 
-            ChatColor color = (active ? (isInOneWeek ? ChatColor.GOLD : ChatColor.GREEN) : ChatColor.RED);
             return new ItemBuilder((active ? (isInOneWeek ? Heads.ORANGE_DYE : Heads.LIME_DYE) : Heads.RED_DYE).toItemStack())
-                    .setName(color + "§l" + grant.getId().toString().substring(0, 8)).setLore(lore).toItemStack();
+                    .setName("§6§lGrade " + grant.getId().toString().substring(0, 6)).setLore(lore).toItemStack();
         }
 
         @Override

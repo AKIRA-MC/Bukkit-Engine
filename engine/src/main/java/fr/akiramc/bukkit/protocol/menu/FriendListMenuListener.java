@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.protocol.menu;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.menu.impl.friend.FriendRequestsMenu;
 import fr.akiramc.bukkit.menu.impl.friend.FriendsMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -31,6 +32,10 @@ public class FriendListMenuListener implements PacketListener {
         }
 
         boolean requests = packet.isRequests();
-        bukkitEngine.getMenuHandler().openMenu(player, new FriendsMenu(profile, requests, profile.getGuild()));
+        if (requests) {
+            bukkitEngine.getMenuHandler().openMenu(player, new FriendsMenu(null, profile));
+        } else {
+            bukkitEngine.getMenuHandler().openMenu(player, new FriendRequestsMenu(null, profile));
+        }
     }
 }

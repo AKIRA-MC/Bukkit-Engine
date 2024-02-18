@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -29,15 +28,11 @@ public class RanksMenu extends SmallPaginatedMenu {
     }
 
     @Override
-    public int getGlassColor() {
-        return 4;
-    }
-
-    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (profile == null) {
+        if (profile == null || profile.getRanks().getAllGrants().isEmpty()) {
+            buttons.put(0, new EmptyButton());
             return buttons;
         }
 
@@ -49,29 +44,27 @@ public class RanksMenu extends SmallPaginatedMenu {
     }
 
     @Override
-    public Map<Integer, Button> getGlobalButtons(Player player) {
-        Map<Integer, Button> buttons = new HashMap<>();
-
-        if (profile == null || profile.getRanks().getAllGrants().isEmpty()) {
-            buttons.put(13, new EmptyButton());
-        }
-
-        return buttons;
-    }
-
-    @Override
     public Menu getOldMenu() {
         return oldMenu;
     }
 
-    private static class EmptyButton extends Button {
+    private class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Grade").setLore(
-                    "§cIl semblerait qu'il n'y ait aucun",
-                    "§cgrade à afficher"
-            ).toItemStack();
+            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            List<String> lore = new ArrayList<>();
+            if (viewing) {
+                lore.add("§7Le joueur §b" + profile.getName() + " §7n'a");
+                lore.add("§7aucun grade sur le serveur.");
+            }
+
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Grade").setLore(lore).toItemStack();
         }
+    }
+
+    @Override
+    public boolean isAutoUpdate() {
+        return true;
     }
 
     @RequiredArgsConstructor
@@ -88,32 +81,25 @@ public class RanksMenu extends SmallPaginatedMenu {
             String status = (active ? "§aActif" : "§cExpiré");
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Grade : " + grant.getRank().getName(),
-                    " §8» §7Date : §a" + TimeUtil.formatDate(grant.getExecutedAt()),
-                    " §8» §7Durée : §a" + TimeUtil.compactedDuration(grant.getDuration()),
-                    " §8» §7Status : " + status,
+                    "§8┃ §7Informations:",
+                    " §8» §7Grade: " + grant.getRank().getName(),
+                    " §8» §7Date: §a" + TimeUtil.formatDate(grant.getExecutedAt()),
+                    " §8» §7Durée: §a" + TimeUtil.compactedDuration(grant.getDuration()),
+                    " §8» §7Status: " + status,
                     " ",
-                    "§8┃ §7Auteur :",
-                    " §8» §7Pseudo : §b" + API.getProfileHandler().getUsername(grant.getIssuer()),
-                    " §8» §7Raison : §b" + grant.getReason()));
+                    "§8┃ §7Auteur:",
+                    " §8» §7Pseudo: §b" + API.getProfileHandler().getUsername(grant.getIssuer()),
+                    " §8» §7Raison: §b" + grant.getReason()));
             if (active && grant.getDuration() != -1) {
                 lore.add(" ");
-                lore.add("§8┃ §7Temps :");
-                lore.add(" §8» §7Expiration : §e" + TimeUtil.formatDate(grant.getExpiration()));
-                lore.add(" §8» §7Temps restant : §e" + TimeUtil.compactedDuration(timeRemaining));
+                lore.add("§8┃ §7Temps:");
+                lore.add(" §8» §7Expiration: §b" + TimeUtil.formatDate(grant.getExpiration()));
+                lore.add(" §8» §7Temps restant: §b" + TimeUtil.compactedDuration(timeRemaining));
             }
             lore.add(" ");
-            lore.add("§f§l» §eCliquez-ici pour rafraichir");
 
-            ChatColor color = (active ? (isInOneWeek ? ChatColor.GOLD : ChatColor.GREEN) : ChatColor.RED);
             return new ItemBuilder((active ? (isInOneWeek ? Heads.ORANGE_DYE : Heads.LIME_DYE) : Heads.RED_DYE).toItemStack())
-                    .setName(color + "§l" + grant.getId().toString().substring(0, 8)).setLore(lore).toItemStack();
-        }
-
-        @Override
-        public boolean shouldUpdate(Player player, ClickType clickType) {
-            return true;
+                    .setName("§6§lGrade " + grant.getId().toString().substring(0, 6)).setLore(lore).toItemStack();
         }
     }
 }

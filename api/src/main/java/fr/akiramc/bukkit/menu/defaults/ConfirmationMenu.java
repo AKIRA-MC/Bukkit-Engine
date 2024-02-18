@@ -74,7 +74,7 @@ public class ConfirmationMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.RED_FORWARD.toItemStack()).setName("§c§l✗ Annuler").setLore(
-                    "§7Permet d'§cannuler§f votre §7choix§f.",
+                    "§7Permet d'§cannuler§7 votre choix.",
                     " ",
                     "§f§l» §eCliquez-ici pour annuler"
             ).toItemStack();

@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.menu.impl.statistics;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.statistic.GameMode;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.defaults.RoleStatisticData;
@@ -13,8 +14,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
 public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
-    public RoleStatisticMenu(String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
-        super(playerName, oldMenu, statistic, gameMode);
+    public RoleStatisticMenu(int season, String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
+        super(season, playerName, oldMenu, statistic, gameMode);
     }
 
     @Override
@@ -43,7 +44,7 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ §7Rôles :");
+            lore.add("§8┃ §7Rôles:");
 
             if (rolesMatches.isEmpty()) {
                 lore.add(" §8» §cAucun rôle");
@@ -63,9 +64,9 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                 }
             }
             lore.add(" ");
-            lore.add("§f§l» §eCliquez pour voir les rôles");
+            lore.add(CC.CLICK_ME);
 
-            return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§e§lRôles").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lRôles").setLore(lore).toItemStack();
         }
     }
 }

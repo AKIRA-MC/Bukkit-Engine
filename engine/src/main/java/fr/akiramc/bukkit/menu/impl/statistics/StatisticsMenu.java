@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.menu.impl.statistics;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.statistic.GameMode;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -19,9 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Setter
 public class StatisticsMenu extends SmallPaginatedMenu {
@@ -64,9 +61,7 @@ public class StatisticsMenu extends SmallPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         if (statisticModel != null) {
-            buttons.put(0, new StatisticButton(statisticModel.getRoleJJKData(), GameMode.JJK));
-        } else {
-            buttons.put(0, new DisplayButton(new ItemStack(Material.AIR)));
+            buttons.put(0, new StatisticButton(statisticModel.getRoleJJKData(StatisticModel.SEASON_CURRENT), GameMode.JJK));
         }
 
         return buttons;
@@ -75,11 +70,6 @@ public class StatisticsMenu extends SmallPaginatedMenu {
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
         return Map.of(4, new ProfileInformationButton());
-    }
-
-    @Override
-    public int getGlassColor() {
-        return 2;
     }
 
     @Override
@@ -95,24 +85,32 @@ public class StatisticsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(gameMode.getItem()).setName("§6§l" + statistic.getName())
-                    .setLore(GameMode.getLore(statistic, true)).toItemStack();
+                    .setLore(GameMode.getLore(StatisticModel.SEASON_CURRENT, statistic, true)).toItemStack();
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, gameMode.getMenu(playerName, StatisticsMenu.this, statistic));
+            BukkitAPI.getMenuHandler().openMenu(player, gameMode.getMenu(StatisticModel.SEASON_CURRENT, playerName, StatisticsMenu.this, statistic));
         }
     }
 
     private class ProfileInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(
-                    "§7Vous pouvez voir sur cette §apage§7 toutes",
-                    "§7les §astatistiques§7 de ce joueur.",
-                    " ",
-                    "§f§l» §eCliquez-ici pour rafrachir"
-            ).setName("§e§l" + playerName).toItemStack();
+            boolean viewing = !player.getUniqueId().equals(playerId);
+            List<String> lore = new ArrayList<>();
+            lore.add("§7Vous pouvez voir sur cette");
+            if (viewing) {
+                lore.add("§7page les statistiques de");
+                lore.add("§b" + playerName);
+            } else {
+                lore.add("§7page vos statistiques");
+            }
+            lore.add(" ");
+            lore.add("§f§l» §eCliquez-ici pour rafraîchir");
+
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(lore)
+                    .setName("§6§l" + playerName).toItemStack();
         }
     }
 }

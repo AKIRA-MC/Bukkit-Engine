@@ -1,8 +1,7 @@
 package fr.akiramc.bukkit.menu.impl.blacklist;
 
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.impl.ProfileMenu;
-import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
@@ -19,11 +18,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RequiredArgsConstructor
-public class BlacklistMenu extends ReducedPaginatedMenu {
+public class BlacklistMenu extends PaginatedMenu {
     private final Guild guild;
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
+    public String getPrePaginatedTitle(Player player) {
         return "Liste noire";
     }
 
@@ -53,12 +52,6 @@ public class BlacklistMenu extends ReducedPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-
-        buttons.put(2, new ProfileMenu.ProfileButton(profile, false, guild));
-        buttons.put(3, new ProfileMenu.FriendsButton(profile, false, guild));
-        buttons.put(4, new ProfileMenu.GuildButton(profile, false, guild));
-        buttons.put(5, new ProfileMenu.BlockedPlayersButton(profile, false, guild));
-        buttons.put(6, new ProfileMenu.BlacklistButton(profile, true, guild));
 
         if (profile.getBlacklists().getBlacklistedPlayers().isEmpty()) {
             buttons.put(22, new EmptyButton());
@@ -94,10 +87,11 @@ public class BlacklistMenu extends ReducedPaginatedMenu {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(username)
                     .setName("§6§l" + username).setLore(
                             " ",
-                            "§8┃ §7Informations :",
-                            " §8» §7Joueur : §e" + username,
-                            " §8» §7Date : §e" + TimeUtil.formatDate(profileBlacklist.getExecutedAt()),
-                            " §8» §7Raison : §e" + profileBlacklist.getReason()
+                            "§8┃ §7Informations:",
+                            " §8» §7Joueur: §e" + username,
+                            " §8» §7Date: §e" + TimeUtil.formatDate(profileBlacklist.getExecutedAt()),
+                            " §8» §7Raison: §e" + profileBlacklist.getReason(),
+                            " "
                     ).toItemStack();
         }
     }

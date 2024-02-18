@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.menu.impl.history.menu.impl.jjk;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.impl.history.button.impl.HistoryJJKButton;
 import fr.akiramc.bukkit.menu.impl.history.menu.AbstractHistoryMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -24,7 +25,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>> {
-
     private final Map<UUID, String> usernames = new HashMap<>();
 
     public HistoryJJKMenu(Menu oldMenu, Profile profile, HistoryData<HistoryJJK> historyData) {
@@ -62,6 +62,11 @@ public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>>
         return buttons;
     }
 
+    @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        return Map.of(4, new HistoryJJKButton(this, profile, historyData));
+    }
+
     @RequiredArgsConstructor
     private class GameProfileButton extends Button {
         private final HistoryJJKProfile jjkProfile;
@@ -76,9 +81,9 @@ public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>>
 
             List<String> lore = List.of(
                     " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Rôle : §a" + jjkProfile.getRoleName(),
-                    " §8» §7Camp : §a" + jjkProfile.getCampName(),
+                    "§8┃ §7Informations:",
+                    " §8» §7Rôle: §a" + jjkProfile.getRoleName(),
+                    " §8» §7Camp: §a" + jjkProfile.getCampName(),
                     " ",
                     CC.CLICK_ME
             );

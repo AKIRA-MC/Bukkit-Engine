@@ -39,7 +39,7 @@ public class ModerationCommand {
 
     @Command(names = {"softkick", "sotfkick"}, weight = RankWeight.MOD_TEST)
     public void softKick(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "reason", wildcard = true) String reason) {
-        target.kickPlayer("Kick : §c" + reason);
+        target.kickPlayer("Kick: §c" + reason);
     }
 
     @Command(names = "invsee", weight = RankWeight.MOD_TEST)
@@ -117,7 +117,7 @@ public class ModerationCommand {
                         target.sendMessage("§8§m+-----------------------------------+");
                         target.sendMessage(CC.error("Vous avez été §4freeze§c par §4" + sender.getName() + "§c."));
                         target.sendMessage(" §8» §cVous avez §43 §cminutes pour rejoindre un salon vocal sur §4Discord§c.");
-                        target.sendMessage(" §8» §cDiscord : §fdiscord.gg/akiramc");
+                        target.sendMessage(" §8» §cDiscord: §fdiscord.gg/akiramc");
                         target.sendMessage("§8§m+-----------------------------------+");
                     }).run();
         }

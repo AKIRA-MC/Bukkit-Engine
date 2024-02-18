@@ -109,12 +109,12 @@ public class ChatListener implements Listener {
             guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(
                     "§e§l" + guild.getName() + "\n" +
                             " " + "\n" +
-                            "§8┃ §7Informations :" + "\n" +
-                            " §8» §7Membres : §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
-                            " §8» §7Création : §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
-                            " §8» §7Experience : §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
+                            "§8┃ §7Informations:" + "\n" +
+                            " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
+                            " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
+                            " §8» §7Experience: §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
                             " " + "\n" +
-                            "§f§l» §eGuilde : §c" + guild.getName()
+                            "§f§l» §eGuilde: §c" + guild.getName()
             )}));
             guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
         }
