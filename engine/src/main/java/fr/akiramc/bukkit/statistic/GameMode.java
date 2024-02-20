@@ -20,7 +20,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public enum GameMode {
     JJK(Heads.GOJO.toItemStack(), JJKStatisticMenu.class),
-    CTF(new ItemStack(Material.BANNER), null);
+    WANO(Heads.LUFFY.toItemStack(), null),
+    ONE_SHOT(Heads.TARGET.toItemStack(), null);
 
     private final ItemStack item;
     private final Class<? extends AbstractStatisticMenu> menuClass;
@@ -34,7 +35,7 @@ public enum GameMode {
                 " §8» §7Kills: §b" + statistic.getKills(),
                 " §8» §7Ratio: §b" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f",
                         (double) statistic.getKills() / (double) statistic.getDeaths())),
-                " §8» §7Matchs: §b" + statistic.getMatches(),
+                " §8» §7Matches: §b" + statistic.getMatches(),
                 " §8» §7Victoires: §b" + statistic.getWins(),
                 " §8» §7Win Ratio: §b" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
                         (double) statistic.getWins() / (double) statistic.getLosses())),

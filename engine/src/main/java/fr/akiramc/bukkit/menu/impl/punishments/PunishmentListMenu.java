@@ -124,7 +124,7 @@ public class PunishmentListMenu extends PaginatedMenu {
 
         if (punishments != null) {
             if (punishments.isEmpty()) {
-                buttons.put(0, new EmptyButton());
+                buttons.put(10, new EmptyButton());
                 return buttons;
             }
 

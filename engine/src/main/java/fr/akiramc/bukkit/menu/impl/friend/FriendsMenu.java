@@ -136,8 +136,8 @@ public class FriendsMenu extends PaginatedMenu {
                     "§7demandes d'ami ou les amis",
                     "§7depuis le menu.",
                     " ",
-                    " §8» §7Demandes d'ami",
-                    " §8» §aListe d'Amis",
+                    " §8» §7Demandes d'amis",
+                    " §8» §aListe d'amis",
                     " ",
                     "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();

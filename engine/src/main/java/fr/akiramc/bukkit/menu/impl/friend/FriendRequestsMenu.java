@@ -99,8 +99,8 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
                     "§7demandes d'ami ou les amis",
                     "§7depuis le menu.",
                     " ",
-                    " §8» §aDemandes d'ami",
-                    " §8» §7Liste d'Amis",
+                    " §8» §aDemandes d'amis",
+                    " §8» §7Liste d'amis",
                     " ",
                     "§f§l» §eCliquez-ici pour changer"
             ).toItemStack();

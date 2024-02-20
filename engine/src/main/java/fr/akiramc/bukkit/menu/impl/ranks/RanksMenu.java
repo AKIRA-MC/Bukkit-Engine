@@ -32,7 +32,7 @@ public class RanksMenu extends SmallPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         if (profile == null || profile.getRanks().getAllGrants().isEmpty()) {
-            buttons.put(0, new EmptyButton());
+            buttons.put(2, new EmptyButton());
             return buttons;
         }
 

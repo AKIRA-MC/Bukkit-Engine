@@ -131,7 +131,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             lore.add("§8┃ §7Joueurs:");
 
             if (nameMatches.isEmpty()) {
-                lore.add(" §8» §cAucun joueurs");
+                lore.add(" §8» §cAucun joueur");
             } else {
                 PlayerKilledButton.sortNameMatch(lore, nameMatches);
             }
