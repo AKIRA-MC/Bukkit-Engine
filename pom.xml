@@ -29,6 +29,10 @@
             <name>Mincats Repositories</name>
             <url>https://repo.mincats.eu/mirrors</url>
         </repository>
+        <repository>
+            <id>lunarclient</id>
+            <url>https://repo.lunarclient.dev</url>
+        </repository>
     </repositories>
 
     <distributionManagement>
@@ -39,6 +43,12 @@
     </distributionManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>com.lunarclient</groupId>
+            <artifactId>apollo-api</artifactId>
+            <version>1.0.9</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.github.retrooper.packetevents</groupId>
             <artifactId>spigot</artifactId>
