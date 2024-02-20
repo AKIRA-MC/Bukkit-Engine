@@ -67,7 +67,7 @@ public class StopCommand {
         sender.getServer().shutdown();
     }
 
-    @Command(names = "uploadLogs", weight = RankWeight.ADMIN)
+    @Command(names = "uploadlogs", weight = RankWeight.ADMIN)
     public void uploadLogs(CommandSender sender) {
         String logsPath = Bukkit.getWorldContainer().getAbsolutePath().replace("/./", "/") + "/logs/latest.log";
 
