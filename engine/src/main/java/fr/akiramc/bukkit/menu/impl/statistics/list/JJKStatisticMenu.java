@@ -39,13 +39,13 @@ public class JJKStatisticMenu extends RoleStatisticMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.EXP_BOTTLE).setName("§6§lStatistiques JJK").setLore(
                     " ",
-                    "§8┃ §7Statistiques:",
+                    "§8┃ Statistiques:",
                     " §8» §7Fléaux Maudits tués: §b" + jjkData.getCursedSpiritsKills(),
                     " §8» §7Extensions reçus: §b" + jjkData.getExtensionsReceived(),
                     " §8» §7Extensions utilisées: §b" + jjkData.getExtensionsGiven(),
                     " §8» §7Corps signalés: §b" + jjkData.getCorpsesReported(),
                     " ",
-                    "§8┃ §7Taux par game:",
+                    "§8┃ Taux par game:",
                     " §8» §7Fléaux Maudits tués: §b" + getRate(jjkData.getCursedSpiritsKills()) + "%",
                     " §8» §7Extensions reçus: §b" + getRate(jjkData.getExtensionsReceived()) + "%",
                     " §8» §7Extensions utilisées: §b" + getRate(jjkData.getExtensionsGiven()) + "%",

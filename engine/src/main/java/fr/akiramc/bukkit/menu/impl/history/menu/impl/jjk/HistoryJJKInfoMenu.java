@@ -69,7 +69,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             List<String> lore = new ArrayList<>(List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Date: §a" + TimeUtil.formatDate(historyData.getTime()),
                     " §8» §7Rôle: §a" + historyJJKProfile.getRoleName()
 
@@ -77,7 +77,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             if (historyJJKProfile.isDead()) {
                 lore.add(" ");
-                lore.add("§8┃ §7Status:");
+                lore.add("§8┃ Status:");
                 UUID killer = historyJJKProfile.getDeathData().getUniqueId();
                 if (!killer.equals(new UUID(0, 0))) {
                     lore.add(" §8» §7Tueur: §c" + usernames.get(killer));
@@ -105,7 +105,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
             builder.hideItemFlags();
             List<String> lore = new ArrayList<>(List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Gagnants: §a" + historyData.getHistory().getWinData().getCampName(),
                     " "
             ));
@@ -137,14 +137,14 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             List<String> lore = List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Flêches touchées: §a" + historyJJKProfile.getArrowHit(),
                     " §8» §7Flêches tirées: §a" + historyJJKProfile.getArrowShot(),
                     " §8» §7Dégâts infligés: §c" + getFormat(historyJJKProfile.getDamageDealt()) + " ❤",
                     " §8» §7Dégâts reçus: §c" + getFormat(historyJJKProfile.getDamageTaken()) + " ❤",
                     " §8» §7Pommes d'or mangées: §e" + historyJJKProfile.getGoldenAppleEaten(),
                     " ",
-                    "§8┃ §7Pourcentage:",
+                    "§8┃ Pourcentage:",
                     " §8» §7Flêches touchées: §a" + getRate(historyJJKProfile.getArrowHit(), historyJJKProfile.getArrowShot()) + "%",
                     " ",
                     "§4§l» §c§mCliquez-ici pour y accéder"
@@ -178,7 +178,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             List<String> lore = List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Diamonds minés: §a" + historyJJKProfile.getMinedDiamonds(),
                     " §8» §7Gold minés: §a" + historyJJKProfile.getMinedGold(),
                     " ",
@@ -200,7 +200,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             List<String> lore = new ArrayList<>(List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Tués: §a" + historyJJKProfile.getKills(),
                     " §8» §7Assists: §a" + historyJJKProfile.getAssists(),
                     " "
@@ -238,7 +238,7 @@ public class HistoryJJKInfoMenu extends GlassMenu {
 
             List<String> lore = List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Extensions données: §a" + historyJJKProfile.getExtensionsGiven(),
                     " §8» §7Extensions reçues: §a" + historyJJKProfile.getExtensionsReceived(),
                     " §8» §7Corps signalés: §a" + historyJJKProfile.getCorpsesReported(),

@@ -38,7 +38,7 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
         Map<UUID, String> usernames = API.getProfileHandler().getUsernames(new HashSet<>(profile.getFriends().getFriendRequests()));
 
         if (usernames.isEmpty()) {
-            buttons.put(0, new EmptyButton());
+            buttons.put(2, new EmptyButton());
         }
         for (UUID friendRequest : profile.getFriends().getFriendRequests()) {
             buttons.put(buttons.size(), new FriendRequestButton(profile, usernames.get(friendRequest), friendRequest));

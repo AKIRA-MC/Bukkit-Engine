@@ -90,7 +90,7 @@ public class PunishmentDurationMenu extends GlassMenu {
 
     private ItemStack getAnvilItem() {
         return new ItemBuilder(Material.COMPASS).setName("§6§lDurée").setLore(
-                "§8┃ §7Informations:",
+                "§8┃ Informations:",
                 " §8» §7Minimum: §e" + TimeUtil.getDuration(punishment.getDuration()),
                 " §8» §7Maximum: §e" + TimeUtil.getDuration(punishment.getExtension()),
                 " §8» §7Durée: §e" + TimeUtil.getDuration(duration),
@@ -103,7 +103,7 @@ public class PunishmentDurationMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.INFO.toItemStack()).setName("§6§lInformations").setLore(
-                    "§8┃ §7Durées:",
+                    "§8┃ Durées:",
                     " §8» §7Permanent: §cPerm",
                     " §8» §71 an: §e1Y",
                     " §8» §71 mois: §e1M",

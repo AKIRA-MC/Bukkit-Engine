@@ -48,7 +48,7 @@ public class ViewInventoryMenu extends Menu {
 
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
-                "§8┃ §7Effets:"
+                "§8┃ Effets:"
         ));
 
         HumanEntity holder = inv.getHolder();

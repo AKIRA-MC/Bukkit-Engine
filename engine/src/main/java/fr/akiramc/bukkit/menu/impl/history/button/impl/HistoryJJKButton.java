@@ -40,13 +40,13 @@ public class HistoryJJKButton extends AbstractHistoryButton<HistoryData<HistoryJ
         HistoryJJKProfile profile = history.getProfile(this.profile.getUniqueId());
         List<String> lore = new ArrayList<>(List.of(
                 " ",
-                "§8┃ §7Informations:",
+                "§8┃ Informations:",
                 " §8» §7Host: §b" + API.getProfileHandler().getUsername(history.getHostUniqueId()),
                 " §8» §7Name: §b" + history.getGameName(),
                 " §8» §7Durée: §b" + TimeUtil.niceTime(history.getDuration()),
                 " §8» §7Date: §b" + TimeUtil.formatDate(historyData.getTime()),
                 " ",
-                "§8┃ §7" + this.profile.getName() + ":",
+                "§8┃ " + this.profile.getName() + ":",
                 " §8» §7Kills: §c" + profile.getKills(),
                 " §8» §7Mort: §c" + (profile.isDead() ? "§aOui" : "§cNon"),
                 " §8» §7Rôle: §c" + profile.getRoleName(),

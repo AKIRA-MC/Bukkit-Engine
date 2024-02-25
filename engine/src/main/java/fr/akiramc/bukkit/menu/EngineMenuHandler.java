@@ -122,6 +122,7 @@ public class EngineMenuHandler implements MenuHandler {
                 inventory = Bukkit.createInventory(player, type, title);
             }
         }
+        inventory.setMaxStackSize(127);
 
         if (update) {
             Inventory temporaryInventory;
@@ -130,6 +131,7 @@ public class EngineMenuHandler implements MenuHandler {
             } else {
                 temporaryInventory = Bukkit.createInventory(player, type, title);
             }
+            temporaryInventory.setMaxStackSize(127);
 
             for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
                 temporaryInventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));

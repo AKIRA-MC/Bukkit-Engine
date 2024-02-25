@@ -202,7 +202,7 @@ public class GuildBannerMenu extends PaginatedMenu {
             lore.add("§7Voici une §apré-visualisation");
             lore.add("§7de la §bbannière§f.");
             lore.add(" ");
-            lore.add("§6§l» §eTouche-Drop: §cRéinitialiser");
+            lore.add("§f§l» §eTouche-Drop: §cRéinitialiser");
 
             builder.setBannerColor(DyeColor.getByDyeData(newBanner.getDyeColor()));
 
@@ -252,7 +252,7 @@ public class GuildBannerMenu extends PaginatedMenu {
                     "§7Permet de §asupprimer §7le motif de",
                     "§7la bannière.",
                     " ",
-                    "§6§l» §eTouche-Drop: §cSupprimer"
+                    "§f§l» §eTouche-Drop: §cSupprimer"
             ));
 
 
@@ -296,8 +296,8 @@ public class GuildBannerMenu extends PaginatedMenu {
 
             lore.add(" §8» " + (dyeColorSelected ? "§a" : "§7") + dyeColorName);
             lore.add(" ");
-            lore.add("§6§l» §eClique-Gauche: §aSélectionner");
-            lore.add("§6§l» §eClique-Droit: §aCouleur");
+            lore.add("§f§l» §eClique-Gauche: §aSélectionner");
+            lore.add("§f§l» §eClique-Droit: §aCouleur");
 
             if (dyeColorSelected) {
                 builder.addEnchant(Enchantment.DAMAGE_ALL, 1);
@@ -330,7 +330,7 @@ public class GuildBannerMenu extends PaginatedMenu {
             lore.add("§7Permet de §achanger §7le motif de");
             lore.add("§7la bannière.");
             lore.add(" ");
-            lore.add("§6§l» §eCliquez-ici pour ajouter");
+            lore.add("§f§l» §eCliquez-ici pour ajouter");
 
             return new ItemBuilder(Material.BANNER).hideItemFlags()
                     .setBannerColor(DyeColor.getByDyeData(newBanner.getDyeColor()))
@@ -352,7 +352,7 @@ public class GuildBannerMenu extends PaginatedMenu {
                     "§7Permet de §asauvegarder §7la configuration",
                     "§7de la bannière.",
                     "",
-                    "§6§l» §eCliquez-ici pour sauvegarder"
+                    "§f§l» §eCliquez-ici pour sauvegarder"
             )).toItemStack();
         }
 

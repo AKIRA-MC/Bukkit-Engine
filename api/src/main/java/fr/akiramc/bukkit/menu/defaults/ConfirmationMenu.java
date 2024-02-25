@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.menu.defaults;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -37,6 +38,10 @@ public class ConfirmationMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
+        for (int i : new int[]{0, 9, 18, 8, 17, 26}) {
+            buttons.put(i, new GlassButton(15));
+        }
+
         for (int i : new int[]{1, 2, 3, 10, 12, 19, 20, 21}) {
             buttons.put(i, new GlassButton(5));
         }
@@ -49,6 +54,7 @@ public class ConfirmationMenu extends Menu {
         buttons.put(15, new CancelButton());
 
         buttons.put(13, new InformationButton());
+        buttons.put(22, new BackButton(oldMenu));
 
         return buttons;
     }
@@ -56,11 +62,7 @@ public class ConfirmationMenu extends Menu {
     private class ValidateButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§l✔ Valider").setLore(
-                    "§7Permet de valider votre §achoix§7.",
-                    " ",
-                    "§f§l» §eCliquez-ici pour valider"
-            ).toItemStack();
+            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§8[§a✔§8] §a§lValider").toItemStack();
         }
 
         @Override
@@ -73,11 +75,7 @@ public class ConfirmationMenu extends Menu {
     private class CancelButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.RED_FORWARD.toItemStack()).setName("§c§l✗ Annuler").setLore(
-                    "§7Permet d'§cannuler§7 votre choix.",
-                    " ",
-                    "§f§l» §eCliquez-ici pour annuler"
-            ).toItemStack();
+            return new ItemBuilder(Heads.RED_FORWARD.toItemStack()).setName("§8[§c✗§8] §c§lAnnuler").toItemStack();
         }
 
         @Override

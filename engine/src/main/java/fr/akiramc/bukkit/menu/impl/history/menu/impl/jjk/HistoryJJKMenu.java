@@ -81,7 +81,7 @@ public class HistoryJJKMenu extends AbstractHistoryMenu<HistoryData<HistoryJJK>>
 
             List<String> lore = List.of(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Rôle: §a" + jjkProfile.getRoleName(),
                     " §8» §7Camp: §a" + jjkProfile.getCampName(),
                     " ",

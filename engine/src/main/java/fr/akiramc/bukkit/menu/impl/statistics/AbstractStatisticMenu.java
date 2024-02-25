@@ -103,7 +103,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ §7Joueurs:");
+            lore.add("§8┃ Joueurs:");
 
             if (nameMatches.isEmpty()) {
                 lore.add(" §8» §cAucun joueur");
@@ -128,7 +128,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ §7Joueurs:");
+            lore.add("§8┃ Joueurs:");
 
             if (nameMatches.isEmpty()) {
                 lore.add(" §8» §cAucun joueur");

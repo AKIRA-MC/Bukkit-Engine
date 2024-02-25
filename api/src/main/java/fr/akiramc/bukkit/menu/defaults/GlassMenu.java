@@ -25,7 +25,9 @@ public abstract class GlassMenu extends Menu {
 
     }
 
-    public abstract int getGlassColor();
+    public int getGlassColor() {
+        return 15;
+    }
 
     public abstract Map<Integer, Button> getAllButtons(Player player);
 

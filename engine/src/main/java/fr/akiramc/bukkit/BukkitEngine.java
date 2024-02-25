@@ -27,6 +27,7 @@ import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.tablist.TabListHandler;
+import fr.akiramc.bukkit.tablist.TablistOverrider;
 import fr.akiramc.bukkit.twofactor.AccessListener;
 import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.bukkit.util.nms.access.NMS;
@@ -107,6 +108,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.registerListeners();
         this.registerPackets();
         this.registerCommands();
+    }
+
+    @Override
+    public void setTabListOverrider(TablistOverrider tabListOverrider) {
+        this.tabListHandler.setTabListOverrider(tabListOverrider);
     }
 
     @Override

@@ -2,6 +2,12 @@ package fr.akiramc.bukkit.tablist;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.lobby.LobbyServerData;
+import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import lombok.Setter;
 import net.minecraft.server.v1_8_R3.IChatBaseComponent;
 import net.minecraft.server.v1_8_R3.MinecraftServer;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
@@ -10,14 +16,19 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Field;
 import java.text.DecimalFormat;
 
+@Setter
 public class TabListHandler {
-    private final static DecimalFormat TPS_FORMAT = new DecimalFormat("##.##");
+    private final static DecimalFormat TPS_FORMAT = new DecimalFormat("##.#");
+
 
     private final BukkitEngine bukkitEngine;
+
+    private TablistOverrider tabListOverrider = null;
 
     public TabListHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
@@ -33,18 +44,40 @@ public class TabListHandler {
         ChatColor tpsColor = tpsValue > 18.0 ? ChatColor.GREEN : tpsValue > 16.0 ? ChatColor.YELLOW : ChatColor.RED;
         String tpsFormat = tpsValue > 20 ? "*20" : TPS_FORMAT.format(tpsValue);
 
+        ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
+        String server = getServerDataString(serverData);
         String header = " " + "\n" +
-                "§6§l» §e§lAKIRA §6§l«" + "\n" +
-                " " + "\n" +
-                "§7Ping: §a" + ping + "ms §8┃ §7TPS: §a" + tpsColor + tpsFormat + " §8┃ §7Joueurs: §a" + players + "\n" +
-                "§7Serveur §8» §f" + API.getServerHandler().getServer(Bukkit.getPort()).getId().toLowerCase() + "\n";
+                "§8» §6§lAKIRA §8«" + "\n" +
+                "     " + "\n" +
+                server + "\n" +
+                "§f     §7Ping: §a" + ping + "ms §8| §7Joueurs: §b" + players + " §8| §7TPS: §a" + tpsColor + tpsFormat + "§f     \n";
 
-        String footer = """
+        String footer;
+        String endFooter = """
                 §e
-                §9Discord §8» §fdiscord.gg/akiramc
-                §bTwitter §8» §f@AkiraServ
+                §8» §7Discord: §9discord.gg/akiramc §8«
+                §8» §7Boutique: §6store.akiramc.fr §8«
                 """;
+        if (tabListOverrider != null) {
+            footer = tabListOverrider.getFooter(player);
+            footer += endFooter;
+        } else {
+            footer = endFooter;
+        }
+
         sendTabListPacket(player, header, footer);
+    }
+
+    @NotNull
+    private String getServerDataString(ServerData serverData) {
+        int id = Integer.parseInt(serverData.getId().split("-")[1]);
+        String serverIdString = "§8(§7" + id + "§8)";
+        String serverName = serverData instanceof UHCServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
+                serverData instanceof GameServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
+                        serverData instanceof PracticeServerData ? "Practice" : null;
+
+        return serverData instanceof LobbyServerData ? "§7Serveur §8» §fLobby " + serverIdString :
+                "§7Mode de Jeu §8» §f" + serverName + " " + serverIdString;
     }
 
     public void sendTabListPacket(Player player, String header, String footer) {

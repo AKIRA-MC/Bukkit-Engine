@@ -87,7 +87,7 @@ public class BlacklistMenu extends PaginatedMenu {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(username)
                     .setName("§6§l" + username).setLore(
                             " ",
-                            "§8┃ §7Informations:",
+                            "§8┃ Informations:",
                             " §8» §7Joueur: §e" + username,
                             " §8» §7Date: §e" + TimeUtil.formatDate(profileBlacklist.getExecutedAt()),
                             " §8» §7Raison: §e" + profileBlacklist.getReason(),

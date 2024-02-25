@@ -72,7 +72,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.WATCH).setName("§e§lModification " + modification.getId().toString().substring(0, 6)).setLore(
-                    "§8┃ §7Information",
+                    "§8┃ Information",
                     " §8» §7Raison: §a" + modification.getReason(),
                     " §8» §7Éxécuteur: §a" + API.getProfileHandler().getUsername(modification.getModifier()),
                     " §8» §7Date: §a" + TimeUtil.formatDate(modification.getCreationTime()),

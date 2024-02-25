@@ -81,18 +81,18 @@ public class RanksMenu extends SmallPaginatedMenu {
             String status = (active ? "§aActif" : "§cExpiré");
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Grade: " + grant.getRank().getName(),
                     " §8» §7Date: §a" + TimeUtil.formatDate(grant.getExecutedAt()),
                     " §8» §7Durée: §a" + TimeUtil.compactedDuration(grant.getDuration()),
                     " §8» §7Status: " + status,
                     " ",
-                    "§8┃ §7Auteur:",
+                    "§8┃ Auteur:",
                     " §8» §7Pseudo: §b" + API.getProfileHandler().getUsername(grant.getIssuer()),
                     " §8» §7Raison: §b" + grant.getReason()));
             if (active && grant.getDuration() != -1) {
                 lore.add(" ");
-                lore.add("§8┃ §7Temps:");
+                lore.add("§8┃ Temps:");
                 lore.add(" §8» §7Expiration: §b" + TimeUtil.formatDate(grant.getExpiration()));
                 lore.add(" §8» §7Temps restant: §b" + TimeUtil.compactedDuration(timeRemaining));
             }

@@ -44,7 +44,7 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ §7Rôles:");
+            lore.add("§8┃ Rôles:");
 
             if (rolesMatches.isEmpty()) {
                 lore.add(" §8» §cAucun rôle");

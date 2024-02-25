@@ -48,7 +48,7 @@ public class PunishmentListMenu extends PaginatedMenu {
         String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
         List<String> lore = new ArrayList<>(List.of(
                 " ",
-                "§8┃ §7Informations:",
+                "§8┃ Informations:",
                 " §8» §7Type: §b" + type.getName(),
                 " §8» §7Éxécuteur: §b" + executorName,
                 " §8» §7Date: §b" + TimeUtil.formatDate(punishment.getCreationTime()),
@@ -65,7 +65,7 @@ public class PunishmentListMenu extends PaginatedMenu {
         if (!punishment.getModifications().isEmpty()) {
             PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
             lore.add(" ");
-            lore.add("§8┃ §7Dernière Modification:");
+            lore.add("§8┃ Dernière Modification:");
             lore.add(" §8» §7Raison: §b" + lastModification.getReason());
             lore.add(" §8» §7Éxécuteur: §b" + API.getProfileHandler().getUsername(lastModification.getModifier()));
             lore.add(" §8» §7Date: §b" + TimeUtil.formatDate(lastModification.getCreationTime()));

@@ -21,42 +21,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 @RequiredArgsConstructor
 public class ChatListener implements Listener {
     private static final long[] SMALL_ROOM_CHAT_LIMITS = new long[]{1000L, 2L, 15000L, 6L, 60000L, 15L};
-    private static final long[] COMMANDS_LIMITS = new long[]{500L, 2L, 1000L, 3L, 15000L, 30L, 30000L, 30L};
 
     private final BukkitEngine bukkitEngine;
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
-        Player player = event.getPlayer();
-
-        String command = event.getMessage().split(" ", 2)[0].toLowerCase();
-
-        if (command.indexOf(58) != -1) {
-            event.setCancelled(true);
-            return;
-        }
-
-        ChatData chatData = BukkitEngine.getInstance().getPlayerHandler().getPlayer(player).getChatData();
-
-        long wait = chatData.getCommandsLimitZone().limited(COMMANDS_LIMITS);
-        if (wait != 0L) {
-            double time = Math.ceil((double) (wait / 100L)) / 10.0;
-            if (time < 0.1) {
-                time = 0.1;
-            }
-
-            event.setCancelled(true);
-            player.sendMessage(CC.error("Veuillez patienter avant d'envoyer une commande (" + time + "s)."));
-            return;
-        }
-
-        chatData.getCommandsLimitZone().add();
-    }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onAsyncPlayerTalkedLowest(AsyncPlayerChatEvent event) {
@@ -109,7 +79,7 @@ public class ChatListener implements Listener {
             guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(
                     "§e§l" + guild.getName() + "\n" +
                             " " + "\n" +
-                            "§8┃ §7Informations:" + "\n" +
+                            "§8┃ Informations:" + "\n" +
                             " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
                             " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
                             " §8» §7Experience: §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
@@ -119,7 +89,7 @@ public class ChatListener implements Listener {
             guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
         }
 
-        TextComponent arrow = new TextComponent(" §8» ");
+        TextComponent arrow = new TextComponent(" §8§l» ");
 
         TextComponent message = new TextComponent(event.getMessage());
         message.setColor(chatColor.asBungee());
@@ -127,7 +97,7 @@ public class ChatListener implements Listener {
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             if (message.getText().startsWith(onlinePlayer.getName()) || message.getText().contains(onlinePlayer.getName() + " ")
                     || message.getText().endsWith(" " + onlinePlayer.getName())) {
-                message.setText(message.getText().replace(onlinePlayer.getName(), "§e@" + onlinePlayer.getName() + chatColor));
+                message.setText(message.getText().replace(onlinePlayer.getName(), "§b@" + onlinePlayer.getName() + chatColor));
                 onlinePlayer.playSound(onlinePlayer.getLocation(), Sound.NOTE_PLING, 1.0F, 1.0F);
             }
 

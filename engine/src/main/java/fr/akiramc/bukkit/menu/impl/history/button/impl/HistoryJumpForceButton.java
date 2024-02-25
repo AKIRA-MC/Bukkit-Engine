@@ -34,7 +34,7 @@ public class HistoryJumpForceButton extends AbstractHistoryButton<HistoryData<Hi
 
         List<String> lore = List.of(
                 " ",
-                "§8┃ §7Informations:",
+                "§8┃ Informations:",
                 " §8» §7Durée: §a" + TimeUtil.niceTime(history.getDuration()),
                 " §8» §7Date: §a" + TimeUtil.formatDate(historyData.getTime()),
                 " ",

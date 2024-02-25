@@ -126,7 +126,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
                     " ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Rôle: §a" + member.getRole().getName(),
                     " §8» §7Tag: §a" + (member.getTag().isEmpty() ? "§cAucun" : member.getTag()),
                     " §8» §7Join: §a" + TimeUtil.formatDate(member.getJoinTime()),
@@ -151,7 +151,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
 
             builder.hideItemFlags();
             builder.setLore(" ",
-                    "§8┃ §7Informations:",
+                    "§8┃ Informations:",
                     " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10",
                     " §8» §7Leader: §e" + usernames.get(guild.getLeader().getUniqueId()),
                     " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()),

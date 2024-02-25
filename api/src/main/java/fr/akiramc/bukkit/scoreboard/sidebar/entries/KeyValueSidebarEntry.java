@@ -147,6 +147,6 @@ public class KeyValueSidebarEntry extends SidebarEntry {
             lastColor = "§6";
         }
 
-        return lastColor + " ▪ " + ChatColor.WHITE + getKeyFor(player) + " : " + value;
+        return lastColor + " ▪ " + ChatColor.WHITE + getKeyFor(player) + ": " + value;
     }
 }
