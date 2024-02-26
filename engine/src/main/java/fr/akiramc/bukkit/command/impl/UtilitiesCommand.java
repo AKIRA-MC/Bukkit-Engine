@@ -76,6 +76,18 @@ public class UtilitiesCommand {
                 " §fà votre position."));
     }
 
+    @Command(names = "more", weight = RankWeight.RESP)
+    public void more(Player sender) {
+        if (sender.getItemInHand() == null) {
+            sender.sendMessage(CC.error("§cVous n'avez pas d'item en main."));
+            return;
+        }
+
+        ItemStack itemStack = new ItemBuilder(sender.getItemInHand()).setAmount(127).toItemStack();
+        sender.setItemInHand(itemStack);
+        sender.sendMessage(CC.prefix("§fVous avez reçu §a127 §fitems."));
+    }
+
     @Command(names = "give", weight = RankWeight.MOD_TEST)
     public void giveItem(Player sender, @Param(name = "player") Player target, @Param(name = "material") Material material,
                          @Param(name = "amount", baseValue = "1") int amount, @Param(name = "data", baseValue = "0") int data) {

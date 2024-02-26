@@ -97,6 +97,9 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setAmount(int amount) {
+        net.minecraft.server.v1_8_R3.ItemStack nmsItem = CraftItemStack.asNMSCopy(is);
+        nmsItem.getItem().c(127);
+        this.is = CraftItemStack.asBukkitCopy(nmsItem);
         is.setAmount(amount);
         return this;
     }
