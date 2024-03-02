@@ -11,6 +11,7 @@ import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
 import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.bukkit.util.schematics.Schematic;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -18,10 +19,7 @@ import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -116,6 +114,23 @@ public class UtilitiesCommand {
         sender.sendMessage(CC.prefix("§fVous avez téléporté §a" + target.getName() + "§f à vous."));
 
         target.teleport(sender);
+    }
+
+    @Command(names = {"playsound"}, weight = RankWeight.MOD_TEST)
+    public void playSound(Player sender, @Param(name = "sound") Sound sound, @Param(name = "volume", baseValue = "1") float volume,
+                          @Param(name = "pitch", baseValue = "1") float pitch) {
+        sender.playSound(sender.getLocation(), sound, volume, pitch);
+    }
+
+    @Command(names = {"particle"}, weight = RankWeight.MOD_TEST)
+    public void spawnParticle(Player sender,
+                              @Param(name = "particle") ParticleEffect particle,
+                              @Param(name = "offsetX", baseValue = "0") float offsetX, 
+                              @Param(name = "offsetY", baseValue = "0") float offsetY,
+                              @Param(name = "offsetZ", baseValue = "0") float offsetZ,
+                              @Param(name = "speed", baseValue = "0") float speed,
+                              @Param(name = "count", baseValue = "1") int count) {
+        particle.display(offsetX, offsetY, offsetZ, speed, count, sender.getLocation());
     }
 
     @Command(names = {"effect"}, weight = RankWeight.MOD_TEST)

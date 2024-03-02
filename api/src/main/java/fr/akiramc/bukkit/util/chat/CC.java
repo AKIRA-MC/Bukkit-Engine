@@ -21,6 +21,10 @@ public class CC {
         return "§4§l┃§c " + s;
     }
 
+    public static String usage(String base, String params) {
+        return CC.prefix("Merci d'utiliser §6/§e" + base + " §7" + params);
+    }
+
     public static String prefix(String s) {
         return PREFIX + "§f" + s;
     }

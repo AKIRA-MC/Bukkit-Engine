@@ -84,5 +84,4 @@ public class EngineNametagHandler implements NametagHandler {
             }
         }
     }
-
 }
