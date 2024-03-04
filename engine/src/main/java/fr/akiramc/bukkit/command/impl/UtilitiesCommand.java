@@ -8,6 +8,7 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.parameter.defaults.EnchantType;
 import fr.akiramc.bukkit.command.parameter.defaults.MaterialType;
 import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
+import fr.akiramc.bukkit.util.EffectUtils;
 import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -140,7 +141,7 @@ public class UtilitiesCommand {
         target.removePotionEffect(effectType);
         target.addPotionEffect(new PotionEffect(effectType, seconds * 20, level, false, particles));
 
-        sender.sendMessage(CC.prefix("§fVous avez ajouté l'effet §a" + PotionType.TYPE_TO_NAME.get(effectType) +
+        sender.sendMessage(CC.prefix("§fVous avez ajouté l'effet §a" + EffectUtils.TYPE_TO_NAME.get(effectType) +
                 "§f à §a" + target.getName() + "§f."));
     }
 

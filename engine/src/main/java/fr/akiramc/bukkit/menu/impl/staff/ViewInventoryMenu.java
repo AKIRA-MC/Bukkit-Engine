@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.util.EffectUtils;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
@@ -60,7 +61,7 @@ public class ViewInventoryMenu extends Menu {
                 String duration = potionEffect.getDuration() > 99999 * 20L
                         ? "§a∞" : TimeUtil.niceTimeOM(potionEffect.getDuration() / 20);
 
-                lore.add(" §8» §6" + PotionType.TYPE_TO_NAME.get(potionEffect.getType())
+                lore.add(" §8» §6" + EffectUtils.TYPE_TO_NAME.get(potionEffect.getType())
                         + " " + (potionEffect.getAmplifier() + 1) +
                         " §8(§e" + duration + "§8)");
             }
