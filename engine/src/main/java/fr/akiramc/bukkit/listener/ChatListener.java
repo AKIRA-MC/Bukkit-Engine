@@ -7,7 +7,6 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -82,7 +81,7 @@ public class ChatListener implements Listener {
                             "§8┃ Informations:" + "\n" +
                             " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
                             " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
-                            " §8» §7Experience: §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦" + "\n" +
+                            " §8» §7Niveaux: §d" + guild.getUpgrade().getLevel() + " §5✦" + "\n" +
                             " " + "\n" +
                             "§f§l» §eGuilde: §c" + guild.getName()
             )}));

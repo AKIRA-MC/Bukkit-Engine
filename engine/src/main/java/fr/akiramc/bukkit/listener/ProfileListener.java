@@ -71,8 +71,8 @@ public class ProfileListener implements Listener {
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
         String texture = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures").iterator().next().getValue();
-        if (!texture.equals(profile.getTexture())) {
-            profile.setTexture(texture);
+        if (!texture.equals(profile.getTextureValue())) {
+            profile.setTextureValue(texture);
             profileHandler.saveProfile(profile);
             profileHandler.getNameToTextureCache().put(profile.getName().toLowerCase(), texture);
         }

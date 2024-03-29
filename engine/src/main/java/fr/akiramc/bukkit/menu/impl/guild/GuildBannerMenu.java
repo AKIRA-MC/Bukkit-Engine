@@ -8,9 +8,9 @@ import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
-import fr.akiramc.shared.guild.banner.ClientGuildPattern;
-import fr.akiramc.shared.guild.banner.GuildBanner;
-import fr.akiramc.shared.guild.banner.GuildPattern;
+import fr.akiramc.shared.guild.modules.banner.ClientGuildPattern;
+import fr.akiramc.shared.guild.modules.banner.GuildBanner;
+import fr.akiramc.shared.guild.modules.banner.GuildPattern;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.DyeColor;
@@ -104,7 +104,7 @@ public class GuildBannerMenu extends PaginatedMenu {
     }
 
     private String reformatDyeColor(DyeColor dyeColor) {
-        if(dyeColor == DyeColor.WHITE) {
+        if (dyeColor == DyeColor.WHITE) {
             return "Blanc";
         } else if (dyeColor == DyeColor.ORANGE) {
             return "Orange";
@@ -389,7 +389,7 @@ public class GuildBannerMenu extends PaginatedMenu {
         }
 
         public static BannerFilter previous(BannerFilter filter) {
-            if(filter.ordinal() == 0) {
+            if (filter.ordinal() == 0) {
                 return values()[values().length - 1];
             }
             return values()[(filter.ordinal() - 1) % values().length];

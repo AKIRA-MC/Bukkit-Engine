@@ -53,7 +53,7 @@ public class ForwardStatsCommand {
     @SneakyThrows
     private void loadTexture(ClientProfile clientProfile) {
         ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
-        String texture = clientProfile.getTexture();
+        String texture = clientProfile.getTextureValue();
         if (texture != null) {
             return;
         }
@@ -73,7 +73,7 @@ public class ForwardStatsCommand {
                 .getAsJsonObject().get("url").getAsString();
         String fullString = "{\"textures\":{\"SKIN\":{\"url\":\"" + skin + "\"}}}";
         String encoded = Base64.getEncoder().encodeToString(fullString.getBytes());
-        clientProfile.setTexture(encoded);
+        clientProfile.setTextureValue(encoded);
         profileHandler.saveProfile(clientProfile);
         profileHandler.getNameToTextureCache().put(clientProfile.getName().toLowerCase(), encoded);
     }
