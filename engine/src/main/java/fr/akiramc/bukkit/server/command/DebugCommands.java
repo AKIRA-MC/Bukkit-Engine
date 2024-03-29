@@ -58,23 +58,28 @@ public class DebugCommands {
     @SneakyThrows
     private void loadTexture(ClientProfile clientProfile) {
         ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
-
-        if (clientProfile.getTextureSignature() == null || clientProfile.getTextureValue() == null) {
-            String url = "https://sessionserver.mojang.com/session/minecraft/profile/" + clientProfile.getUniqueId() + "?unsigned=false";
-            HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Content-Type", "application/json");
-            connection.setDoOutput(true);
-            connection.setDoInput(true);
-            connection.connect();
-
-            String body = new String(connection.getInputStream().readAllBytes());
-            JsonObject object = MongoCollection.GSON.fromJson(body, JsonObject.class);
-            String value = object.get("properties").getAsJsonArray().get(0).getAsJsonObject().get("value").getAsString();
-            String signature = object.get("properties").getAsJsonArray().get(0).getAsJsonObject().get("signature").getAsString();
-            clientProfile.setTextureValue(value);
-            clientProfile.setTextureSignature(signature);
-            profileHandler.saveProfile(clientProfile);
+        String texture = clientProfile.getTextureValue();
+        if (texture != null) {
+            return;
         }
+        String url = "https://sessionserver.mojang.com/session/minecraft/profile/" + clientProfile.getUniqueId();
+        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        connection.setRequestMethod("GET");
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setDoOutput(true);
+        connection.setDoInput(true);
+        connection.connect();
+
+        String body = new String(connection.getInputStream().readAllBytes());
+        JsonObject object = MongoCollection.GSON.fromJson(body, JsonObject.class);
+        String value = object.get("properties").getAsJsonArray().get(0).getAsJsonObject().get("value").getAsString();
+        String decoded = new String(Base64.getDecoder().decode(value));
+        String skin = MongoCollection.GSON.fromJson(decoded, JsonObject.class).get("textures").getAsJsonObject().get("SKIN")
+                .getAsJsonObject().get("url").getAsString();
+        String fullString = "{\"textures\":{\"SKIN\":{\"url\":\"" + skin + "\"}}}";
+        String encoded = Base64.getEncoder().encodeToString(fullString.getBytes());
+        clientProfile.setTextureValue(encoded);
+        profileHandler.saveProfile(clientProfile);
+        profileHandler.getNameToTextureCache().put(clientProfile.getName().toLowerCase(), encoded);
     }
 }

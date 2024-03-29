@@ -9,8 +9,10 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.guild.GuildMember;
 import fr.akiramc.shared.guild.GuildRole;
-import fr.akiramc.shared.guild.banner.GuildBanner;
-import fr.akiramc.shared.guild.banner.GuildPattern;
+import fr.akiramc.shared.guild.modules.banner.GuildBanner;
+import fr.akiramc.shared.guild.modules.banner.GuildPattern;
+import fr.akiramc.shared.guild.modules.slot.GuildSlot;
+import fr.akiramc.shared.guild.modules.upgrade.GuildUpgrade;
 import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
@@ -148,13 +150,15 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                 builder.addBannerPattern(new Pattern(DyeColor.getByDyeData(pattern.getDyeData()), PatternType.getByIdentifier(pattern.getPattern())));
             }
 
+            GuildUpgrade upgrade = guild.getUpgrade();
+
             builder.hideItemFlags();
             builder.setLore(" ",
                     "§8┃ Informations:",
                     " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10",
                     " §8» §7Leader: §e" + usernames.get(guild.getLeader().getUniqueId()),
                     " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()),
-                    " §8» §7Experience: §d" + NumberUtils.coolFormat(guild.getExperience()) + " §5✦",
+                    " §8» §7Niveaux: §d" + upgrade.getLevel() + " §5✦",
                     " ",
                     "§f§l» §eGuilde: §c" + guild.getName());
             return builder.toItemStack();
