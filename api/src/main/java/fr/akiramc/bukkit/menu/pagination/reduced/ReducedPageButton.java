@@ -20,7 +20,7 @@ public class ReducedPageButton extends Button {
 
     @Override
     public ItemStack getItem(final Player player) {
-        ItemBuilder item = (this.mod > 0) ? new ItemBuilder(Heads.NEXT_PAGE.toItemStack()) : new ItemBuilder(Heads.PREVIOUS_PAGE.toItemStack());
+        ItemBuilder item = (this.mod > 0) ? new ItemBuilder(Heads.NEXT_PAGE.createItemStack(player)) : new ItemBuilder(Heads.PREVIOUS_PAGE.createItemStack(player));
         if (this.hasNext(player)) {
             item.setName((this.mod > 0) ? "§f§l» §7Page suivante" : "§6§l« §7Page précédente");
         } else {

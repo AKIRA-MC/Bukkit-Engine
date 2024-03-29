@@ -20,11 +20,13 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.util.Vector;
 
 public class EngineEntityPacketAdapter extends PacketListenerAbstract {
+    private final BukkitEngine bukkitEngine;
 
     private final EngineFakeEntityHandler fakeEntityHandler;
 
-    public EngineEntityPacketAdapter(EngineFakeEntityHandler fakeEntityHandler) {
+    public EngineEntityPacketAdapter(BukkitEngine bukkitEngine, EngineFakeEntityHandler fakeEntityHandler) {
         super(PacketListenerPriority.LOW);
+        this.bukkitEngine = bukkitEngine;
         this.fakeEntityHandler = fakeEntityHandler;
     }
 
@@ -100,7 +102,7 @@ public class EngineEntityPacketAdapter extends PacketListenerAbstract {
 
         if (fakeEntity.getInteractionHandler() != null) {
             EngineFakeEntity finalFakeEntity = fakeEntity;
-            Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () ->
+            Bukkit.getScheduler().runTask(bukkitEngine, () ->
                     finalFakeEntity.getInteractionHandler().onInteract(finalFakeEntity, player, action.equals(InteractAction.ATTACK)));
         }
     }

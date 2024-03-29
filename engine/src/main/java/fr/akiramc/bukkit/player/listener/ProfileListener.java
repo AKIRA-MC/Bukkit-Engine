@@ -1,0 +1,128 @@
+package fr.akiramc.bukkit.player.listener;
+
+import com.mojang.authlib.properties.Property;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
+import fr.akiramc.bukkit.event.ServerTickEvent;
+import fr.akiramc.bukkit.player.EngineBukkitPlayer;
+import fr.akiramc.bukkit.player.EnginePlayerHandler;
+import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
+import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.guild.ClientGuildHandler;
+import fr.akiramc.shared.guild.Guild;
+import fr.akiramc.shared.profile.ClientProfile;
+import fr.akiramc.shared.profile.ClientProfileHandler;
+import fr.akiramc.shared.profile.Profile;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerLoginEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.util.UUID;
+
+@RequiredArgsConstructor
+public class ProfileListener implements Listener {
+    private final BukkitEngine bukkitEngine;
+
+    @EventHandler
+    public void onLogin(AsyncPlayerPreLoginEvent event) {
+        UUID uuid = event.getUniqueId();
+
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+        ClientProfile profile = profileHandler.loadProfile(uuid);
+        profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
+        ClientGuildHandler guildHandler = bukkitEngine.getClientAPI().getGuildHandler();
+        if (profile.getGuildId() != null) {
+            if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
+                Guild guild = guildHandler.loadGuildSync(profile.getGuildId());
+                if (guild == null) {
+                    profile.setGuildId(null);
+                    profileHandler.saveProfile(profile);
+                    return;
+                }
+
+                guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
+            }
+        }
+    }
+
+    @EventHandler
+    public void cancelLogin(PlayerLoginEvent event) {
+        Player player = event.getPlayer();
+
+        ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
+        boolean profileLoaded = profileHandler.getOnlineProfilesMap().containsKey(player.getUniqueId());
+
+        if (!profileLoaded) {
+            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "§cUne erreur est survenue lors du chargement de votre profile...");
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+
+        Property property = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures").iterator().next();
+        String value = property.getValue();
+        String signature = property.getSignature();
+        if (!value.equals(profile.getTextureValue()) || !signature.equals(profile.getTextureSignature())) {
+            profile.setTextureValue(value);
+            profile.setTextureSignature(signature);
+            profileHandler.saveProfile(profile);
+            profileHandler.getNameToTextureCache().put(profile.getName().toLowerCase(), value);
+        }
+
+        bukkitEngine.getScoreboardHandler().onPlayerJoin(player);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+        Profile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
+
+        // Unregister bukkit player
+        EnginePlayerHandler playerHandler = bukkitEngine.getPlayerHandler();
+        EngineBukkitPlayer bukkitPlayer = playerHandler.getPlayer(player);
+
+        Guild guild = profile.getGuild();
+        if (guild != null) {
+            if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
+                    .noneMatch(member -> Bukkit.getPlayer(member.getUniqueId()) != null)) {
+                bukkitEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
+            }
+        }
+
+        for (WitherBossBar internalBossBar : bukkitPlayer.getInternalBossBars()) {
+            internalBossBar.getParentBossBar().removePlayer(player);
+        }
+
+        playerHandler.unregisterPlayer(player);
+        bukkitPlayer.getPlayerScoreboard().deleteScoreboard(bukkitPlayer, player);
+    }
+
+    @EventHandler
+    public void onTick(ServerTickEvent event) {
+        if (event.getTicks() % 2 == 0) {
+            World world = Bukkit.getWorlds().get(0);
+
+            Sidebar sidebar = bukkitEngine.getScoreboardHandler().getSidebar(world);
+            sidebar.update();
+        }
+    }
+}

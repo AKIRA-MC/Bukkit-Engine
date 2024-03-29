@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.nametag;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.nametag.listener.NametagListener;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;

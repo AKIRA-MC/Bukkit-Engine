@@ -92,9 +92,9 @@ public abstract class ReducedPaginatedMenu extends Menu {
         return null;
     }
 
-    public abstract String getPrePaginatedTitle(final Player p0);
+    public abstract String getPrePaginatedTitle(final Player player);
 
-    public abstract Map<Integer, Button> getAllPagesButtons(final Player p0);
+    public abstract Map<Integer, Button> getAllPagesButtons(final Player player);
 
     public int getPage() {
         return page;

@@ -62,7 +62,7 @@ public class ConfirmationMenu extends Menu {
     private class ValidateButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§8[§a✔§8] §a§lValider").toItemStack();
+            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName("§8[§a✔§8] §a§lValider").toItemStack();
         }
 
         @Override
@@ -75,7 +75,7 @@ public class ConfirmationMenu extends Menu {
     private class CancelButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.RED_FORWARD.toItemStack()).setName("§8[§c✗§8] §c§lAnnuler").toItemStack();
+            return new ItemBuilder(Heads.RED_FORWARD.createItemStack(player)).setName("§8[§c✗§8] §c§lAnnuler").toItemStack();
         }
 
         @Override

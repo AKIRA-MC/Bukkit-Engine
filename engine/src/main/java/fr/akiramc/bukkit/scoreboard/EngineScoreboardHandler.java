@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.scoreboard;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.scoreboard.ip.FancyIp;
+import fr.akiramc.bukkit.scoreboard.animation.FancyIp;
 import fr.akiramc.bukkit.scoreboard.options.EngineScoreboardOptions;
 import fr.akiramc.bukkit.scoreboard.sidebar.EngineSidebar;
 import lombok.Getter;
@@ -29,7 +29,7 @@ public class EngineScoreboardHandler implements ScoreboardHandler {
         synchronized (scoreboardLock) {
             EngineSidebar sidebar = sidebarByWorld.get(world.getUID());
             if (sidebar == null) {
-                sidebar = new EngineSidebar(this);
+                sidebar = new EngineSidebar(bukkitEngine, this);
                 sidebarByWorld.put(world.getUID(), sidebar);
             }
             return sidebar;

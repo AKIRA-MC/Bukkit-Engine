@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.bossbar;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.bossbar.internal.InternalBossBar;
 import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
 import lombok.Getter;
@@ -10,6 +11,7 @@ import java.util.*;
 
 @Getter
 public class EngineBossBar implements BossBar {
+    private final BukkitEngine bukkitEngine;
 
     private String text;
 
@@ -27,7 +29,8 @@ public class EngineBossBar implements BossBar {
      */
     private Map<UUID, InternalBossBar> internalBars = new HashMap<>();
 
-    EngineBossBar(String text, float progress, BarColor barColor, BarStyle barStyle) {
+    EngineBossBar(BukkitEngine bukkitEngine, String text, float progress, BarColor barColor, BarStyle barStyle) {
+        this.bukkitEngine = bukkitEngine;
         this.text = text;
         this.progress = Math.max(0.01f, Math.min(1, progress));
         this.barColor = barColor;
@@ -96,7 +99,7 @@ public class EngineBossBar implements BossBar {
             return this;
         }
 
-        WitherBossBar bossBar = new WitherBossBar(this, player, text, progress, visible);
+        WitherBossBar bossBar = new WitherBossBar(bukkitEngine,this, player, text, progress, visible);
         internalBars.put(uuid, bossBar);
         return this;
     }

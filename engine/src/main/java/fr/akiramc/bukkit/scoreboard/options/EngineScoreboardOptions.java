@@ -12,13 +12,15 @@ import org.bukkit.scoreboard.Objective;
 import java.util.*;
 
 public class EngineScoreboardOptions implements ScoreboardOptions {
+    private final BukkitEngine bukkitEngine;
 
     private final EngineScoreboardHandler scoreboardManager;
     private final Map<UUID, Integer> killScores = new HashMap<>(); // ToDo: reset scores or make a better solution
     private boolean showTabKills;
     private boolean showTabHealth;
 
-    public EngineScoreboardOptions(EngineScoreboardHandler scoreboardManager) {
+    public EngineScoreboardOptions(BukkitEngine bukkitEngine, EngineScoreboardHandler scoreboardManager) {
+        this.bukkitEngine = bukkitEngine;
         this.scoreboardManager = scoreboardManager;
     }
 
@@ -147,7 +149,7 @@ public class EngineScoreboardOptions implements ScoreboardOptions {
 
         if (forPlayer == null) {
             for (Player otherPlayer : player.getWorld().getPlayers()) {
-                EnginePlayerScoreboard otherPlayerScoreboard = BukkitEngine.getInstance().getPlayerHandler()
+                EnginePlayerScoreboard otherPlayerScoreboard = bukkitEngine.getPlayerHandler()
                         .getPlayer(otherPlayer).getPlayerScoreboard();
 
                 if (otherPlayerScoreboard != null) {
@@ -161,7 +163,7 @@ public class EngineScoreboardOptions implements ScoreboardOptions {
                 }
             }
         } else {
-            EnginePlayerScoreboard forPlayerScoreboard = BukkitEngine.getInstance().getPlayerHandler()
+            EnginePlayerScoreboard forPlayerScoreboard = bukkitEngine.getPlayerHandler()
                     .getPlayer(forPlayer).getPlayerScoreboard();
             if (forPlayerScoreboard == null) {
                 return;

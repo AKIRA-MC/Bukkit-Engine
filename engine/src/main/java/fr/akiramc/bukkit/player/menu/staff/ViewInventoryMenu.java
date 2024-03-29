@@ -1,0 +1,82 @@
+package fr.akiramc.bukkit.menu.impl.staff;
+
+import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.DisplayButton;
+import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.util.EffectUtils;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.util.TimeUtil;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.potion.PotionEffect;
+
+import java.util.*;
+
+@RequiredArgsConstructor
+public class ViewInventoryMenu extends Menu {
+    private final Player target;
+
+    @Override
+    public String getTitle(Player player) {
+        return "Inventaire de " + target.getName();
+    }
+
+    @Override
+    public Map<Integer, Button> getButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        for (int i = 0; i < 18; i++) {
+            buttons.put(i, new GlassButton());
+        }
+
+        PlayerInventory inv = target.getInventory();
+
+        buttons.put(0, new DisplayButton(inv.getHelmet()));
+        buttons.put(1, new DisplayButton(inv.getChestplate()));
+        buttons.put(2, new DisplayButton(inv.getLeggings()));
+        buttons.put(3, new DisplayButton(inv.getBoots()));
+
+        buttons.put(5, new DisplayButton(new ItemBuilder(Material.COOKED_BEEF).setName("§8» §7Saturation: §c" + (int) target.getSaturation())
+                .setLore("§8» §7Nourriture: §c" + target.getFoodLevel()).toItemStack()));
+        buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE)
+                .setName("§8» §7Vie: §c" + (int) target.getHealth() + "§r§c ❤").toItemStack()));
+
+        List<String> lore = new ArrayList<>(Arrays.asList(
+                " ",
+                "§8┃ Effets:"
+        ));
+
+        HumanEntity holder = inv.getHolder();
+
+        if (holder.getActivePotionEffects().isEmpty()) {
+            lore.add(" §8» §cAucun effet de potion");
+        } else {
+            for (PotionEffect potionEffect : holder.getActivePotionEffects()) {
+                String duration = potionEffect.getDuration() > 99999 * 20L
+                        ? "§a∞" : TimeUtil.niceTimeOM(potionEffect.getDuration() / 20);
+
+                lore.add(" §8» §6" + EffectUtils.TYPE_TO_NAME.get(potionEffect.getType())
+                        + " " + (potionEffect.getAmplifier() + 1) +
+                        " §8(§e" + duration + "§8)");
+            }
+        }
+
+        lore.add(" ");
+        buttons.put(7, new DisplayButton(new ItemBuilder(Material.BREWING_STAND_ITEM)
+                .setName("§e§lEffets de potions").hideItemFlags().setLore(lore).toItemStack()));
+
+        int i = 18;
+        for (ItemStack content : inv.getContents()) {
+            buttons.put(i, new DisplayButton(Objects.requireNonNullElseGet(content, () -> new ItemStack(Material.AIR))));
+            i++;
+        }
+
+        return buttons;
+    }
+}

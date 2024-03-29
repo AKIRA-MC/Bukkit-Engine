@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.util.concurrent;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import fr.akiramc.bukkit.BukkitEngine;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -13,10 +14,10 @@ public class CombinedExecutor implements ExecutorService, ScheduledExecutorServi
     private final ScheduledExecutorService scheduledExecutorService;
     private final ExecutorService staticExecutorService;
 
-    public CombinedExecutor(String executorName) {
+    public CombinedExecutor(BukkitEngine bukkitEngine, String executorName) {
         scheduledExecutorService = new ScheduledThreadPoolExecutor(4, new ThreadFactoryBuilder()
                 .setNameFormat(executorName + " Scheduled Pool Thread #%1$d").build());
-        staticExecutorService = new DynamicResizeThreadPoolExecutor(executorName);
+        staticExecutorService = new DynamicResizeThreadPoolExecutor(bukkitEngine, executorName);
     }
 
     @NotNull

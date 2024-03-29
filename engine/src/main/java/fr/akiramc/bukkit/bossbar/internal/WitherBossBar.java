@@ -24,7 +24,6 @@ import java.util.HashSet;
 import java.util.Map;
 
 public class WitherBossBar extends InternalBossBar {
-
     private final int entityId;
     /*
     Internal
@@ -32,8 +31,8 @@ public class WitherBossBar extends InternalBossBar {
     private Entity entity;
     private Map<Integer, EntityData> dataWatcher = new HashMap<>();
 
-    public WitherBossBar(BossBar parentBossBar, Player player, String text, float progress, boolean visible) {
-        super(parentBossBar, player, text, progress, null, null, new HashSet<>(), visible);
+    public WitherBossBar(BukkitEngine bukkitEngine, BossBar parentBossBar, Player player, String text, float progress, boolean visible) {
+        super(bukkitEngine, parentBossBar, player, text, progress, null, null, new HashSet<>(), visible);
 
         // Create wither
         entity = NMS.getEntityAccess().createEntityInstance(EntityType.WITHER);
@@ -54,7 +53,7 @@ public class WitherBossBar extends InternalBossBar {
             updateToPlayer();
         }
 
-        EngineBukkitPlayer bukkitPlayer = BukkitEngine.getInstance().getPlayerHandler().getPlayer(player);
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
         bukkitPlayer.getInternalBossBars().add(this);
     }
 
@@ -88,7 +87,7 @@ public class WitherBossBar extends InternalBossBar {
 
     @Override
     public void destroy() {
-        EngineBukkitPlayer bukkitPlayer = BukkitEngine.getInstance().getPlayerHandler().getPlayer(player);
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
         if (bukkitPlayer != null) {
             bukkitPlayer.getInternalBossBars().remove(this);
         }

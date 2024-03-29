@@ -16,7 +16,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
@@ -74,7 +73,7 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
         synchronized (fakeEntitiesLock) {
             if (fakeEntities == null) {
                 bukkitEngine.getServer().getPluginManager().registerEvents(this, bukkitEngine);
-                PacketEvents.getAPI().getEventManager().registerListener(new EngineEntityPacketAdapter(this));
+                PacketEvents.getAPI().getEventManager().registerListener(new EngineEntityPacketAdapter(bukkitEngine, this));
                 fakeEntities = new ArrayList<>();
             }
 
@@ -131,12 +130,9 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
                                 fakeEntity.getTrackerProperties().getViewDistance();
 
                         for (Player player : bukkitEngine.getServer().getOnlinePlayers()) {
-                            if (!player.getWorld().equals(fakeEntity.getLocation().getWorld())) {
-                                continue;
-                            }
-
-                            double distanceSquared = player.getLocation().distanceSquared(fakeEntity.getLocation());
-                            boolean visible = distanceSquared <= entityViewDistance && distanceSquared <= BUKKIT_VIEW_DISTANCE;
+                            boolean sameWorld = player.getWorld().equals(fakeEntity.getLocation().getWorld());
+                            double distanceSquared = sameWorld ? player.getLocation().distanceSquared(fakeEntity.getLocation()) : Integer.MAX_VALUE;
+                            boolean visible = sameWorld && distanceSquared <= entityViewDistance && distanceSquared <= BUKKIT_VIEW_DISTANCE;
 
                             if (visible) {
                                 if (!fakeEntity.isVisibleFor(player) || !fakeEntity.getViewers().add(player)) {
@@ -208,15 +204,6 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
     public void onWorldUnload(WorldUnloadEvent event) {
         synchronized (fakeEntitiesLock) {
             fakeEntities.removeIf(fakeEntity -> fakeEntity.getLocation().getWorld() == event.getWorld());
-        }
-    }
-
-    @EventHandler
-    public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
-        //Player player = event.getPlayer();
-
-        synchronized (fakeEntitiesLock) {
-            fakeEntities.removeIf(fakeEntity -> fakeEntity.getLocation().getWorld() == event.getFrom());
         }
     }
 }

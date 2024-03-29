@@ -13,15 +13,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * This Project is property of Refine Development © 2021
- * Redistribution of this Project is not allowed
- *
- * @author Drizzy
- * Created: 8/7/2021
- * Project: Phoenix
- */
-
 @Getter
 public class EngineMenuHandler implements MenuHandler {
     private final Map<UUID, Menu> openedMenus = new HashMap<>();

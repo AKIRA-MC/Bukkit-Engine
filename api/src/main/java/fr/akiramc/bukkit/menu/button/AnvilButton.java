@@ -22,7 +22,7 @@ public class AnvilButton extends Button {
     }
 
     @Override
-    public ItemStack getItem(Player p0) {
+    public ItemStack getItem(Player player) {
         return this.item;
     }
 

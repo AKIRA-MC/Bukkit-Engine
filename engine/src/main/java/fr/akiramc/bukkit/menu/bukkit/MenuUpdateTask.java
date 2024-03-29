@@ -6,15 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-/**
- * This Project is the property of Refine Development © 2021
- * Redistribution of this Project is not allowed
- *
- * @author Drizzy
- * Created at 4/15/2021
- * Project: Phoenix
- */
-
 @RequiredArgsConstructor
 public class MenuUpdateTask implements Runnable {
     private final EngineMenuHandler handler;
