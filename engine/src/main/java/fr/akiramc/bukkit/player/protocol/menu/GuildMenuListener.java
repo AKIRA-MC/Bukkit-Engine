@@ -2,7 +2,7 @@ package fr.akiramc.bukkit.player.protocol.menu;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.menu.impl.guild.GuildInfoMenu;
+import fr.akiramc.bukkit.player.menu.guild.GuildInfoMenu;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
