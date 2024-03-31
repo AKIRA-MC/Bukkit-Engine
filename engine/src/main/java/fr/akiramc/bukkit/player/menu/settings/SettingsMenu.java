@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.settings;
+package fr.akiramc.bukkit.player.menu.settings;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;

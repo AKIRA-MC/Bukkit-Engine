@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.guild;
+package fr.akiramc.bukkit.player.menu.guild;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;

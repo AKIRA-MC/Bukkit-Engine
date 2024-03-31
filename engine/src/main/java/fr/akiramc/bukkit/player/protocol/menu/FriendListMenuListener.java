@@ -1,8 +1,8 @@
 package fr.akiramc.bukkit.player.protocol.menu;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.menu.impl.friend.FriendRequestsMenu;
-import fr.akiramc.bukkit.menu.impl.friend.FriendsMenu;
+import fr.akiramc.bukkit.player.menu.friend.FriendRequestsMenu;
+import fr.akiramc.bukkit.player.menu.friend.FriendsMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;

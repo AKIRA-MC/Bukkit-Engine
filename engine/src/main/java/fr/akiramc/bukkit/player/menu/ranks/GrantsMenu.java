@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.ranks;
+package fr.akiramc.bukkit.player.menu.ranks;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;

@@ -1,9 +1,9 @@
-package fr.akiramc.bukkit.menu.impl.history.button;
+package fr.akiramc.bukkit.player.menu.history.button;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.impl.history.HistoryFilter;
+import fr.akiramc.bukkit.player.menu.history.HistoryFilter;
 import fr.akiramc.shared.history.data.HistoryData;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;

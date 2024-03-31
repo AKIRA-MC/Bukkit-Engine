@@ -4,7 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
-import fr.akiramc.bukkit.menu.impl.staff.ViewInventoryMenu;
+import fr.akiramc.bukkit.player.menu.staff.ViewInventoryMenu;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;

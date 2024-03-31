@@ -1,8 +1,8 @@
 package fr.akiramc.bukkit.player.statistic;
 
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.impl.statistics.AbstractStatisticMenu;
-import fr.akiramc.bukkit.menu.impl.statistics.list.JJKStatisticMenu;
+import fr.akiramc.bukkit.player.menu.statistics.AbstractStatisticMenu;
+import fr.akiramc.bukkit.player.menu.statistics.list.JJKStatisticMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.shared.statistics.StatisticData;

@@ -1,10 +1,10 @@
-package fr.akiramc.bukkit.menu.impl.history.menu.impl.jjk;
+package fr.akiramc.bukkit.player.menu.history.menu.impl.jjk;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.impl.history.button.impl.HistoryJJKButton;
-import fr.akiramc.bukkit.menu.impl.history.menu.AbstractHistoryMenu;
+import fr.akiramc.bukkit.player.menu.history.button.impl.HistoryJJKButton;
+import fr.akiramc.bukkit.player.menu.history.menu.AbstractHistoryMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;

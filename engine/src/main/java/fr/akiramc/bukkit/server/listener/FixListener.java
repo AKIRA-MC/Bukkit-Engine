@@ -1,0 +1,167 @@
+package fr.akiramc.bukkit.server.listener;
+
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.event.ProtocolPacketEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.world.BlockFace;
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
+import fr.akiramc.bukkit.BukkitEngine;
+import lombok.RequiredArgsConstructor;
+import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.inventory.ItemStack;
+
+@RequiredArgsConstructor
+public class FixListener extends PacketListenerAbstract {
+    private long lastCall = -1;
+    private final BukkitEngine bukkitEngine;
+
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() != PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
+            return;
+        }
+
+        WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
+        Player player = (Player) event.getPlayer();
+
+        Material holdingItemType = player.getItemInHand().getType();
+        if (!holdingItemType.name().contains("BUCKET")) {
+            return;
+        }
+
+        if ((System.currentTimeMillis() - lastCall) <= 10) {
+            event.setCancelled(true);
+            player.updateInventory();
+            return;
+        }
+        lastCall = System.currentTimeMillis();
+        if (wrapper.getBlockPosition().getY() > 4000) {
+            CraftWorld craftWorld = (CraftWorld) player.getWorld();
+            WorldServer world = craftWorld.getHandle();
+            EntityPlayer human = ((CraftPlayer) player).getHandle();
+            MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false);
+
+            if (movingObjectPosition != null && movingObjectPosition.type == MovingObjectPosition.EnumMovingObjectType.BLOCK) {
+                BlockPosition blockPosition = movingObjectPosition.a();
+                BlockPosition facePosition = blockPosition.shift(movingObjectPosition.direction);
+
+                int x = facePosition.getX();
+                int y = facePosition.getY();
+                int z = facePosition.getZ();
+
+                handleLiquidPlace(event, player, holdingItemType, x, y, z);
+            } else if (movingObjectPosition == null) {
+                player.updateInventory();
+            }
+            return;
+        }
+
+        BlockFace blockFace = wrapper.getFace();
+        Vector3i blockPosition = wrapper.getBlockPosition();
+        int x = blockPosition.getX();
+        int y = blockPosition.getY();
+        int z = blockPosition.getZ();
+        org.bukkit.block.BlockFace bukkitBlockFace = org.bukkit.block.BlockFace.valueOf(blockFace.name());
+        Block block = player.getWorld().getBlockAt(x, y, z);
+        if (block.getType().isSolid()) {
+            block = block.getRelative(bukkitBlockFace);
+        }
+        handleLiquidPlace(event, player, holdingItemType, block.getX(), block.getY(), block.getZ());
+    }
+
+    private void handleLiquidPlace(ProtocolPacketEvent<?> event, Player player, Material holdingItemType, int x, int y, int z) {
+        org.bukkit.World bukkitWorld = player.getWorld();
+        if (holdingItemType == Material.WATER_BUCKET || holdingItemType == Material.LAVA_BUCKET) {
+            PlayerBucketEmptyEvent bucketEmptyEvent = new PlayerBucketEmptyEvent(player, new Location(bukkitWorld, x, y, z).getBlock(),
+                    org.bukkit.block.BlockFace.SELF, holdingItemType, new ItemStack(holdingItemType));
+            Bukkit.getPluginManager().callEvent(bucketEmptyEvent);
+            if (bucketEmptyEvent.isCancelled()) {
+                player.updateInventory();
+                event.setCancelled(true);
+                updateBlocksAround(player, x, y, z);
+                return;
+            }
+
+            if (holdingItemType == Material.WATER_BUCKET) {
+                event.setCancelled(true);
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.WATER));
+                player.setItemInHand(new ItemStack(Material.BUCKET));
+                updateBlocksAround(player, x, y, z);
+            } else {
+                event.setCancelled(true);
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.LAVA));
+                player.setItemInHand(new ItemStack(Material.BUCKET));
+                updateBlocksAround(player, x, y, z);
+            }
+            return;
+        }
+
+        if (holdingItemType == Material.BUCKET) {
+            PlayerBucketFillEvent bucketFillEvent = new PlayerBucketFillEvent(player, new Location(bukkitWorld, x, y, z).getBlock(),
+                    org.bukkit.block.BlockFace.SELF, holdingItemType, new ItemStack(holdingItemType));
+            Bukkit.getPluginManager().callEvent(bucketFillEvent);
+            if (bucketFillEvent.isCancelled()) {
+                player.updateInventory();
+                event.setCancelled(true);
+                updateBlocksAround(player, x, y, z);
+                return;
+            }
+
+            Block block = bukkitWorld.getBlockAt(x, y, z);
+            IBlockData iblockdata = ((CraftWorld) bukkitWorld).getHandle().getType(new BlockPosition(x, y, z));
+            if ((block.getType() == Material.WATER || block.getType() == Material.STATIONARY_WATER) && iblockdata.get(BlockFluids.LEVEL) == 0) {
+                event.setCancelled(true);
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR));
+                player.setItemInHand(new ItemStack(Material.WATER_BUCKET));
+                updateBlocksAround(player, x, y, z);
+            } else if ((block.getType() == Material.LAVA || block.getType() == Material.STATIONARY_LAVA) && iblockdata.get(BlockFluids.LEVEL) == 0) {
+                event.setCancelled(true);
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR));
+                player.setItemInHand(new ItemStack(Material.LAVA_BUCKET));
+                updateBlocksAround(player, x, y, z);
+            } else {
+                lastCall = -1;
+            }
+        }
+    }
+
+    public void updateBlocksAround(Player player, int x, int y, int z) {
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                for (int k = -1; k <= 1; k++) {
+                    Block block = player.getWorld().getBlockAt(x + i, y + j, z + k);
+                    player.sendBlockChange(block.getLocation(), block.getType(), block.getData());
+                }
+            }
+        }
+    }
+
+    public MovingObjectPosition getBucketMovingObject(World var1, EntityPlayer var2, boolean var3) {
+        float var4 = var2.pitch;
+        float var5 = var2.yaw;
+        double var6 = var2.locX;
+        double var8 = var2.locY + (double) var2.getHeadHeight();
+        double var10 = var2.locZ;
+        Vec3D var12 = new Vec3D(var6, var8, var10);
+        float var13 = MathHelper.cos(-var5 * 0.017453292F - 3.1415927F);
+        float var14 = MathHelper.sin(-var5 * 0.017453292F - 3.1415927F);
+        float var15 = -MathHelper.cos(-var4 * 0.017453292F);
+        float var16 = MathHelper.sin(-var4 * 0.017453292F);
+        float var17 = var14 * var15;
+        float var19 = var13 * var15;
+        double var20 = 5.5;
+        Vec3D var22 = var12.add((double) var17 * var20, (double) var16 * var20, (double) var19 * var20);
+        return var1.rayTrace(var12, var22, var3, !var3, false);
+    }
+}

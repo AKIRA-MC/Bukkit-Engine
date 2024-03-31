@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.staff;
+package fr.akiramc.bukkit.player.menu.staff;
 
 import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
 import fr.akiramc.bukkit.menu.Button;

@@ -1,10 +1,7 @@
 package fr.akiramc.bukkit.nametag;
 
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDisconnect;
 import com.google.common.collect.Sets;
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -104,10 +101,10 @@ public class NametagBoard {
 
     private void updatePlayerHealthBelow(Player player, Objective objective, HealthView healthView) {
         for (Player loopPlayer : Bukkit.getOnlinePlayers()) {
-            double absorption = ((CraftPlayer) loopPlayer).getHandle().getAbsorptionHearts();
-            double health = loopPlayer.getHealth();
-            int percent = (int) ((health * 20 / loopPlayer.getMaxHealth()) + (absorption));
-            objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (int) (health + absorption) : percent);
+            int absorption = Math.round(((CraftPlayer) loopPlayer).getHandle().getAbsorptionHearts());
+            int health = (int) Math.round(loopPlayer.getHealth());
+            int percent = (int) Math.round(((health * 20 / loopPlayer.getMaxHealth()) + (absorption)));
+            objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (health + absorption) : percent);
         }
     }
 

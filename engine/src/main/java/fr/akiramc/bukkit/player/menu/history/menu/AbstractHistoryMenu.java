@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.history.menu;
+package fr.akiramc.bukkit.player.menu.history.menu;
 
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;

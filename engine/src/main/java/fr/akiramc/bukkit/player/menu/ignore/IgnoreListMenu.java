@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.ignore;
+package fr.akiramc.bukkit.player.menu.ignore;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
