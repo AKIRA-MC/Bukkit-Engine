@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.blacklist;
+package fr.akiramc.bukkit.player.menu.blacklist;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;

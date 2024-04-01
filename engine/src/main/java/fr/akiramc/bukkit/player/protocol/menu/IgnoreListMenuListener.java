@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.player.protocol.menu;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.menu.impl.ignore.IgnoreListMenu;
+import fr.akiramc.bukkit.player.menu.ignore.IgnoreListMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;

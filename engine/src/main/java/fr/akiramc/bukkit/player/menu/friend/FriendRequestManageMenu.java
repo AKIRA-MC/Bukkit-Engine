@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.friend;
+package fr.akiramc.bukkit.player.menu.friend;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;

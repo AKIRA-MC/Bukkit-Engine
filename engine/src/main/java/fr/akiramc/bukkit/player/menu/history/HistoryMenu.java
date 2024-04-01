@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.history;
+package fr.akiramc.bukkit.player.menu.history;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;

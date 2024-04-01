@@ -1,7 +1,7 @@
 package fr.akiramc.bukkit.player.protocol.menu;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.menu.impl.ranks.GrantsMenu;
+import fr.akiramc.bukkit.player.menu.ranks.GrantsMenu;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;
 import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;

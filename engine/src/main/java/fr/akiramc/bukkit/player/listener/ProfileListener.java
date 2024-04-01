@@ -74,7 +74,8 @@ public class ProfileListener implements Listener {
         Property property = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures").iterator().next();
         String value = property.getValue();
         String signature = property.getSignature();
-        if (!value.equals(profile.getTextureValue()) || !signature.equals(profile.getTextureSignature())) {
+        if (profile.getTextureSignature() == null || profile.getTextureValue() == null ||
+                !value.equals(profile.getTextureValue()) || !signature.equals(profile.getTextureSignature())) {
             profile.setTextureValue(value);
             profile.setTextureSignature(signature);
             profileHandler.saveProfile(profile);

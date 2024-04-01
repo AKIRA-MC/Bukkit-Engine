@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.menu.impl.statistics;
+package fr.akiramc.bukkit.player.menu.statistics;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
