@@ -15,6 +15,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
@@ -103,7 +104,8 @@ public class ProfileMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             Rank rank = profile.getRanks().getActiveGrant().getRank();
-            String coinsFormatted = NumberUtils.coolFormat(profile.getCoins());
+            ProfileCoins coins = profile.getCoins();
+            String coinsFormatted = NumberUtils.coolFormat(coins.getCoins());
 
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(profile.getName()).setLore(
                     " ",
