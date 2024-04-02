@@ -48,7 +48,7 @@ public class FixListener extends PacketListenerAbstract {
                     itemstack.damage(i, entityHuman);
                     entityHuman.bw();
                 } else {
-            }
+                    player.playSound(player.getLocation(), "random.bow", 0.5F, 0.4F);
                     player.launchProjectile(Fish.class, player.getLocation().getDirection().multiply(1.2));
                 }
             });
