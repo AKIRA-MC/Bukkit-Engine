@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.player.menu.guild;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
-import fr.akiramc.bukkit.menu.impl.guild.GuildBannerMenu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
