@@ -57,7 +57,7 @@ public class FixListener extends PacketListenerAbstract {
         }
 
         if (holdingItemType.name().contains("BUCKET")) {
-            if ((System.currentTimeMillis() - lastCall) <= 5) {
+            if ((System.currentTimeMillis() - lastCall) <= 10) {
                 event.setCancelled(true);
                 player.updateInventory();
                 return;
@@ -115,13 +115,19 @@ public class FixListener extends PacketListenerAbstract {
             if (holdingItemType == Material.WATER_BUCKET) {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
-                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.WATER));
-                player.setItemInHand(new ItemStack(Material.BUCKET));
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+                    bukkitWorld.getBlockAt(x, y, z).setType(Material.WATER);
+                    int slot = player.getInventory().getHeldItemSlot();
+                    player.getInventory().setItem(slot, new ItemStack(Material.BUCKET));
+                });
             } else {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
-                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.LAVA));
-                player.setItemInHand(new ItemStack(Material.BUCKET));
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+                    bukkitWorld.getBlockAt(x, y, z).setType(Material.LAVA);
+                    int slot = player.getInventory().getHeldItemSlot();
+                    player.getInventory().setItem(slot, new ItemStack(Material.BUCKET));
+                });
             }
             return;
         }
@@ -143,13 +149,19 @@ public class FixListener extends PacketListenerAbstract {
             if ((block.getType() == Material.WATER || block.getType() == Material.STATIONARY_WATER) && iblockdata.get(BlockFluids.LEVEL) == 0) {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
-                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR));
-                player.setItemInHand(new ItemStack(Material.WATER_BUCKET));
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+                    bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR);
+                    int slot = player.getInventory().getHeldItemSlot();
+                    player.getInventory().setItem(slot, new ItemStack(Material.WATER_BUCKET));
+                });
             } else if ((block.getType() == Material.LAVA || block.getType() == Material.STATIONARY_LAVA) && iblockdata.get(BlockFluids.LEVEL) == 0) {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
-                Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR));
-                player.setItemInHand(new ItemStack(Material.LAVA_BUCKET));
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+                    bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR);
+                    int slot = player.getInventory().getHeldItemSlot();
+                    player.getInventory().setItem(slot, new ItemStack(Material.LAVA_BUCKET));
+                });
             } else {
                 lastCall = -1;
             }
