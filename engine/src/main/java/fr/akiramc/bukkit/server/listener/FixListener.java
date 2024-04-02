@@ -13,6 +13,7 @@ import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
@@ -48,7 +49,7 @@ public class FixListener extends PacketListenerAbstract {
                     itemstack.damage(i, entityHuman);
                     entityHuman.bw();
                 } else {
-                    player.playSound(player.getLocation(), "random.bow", 0.5F, 0.4F);
+                    player.getWorld().playSound(player.getLocation(), Sound.SHOOT_ARROW, 0.5F, 0.4F);
                     player.launchProjectile(Fish.class, player.getLocation().getDirection().multiply(1.2));
                 }
             });
