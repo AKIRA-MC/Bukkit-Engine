@@ -151,6 +151,13 @@ public enum Heads {
             "TYzNWZiODc3MjhjY2M5Mzg5NWQ0MmI0ZmMyZTZhNTNmMWJhNzhjODQ1MjI1ODIyIn19fQ==",
             new ItemStack(Material.STAINED_GLASS_PANE, 1, (short) 5)),
 
+    BLUE_ORNAMENT("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGFmMWJi" +
+            "Y2ZmMDJjYzZlZjY1ZTI0OGEwNDI0YzUxZDMzNDg5MDNkNzk3N2JiOGFkMzVkOTQyNzU3Y2Q1YzdiZiJ9fX0=",
+            new ItemStack(Material.INK_SACK, 1, (short) 4)),
+    RED_ORNAMENT("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWVhNmFmN" +
+            "zBlZWVjNmZiMTkwMjJjODFlNTZmZjcyYmNjNWY4ZjBmM2UwODcyMWEyM2UzMGRkMWMxZjllMGNmMiJ9fX0=",
+            new ItemStack(Material.INK_SACK, 1, (short) 1)),
+
     LUFFY("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDgwMjY3NWQ5MjVmY2MyMDUwMz" +
             "k3NDMzYzYxMTg4NTkxY2Y3MWIwYTY4ZTJjNWY5ZjQxYzNmNGU5Mjg3NWZlNCJ9fX0=",
             new ItemStack(Material.ITEM_FRAME)),
