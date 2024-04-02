@@ -104,6 +104,11 @@ public class NametagBoard {
             int absorption = Math.round(((CraftPlayer) loopPlayer).getHandle().getAbsorptionHearts());
             int health = (int) Math.round(loopPlayer.getHealth());
             int percent = (int) Math.round(((health * 20 / loopPlayer.getMaxHealth()) + (absorption)));
+            if (player.getHealth() > 0 && (health == 0 || percent == 0)) {
+                percent = 1;
+                health = 1;
+            }
+
             objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (health + absorption) : percent);
         }
     }
