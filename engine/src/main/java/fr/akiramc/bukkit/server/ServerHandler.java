@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.server;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -18,6 +19,7 @@ import fr.akiramc.bukkit.server.command.StopCommand;
 import fr.akiramc.bukkit.server.command.TwoFactorCommand;
 import fr.akiramc.bukkit.server.command.UtilitiesCommand;
 import fr.akiramc.bukkit.server.listener.AccessListener;
+import fr.akiramc.bukkit.server.listener.FixListener;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
@@ -48,6 +50,8 @@ public class ServerHandler {
 
     private void registerListeners() {
         PluginManager pluginManager = bukkitEngine.getServer().getPluginManager();
+
+        PacketEvents.getAPI().getEventManager().registerListener(new FixListener(bukkitEngine));
 
         pluginManager.registerEvents(new AccessListener(bukkitEngine.getClientAPI()), bukkitEngine);
     }
