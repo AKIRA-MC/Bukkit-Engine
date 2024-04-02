@@ -110,7 +110,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
 
     @Override
     public ItemStack getSafeHead(Heads heads, Player player) {
-        if (player != null && PacketEvents.getAPI().getPlayerManager().getClientVersion(player).equals(ClientVersion.V_1_8)) {
+        if (player == null || PacketEvents.getAPI().getPlayerManager().getClientVersion(player).equals(ClientVersion.V_1_8)) {
             return new ItemBuilder(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal()).setTexture(heads.getBase()).toItemStack();
         }
         return heads.getFallback().clone();
