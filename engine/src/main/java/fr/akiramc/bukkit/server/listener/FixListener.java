@@ -39,16 +39,19 @@ public class FixListener extends PacketListenerAbstract {
         Material holdingItemType = player.getItemInHand().getType();
         if (holdingItemType == Material.FISHING_ROD) {
             event.setCancelled(true);
-            CraftPlayer craftPlayer = (CraftPlayer) player;
-            EntityPlayer entityHuman = craftPlayer.getHandle();
-            if (entityHuman.hookedFish != null) {
-                net.minecraft.server.v1_8_R3.ItemStack itemstack = entityHuman.bA();
-                int i = entityHuman.hookedFish.l();
-                itemstack.damage(i, entityHuman);
-                entityHuman.bw();
-            } else {
-                Bukkit.getScheduler().runTask(bukkitEngine, () -> player.launchProjectile(Fish.class, player.getLocation().getDirection().multiply(1.2)));
+            Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+                CraftPlayer craftPlayer = (CraftPlayer) player;
+                EntityPlayer entityHuman = craftPlayer.getHandle();
+                if (entityHuman.hookedFish != null) {
+                    net.minecraft.server.v1_8_R3.ItemStack itemstack = entityHuman.bA();
+                    int i = entityHuman.hookedFish.l();
+                    itemstack.damage(i, entityHuman);
+                    entityHuman.bw();
+                } else {
             }
+                    player.launchProjectile(Fish.class, player.getLocation().getDirection().multiply(1.2));
+                }
+            });
             return;
         }
 
