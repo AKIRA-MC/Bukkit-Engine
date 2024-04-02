@@ -16,6 +16,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Fish;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -36,48 +37,61 @@ public class FixListener extends PacketListenerAbstract {
         Player player = (Player) event.getPlayer();
 
         Material holdingItemType = player.getItemInHand().getType();
-        if (!holdingItemType.name().contains("BUCKET")) {
-            return;
-        }
-
-        if ((System.currentTimeMillis() - lastCall) <= 10) {
+        if (holdingItemType == Material.FISHING_ROD) {
             event.setCancelled(true);
-            player.updateInventory();
-            return;
-        }
-        lastCall = System.currentTimeMillis();
-        if (wrapper.getBlockPosition().getY() > 4000) {
-            CraftWorld craftWorld = (CraftWorld) player.getWorld();
-            WorldServer world = craftWorld.getHandle();
-            EntityPlayer human = ((CraftPlayer) player).getHandle();
-            MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false);
-
-            if (movingObjectPosition != null && movingObjectPosition.type == MovingObjectPosition.EnumMovingObjectType.BLOCK) {
-                BlockPosition blockPosition = movingObjectPosition.a();
-                BlockPosition facePosition = blockPosition.shift(movingObjectPosition.direction);
-
-                int x = facePosition.getX();
-                int y = facePosition.getY();
-                int z = facePosition.getZ();
-
-                handleLiquidPlace(event, player, holdingItemType, x, y, z);
-            } else if (movingObjectPosition == null) {
-                player.updateInventory();
+            CraftPlayer craftPlayer = (CraftPlayer) player;
+            EntityPlayer entityHuman = craftPlayer.getHandle();
+            if (entityHuman.hookedFish != null) {
+                net.minecraft.server.v1_8_R3.ItemStack itemstack = entityHuman.bA();
+                int i = entityHuman.hookedFish.l();
+                itemstack.damage(i, entityHuman);
+                entityHuman.bw();
+            } else {
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> player.launchProjectile(Fish.class, player.getLocation().getDirection().multiply(1.2)));
             }
             return;
         }
 
-        BlockFace blockFace = wrapper.getFace();
-        Vector3i blockPosition = wrapper.getBlockPosition();
-        int x = blockPosition.getX();
-        int y = blockPosition.getY();
-        int z = blockPosition.getZ();
-        org.bukkit.block.BlockFace bukkitBlockFace = org.bukkit.block.BlockFace.valueOf(blockFace.name());
-        Block block = player.getWorld().getBlockAt(x, y, z);
-        if (block.getType().isSolid()) {
-            block = block.getRelative(bukkitBlockFace);
+        if (holdingItemType.name().contains("BUCKET")) {
+            if ((System.currentTimeMillis() - lastCall) <= 5) {
+                event.setCancelled(true);
+                player.updateInventory();
+                return;
+            }
+            lastCall = System.currentTimeMillis();
+            if (wrapper.getBlockPosition().getY() > 4000) {
+                CraftWorld craftWorld = (CraftWorld) player.getWorld();
+                WorldServer world = craftWorld.getHandle();
+                EntityPlayer human = ((CraftPlayer) player).getHandle();
+                MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false);
+
+                if (movingObjectPosition != null && movingObjectPosition.type == MovingObjectPosition.EnumMovingObjectType.BLOCK) {
+                    BlockPosition blockPosition = movingObjectPosition.a();
+                    BlockPosition facePosition = blockPosition.shift(movingObjectPosition.direction);
+
+                    int x = facePosition.getX();
+                    int y = facePosition.getY();
+                    int z = facePosition.getZ();
+
+                    handleLiquidPlace(event, player, holdingItemType, x, y, z);
+                } else if (movingObjectPosition == null) {
+                    player.updateInventory();
+                }
+                return;
+            }
+
+            BlockFace blockFace = wrapper.getFace();
+            Vector3i blockPosition = wrapper.getBlockPosition();
+            int x = blockPosition.getX();
+            int y = blockPosition.getY();
+            int z = blockPosition.getZ();
+            org.bukkit.block.BlockFace bukkitBlockFace = org.bukkit.block.BlockFace.valueOf(blockFace.name());
+            Block block = player.getWorld().getBlockAt(x, y, z);
+            if (block.getType().isSolid()) {
+                block = block.getRelative(bukkitBlockFace);
+            }
+            handleLiquidPlace(event, player, holdingItemType, block.getX(), block.getY(), block.getZ());
         }
-        handleLiquidPlace(event, player, holdingItemType, block.getX(), block.getY(), block.getZ());
     }
 
     private void handleLiquidPlace(ProtocolPacketEvent<?> event, Player player, Material holdingItemType, int x, int y, int z) {
@@ -87,22 +101,23 @@ public class FixListener extends PacketListenerAbstract {
                     org.bukkit.block.BlockFace.SELF, holdingItemType, new ItemStack(holdingItemType));
             Bukkit.getPluginManager().callEvent(bucketEmptyEvent);
             if (bucketEmptyEvent.isCancelled()) {
+                Block block = bukkitWorld.getBlockAt(x, y, z);
+                player.sendBlockChange(new Location(bukkitWorld, x, y, z), block.getType(), block.getData());
                 player.updateInventory();
                 event.setCancelled(true);
-                updateBlocksAround(player, x, y, z);
                 return;
             }
 
             if (holdingItemType == Material.WATER_BUCKET) {
                 event.setCancelled(true);
+                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.WATER));
                 player.setItemInHand(new ItemStack(Material.BUCKET));
-                updateBlocksAround(player, x, y, z);
             } else {
                 event.setCancelled(true);
+                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.LAVA));
                 player.setItemInHand(new ItemStack(Material.BUCKET));
-                updateBlocksAround(player, x, y, z);
             }
             return;
         }
@@ -112,9 +127,10 @@ public class FixListener extends PacketListenerAbstract {
                     org.bukkit.block.BlockFace.SELF, holdingItemType, new ItemStack(holdingItemType));
             Bukkit.getPluginManager().callEvent(bucketFillEvent);
             if (bucketFillEvent.isCancelled()) {
+                Block block = bukkitWorld.getBlockAt(x, y, z);
+                player.sendBlockChange(new Location(bukkitWorld, x, y, z), block.getType(), block.getData());
                 player.updateInventory();
                 event.setCancelled(true);
-                updateBlocksAround(player, x, y, z);
                 return;
             }
 
@@ -122,26 +138,33 @@ public class FixListener extends PacketListenerAbstract {
             IBlockData iblockdata = ((CraftWorld) bukkitWorld).getHandle().getType(new BlockPosition(x, y, z));
             if ((block.getType() == Material.WATER || block.getType() == Material.STATIONARY_WATER) && iblockdata.get(BlockFluids.LEVEL) == 0) {
                 event.setCancelled(true);
+                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR));
                 player.setItemInHand(new ItemStack(Material.WATER_BUCKET));
-                updateBlocksAround(player, x, y, z);
             } else if ((block.getType() == Material.LAVA || block.getType() == Material.STATIONARY_LAVA) && iblockdata.get(BlockFluids.LEVEL) == 0) {
                 event.setCancelled(true);
+                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR));
                 player.setItemInHand(new ItemStack(Material.LAVA_BUCKET));
-                updateBlocksAround(player, x, y, z);
             } else {
                 lastCall = -1;
             }
         }
     }
 
-    public void updateBlocksAround(Player player, int x, int y, int z) {
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                for (int k = -1; k <= 1; k++) {
-                    Block block = player.getWorld().getBlockAt(x + i, y + j, z + k);
-                    player.sendBlockChange(block.getLocation(), block.getType(), block.getData());
+    private void updateNearbyBlocks(Player player, org.bukkit.World world, int x, int y, int z) {
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                for (int k = -2; k <= 2; k++) {
+                    IBlockData blockData = ((CraftWorld) world).getHandle().getType(new BlockPosition(x + i, y + j, z + k));
+                    if (blockData.getBlock().getBukkitMaterial().isSolid()) {
+                        continue;
+                    }
+
+                    PacketPlayOutBlockChange packet = new PacketPlayOutBlockChange(((CraftWorld) world).getHandle(),
+                            new BlockPosition(x + i, y + j, z + k));
+                    packet.block = blockData;
+                    ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
                 }
             }
         }
