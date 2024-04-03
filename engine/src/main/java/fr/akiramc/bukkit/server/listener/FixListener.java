@@ -115,17 +115,17 @@ public class FixListener extends PacketListenerAbstract {
             if (holdingItemType == Material.WATER_BUCKET) {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
+                int slot = player.getInventory().getHeldItemSlot();
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> {
                     bukkitWorld.getBlockAt(x, y, z).setType(Material.WATER);
-                    int slot = player.getInventory().getHeldItemSlot();
                     player.getInventory().setItem(slot, new ItemStack(Material.BUCKET));
                 });
             } else {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
+                int slot = player.getInventory().getHeldItemSlot();
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> {
                     bukkitWorld.getBlockAt(x, y, z).setType(Material.LAVA);
-                    int slot = player.getInventory().getHeldItemSlot();
                     player.getInventory().setItem(slot, new ItemStack(Material.BUCKET));
                 });
             }
@@ -149,17 +149,17 @@ public class FixListener extends PacketListenerAbstract {
             if ((block.getType() == Material.WATER || block.getType() == Material.STATIONARY_WATER) && iblockdata.get(BlockFluids.LEVEL) == 0) {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
+                int slot = player.getInventory().getHeldItemSlot();
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> {
                     bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR);
-                    int slot = player.getInventory().getHeldItemSlot();
                     player.getInventory().setItem(slot, new ItemStack(Material.WATER_BUCKET));
                 });
             } else if ((block.getType() == Material.LAVA || block.getType() == Material.STATIONARY_LAVA) && iblockdata.get(BlockFluids.LEVEL) == 0) {
                 event.setCancelled(true);
                 updateNearbyBlocks(player, bukkitWorld, x, y, z);
+                int slot = player.getInventory().getHeldItemSlot();
                 Bukkit.getScheduler().runTask(bukkitEngine, () -> {
                     bukkitWorld.getBlockAt(x, y, z).setType(Material.AIR);
-                    int slot = player.getInventory().getHeldItemSlot();
                     player.getInventory().setItem(slot, new ItemStack(Material.LAVA_BUCKET));
                 });
             } else {
