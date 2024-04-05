@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -83,7 +84,7 @@ public abstract class PaginatedMenu extends Menu {
 
     public boolean isOnPage(int index) {
         int minIndex = (this.page - 1) * 21;
-        int maxIndex = this.page * 21;
+        int maxIndex = this.page * 21 + 1;
         return index >= minIndex && index < maxIndex;
     }
 
