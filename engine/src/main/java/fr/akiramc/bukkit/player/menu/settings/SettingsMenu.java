@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -57,7 +58,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
         API.getProfileHandler().saveProfile(profile);
     }
 
-    private static class MessagesSettingsButton extends Button {
+    public static class MessagesSettingsButton extends Button {
         private final Profile profile;
 
         public MessagesSettingsButton(Profile profile) {
@@ -94,7 +95,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
         }
     }
 
-    private static class JoinAnnouncementButton extends Button {
+    public static class JoinAnnouncementButton extends Button {
         private final Profile profile;
 
         public JoinAnnouncementButton(Profile profile) {
@@ -131,7 +132,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
         }
     }
 
-    private static class FriendRequestsButton extends Button {
+    public static class FriendRequestsButton extends Button {
         private final Profile profile;
 
         public FriendRequestsButton(Profile profile) {
@@ -165,7 +166,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
         }
     }
 
-    private static class NotificationsButton extends Button {
+    public static class NotificationsButton extends Button {
         private final Profile profile;
 
         public NotificationsButton(Profile profile) {
@@ -199,7 +200,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
         }
     }
 
-    private static class GameNotificationsButton extends Button {
+    public static class GameNotificationsButton extends Button {
         private final Profile profile;
 
         public GameNotificationsButton(Profile profile) {

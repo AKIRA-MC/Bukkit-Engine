@@ -4,13 +4,14 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
-import fr.akiramc.bukkit.player.menu.statistics.StatisticsMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -37,9 +38,26 @@ public class ProfileCommand {
             guild = API.getGuildHandler().loadGuildSync(profile.getGuildId());
         }
 
-        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(profile, guild));
+        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(bukkitEngine, profile, guild));
     }
 
+    @SneakyThrows
+    @Command(names = {"matchhistory", "mh"}, async = true)
+    public void matchHistory(Player sender, @Param(name = "joueur", completePlayers = true, baseValue = "self") String searchName) {
+        Profile targetProfile = searchName.equals("self") ? API.getProfileHandler().getProfile(sender.getUniqueId()) :
+                API.getProfileHandler().loadProfile(searchName);
+
+        if (targetProfile == null) {
+            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        Menu historyMenu = bukkitEngine.getMenuOverrider().getMatchHistoryMenu().getConstructor(Menu.class, Profile.class)
+                .newInstance(null, targetProfile);
+        BukkitAPI.getMenuHandler().openMenu(sender, historyMenu);
+    }
+
+    @SneakyThrows
     @Command(names = {"stats"}, async = true)
     public void seeStats(Player sender, @Param(name = "joueur", completePlayers = true, baseValue = "self") String searchName) {
         UUID target;
@@ -63,6 +81,8 @@ public class ProfileCommand {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new StatisticsMenu(target, playerName, null));
+        Menu statisticsMenu = bukkitEngine.getMenuOverrider().getStatisticsMenu().getConstructor(Menu.class, UUID.class, String.class)
+                .newInstance(null, target, playerName);
+        BukkitAPI.getMenuHandler().openMenu(sender, statisticsMenu);
     }
 }

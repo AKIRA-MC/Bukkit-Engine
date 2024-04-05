@@ -31,9 +31,9 @@ public class HistoryMenu extends PaginatedMenu {
     private HistoryFilter historyFilter = HistoryFilter.ALL;
     private List<HistoryData> histories = null;
 
-    public HistoryMenu(Profile profile, Menu oldMenu) {
-        this.profile = profile;
+    public HistoryMenu(Menu oldMenu, Profile profile) {
         this.oldMenu = oldMenu;
+        this.profile = profile;
     }
 
     @Override

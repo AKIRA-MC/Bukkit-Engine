@@ -1,15 +1,14 @@
 package fr.akiramc.bukkit.player.menu;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.AnvilButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.player.menu.friend.FriendsMenu;
-import fr.akiramc.bukkit.player.menu.history.HistoryMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
 import fr.akiramc.bukkit.player.menu.ranks.RanksMenu;
-import fr.akiramc.bukkit.player.menu.settings.SettingsMenu;
-import fr.akiramc.bukkit.player.menu.statistics.StatisticsMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -20,6 +19,7 @@ import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
@@ -27,17 +27,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ProfileMenu extends GlassMenu {
+    private final BukkitEngine bukkitEngine;
+
     private final Profile targetProfile;
     private final Guild guild;
 
-    public ProfileMenu(Profile targetProfile, Guild guild) {
+    public ProfileMenu(BukkitEngine bukkitEngine, Profile targetProfile, Guild guild) {
         this.setUpdateAfterClick(false);
+        this.bukkitEngine = bukkitEngine;
         this.targetProfile = targetProfile;
         this.guild = guild;
     }
@@ -48,11 +48,6 @@ public class ProfileMenu extends GlassMenu {
     }
 
     @Override
-    public int getGlassColor() {
-        return 15;
-    }
-
-    @Override
     public Map<Integer, Button> getAllButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
@@ -60,17 +55,17 @@ public class ProfileMenu extends GlassMenu {
             return new HashMap<>();
         }
 
-        buttons.put(4, new ProfileButton(targetProfile));
+        buttons.put(4, new ProfileButton());
 
-        buttons.put(20, new RanksButton(targetProfile));
-        buttons.put(21, new SettingsButton(targetProfile));
+        buttons.put(20, new RanksButton());
+        buttons.put(21, new SettingsButton());
 
-        buttons.put(23, new PunishmentsButton(targetProfile));
-        buttons.put(24, new FriendsButton(targetProfile));
+        buttons.put(23, new PunishmentsButton());
+        buttons.put(24, new FriendsButton());
 
-        buttons.put(30, new StatisticsButton(targetProfile));
-        buttons.put(31, new PrestigeButton(targetProfile));
-        buttons.put(32, new HistoryButton(targetProfile));
+        buttons.put(30, new StatisticsButton());
+        buttons.put(31, new PrestigeButton());
+        buttons.put(32, new HistoryButton());
 
         buttons.put(26, new AnvilButton(new ItemBuilder(Material.SIGN).setName("§6§lRechercher un joueur").setLore(
                 "§7Permet de rechercher le profil",
@@ -85,7 +80,7 @@ public class ProfileMenu extends GlassMenu {
                     return;
                 }
 
-                BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(profile, guild));
+                BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(bukkitEngine, profile, guild));
             });
         }));
 
@@ -99,45 +94,42 @@ public class ProfileMenu extends GlassMenu {
 
     @RequiredArgsConstructor
     public class ProfileButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
-            ProfileCoins coins = profile.getCoins();
+            Rank rank = targetProfile.getRanks().getActiveGrant().getRank();
+            ProfileCoins coins = targetProfile.getCoins();
             String coinsFormatted = NumberUtils.coolFormat(coins.getCoins());
 
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(profile.getName()).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(targetProfile.getName()).setLore(
                     " ",
                     " §8» §7Grade: " + rank.getName(),
-                    " §8» §7Hosts: " + ChatColor.DARK_AQUA + (profile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(profile.getHosts())) + " ✍",
+                    " §8» §7Hosts: " + ChatColor.DARK_AQUA + (targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
+                            String.valueOf(targetProfile.getHosts())) + " ✍",
                     " §8» §7Coins: " + ChatColor.YELLOW + coinsFormatted + " ⛁",
                     " §8» §7Guilde: " + (guild == null ? "§cAucune" : "§b" + guild.getName()),
                     " ",
-                    " §8» §7Première connexion: " + ChatColor.GREEN + TimeUtil.formatDate(profile.getFirstSeen()),
-                    " §8» §7Dernière connexion: " + ChatColor.GREEN + TimeUtil.formatDate(profile.getLastSeen()),
-                    " §8» §7Temps de jeu: " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(profile.getPlayTime()),
+                    " §8» §7Première connexion: " + ChatColor.GREEN + TimeUtil.formatDate(targetProfile.getFirstSeen()),
+                    " §8» §7Dernière connexion: " + ChatColor.GREEN + TimeUtil.formatDate(targetProfile.getLastSeen()),
+                    " §8» §7Temps de jeu: " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime()),
                     " "
-            ).setName("§6§l" + profile.getName()).toItemStack();
+            ).setName("§6§l" + targetProfile.getName()).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(profile, guild));
+            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(bukkitEngine, targetProfile, guild));
         }
     }
 
     @RequiredArgsConstructor
     public class FriendsButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             lore.add("§7Permet d'accéder à la liste");
             if (viewing) {
-                lore.add("§7des amis de §b" + profile.getName() + "§7.");
+                lore.add("§7des amis de §b" + targetProfile.getName() + "§7.");
             } else {
                 lore.add("§7de vos amis.");
             }
@@ -148,21 +140,19 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(ProfileMenu.this, profile));
+            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(ProfileMenu.this, targetProfile));
         }
     }
 
     @RequiredArgsConstructor
     private class SettingsButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             lore.add("§7Permet d'accéder à tous " + (viewing ? "les" : "vos"));
             if (viewing) {
-                lore.add("§7paramètres de §b" + profile.getName() + "§7.");
+                lore.add("§7paramètres de §b" + targetProfile.getName() + "§7.");
             } else {
                 lore.add("§7vos paramètres.");
             }
@@ -177,27 +167,27 @@ public class ProfileMenu extends GlassMenu {
         }
 
         @Override
+        @SneakyThrows
         public void clicked(Player player, ClickType clickType) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             if (viewing) {
                 player.sendMessage(CC.error("Vous ne pouvez pas modifier les paramètres de ce joueur."));
                 return;
             }
 
-            BukkitAPI.getMenuHandler().openMenu(player, new SettingsMenu(ProfileMenu.this));
+            Menu settingsMenu = bukkitEngine.getMenuOverrider().getSettingsMenu().getConstructor(Menu.class).newInstance(ProfileMenu.this);
+            BukkitAPI.getMenuHandler().openMenu(player, settingsMenu);
         }
     }
 
     @RequiredArgsConstructor
     private class RanksButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             return new ItemBuilder(Material.WATCH).setName("§6§lGrades").setLore(
                     "§7Permet d'accéder à tous " + (viewing ? "les" : "vos"),
-                    "§7grades" + (viewing ? " de §b" + profile.getName() + "§7." : "."),
+                    "§7grades" + (viewing ? " de §b" + targetProfile.getName() + "§7." : "."),
                     " ",
                     CC.CLICK_ME
             ).toItemStack();
@@ -205,43 +195,42 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new RanksMenu(profile, ProfileMenu.this));
+            BukkitAPI.getMenuHandler().openMenu(player, new RanksMenu(targetProfile, ProfileMenu.this));
         }
     }
 
     @RequiredArgsConstructor
     private class StatisticsButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             return new ItemBuilder(Material.ITEM_FRAME).setName("§6§lStatistiques").setLore(
                     "§7Permet d'accéder à toutes " + (viewing ? "les" : "vos"),
-                    "§7statistiques" + (viewing ? " de §b" + profile.getName() + "§7." : "."),
+                    "§7statistiques" + (viewing ? " de §b" + targetProfile.getName() + "§7." : "."),
                     " ",
                     CC.CLICK_ME
             ).toItemStack();
         }
 
         @Override
+        @SneakyThrows
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new StatisticsMenu(profile.getUniqueId(), profile.getName(), ProfileMenu.this));
+            Menu statisticsMenu = bukkitEngine.getMenuOverrider().getStatisticsMenu().getConstructor(Menu.class, UUID.class, String.class)
+                    .newInstance(ProfileMenu.this, targetProfile.getUniqueId(), targetProfile.getName());
+            BukkitAPI.getMenuHandler().openMenu(player, statisticsMenu);
         }
     }
 
     @RequiredArgsConstructor
     private class PrestigeButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
                 lore.add("§7Permet d'accéder à l'avancement");
                 lore.add("§7du niveau de prestige de");
-                lore.add("§b" + profile.getName() + "§7.");
+                lore.add("§b" + targetProfile.getName() + "§7.");
             } else {
                 lore.add("§7Permet d'accéder à votre");
                 lore.add("§7avancement du niveau de");
@@ -256,15 +245,13 @@ public class ProfileMenu extends GlassMenu {
 
     @RequiredArgsConstructor
     private class PunishmentsButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
                 lore.add("§7Permet d'accéder à la liste de");
-                lore.add("§7sanctions de §b" + profile.getName() + "§7.");
+                lore.add("§7sanctions de §b" + targetProfile.getName() + "§7.");
             } else {
                 lore.add("§7Permet d'accéder à votre liste");
                 lore.add("§7de sanctions.");
@@ -277,21 +264,20 @@ public class ProfileMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentListMenu(ProfileMenu.this, profile.getName(), profile.getUniqueId(), true));
+            BukkitAPI.getMenuHandler().openMenu(player, new PunishmentListMenu(ProfileMenu.this, targetProfile.getName(),
+                    targetProfile.getUniqueId(), true));
         }
     }
 
     @RequiredArgsConstructor
     private class HistoryButton extends Button {
-        private final Profile profile;
-
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
                 lore.add("§7Permet d'accéder à l'historique de");
-                lore.add("§7parties de §b" + profile.getName() + "§7.");
+                lore.add("§7parties de §b" + targetProfile.getName() + "§7.");
             } else {
                 lore.add("§7Permet d'accéder à votre");
                 lore.add("§7historique de parties.");
@@ -303,8 +289,11 @@ public class ProfileMenu extends GlassMenu {
         }
 
         @Override
+        @SneakyThrows
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new HistoryMenu(profile, ProfileMenu.this));
+            Menu historyMenu = bukkitEngine.getMenuOverrider().getMatchHistoryMenu().getConstructor(Menu.class, Profile.class)
+                    .newInstance(ProfileMenu.this, targetProfile);
+            BukkitAPI.getMenuHandler().openMenu(player, historyMenu);
         }
     }
 }

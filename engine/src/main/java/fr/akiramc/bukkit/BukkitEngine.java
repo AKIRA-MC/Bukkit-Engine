@@ -10,6 +10,8 @@ import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
 import fr.akiramc.bukkit.menu.EngineMenuHandler;
 import fr.akiramc.bukkit.nametag.EngineNametagHandler;
+import fr.akiramc.bukkit.overrider.BukkitMenuOverrider;
+import fr.akiramc.bukkit.overrider.MenuOverrider;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
 import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
@@ -54,6 +56,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private BukkitAudiences adventure;
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
+    private MenuOverrider menuOverrider;
 
     @Override
     public void onLoad() {
@@ -85,12 +88,18 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
 
+        this.menuOverrider = new BukkitMenuOverrider(this);
         this.punishmentHandler = new BukkitPunishmentHandler(this);
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
         this.adventure = BukkitAudiences.create(this);
 
         PacketEvents.getAPI().init();
+    }
+
+    @Override
+    public void setMenuOverrider(MenuOverrider menuOverrider) {
+        this.menuOverrider = menuOverrider;
     }
 
     @Override

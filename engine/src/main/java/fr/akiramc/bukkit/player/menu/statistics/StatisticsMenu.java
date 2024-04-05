@@ -27,10 +27,10 @@ public class StatisticsMenu extends SmallPaginatedMenu {
     private final UUID playerId;
     private StatisticModel statisticModel = null;
 
-    public StatisticsMenu(UUID playerId, String playerName, Menu oldMenu) {
+    public StatisticsMenu(Menu oldMenu, UUID playerId, String playerName) {
+        this.oldMenu = oldMenu;
         this.playerId = playerId;
         this.playerName = playerName;
-        this.oldMenu = oldMenu;
     }
 
     @Override

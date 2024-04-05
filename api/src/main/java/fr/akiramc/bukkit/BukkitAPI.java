@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.effect.EffectHandler;
 import fr.akiramc.bukkit.menu.MenuHandler;
 import fr.akiramc.bukkit.nametag.NametagHandler;
+import fr.akiramc.bukkit.overrider.MenuOverrider;
 import fr.akiramc.bukkit.player.PlayerHandler;
 import fr.akiramc.bukkit.scheduler.SchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
@@ -70,6 +71,10 @@ public class BukkitAPI {
         return implementation.getSchedulerHandler();
     }
 
+    public static void setMenuOverrider(MenuOverrider menuOverrider) {
+        implementation.setMenuOverrider(menuOverrider);
+    }
+
     public static void setTabListOverrider(TabListAddon tabListOverrider) {
         implementation.setTabListOverrider(tabListOverrider);
     }
@@ -106,6 +111,8 @@ public class BukkitAPI {
         BossBarHandler getBossBarHandler();
 
         SchedulerHandler getSchedulerHandler();
+
+        void setMenuOverrider(MenuOverrider menuOverrider);
 
         void setTabListOverrider(TabListAddon tabListOverrider);
 
