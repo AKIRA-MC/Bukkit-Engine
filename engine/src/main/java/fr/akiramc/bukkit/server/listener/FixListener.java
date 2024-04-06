@@ -89,7 +89,8 @@ public class FixListener extends PacketListenerAbstract {
             int x = blockPosition.getX();
             int y = blockPosition.getY();
             int z = blockPosition.getZ();
-            org.bukkit.block.BlockFace bukkitBlockFace = org.bukkit.block.BlockFace.valueOf(blockFace.name());
+            org.bukkit.block.BlockFace bukkitBlockFace = blockFace == BlockFace.OTHER ?
+                    org.bukkit.block.BlockFace.SELF : org.bukkit.block.BlockFace.valueOf(blockFace.name());
             Block block = player.getWorld().getBlockAt(x, y, z);
             if (block.getType().isSolid()) {
                 block = block.getRelative(bukkitBlockFace);
@@ -174,6 +175,9 @@ public class FixListener extends PacketListenerAbstract {
                 for (int k = -2; k <= 2; k++) {
                     IBlockData blockData = ((CraftWorld) world).getHandle().getType(new BlockPosition(x + i, y + j, z + k));
                     if (blockData.getBlock().getBukkitMaterial().isSolid()) {
+                        continue;
+                    }
+                    if (blockData.getBlock().getBukkitMaterial().name().contains("GLASS")) {
                         continue;
                     }
 
