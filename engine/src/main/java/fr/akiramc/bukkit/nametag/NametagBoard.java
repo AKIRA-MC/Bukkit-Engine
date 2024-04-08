@@ -5,6 +5,7 @@ import lombok.Getter;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
 
@@ -77,14 +78,11 @@ public class NametagBoard {
         return team;
     }
 
-    private void updateHideNameTag(Player player, Scoreboard scoreboard, boolean hide) {
-
-    }
-
     private void updateHealthBelow(Player player, Scoreboard scoreboard) {
-        if (this.engineNametagHandler.getAdapter().showHealthBelowName(player)) {
+        HealthView healthView = this.engineNametagHandler.getAdapter().showHealthBelowName(player);
+        if (healthView != null) {
             if (scoreboard.getObjective(DisplaySlot.BELOW_NAME) == null) {
-                Objective objective = scoreboard.registerNewObjective("showhealth", "health");
+                Objective objective = scoreboard.registerNewObjective("nametaghealth", "nametaghealth");
                 objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
                 objective.setDisplayName(ChatColor.DARK_RED + StringEscapeUtils.unescapeJava("❤"));
 
@@ -227,4 +225,3 @@ public class NametagBoard {
         return ChatColor.translateAlternateColorCodes('&', s);
     }
 }
-

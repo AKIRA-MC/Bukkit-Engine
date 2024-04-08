@@ -67,7 +67,6 @@ public class GrantsMenu extends SmallPaginatedMenu {
     private class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            ).toItemStack();
             List<String> lore = new ArrayList<>();
             lore.add("§7Le joueur §b" + targetName + " §7n'a");
             lore.add("§7aucun grade sur le serveur.");
