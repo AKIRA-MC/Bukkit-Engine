@@ -1,11 +1,13 @@
 package fr.akiramc.bukkit.util.particle;
 
 import com.google.common.base.Preconditions;
+import fr.akiramc.bukkit.BukkitAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.lang.reflect.Constructor;
@@ -380,6 +382,7 @@ public enum ParticleEffect {
      */
     MOB_APPEARANCE("mobappearance", 41, 8);
 
+    public static final int DEF_RADIUS = 128; // for convenience functions by iSach
     private static final Map<String, ParticleEffect> NAME_MAP = new HashMap<String, ParticleEffect>();
     private static final Map<Integer, ParticleEffect> ID_MAP = new HashMap<Integer, ParticleEffect>();
 
@@ -896,6 +899,90 @@ public enum ParticleEffect {
 
     public void display(double x, double y, double z, Location location, int amount) {
         display((float) x, (float) y, (float) z, 0f, amount, location, 128);
+    }
+
+    public void drawParticleLine(Location from, Location to, int particles, Color color) {
+        drawParticleLine(from, to, particles, new OrdinaryColor(color));
+    }
+
+    public void drawParticleLine(Location from, Location to, int particles, int r, int g, int b) {
+        drawParticleLine(from, to, particles, new OrdinaryColor(r, g, b));
+    }
+
+    public void drawParticleLine(Location from, Location to, int particles, OrdinaryColor color) {
+        Location location = from.clone();
+        Location target = to.clone();
+        Vector link = target.toVector().subtract(location.toVector());
+        float length = (float) link.length();
+        link.normalize();
+
+        float ratio = length / particles;
+        Vector v = link.multiply(ratio);
+        Location loc = location.clone().subtract(v);
+        int step = 0;
+        for (int i = 0; i < particles; i++) {
+            if (step >= (double) particles) step = 0;
+            step++;
+            loc.add(v);
+            if (this == ParticleEffect.REDSTONE) {
+                display(color, loc, DEF_RADIUS);
+            } else {
+                display(0, 0, 0, 0, 1, loc, DEF_RADIUS);
+            }
+        }
+    }
+
+    public void playHelix(final Location loc, final float i) {
+        BukkitRunnable runnable = new BukkitRunnable() {
+            double radius = 0;
+            double step;
+            double y = loc.getY();
+            Location location = loc.clone().add(0, 3, 0);
+
+            @Override
+            public void run() {
+                double inc = (2 * Math.PI) / 50;
+                double angle = step * inc + i;
+                Vector v = new Vector();
+                v.setX(Math.cos(angle) * radius);
+                v.setZ(Math.sin(angle) * radius);
+                if (ParticleEffect.this == ParticleEffect.REDSTONE) {
+                    display(0, 0, 255, location, 1);
+                } else {
+                    display(location);
+                }
+                location.subtract(v);
+                location.subtract(0, 0.1d, 0);
+                if (location.getY() <= y) {
+                    cancel();
+                }
+                step += 4;
+                radius += 1 / 50f;
+            }
+        };
+        runnable.runTaskTimer(BukkitAPI.getPlugin(), 0, 1);
+    }
+
+    public void display(Location location, int amount, float speed) {
+        display(0, 0, 0, speed, amount, location, DEF_RADIUS);
+    }
+
+    public void display(Location location, int amount) {
+        display(0, 0, 0, 0, amount, location, DEF_RADIUS);
+    }
+
+    public void display(Location location) {
+        display(location, 1);
+    }
+
+    public void display(int red, int green, int blue, Location location, int amount) {
+        for (int i = 0; i < amount; i++) {
+            display(new OrdinaryColor(red, green, blue), location, DEF_RADIUS);
+        }
+    }
+
+    public void display(int red, int green, int blue, Location location) {
+        display(red, green, blue, location, 1);
     }
 
     /**
