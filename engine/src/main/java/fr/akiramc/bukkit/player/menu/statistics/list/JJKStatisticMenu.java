@@ -1,0 +1,66 @@
+package fr.akiramc.bukkit.player.menu.statistics.list;
+
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.player.menu.statistics.RoleStatisticMenu;
+import fr.akiramc.bukkit.player.statistic.GameMode;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.statistics.StatisticData;
+import fr.akiramc.shared.statistics.defaults.list.JJKStatisticData;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class JJKStatisticMenu extends RoleStatisticMenu {
+    public JJKStatisticMenu(int season, String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
+        super(season, playerName, oldMenu, statistic, gameMode);
+    }
+
+    @Override
+    public List<Button> getRolesOtherButtons(Player player) {
+        List<Button> toReturn = new ArrayList<>();
+
+        JJKStatisticData jjkData = this.getStatistic();
+
+        toReturn.add(new JJKStatisticButton(jjkData));
+
+        return toReturn;
+    }
+
+    @RequiredArgsConstructor
+    private static class JJKStatisticButton extends Button {
+        private final JJKStatisticData jjkData;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.EXP_BOTTLE).setName("§6§lStatistiques JJK").setLore(
+                    " ",
+                    "§8┃ Statistiques:",
+                    " §8» §7Fléaux Maudits tués: §b" + jjkData.getCursedSpiritsKills(),
+                    " §8» §7Extensions reçus: §b" + jjkData.getExtensionsReceived(),
+                    " §8» §7Extensions utilisées: §b" + jjkData.getExtensionsGiven(),
+                    " §8» §7Corps signalés: §b" + jjkData.getCorpsesReported(),
+                    " ",
+                    "§8┃ Taux par game:",
+                    " §8» §7Fléaux Maudits tués: §b" + getRate(jjkData.getCursedSpiritsKills()) + "%",
+                    " §8» §7Extensions reçus: §b" + getRate(jjkData.getExtensionsReceived()) + "%",
+                    " §8» §7Extensions utilisées: §b" + getRate(jjkData.getExtensionsGiven()) + "%",
+                    " §8» §7Corps signalés: §b" + getRate(jjkData.getCorpsesReported()) + "%",
+                    " "
+            ).toItemStack();
+        }
+
+        private int getRate(int value) {
+            int matches = jjkData.getMatches();
+            if (matches == 0) {
+                return 0;
+            }
+
+            return (int) Math.round((double) value / matches * 100.0D);
+        }
+    }
+}

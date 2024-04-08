@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.bossbar.internal;
 
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.bossbar.BarColor;
 import fr.akiramc.bukkit.bossbar.BarFlag;
 import fr.akiramc.bukkit.bossbar.BarStyle;
@@ -10,6 +11,7 @@ import org.bukkit.entity.Player;
 import java.util.Set;
 
 public abstract class InternalBossBar {
+    protected BukkitEngine bukkitEngine;
 
     protected String text;
 
@@ -31,8 +33,9 @@ public abstract class InternalBossBar {
     @Getter
     protected transient BossBar parentBossBar;
 
-    public InternalBossBar(BossBar parentBossBar, Player player, String text, float progress,
+    public InternalBossBar(BukkitEngine bukkitEngine, BossBar parentBossBar, Player player, String text, float progress,
                            BarColor barColor, BarStyle barStyle, Set<BarFlag> barFlags, boolean visible) {
+        this.bukkitEngine = bukkitEngine;
         this.parentBossBar = parentBossBar;
         this.player = player;
         this.text = text;

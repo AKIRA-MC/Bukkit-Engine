@@ -13,15 +13,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * This Project is property of Refine Development © 2021
- * Redistribution of this Project is not allowed
- *
- * @author Drizzy
- * Created: 8/7/2021
- * Project: Phoenix
- */
-
 @Getter
 public class EngineMenuHandler implements MenuHandler {
     private final Map<UUID, Menu> openedMenus = new HashMap<>();
@@ -122,6 +113,7 @@ public class EngineMenuHandler implements MenuHandler {
                 inventory = Bukkit.createInventory(player, type, title);
             }
         }
+        inventory.setMaxStackSize(127);
 
         if (update) {
             Inventory temporaryInventory;
@@ -130,6 +122,7 @@ public class EngineMenuHandler implements MenuHandler {
             } else {
                 temporaryInventory = Bukkit.createInventory(player, type, title);
             }
+            temporaryInventory.setMaxStackSize(127);
 
             for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
                 temporaryInventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));

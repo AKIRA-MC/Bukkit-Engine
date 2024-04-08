@@ -15,10 +15,14 @@ public class CC {
     public static final String UNICODE_HEART = StringEscapeUtils.unescapeJava("❤");
     public static final String PREFIX = StringEscapeUtils.unescapeJava("§8§l┃§f ");
     public static final String UNICODE_NICE_CHAR = "●";
-    public static final String CLICK_ME = "§6§l» §eCliquez-ici pour y accéder";
+    public static final String CLICK_ME = "§f§l» §eCliquez-ici pour y accéder";
 
     public static String error(String s) {
         return "§4§l┃§c " + s;
+    }
+
+    public static String usage(String base, String params) {
+        return CC.prefix("Merci d'utiliser §6/§e" + base + " §7" + params);
     }
 
     public static String prefix(String s) {

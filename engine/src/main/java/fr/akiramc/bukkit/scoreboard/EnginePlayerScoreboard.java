@@ -24,9 +24,9 @@ public class EnginePlayerScoreboard implements PlayerScoreboard {
     private Objective playerListObjective;
     private Objective playerHeadObjective;
 
-    public EnginePlayerScoreboard(Player player) {
+    public EnginePlayerScoreboard(BukkitEngine bukkitEngine, Player player) {
         // Create new Bukkit scoreboard
-        Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () -> {
+        Bukkit.getScheduler().runTask(bukkitEngine, () -> {
             scoreboard = Bukkit.getServer().getScoreboardManager().getNewScoreboard();
             player.setScoreboard(scoreboard);
         });

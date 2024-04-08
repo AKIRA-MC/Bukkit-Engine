@@ -15,6 +15,7 @@ import java.util.*;
 import java.util.logging.Level;
 
 public class EngineSidebar implements Sidebar {
+    private final BukkitEngine bukkitEngine;
 
     public static final int MAX_ENTRIES = 200;
     public static final int MAX_DISPLAYED_ENTRIES = 15;
@@ -36,7 +37,8 @@ public class EngineSidebar implements Sidebar {
     private boolean addonsUpdated;
     private boolean displayUpdate;
 
-    public EngineSidebar(EngineScoreboardHandler scoreboardManager) {
+    public EngineSidebar(BukkitEngine bukkitEngine, EngineScoreboardHandler scoreboardManager) {
+        this.bukkitEngine = bukkitEngine;
         this.scoreboardManager = scoreboardManager;
         for (SidebarPriority priority : SidebarPriority.values()) {
             addonsSlots.put(priority, new ArrayList<>());
@@ -221,7 +223,7 @@ public class EngineSidebar implements Sidebar {
     }
 
     private void updateSidebarFor(Player player) {
-        EnginePlayerScoreboard playerScoreboard = BukkitEngine.getInstance().getPlayerHandler().getPlayer(player).getPlayerScoreboard();
+        EnginePlayerScoreboard playerScoreboard = bukkitEngine.getPlayerHandler().getPlayer(player).getPlayerScoreboard();
 
         if (playerScoreboard == null) {
             return;
@@ -252,7 +254,7 @@ public class EngineSidebar implements Sidebar {
     }
 
     private void updateDomainDisplayFor(Player player) {
-        EnginePlayerScoreboard playerScoreboard = BukkitEngine.getInstance().getPlayerHandler().getPlayer(player).getPlayerScoreboard();
+        EnginePlayerScoreboard playerScoreboard = bukkitEngine.getPlayerHandler().getPlayer(player).getPlayerScoreboard();
 
         if (playerScoreboard == null) {
             return;

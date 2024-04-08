@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.menu.defaults;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -37,6 +38,10 @@ public class ConfirmationMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
+        for (int i : new int[]{0, 9, 18, 8, 17, 26}) {
+            buttons.put(i, new GlassButton(15));
+        }
+
         for (int i : new int[]{1, 2, 3, 10, 12, 19, 20, 21}) {
             buttons.put(i, new GlassButton(5));
         }
@@ -49,6 +54,7 @@ public class ConfirmationMenu extends Menu {
         buttons.put(15, new CancelButton());
 
         buttons.put(13, new InformationButton());
+        buttons.put(22, new BackButton(oldMenu));
 
         return buttons;
     }
@@ -56,11 +62,7 @@ public class ConfirmationMenu extends Menu {
     private class ValidateButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.toItemStack()).setName("§a§l✔ Valider").setLore(
-                    "§fPermet de valider votre §achoix§f.",
-                    " ",
-                    "§6§l» §eCliquez-ici pour valider"
-            ).toItemStack();
+            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName("§8[§a✔§8] §a§lValider").toItemStack();
         }
 
         @Override
@@ -73,11 +75,7 @@ public class ConfirmationMenu extends Menu {
     private class CancelButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.RED_FORWARD.toItemStack()).setName("§c§l✗ Annuler").setLore(
-                    "§fPermet d'§cannuler§f votre §fchoix§f.",
-                    " ",
-                    "§6§l» §eCliquez-ici pour annuler"
-            ).toItemStack();
+            return new ItemBuilder(Heads.RED_FORWARD.createItemStack(player)).setName("§8[§c✗§8] §c§lAnnuler").toItemStack();
         }
 
         @Override
@@ -91,7 +89,7 @@ public class ConfirmationMenu extends Menu {
         public ItemStack getItem(Player player) {
             List<String> lore = displayItem.getItemMeta().getLore();
             String lastLine = lore.get(lore.size() - 1);
-            lastLine = lastLine.replace("§6§l» §e", "§4§l» §c§m");
+            lastLine = lastLine.replace("§f§l» §e", "§4§l» §c§m");
             lore.set(lore.size() - 1, lastLine);
 
             return new ItemBuilder(displayItem).setLore(lore).toItemStack();

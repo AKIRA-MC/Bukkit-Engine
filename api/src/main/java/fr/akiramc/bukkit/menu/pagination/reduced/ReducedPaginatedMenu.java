@@ -22,7 +22,8 @@ public abstract class ReducedPaginatedMenu extends Menu {
 
     @Override
     public String getTitle(final Player player) {
-        return this.getPrePaginatedTitle(player) + " (" + this.page + "/" + this.getPages(player) + ")";
+        int maxPages = this.getPages(player);
+        return this.getPrePaginatedTitle(player) + (maxPages > 1 ? " (" + this.page + "/" + this.getPages(player) + ")" : "");
     }
 
     public final void modPage(final Player player, final int mod) {
@@ -91,9 +92,9 @@ public abstract class ReducedPaginatedMenu extends Menu {
         return null;
     }
 
-    public abstract String getPrePaginatedTitle(final Player p0);
+    public abstract String getPrePaginatedTitle(final Player player);
 
-    public abstract Map<Integer, Button> getAllPagesButtons(final Player p0);
+    public abstract Map<Integer, Button> getAllPagesButtons(final Player player);
 
     public int getPage() {
         return page;

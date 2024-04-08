@@ -88,15 +88,30 @@ public class NametagBoard {
                 objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
                 objective.setDisplayName(ChatColor.DARK_RED + StringEscapeUtils.unescapeJava("❤"));
 
-                for (Player loopPlayer : Bukkit.getOnlinePlayers()) {
-                    objective.getScore(loopPlayer).setScore((int) Math.floor(loopPlayer.getHealth()));
-                }
+                this.updatePlayerHealthBelow(player, objective, healthView);
+            } else {
+                Objective objective = scoreboard.getObjective(DisplaySlot.BELOW_NAME);
+                this.updatePlayerHealthBelow(player, objective, healthView);
             }
         } else {
             if (scoreboard.getObjective(DisplaySlot.BELOW_NAME) != null) {
                 Objective objective = scoreboard.getObjective(DisplaySlot.BELOW_NAME);
                 objective.unregister();
             }
+        }
+    }
+
+    private void updatePlayerHealthBelow(Player player, Objective objective, HealthView healthView) {
+        for (Player loopPlayer : Bukkit.getOnlinePlayers()) {
+            int absorption = Math.round(((CraftPlayer) loopPlayer).getHandle().getAbsorptionHearts());
+            int health = (int) Math.round(loopPlayer.getHealth());
+            int percent = (int) Math.round(((health * 20 / loopPlayer.getMaxHealth()) + (absorption)));
+            if (player.getHealth() > 0 && (health == 0 || percent == 0)) {
+                percent = 1;
+                health = 1;
+            }
+
+            objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (health + absorption) : percent);
         }
     }
 

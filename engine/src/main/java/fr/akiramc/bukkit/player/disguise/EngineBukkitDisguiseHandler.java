@@ -20,9 +20,13 @@ import java.util.Map;
 import java.util.UUID;
 
 public class EngineBukkitDisguiseHandler {
+    private final BukkitEngine bukkitEngine;
 
-    private final BukkitEngine plugin = BukkitEngine.getInstance();
     private final Map<UUID, GameProfile> originalProfiles = new HashMap<>();
+
+    public EngineBukkitDisguiseHandler(BukkitEngine bukkitEngine) {
+        this.bukkitEngine = bukkitEngine;
+    }
 
     public void removeExecute(final Player player) {
         final PacketPlayOutPlayerInfo packetPlayOutPlayerInfo =
@@ -131,7 +135,7 @@ public class EngineBukkitDisguiseHandler {
     }
 
     private void sendPlayerUpdate(Player player, String name) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Bukkit.getScheduler().runTask(bukkitEngine, () -> {
             final org.bukkit.entity.Entity vehicle = player.getVehicle();
             if (vehicle != null) {
                 vehicle.eject();

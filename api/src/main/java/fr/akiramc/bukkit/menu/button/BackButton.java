@@ -18,7 +18,7 @@ public class BackButton extends Button {
 
     @Override
     public ItemStack getItem(final Player player) {
-        final ItemBuilder item = new ItemBuilder(Material.ARROW).setName("§6§l« §fRetourner en arrière");
+        final ItemBuilder item = new ItemBuilder(Material.ARROW).setName("§6§l« §eRetour");
         return item.toItemStack();
     }
 

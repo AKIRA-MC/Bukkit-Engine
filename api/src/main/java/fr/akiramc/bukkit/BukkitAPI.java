@@ -7,11 +7,15 @@ import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.effect.EffectHandler;
 import fr.akiramc.bukkit.menu.MenuHandler;
 import fr.akiramc.bukkit.nametag.NametagHandler;
+import fr.akiramc.bukkit.overrider.MenuOverrider;
 import fr.akiramc.bukkit.player.PlayerHandler;
 import fr.akiramc.bukkit.scheduler.SchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import fr.akiramc.bukkit.tablist.TabListAddon;
+import fr.akiramc.bukkit.util.item.Heads;
 import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.concurrent.ScheduledExecutorService;
@@ -67,12 +71,24 @@ public class BukkitAPI {
         return implementation.getSchedulerHandler();
     }
 
+    public static void setMenuOverrider(MenuOverrider menuOverrider) {
+        implementation.setMenuOverrider(menuOverrider);
+    }
+
+    public static void setTabListOverrider(TabListAddon tabListOverrider) {
+        implementation.setTabListOverrider(tabListOverrider);
+    }
+
     public static void sendMessage(Player player, ComponentLike message) {
         implementation.sendMessage(player, message);
     }
 
     public static void sendPacket(Player player, PacketWrapper<?> packet) {
         implementation.sendPacket(player, packet);
+    }
+
+    public static ItemStack getSafeHead(Heads heads, Player player) {
+        return implementation.getSafeHead(heads, player);
     }
 
     public interface Implementation {
@@ -96,8 +112,14 @@ public class BukkitAPI {
 
         SchedulerHandler getSchedulerHandler();
 
+        void setMenuOverrider(MenuOverrider menuOverrider);
+
+        void setTabListOverrider(TabListAddon tabListOverrider);
+
         void sendMessage(Player player, ComponentLike message);
 
         void sendPacket(Player player, PacketWrapper<?> packet);
+
+        ItemStack getSafeHead(Heads heads, Player player);
     }
 }

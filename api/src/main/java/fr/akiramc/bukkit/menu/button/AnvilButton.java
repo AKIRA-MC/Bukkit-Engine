@@ -2,7 +2,7 @@ package fr.akiramc.bukkit.menu.button;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
-import net.wesjd.anvilgui.AnvilGUI;
+import fr.akiramc.bukkit.menu.anvil.AnvilGUI;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -22,13 +22,12 @@ public class AnvilButton extends Button {
     }
 
     @Override
-    public ItemStack getItem(Player p0) {
+    public ItemStack getItem(Player player) {
         return this.item;
     }
 
     @Override
     public void clicked(Player player, int slot, ClickType clickType, int hotbarButton) {
-        player.closeInventory();
         new AnvilGUI.Builder()
                 .onComplete((p, text) -> {
                     action.accept(p, text);

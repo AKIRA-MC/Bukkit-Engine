@@ -1,11 +1,36 @@
 package fr.akiramc.bukkit.server;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.event.ServerTickEvent;
+import fr.akiramc.bukkit.player.protocol.MessageSendListener;
+import fr.akiramc.bukkit.player.protocol.ProfileLinkListener;
+import fr.akiramc.bukkit.player.protocol.menu.FriendListMenuListener;
+import fr.akiramc.bukkit.player.protocol.menu.GrantListMenuListener;
+import fr.akiramc.bukkit.player.protocol.menu.GuildMenuListener;
+import fr.akiramc.bukkit.player.protocol.menu.IgnoreListMenuListener;
+import fr.akiramc.bukkit.player.protocol.queue.QueueProtocolListener;
+import fr.akiramc.bukkit.protocol.HostAnnouncePacket;
+import fr.akiramc.bukkit.protocol.MessageSendPacket;
+import fr.akiramc.bukkit.server.command.DebugCommands;
+import fr.akiramc.bukkit.server.command.StopCommand;
+import fr.akiramc.bukkit.server.command.TwoFactorCommand;
+import fr.akiramc.bukkit.server.command.UtilitiesCommand;
+import fr.akiramc.bukkit.server.listener.AccessListener;
+import fr.akiramc.bukkit.server.listener.FixListener;
 import fr.akiramc.bukkit.util.nms.access.NMS;
+import fr.akiramc.shared.protocol.ProtocolHandler;
+import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
+import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
+import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
+import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
+import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
+import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.PluginManager;
 
 public class ServerHandler {
     private final BukkitEngine bukkitEngine;
@@ -17,6 +42,43 @@ public class ServerHandler {
     public ServerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
 
+        this.registerPackets();
+        this.registerCommands();
+        this.registerListeners();
+        this.startTask();
+    }
+
+    private void registerListeners() {
+        PluginManager pluginManager = bukkitEngine.getServer().getPluginManager();
+
+        PacketEvents.getAPI().getEventManager().registerListener(new FixListener(bukkitEngine));
+
+        pluginManager.registerEvents(new AccessListener(bukkitEngine.getClientAPI()), bukkitEngine);
+    }
+
+    private void registerCommands() {
+        CommandHandler commandHandler = bukkitEngine.getCommandHandler();
+
+        commandHandler.registerCommands(new DebugCommands(bukkitEngine));
+        commandHandler.registerCommands(new StopCommand(bukkitEngine));
+        commandHandler.registerCommandWithSubCommands(new TwoFactorCommand(bukkitEngine));
+        commandHandler.registerCommands(new UtilitiesCommand(bukkitEngine));
+    }
+
+    private void registerPackets() {
+        ProtocolHandler protocolHandler = bukkitEngine.getClientAPI().getProtocolHandler();
+
+        protocolHandler.registerAdapter(ProfileLinkPacket.class, new ProfileLinkListener(bukkitEngine));
+        protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(bukkitEngine));
+        protocolHandler.registerAdapter(GrantListMenuPacket.class, new GrantListMenuListener(bukkitEngine));
+        protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(bukkitEngine));
+        protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(bukkitEngine));
+        protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(bukkitEngine));
+        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(bukkitEngine.getClientAPI().getQueueHandler()));
+        protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
+    }
+
+    private void startTask() {
         Bukkit.getScheduler().runTaskTimer(bukkitEngine, () -> {
             long time = System.currentTimeMillis();
             long lastTickDiff = (ticks == 1) ? 0L : (time - lastTickTime);

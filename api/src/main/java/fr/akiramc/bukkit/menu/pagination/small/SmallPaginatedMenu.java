@@ -20,7 +20,8 @@ public abstract class SmallPaginatedMenu extends Menu {
 
     @Override
     public String getTitle(final Player player) {
-        return this.getPrePaginatedTitle(player) + " (" + this.page + "/" + this.getPages(player) + ")";
+        int maxPages = this.getPages(player);
+        return this.getPrePaginatedTitle(player) + (maxPages > 1 ? " (" + this.page + "/" + this.getPages(player) + ")" : "");
     }
 
     public void modPage(final Player player, final int mod) {
@@ -83,7 +84,7 @@ public abstract class SmallPaginatedMenu extends Menu {
     }
 
     public int getGlassColor() {
-        return 0;
+        return 15;
     }
 
     public Menu getOldMenu() {

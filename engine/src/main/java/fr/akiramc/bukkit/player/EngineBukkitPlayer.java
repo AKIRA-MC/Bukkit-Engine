@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.player;
 
 import com.google.common.collect.Sets;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
 import fr.akiramc.bukkit.player.chat.ChatData;
 import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
@@ -8,14 +9,19 @@ import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 @Getter
 @Setter
 public class EngineBukkitPlayer implements BukkitPlayer {
+    private final BukkitEngine bukkitEngine;
+
     private final UUID uniqueId;
 
     private EnginePlayerScoreboard playerScoreboard;
@@ -23,10 +29,15 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private Set<WitherBossBar> internalBossBars = Sets.newConcurrentHashSet();
     private boolean reportCooldown = false;
 
-    public EngineBukkitPlayer(Player player) {
+    private final List<Location> clientSideBlocks = new ArrayList<>();
+
+    private long lastHit = -1;
+
+    public EngineBukkitPlayer(BukkitEngine bukkitEngine, Player player) {
+        this.bukkitEngine = bukkitEngine;
         this.uniqueId = player.getUniqueId();
 
-        this.playerScoreboard = new EnginePlayerScoreboard(player);
+        this.playerScoreboard = new EnginePlayerScoreboard(bukkitEngine, player);
     }
 
     public void clearInventory() {
@@ -35,6 +46,7 @@ public class EngineBukkitPlayer implements BukkitPlayer {
             return;
         }
 
+        player.setItemOnCursor(null);
         player.getInventory().clear();
         player.getInventory().setArmorContents(null);
         player.getActivePotionEffects().forEach(potionEffect -> player.removePotionEffect(potionEffect.getType()));

@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.scheduler;
 
 import com.google.common.collect.Sets;
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.scheduler.task.SchedulerTask;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class EngineSchedulerHandler implements SchedulerHandler {
 
     @Override
     public Scheduler runTaskTimer(ActionRunnable runnable, long period, long time, AbstractScheduler... schedulers) {
-        EngineScheduler scheduler = new EngineScheduler(runnable, Arrays.asList(schedulers), SchedulerType.TIMER, period, time);
+        EngineScheduler scheduler = new EngineScheduler(bukkitEngine, runnable, Arrays.asList(schedulers), SchedulerType.TIMER, period, time);
 
         this.schedulers.add(scheduler);
 
@@ -36,7 +37,7 @@ public class EngineSchedulerHandler implements SchedulerHandler {
 
     @Override
     public Scheduler runTaskLater(ActionRunnable runnable, long time) {
-        EngineScheduler scheduler = new EngineScheduler(runnable, new ArrayList<>(), SchedulerType.LATER, 0, time);
+        EngineScheduler scheduler = new EngineScheduler(bukkitEngine, runnable, new ArrayList<>(), SchedulerType.LATER, 0, time);
 
         this.schedulers.add(scheduler);
 

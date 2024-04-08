@@ -8,6 +8,8 @@ import java.util.List;
 
 @Getter
 public class EngineScheduler implements Scheduler {
+    private final BukkitEngine bukkitEngine;
+
     private final ActionRunnable runnable;
     private final List<AbstractScheduler> schedulers;
     private final SchedulerType schedulerType;
@@ -17,7 +19,9 @@ public class EngineScheduler implements Scheduler {
 
     private long ticks;
 
-    public EngineScheduler(ActionRunnable runnable, List<AbstractScheduler> schedulers, SchedulerType schedulerType, long period, long time) {
+    public EngineScheduler(BukkitEngine bukkitEngine, ActionRunnable runnable, List<AbstractScheduler> schedulers, SchedulerType schedulerType,
+                           long period, long time) {
+        this.bukkitEngine = bukkitEngine;
         this.runnable = runnable;
         this.schedulers = schedulers;
         this.schedulerType = schedulerType;
@@ -59,8 +63,8 @@ public class EngineScheduler implements Scheduler {
 
     @Override
     public void cancel() {
-        Bukkit.getScheduler().runTask(BukkitEngine.getInstance(), () ->
-                BukkitEngine.getInstance().getSchedulerHandler().getSchedulers().remove(this));
+        Bukkit.getScheduler().runTask(bukkitEngine, () ->
+                bukkitEngine.getSchedulerHandler().getSchedulers().remove(this));
     }
 
     @Override

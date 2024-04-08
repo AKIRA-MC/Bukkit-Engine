@@ -11,9 +11,9 @@ import java.util.Map;
 public abstract class GlassMenu extends Menu {
 
     @Override
-    public Map<Integer, Button> getButtons(Player paramPlayer) {
+    public Map<Integer, Button> getButtons(Player player) {
 
-        final HashMap<Integer, Button> buttons = new HashMap<>(getAllButtons(paramPlayer));
+        final HashMap<Integer, Button> buttons = new HashMap<>(getAllButtons(player));
 
         int size = getSize() == -1 ? size(buttons) : getSize();
 
@@ -25,7 +25,9 @@ public abstract class GlassMenu extends Menu {
 
     }
 
-    public abstract int getGlassColor();
+    public int getGlassColor() {
+        return 15;
+    }
 
     public abstract Map<Integer, Button> getAllButtons(Player player);
 

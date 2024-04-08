@@ -82,7 +82,7 @@ public class ItemBuilder {
 
     public ItemBuilder setCoolName(String name) {
         ItemMeta im = is.getItemMeta();
-        im.setDisplayName(name + " §f▪ §fClic-droit");
+        im.setDisplayName(name + " §8▪ §fClic-droit");
         is.setItemMeta(im);
         return this;
     }

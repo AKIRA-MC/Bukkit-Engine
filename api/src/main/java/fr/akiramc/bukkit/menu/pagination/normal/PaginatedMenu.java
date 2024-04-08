@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -12,7 +13,7 @@ import java.util.Map;
 
 public abstract class PaginatedMenu extends Menu {
     private int page;
-    private int glassColor = 4;
+    private int glassColor = 15;
     private Menu oldMenu;
 
     public PaginatedMenu() {
@@ -22,7 +23,8 @@ public abstract class PaginatedMenu extends Menu {
 
     @Override
     public String getTitle(final Player player) {
-        return this.getPrePaginatedTitle(player) + " (" + this.page + "/" + this.getPages(player) + ")";
+        int maxPages = this.getPages(player);
+        return this.getPrePaginatedTitle(player) + (maxPages > 1 ? " (" + this.page + "/" + this.getPages(player) + ")" : "");
     }
 
     public final void modPage(final Player player, final int mod) {
@@ -37,13 +39,13 @@ public abstract class PaginatedMenu extends Menu {
         if (buttonAmount == 0) {
             return 1;
         }
-        return (int) Math.ceil(buttonAmount / 15D);
+        return (int) Math.ceil(buttonAmount / 21.0);
     }
 
     @Override
     public final Map<Integer, Button> getButtons(final Player player) {
-        int minIndex = (this.page - 1) * 15;
-        int maxIndex = this.page * 15;
+        int minIndex = (this.page - 1) * 21;
+        int maxIndex = this.page * 21;
         HashMap<Integer, Button> buttons = new HashMap<>();
 
         for (int i : new int[]{0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44}) {
@@ -56,14 +58,15 @@ public abstract class PaginatedMenu extends Menu {
         for (Map.Entry<Integer, Button> entry : this.getAllPagesButtons(player).entrySet()) {
             int ind = entry.getKey();
             if (ind >= minIndex && ind < maxIndex) {
-                ind -= (15 * (this.page - 1)) - 11;
+                ind -= (this.page - 1) * 21;
 
-                if (ind > 15 && ind <= 20) {
+                if (ind >= 7 && ind <= 13) {
+                    ind += 2;
+                } else if (ind >= 14 && ind <= 20) {
                     ind += 4;
-                } else if (ind > 20 && ind <= 25) {
-                    ind += 8;
                 }
-                buttons.put(ind, entry.getValue());
+
+                buttons.put(ind + 10, entry.getValue());
             }
         }
 
@@ -80,8 +83,8 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     public boolean isOnPage(int index) {
-        int minIndex = (this.page - 1) * 15;
-        int maxIndex = this.page * 15;
+        int minIndex = (this.page - 1) * 21;
+        int maxIndex = this.page * 21 + 1;
         return index >= minIndex && index < maxIndex;
     }
 
@@ -89,7 +92,7 @@ public abstract class PaginatedMenu extends Menu {
         return null;
     }
 
-    public abstract String getPrePaginatedTitle(final Player p0);
+    public abstract String getPrePaginatedTitle(final Player player);
 
     public boolean onChangePage(Player player, int newPage) {
         return true;
@@ -98,7 +101,7 @@ public abstract class PaginatedMenu extends Menu {
     public void onPostChangePage(Player player, int newPage) {
     }
 
-    public abstract Map<Integer, Button> getAllPagesButtons(final Player p0);
+    public abstract Map<Integer, Button> getAllPagesButtons(final Player player);
 
     public int getPage() {
         return page;

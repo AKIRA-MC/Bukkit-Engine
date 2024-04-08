@@ -27,7 +27,7 @@ public class EngineBossBarHandler implements BossBarHandler, Listener {
 
     @Override
     public BossBar createBossBar(String message, float progress, BarColor barColor, BarStyle barStyle) {
-        BossBar bossBar = new EngineBossBar(message, progress, barColor, barStyle);
+        BossBar bossBar = new EngineBossBar(bukkitEngine, message, progress, barColor, barStyle);
         bossBars.add(bossBar);
         return bossBar;
     }

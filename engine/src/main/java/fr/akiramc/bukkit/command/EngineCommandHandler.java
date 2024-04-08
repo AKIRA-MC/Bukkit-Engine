@@ -10,16 +10,15 @@ import fr.akiramc.bukkit.command.executor.BukkitSubCommand;
 import fr.akiramc.bukkit.command.parameter.PData;
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.command.parameter.defaults.*;
+import fr.akiramc.bukkit.command.parameter.defaults.WorldType;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Reflection;
+import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.shared.rank.Rank;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
-import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
-import org.bukkit.Material;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.command.CommandSender;
 import org.bukkit.craftbukkit.v1_8_R3.CraftServer;
 import org.bukkit.enchantments.Enchantment;
@@ -86,9 +85,6 @@ public class EngineCommandHandler implements CommandHandler {
             if (!method.isAnnotationPresent(SubCommand.class)) {
                 continue;
             }
-            SubCommand commandAnnotation = method.getAnnotation(SubCommand.class);
-            List<PData> parameterData = new ArrayList<>();
-
             for (int parameterIndex = 1; parameterIndex < method.getParameterTypes().length; parameterIndex++) {
                 Param paramAnnotation = null;
 
@@ -106,7 +102,6 @@ public class EngineCommandHandler implements CommandHandler {
                                 "does not have an assigned type adapter (did you register it?)");
                         return;
                     }
-                    parameterData.add(new PData(paramAnnotation, paramClass));
                 } else {
                     bukkitEngine.getLogger().warning("[CommandHandler] Method '" + method.getName() + "' has a parameter without a " +
                             "@Param annotation.");
@@ -223,8 +218,10 @@ public class EngineCommandHandler implements CommandHandler {
         registerType(new EnchantType(), Enchantment.class);
         registerType(new StringType(), String.class);
         registerType(new PlayerType(), Player.class);
-        registerType(new RankType(), Rank.class);
+        registerType(new RankType(bukkitEngine), Rank.class);
         registerType(new WorldType(), World.class);
+        registerType(new SoundType(), Sound.class);
+        registerType(new ParticleType(), ParticleEffect.class);
     }
 
     @SneakyThrows

@@ -1,7 +1,10 @@
 package fr.akiramc.bukkit.player;
 
 import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+
+import java.util.List;
 
 public interface BukkitPlayer {
     PlayerScoreboard getPlayerScoreboard();
@@ -15,4 +18,6 @@ public interface BukkitPlayer {
     void setReportCooldown(boolean reportCooldown);
 
     Player getPlayer();
+
+    List<Location> getClientSideBlocks();
 }

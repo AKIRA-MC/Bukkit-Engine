@@ -42,7 +42,6 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
     private final Map<EquipmentSlot, ItemStack> equipment = new HashMap<>();
     private final Set<HumanEntityState> activeStates = EnumSet.noneOf(HumanEntityState.class);
     private boolean bodyAlignment = true;
-    private Skin skin;
     private UserProfile gameProfile;
     private boolean fetchingSkin = false;
     private Location sleepingBedLocation = null;
@@ -54,9 +53,16 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
         setEntityHandler(new FakeNpcEntityHandler());
 
         uniqueId = new UUID(RANDOM.nextLong(), 0);
-        name = uniqueId.toString().replace("-", "").substring(0, 10);
+        String name = uniqueId.toString().replace("-", "").substring(0, 10);
 
-        gameProfile = new UserProfile(uniqueId, name);
+        String reducedName = name.substring(0, 8);
+        StringBuilder sb = new StringBuilder();
+        for (char c : reducedName.toCharArray()) {
+            sb.append("§").append(c);
+        }
+
+        this.name = sb.toString();
+        this.gameProfile = new UserProfile(uniqueId, sb.toString());
 
         // Hide entity for 1.7.x players
         createHideEntity(location);
@@ -104,7 +110,6 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
 
     @Override
     public void setSkin(Skin skin) {
-        this.skin = skin;
 
         UserProfile newGameProfile = new UserProfile(uniqueId, name);
 
@@ -112,7 +117,7 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
             newGameProfile.getTextureProperties().add(new TextureProperty("textures", skin.getValue(), skin.getSignature()));
         }
 
-        if (getViewers().size() > 0) {
+        if (!getViewers().isEmpty()) {
             // Remove player info packet
             WrapperPlayServerPlayerInfo removePacket = getRemovePlayerInfoPacket(new PlayerData(Component.text(
                     NPC_NAME_PREFIX + name), gameProfile, GameMode.SURVIVAL, 0));
