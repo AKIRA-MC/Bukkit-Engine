@@ -8,6 +8,7 @@ import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.BukkitPlayer;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
@@ -77,7 +78,7 @@ public class FixListener extends PacketListenerAbstract {
                     int y = facePosition.getY();
                     int z = facePosition.getZ();
 
-                    handleLiquidPlace(event, player, holdingItemType, x, y, z);
+                    handleLiquidPlace(event, player, holdingItemType, x, y, z, blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
                 } else if (movingObjectPosition == null) {
                     player.updateInventory();
                 }
@@ -95,12 +96,15 @@ public class FixListener extends PacketListenerAbstract {
             if (block.getType().isSolid()) {
                 block = block.getRelative(bukkitBlockFace);
             }
-            handleLiquidPlace(event, player, holdingItemType, block.getX(), block.getY(), block.getZ());
+            handleLiquidPlace(event, player, holdingItemType, block.getX(), block.getY(), block.getZ(), x, y, z);
         }
     }
 
-    private void handleLiquidPlace(ProtocolPacketEvent<?> event, Player player, Material holdingItemType, int x, int y, int z) {
+    private void handleLiquidPlace(ProtocolPacketEvent<?> event, Player player, Material holdingItemType, int x, int y, int z,
+                                   int originalX, int originalY, int originalZ) {
         org.bukkit.World bukkitWorld = player.getWorld();
+        BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+
         if (holdingItemType == Material.WATER_BUCKET || holdingItemType == Material.LAVA_BUCKET) {
             PlayerBucketEmptyEvent bucketEmptyEvent = new PlayerBucketEmptyEvent(player, new Location(bukkitWorld, x, y, z).getBlock(),
                     org.bukkit.block.BlockFace.SELF, holdingItemType, new ItemStack(holdingItemType));
@@ -108,6 +112,8 @@ public class FixListener extends PacketListenerAbstract {
             if (bucketEmptyEvent.isCancelled()) {
                 Block block = bukkitWorld.getBlockAt(x, y, z);
                 player.sendBlockChange(new Location(bukkitWorld, x, y, z), block.getType(), block.getData());
+                player.sendBlockChange(new Location(bukkitWorld, originalX, originalY, originalZ), block.getType(), block.getData());
+                bukkitPlayer.getClientSideBlocks().removeIf(location -> location.equals(new Location(bukkitWorld, x, y, z)));
                 player.updateInventory();
                 event.setCancelled(true);
                 return;
@@ -170,6 +176,8 @@ public class FixListener extends PacketListenerAbstract {
     }
 
     private void updateNearbyBlocks(Player player, org.bukkit.World world, int x, int y, int z) {
+        BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
                 for (int k = -2; k <= 2; k++) {
@@ -177,14 +185,18 @@ public class FixListener extends PacketListenerAbstract {
                     if (blockData.getBlock().getBukkitMaterial().isSolid()) {
                         continue;
                     }
-                    if (blockData.getBlock().getBukkitMaterial().name().contains("GLASS")) {
+
+                    if (bukkitPlayer.getClientSideBlocks().contains(new Location(world, x + i, y + j, z + k))) {
                         continue;
                     }
 
-                    PacketPlayOutBlockChange packet = new PacketPlayOutBlockChange(((CraftWorld) world).getHandle(),
-                            new BlockPosition(x + i, y + j, z + k));
-                    packet.block = blockData;
-                    ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+                    int finalI = i;
+                    int finalJ = j;
+                    int finalK = k;
+                    Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+                        Block block = world.getBlockAt(x + finalI, y + finalJ, z + finalK);
+                        player.sendBlockChange(new Location(world, x + finalI, y + finalJ, z + finalK), block.getType(), block.getData());
+                    });
                 }
             }
         }
