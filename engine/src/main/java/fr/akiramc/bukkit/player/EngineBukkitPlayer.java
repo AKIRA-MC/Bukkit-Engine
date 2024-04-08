@@ -9,8 +9,11 @@ import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -25,6 +28,8 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private ChatData chatData = new ChatData();
     private Set<WitherBossBar> internalBossBars = Sets.newConcurrentHashSet();
     private boolean reportCooldown = false;
+
+    private final List<Location> clientSideBlocks = new ArrayList<>();
 
     private long lastHit = -1;
 
