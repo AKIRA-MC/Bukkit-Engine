@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.command.impl;
+package fr.akiramc.bukkit.server.command;
 
 import com.google.common.base.Strings;
 import fr.akiramc.bukkit.BukkitAPI;
@@ -8,8 +8,11 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.parameter.defaults.EnchantType;
 import fr.akiramc.bukkit.command.parameter.defaults.MaterialType;
 import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
+import fr.akiramc.bukkit.util.EffectUtils;
+import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.bukkit.util.schematics.Schematic;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +28,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.*;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -79,6 +83,18 @@ public class UtilitiesCommand {
                 " §fà votre position."));
     }
 
+    @Command(names = "more", weight = RankWeight.RESP)
+    public void more(Player sender) {
+        if (sender.getItemInHand() == null) {
+            sender.sendMessage(CC.error("§cVous n'avez pas d'item en main."));
+            return;
+        }
+
+        ItemStack itemStack = new ItemBuilder(sender.getItemInHand()).setAmount(127).toItemStack();
+        sender.setItemInHand(itemStack);
+        sender.sendMessage(CC.prefix("§fVous avez reçu §a127 §fitems."));
+    }
+
     @Command(names = "give", weight = RankWeight.MOD_TEST)
     public void giveItem(Player sender, @Param(name = "player") Player target, @Param(name = "material") Material material,
                          @Param(name = "amount", baseValue = "1") int amount, @Param(name = "data", baseValue = "0") int data) {
@@ -109,6 +125,38 @@ public class UtilitiesCommand {
         target.teleport(sender);
     }
 
+    @Command(names = {"playsound"}, weight = RankWeight.MOD_TEST)
+    public void playSound(Player sender, @Param(name = "sound") Sound sound, @Param(name = "volume", baseValue = "1") float volume,
+                          @Param(name = "pitch", baseValue = "1") float pitch) {
+        sender.playSound(sender.getLocation(), sound, volume, pitch);
+    }
+
+    @Command(names = {"particle"}, weight = RankWeight.MOD_TEST)
+    public void spawnParticle(Player sender,
+                              @Param(name = "particle") ParticleEffect particle,
+                              @Param(name = "offsetX", baseValue = "0") float offsetX,
+                              @Param(name = "offsetY", baseValue = "0") float offsetY,
+                              @Param(name = "offsetZ", baseValue = "0") float offsetZ,
+                              @Param(name = "speed", baseValue = "0") float speed,
+                              @Param(name = "count", baseValue = "1") int count) {
+        particle.display(offsetX, offsetY, offsetZ, speed, count, sender.getLocation());
+    }
+
+    @Command(names = "rename", weight = RankWeight.RESP)
+    public void rename(Player sender, @Param(name = "name", wildcard = true) String name) {
+        if (sender.getItemInHand() == null) {
+            sender.sendMessage(CC.error("§cVous n'avez pas d'item en main."));
+            return;
+        }
+
+        name = ChatColor.translateAlternateColorCodes('&', name);
+        ItemBuilder builder = new ItemBuilder(sender.getItemInHand());
+        builder.setName(name);
+        sender.setItemInHand(builder.toItemStack());
+
+        sender.sendMessage(CC.prefix("§fVous avez renommé l'item en §a" + name + "§f."));
+    }
+
     @Command(names = {"effect"}, weight = RankWeight.MOD_TEST)
     public void effect(Player sender, @Param(name = "joueur") Player target, @Param(name = "effect") PotionEffectType effectType,
                        @Param(name = "secondes") int seconds, @Param(name = "niveau", baseValue = "0") int level,
@@ -116,7 +164,7 @@ public class UtilitiesCommand {
         target.removePotionEffect(effectType);
         target.addPotionEffect(new PotionEffect(effectType, seconds * 20, level, false, particles));
 
-        sender.sendMessage(CC.prefix("§fVous avez ajouté l'effet §a" + PotionType.TYPE_TO_NAME.get(effectType) +
+        sender.sendMessage(CC.prefix("§fVous avez ajouté l'effet §a" + EffectUtils.TYPE_TO_NAME.get(effectType) +
                 "§f à §a" + target.getName() + "§f."));
     }
 
@@ -202,5 +250,28 @@ public class UtilitiesCommand {
             sender.sendMessage(CC.prefix("§aSuppression §fdes blocks autour de vous terminée. §8(§7" + size + "x§8) §7("
                     + (System.currentTimeMillis() - start) + "ms)"));
         });
+    }
+
+    @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD_TEST)
+    public void changeGameMode(Player sender,
+                               @Param(name = "gamemode") GameMode gameMode,
+                               @Param(name = "player", baseValue = "self") Player target) {
+        target.setGameMode(gameMode);
+        if (!target.equals(sender)) {
+            target.sendMessage(CC.prefix("§fVous êtes désormais en gamemode §a" + getNiceGameModeName(gameMode) + "§f."));
+            sender.sendMessage(CC.prefix("§fVous avez mis §a" + target.getName() + "§f en gamemode §a" + getNiceGameModeName(gameMode) + "§f."));
+        } else {
+            sender.sendMessage(CC.prefix("§fVous avez mis §a" + target.getName() + "§f en gamemode §a" + getNiceGameModeName(gameMode) + "§f."));
+        }
+
+    }
+
+    private String getNiceGameModeName(GameMode gameMode) {
+        return switch (gameMode) {
+            case CREATIVE -> "Créatif";
+            case SURVIVAL -> "Survie";
+            case ADVENTURE -> "Aventure";
+            case SPECTATOR -> "Spectateur";
+        };
     }
 }
