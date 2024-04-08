@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.player.menu.statistics.list.JJKStatisticMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.shared.statistics.StatisticData;
+import fr.akiramc.shared.statistics.model.StatisticModel;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -54,7 +55,7 @@ public enum GameMode {
         int i = 3;
         if (!statistic.getPlayerKills().isEmpty()) {
             Map<String, Integer> nameMatches = new HashMap<>();
-            for (String playerName : statistic.getPlayerDeaths()) {
+            for (String playerName : statistic.getPlayerKills()) {
                 nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
             }
 
@@ -93,8 +94,8 @@ public enum GameMode {
     }
 
     @SneakyThrows
-    public AbstractStatisticMenu getMenu(int season, String playerName, Menu oldMenu, StatisticData statisticData) {
-        return menuClass.getConstructor(int.class, String.class, Menu.class, StatisticData.class, GameMode.class)
-                .newInstance(season, playerName, oldMenu, statisticData, this);
+    public AbstractStatisticMenu getMenu(int season, String playerName, Menu oldMenu, StatisticModel statisticModel) {
+        return menuClass.getConstructor(int.class, String.class, Menu.class, StatisticModel.class, GameMode.class)
+                .newInstance(season, playerName, oldMenu, statisticModel, this);
     }
 }

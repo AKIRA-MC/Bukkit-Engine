@@ -15,11 +15,6 @@ public abstract class AbstractHistoryMenu<T extends HistoryData> extends Paginat
     protected final T historyData;
 
     @Override
-    public boolean isAutoUpdate() {
-        return true;
-    }
-
-    @Override
     public Menu getOldMenu() {
         return oldMenu;
     }

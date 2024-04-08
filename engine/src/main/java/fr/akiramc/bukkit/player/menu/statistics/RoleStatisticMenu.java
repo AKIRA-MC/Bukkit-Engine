@@ -5,8 +5,8 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.statistic.GameMode;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.defaults.RoleStatisticData;
+import fr.akiramc.shared.statistics.model.StatisticModel;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -14,8 +14,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
 public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
-    public RoleStatisticMenu(int season, String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
-        super(season, playerName, oldMenu, statistic, gameMode);
+    public RoleStatisticMenu(int season, String playerName, Menu oldMenu, StatisticModel statisticModel, GameMode gameMode) {
+        super(season, playerName, oldMenu, statisticModel, gameMode);
     }
 
     @Override
@@ -34,7 +34,7 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
 
-            RoleStatisticData roleStatisticData = (RoleStatisticData) statistic;
+            RoleStatisticData roleStatisticData = (RoleStatisticData) getStatistic();
             Map<String, Integer> rolesMatches = new HashMap<>();
             for (RoleStatisticData.RoleInfo role : roleStatisticData.getRoles()) {
                 String color = role.getCampName().substring(0, 2);

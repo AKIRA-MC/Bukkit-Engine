@@ -90,7 +90,7 @@ public class StatisticsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, gameMode.getMenu(StatisticModel.SEASON_CURRENT, playerName, StatisticsMenu.this, statistic));
+            BukkitAPI.getMenuHandler().openMenu(player, gameMode.getMenu(StatisticModel.SEASON_CURRENT, playerName, StatisticsMenu.this, statisticModel));
         }
     }
 

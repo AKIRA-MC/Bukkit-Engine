@@ -5,8 +5,8 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.statistics.RoleStatisticMenu;
 import fr.akiramc.bukkit.player.statistic.GameMode;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.defaults.list.JJKStatisticData;
+import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JJKStatisticMenu extends RoleStatisticMenu {
-    public JJKStatisticMenu(int season, String playerName, Menu oldMenu, StatisticData statistic, GameMode gameMode) {
-        super(season, playerName, oldMenu, statistic, gameMode);
+    public JJKStatisticMenu(int season, String playerName, Menu oldMenu, StatisticModel statisticModel, GameMode gameMode) {
+        super(season, playerName, oldMenu, statisticModel, gameMode);
     }
 
     @Override
@@ -29,6 +29,11 @@ public class JJKStatisticMenu extends RoleStatisticMenu {
         toReturn.add(new JJKStatisticButton(jjkData));
 
         return toReturn;
+    }
+
+    @Override
+    public JJKStatisticData getStatistic() {
+        return statisticModel.getRoleJJKData(season);
     }
 
     @RequiredArgsConstructor

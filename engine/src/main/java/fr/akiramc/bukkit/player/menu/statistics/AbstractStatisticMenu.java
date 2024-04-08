@@ -23,20 +23,22 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
     protected int season;
     protected final String playerName;
     protected final Menu oldMenu;
-    protected final StatisticData statistic;
+    protected final StatisticModel statisticModel;
     protected final GameMode gameMode;
+
+    public abstract StatisticData getStatistic();
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return statistic.getName();
+        return getStatistic().getName();
     }
 
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(0, new DisplayButton(new ItemBuilder(gameMode.getItem(player)).setName("§6§l" + statistic.getName())
-                .setLore(GameMode.getLore(season, statistic, false)).toItemStack()));
+        buttons.put(0, new DisplayButton(new ItemBuilder(gameMode.getItem(player)).setName("§6§l" + getStatistic().getName())
+                .setLore(GameMode.getLore(season, getStatistic(), false)).toItemStack()));
         buttons.put(1, new PlayerKilledButton());
         buttons.put(2, new PlayerDeathsButton());
 
@@ -70,10 +72,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         return oldMenu;
     }
 
-    public <T extends StatisticData> T getStatistic() {
-        return (T) this.statistic;
-    }
-
     public abstract List<Button> getOtherButtons(Player player);
 
     private class PlayerKilledButton extends Button {
@@ -98,7 +96,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             List<String> lore = new ArrayList<>();
 
             Map<String, Integer> nameMatches = new HashMap<>();
-            for (String playerName : statistic.getPlayerKills()) {
+            for (String playerName : getStatistic().getPlayerKills()) {
                 nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
             }
 
@@ -123,7 +121,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             List<String> lore = new ArrayList<>();
 
             Map<String, Integer> nameMatches = new HashMap<>();
-            for (String playerName : statistic.getPlayerDeaths()) {
+            for (String playerName : getStatistic().getPlayerDeaths()) {
                 nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
             }
 
@@ -159,6 +157,7 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         public void clicked(Player player, ClickType clickType) {
             playNeutral(player);
             season++;
+
         }
 
         @Override
