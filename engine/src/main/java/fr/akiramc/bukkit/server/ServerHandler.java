@@ -51,7 +51,9 @@ public class ServerHandler {
     private void registerListeners() {
         PluginManager pluginManager = bukkitEngine.getServer().getPluginManager();
 
-        PacketEvents.getAPI().getEventManager().registerListener(new FixListener(bukkitEngine));
+        EventManager eventManager = PacketEvents.getAPI().getEventManager();
+        eventManager.registerListener(new FixListener(bukkitEngine));
+        eventManager.registerListener(new AntiCheatListener(bukkitEngine));
 
         pluginManager.registerEvents(new AccessListener(bukkitEngine.getClientAPI()), bukkitEngine);
     }
