@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.EventManager;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -19,6 +20,7 @@ import fr.akiramc.bukkit.server.command.StopCommand;
 import fr.akiramc.bukkit.server.command.TwoFactorCommand;
 import fr.akiramc.bukkit.server.command.UtilitiesCommand;
 import fr.akiramc.bukkit.server.listener.AccessListener;
+import fr.akiramc.bukkit.server.listener.AntiCheatListener;
 import fr.akiramc.bukkit.server.listener.FixListener;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.protocol.ProtocolHandler;
