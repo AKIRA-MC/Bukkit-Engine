@@ -56,13 +56,13 @@ public class Schematic {
 
     public void paste(Location loc, boolean log, SchematicEvent event) {
         if (async) {
-            BukkitAPI.getExecutorService().execute(() -> pasteBlocks(loc, log, event));
+            BukkitAPI.getExecutorService().execute(() -> pasteBlocks(loc, log, event, true));
         } else {
-            pasteBlocks(loc, log, event);
+            pasteBlocks(loc, log, event, false);
         }
     }
 
-    private void pasteBlocks(Location loc, boolean log, SchematicEvent event) {
+    private void pasteBlocks(Location loc, boolean log, SchematicEvent event, boolean async) {
         try {
             long start = System.currentTimeMillis();
             if (log)
@@ -185,7 +185,7 @@ public class Schematic {
                         if (info.material == Material.AIR)
                             continue;
 
-                        if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
+                        if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN || !async) {
                             Material finalM = m;
                             byte finalD = d;
                             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
