@@ -921,7 +921,8 @@ public enum ParticleEffect {
         Location loc = location.clone().subtract(v);
         int step = 0;
         for (int i = 0; i < particles; i++) {
-            if (step >= (double) particles) step = 0;
+            if (step >= (double) particles)
+                step = 0;
             step++;
             loc.add(v);
             if (this == ParticleEffect.REDSTONE) {

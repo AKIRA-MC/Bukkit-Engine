@@ -15,8 +15,7 @@ import java.util.Random;
  * @author Nathan Sweet and (a bit lol) iSach.
  */
 public class MathUtils {
-
-    static public final float nanoToSec = 1 / 1000000000f;
+    static public final float NANO_TO_SEC = 1 / 1000000000f;
 
     static public final float FLOAT_ROUNDING_ERROR = 0.000001f; // 32 bits
 

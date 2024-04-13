@@ -46,7 +46,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             buttons.put(buttons.size(), otherButton);
         }
 
-
         return buttons;
     }
 

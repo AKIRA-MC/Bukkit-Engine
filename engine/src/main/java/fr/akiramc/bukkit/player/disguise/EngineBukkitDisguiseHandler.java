@@ -87,7 +87,9 @@ public class EngineBukkitDisguiseHandler {
     @SneakyThrows
     public void disguise(Disguise disguise) {
         Player player = Bukkit.getPlayer(disguise.getUser());
-        if (player == null) return;
+        if (player == null)
+            return;
+
         GameProfile gameProfile = new GameProfile(disguise.getUuid(), disguise.getDisplayName());
         Skin skin = disguise.getSkin();
         gameProfile.getProperties().put("textures", new Property("textures", skin.getValue(), skin.getSignature()));

@@ -21,7 +21,8 @@ public class HasteBin {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(ENDPOINT + "documents"))
                 .POST(HttpRequest.BodyPublishers.ofString(s))
-                .setHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/59.0.3071.109 Safari/537.36")
+                .setHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                        "(KHTML, like Gecko) Chrome/59.0.3071.109 Safari/537.36")
                 .timeout(Duration.ofSeconds(5))
                 .build();
 

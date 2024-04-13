@@ -255,7 +255,6 @@ public class GuildBannerMenu extends PaginatedMenu {
                     "§f§l» §eTouche-Drop: §cSupprimer"
             ));
 
-
             builder.setLore(lore);
             builder.setBannerColor(bannerDyeColor);
             builder.addBannerPattern(new Pattern(dyeColor, patternType));
@@ -372,15 +371,12 @@ public class GuildBannerMenu extends PaginatedMenu {
         }
     }
 
-
     @Getter
     @RequiredArgsConstructor
     private enum BannerFilter {
         PREVIEW("Aperçu"),
         DYE_COLOR("Teinture"),
-        PATTERN("Motif"),
-
-        ;
+        PATTERN("Motif");
 
         private final String name;
 
