@@ -22,27 +22,27 @@
     <repositories>
         <repository>
             <id>akira-repos-api</id>
-            <url>https://repo.akiramc.fr/repository/akira-api/</url>
+            <url>http://repo.akiramc.fr/repository/akira-api/</url>
         </repository>
         <repository>
             <id>mincats-repo</id>
             <name>Mincats Repositories</name>
-            <url>https://repo.mincats.eu/mirrors</url>
+            <url>http://repo.mincats.eu/mirrors</url>
         </repository>
         <repository>
             <id>codemc-releases</id>
-            <url>https://repo.codemc.io/repository/maven-releases/</url>
+            <url>http://repo.codemc.io/repository/maven-releases/</url>
         </repository>
         <repository>
             <id>lunarclient</id>
-            <url>https://repo.lunarclient.dev</url>
+            <url>http://repo.lunarclient.dev</url>
         </repository>
     </repositories>
 
     <distributionManagement>
         <repository>
             <id>akira-repos-api</id>
-            <url>https://repo.akiramc.fr/repository/akira-api/</url>
+            <url>http://repo.akiramc.fr/repository/akira-api/</url>
         </repository>
     </distributionManagement>
 
