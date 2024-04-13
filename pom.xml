@@ -39,6 +39,13 @@
         </repository>
     </repositories>
 
+    <distributionManagement>
+        <repository>
+            <id>akira-repos-api</id>
+            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
+        </repository>
+    </distributionManagement>
+
     <dependencies>
         <dependency>
             <groupId>com.lunarclient</groupId>
