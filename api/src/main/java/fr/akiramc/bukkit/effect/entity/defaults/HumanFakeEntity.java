@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityState;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityStatus;
 import fr.akiramc.bukkit.util.Skin;
+import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.UUID;
@@ -21,9 +22,11 @@ public interface HumanFakeEntity extends FakeEntity {
 
     void setBodyAlignment(boolean bodyAlignment);
 
+    void moveTo(Location location);
+
     /*
-    Equipment
-     */
+        Equipment
+         */
     void setEquipment(EquipmentSlot slot, ItemStack itemStack);
 
     ItemStack getEquipment(EquipmentSlot slot);

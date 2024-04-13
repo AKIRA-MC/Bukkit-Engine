@@ -3,6 +3,8 @@ package fr.akiramc.bukkit.server.command;
 import com.google.gson.JsonObject;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
+import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.effect.entity.defaults.HumanFakeEntity;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
@@ -14,6 +16,7 @@ import fr.akiramc.shared.statistics.ClientStatisticsHandler;
 import fr.akiramc.shared.statistics.model.ClientStatisticModel;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.net.HttpURLConnection;
@@ -36,6 +39,17 @@ public class DebugCommands {
         }
 
         sender.sendMessage("Forwarded a total of " + i + " player stats.");
+    }
+
+    @Command(names = "debugpathfinding", weight = RankWeight.ADMIN)
+    public void debugPathfinding(Player sender,
+                                 @Param(name = "x") int x,
+                                 @Param(name = "y") int y,
+                                 @Param(name = "z") int z) {
+        Location to = new Location(sender.getWorld(), x, y, z);
+
+        HumanFakeEntity fakeEntity = bukkitEngine.getEffectHandler().getFakeEntityHandler().spawnHumanEntity(sender.getLocation());
+        fakeEntity.moveTo(to);
     }
 
     @Command(names = "loadplayertextures", weight = RankWeight.ADMIN)

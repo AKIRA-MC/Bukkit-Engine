@@ -14,11 +14,17 @@ import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.bukkit.util.nms.access.NMSVersion;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.patheloper.api.pathing.Pathfinder;
+import org.patheloper.api.pathing.strategy.strategies.JumpablePathfinderStrategy;
+import org.patheloper.api.wrapper.PathPosition;
+import org.patheloper.mapping.PatheticMapper;
+import org.patheloper.mapping.bukkit.BukkitMapper;
 
 import java.util.*;
 

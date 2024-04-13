@@ -27,6 +27,10 @@
             <name>Mincats Repositories</name>
             <url>https://repo.mincats.eu/mirrors</url>
         </repository>
+        <repository>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
+        </repository>
     </repositories>
 
     <distributionManagement>
@@ -42,6 +46,11 @@
             <artifactId>ispigot-parent</artifactId>
             <version>1.8.8-R0.1</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.patheloper.pathetic</groupId>
+            <artifactId>pathetic-mapping</artifactId>
+            <version>2.4.1</version>
         </dependency>
         <dependency>
             <groupId>fr.akiramc</groupId>

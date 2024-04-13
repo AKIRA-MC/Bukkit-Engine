@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityAnimation.EntityAnimationType;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
@@ -24,6 +25,14 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.patheloper.api.pathing.Pathfinder;
+import org.patheloper.api.pathing.strategy.strategies.JumpablePathfinderStrategy;
+import org.patheloper.api.pathing.strategy.strategies.PlayerWalkableStrategy;
+import org.patheloper.api.pathing.strategy.strategies.WalkablePathfinderStrategy;
+import org.patheloper.api.wrapper.PathPosition;
+import org.patheloper.mapping.PatheticMapper;
+import org.patheloper.mapping.bukkit.BukkitMapper;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -84,6 +93,58 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
         if (bodyAlignment) {
             playAnimation(EntityAnimationType.SWING_MAIN_ARM);
         }
+    }
+
+    @Override
+    public void moveTo(Location location) {
+        if (!location.getWorld().equals(getLocation().getWorld())) {
+            throw new IllegalArgumentException("Cannot move entity to a different world");
+        }
+
+        PathPosition start = BukkitMapper.toPathPosition(getLocation());
+        PathPosition end = BukkitMapper.toPathPosition(location);
+        Pathfinder pathfinder = PatheticMapper.newPathfinder();
+        pathfinder.findPath(start, end, new WalkablePathfinderStrategy()).thenAccept(pathfinderResult -> {
+            List<Location> orderedLocations = new ArrayList<>();
+            for (PathPosition pathPosition : pathfinderResult.getPath()) {
+                orderedLocations.add(BukkitMapper.toLocation(pathPosition));
+            }
+
+            new BukkitRunnable() {
+                Location lastPosition = getLocation();
+
+                private int index = 0;
+                private int status = 0;
+
+                @Override
+                public void run() {
+                    if ((index + 1) >= orderedLocations.size()) {
+                        cancel();
+                        return;
+                    }
+
+                    if (status >= 3) {
+                        EngineHumanFakeEntity.this.location = orderedLocations.get(index);
+                        lastPosition = orderedLocations.get(index);
+                        index++;
+                        status = 0;
+                    }
+
+                    Location current = orderedLocations.get(index);
+                    double deltaX = (current.getX() - lastPosition.getX()) / (10F / 3F);
+                    double deltaY = (current.getY() - lastPosition.getY()) / (10F / 3F);
+                    double deltaZ = (current.getZ() - lastPosition.getZ()) / (10F / 3F);
+                    float deltaPitch = (current.getPitch() - lastPosition.getPitch()) / (10F / 3F);
+                    float deltaYaw = (current.getYaw() - lastPosition.getYaw()) / (10F / 3F);
+                    status++;
+
+                    //boolean isOnGround = lastPosition.add(0, deltaY, 0).getY() % 0.015625D <= 1E-4;
+                    WrapperPlayServerEntityRelativeMoveAndRotation relativeMovePacket = new WrapperPlayServerEntityRelativeMoveAndRotation(getEntityId(),
+                            deltaX, deltaY, deltaZ, deltaYaw, deltaPitch, true);
+                    Bukkit.getOnlinePlayers().forEach(player -> NMS.getPlayerAccess().sendPacket(player, relativeMovePacket));
+                }
+            }.runTaskTimer(BukkitEngine.getInstance(), 0, 1);
+        });
     }
 
     @Override

@@ -32,7 +32,7 @@ public class EngineFakeEntity implements FakeEntity {
     private FakeEntityVisibilityHandler visibilityHandler;
     private FakeEntityMoveHandler moveHandler;
     private List<FakeEntityTicker> entityTickers;
-    private Location location;
+    protected Location location;
     private boolean alive = true;
 
     public EngineFakeEntity(int entityId, Location location) {

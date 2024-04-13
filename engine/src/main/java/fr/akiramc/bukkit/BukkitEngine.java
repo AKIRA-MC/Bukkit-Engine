@@ -34,6 +34,7 @@ import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.patheloper.mapping.PatheticMapper;
 
 @Getter
 public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation {
@@ -95,6 +96,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.adventure = BukkitAudiences.create(this);
 
         PacketEvents.getAPI().init();
+        PatheticMapper.initialize(this);
     }
 
     @Override
