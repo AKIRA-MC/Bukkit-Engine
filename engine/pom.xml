@@ -25,7 +25,7 @@
         <repository>
             <id>mincats-repo-mirrors</id>
             <name>Mincats Repositories</name>
-            <url>http://repo.mincats.eu/mirrors</url>
+            <url>https://repo.mincats.eu/mirrors</url>
         </repository>
     </repositories>
 

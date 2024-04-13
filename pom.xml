@@ -27,15 +27,15 @@
         <repository>
             <id>mincats-repo</id>
             <name>Mincats Repositories</name>
-            <url>http://repo.mincats.eu/mirrors</url>
+            <url>https://repo.mincats.eu/mirrors</url>
         </repository>
         <repository>
             <id>codemc-releases</id>
-            <url>http://repo.codemc.io/repository/maven-releases/</url>
+            <url>https://repo.codemc.io/repository/maven-releases/</url>
         </repository>
         <repository>
             <id>lunarclient</id>
-            <url>http://repo.lunarclient.dev</url>
+            <url>https://repo.lunarclient.dev</url>
         </repository>
     </repositories>
 
