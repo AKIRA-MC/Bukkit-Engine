@@ -166,8 +166,7 @@ public enum Heads {
             new ItemStack(Material.NAME_TAG)),
     WORLD_2("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzY5MTk2YjMzMGM2Yjg5NjJmMj" +
             "NhZDU2MjdmYjZlY2NlNDcyZWFmNWM5ZDQ0Zjc5MWY2NzA5YzdkMGY0ZGVjZSJ9fX0=",
-            new ItemStack(Material.SLIME_BALL)),
-    ;
+            new ItemStack(Material.SLIME_BALL));
 
     private final String base;
     private final ItemStack fallback;

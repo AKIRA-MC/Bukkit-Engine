@@ -97,17 +97,6 @@ public class AnvilGUI {
      */
     private boolean open;
 
-    /**
-     * Create an AnvilGUI and open it for the player.
-     *
-     * @param plugin           A {@link org.bukkit.plugin.java.JavaPlugin} instance
-     * @param player           The {@link Player} to open the inventory for
-     * @param inventoryTitle   What to have the text already set to
-     * @param initialContents  The initial contents of the inventory
-     * @param preventClose     Whether to prevent the inventory from closing
-     * @param closeListener    A {@link Consumer} when the inventory closes
-     * @param completeFunction A {@link BiFunction} that is called when the player clicks the {@link Slot#OUTPUT} slot
-     */
     private AnvilGUI(
             Plugin plugin,
             Player player,
@@ -225,12 +214,13 @@ public class AnvilGUI {
             }
 
             if (event.getRawSlot() < 3 || event.getAction().equals(InventoryAction.MOVE_TO_OTHER_INVENTORY)) {
-                final int slot = event.getRawSlot();
+                int slot = event.getRawSlot();
                 event.setCancelled(!interactableSlots.contains(slot));
 
                 if (event.getRawSlot() == Slot.OUTPUT) {
                     final ItemStack clicked = inventory.getItem(Slot.OUTPUT);
-                    if (clicked == null || clicked.getType() == Material.AIR) return;
+                    if (clicked == null || clicked.getType() == Material.AIR)
+                        return;
 
                     final List<ResponseAction> actions = completeFunction.apply(new Completion(
                             notNull(inventory.getItem(Slot.INPUT_LEFT)),
@@ -596,7 +586,8 @@ public class AnvilGUI {
          * @return The {@link ResponseAction} to achieve closing the AnvilGUI
          */
         static ResponseAction close() {
-            return (anvilgui, player) -> {};
+            return (anvilgui, player) -> {
+            };
         }
 
         /**
@@ -655,7 +646,7 @@ public class AnvilGUI {
      */
     public static class Slot {
 
-        private static final int[] values = new int[]{Slot.INPUT_LEFT, Slot.INPUT_RIGHT, Slot.OUTPUT};
+        private static final int[] VALUES = new int[]{Slot.INPUT_LEFT, Slot.INPUT_RIGHT, Slot.OUTPUT};
 
         /**
          * The slot on the far left, where the first input is inserted. An {@link ItemStack} is always inserted
@@ -678,7 +669,7 @@ public class AnvilGUI {
          * @return The array containing all possible anvil slots
          */
         public static int[] values() {
-            return values;
+            return VALUES;
         }
     }
 
