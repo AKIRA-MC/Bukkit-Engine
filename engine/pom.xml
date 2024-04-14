@@ -109,6 +109,10 @@
                             <shadedPattern>fr.akiramc.injector.gson</shadedPattern>
                         </relocation>
                         <relocation>
+                            <pattern>io.netty</pattern>
+                            <shadedPattern>fr.akiramc.injector.netty</shadedPattern>
+                        </relocation>
+                        <relocation>
                             <pattern>com.google.common</pattern>
                             <shadedPattern>fr.akiramc.injector.guava</shadedPattern>
                         </relocation>
