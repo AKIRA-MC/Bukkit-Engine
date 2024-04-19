@@ -68,15 +68,10 @@ public class FixPlayerListener implements Listener {
     public void onDamage(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player damager && event.getEntity() instanceof Player) {
             EngineBukkitPlayer enginePlayer = bukkitEngine.getPlayerHandler().getPlayer(damager);
-            long lastHit = enginePlayer.getLastHit();
-
-            // ghost hits fix
-            if (lastHit != -1 && System.currentTimeMillis() - lastHit < 450) {
-                double difference = event.getDamage() - calculateDamage(damager.getInventory().getItemInHand(), damager, (Player) event.getEntity());
-                if (difference < -3.5) {
-                    event.setCancelled(true);
-                    return;
-                }
+            double difference = event.getDamage() - calculateDamage(damager.getInventory().getItemInHand(), damager, (Player) event.getEntity());
+            if (difference < -3.5) {
+                event.setCancelled(true);
+                return;
             }
             enginePlayer.setLastHit(System.currentTimeMillis());
         }
