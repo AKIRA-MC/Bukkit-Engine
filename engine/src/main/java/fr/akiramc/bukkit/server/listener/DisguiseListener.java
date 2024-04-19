@@ -1,0 +1,164 @@
+package fr.akiramc.bukkit.server.listener;
+
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+import com.github.retrooper.packetevents.protocol.player.TextureProperty;
+import com.github.retrooper.packetevents.protocol.player.UserProfile;
+import com.github.retrooper.packetevents.wrapper.play.server.*;
+import com.mojang.authlib.GameProfile;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.util.nms.access.NMS;
+import fr.akiramc.bukkit.util.particle.ReflectionUtils;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.disguise.ProfileDisguise;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerLoginEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+
+@RequiredArgsConstructor
+public class DisguiseListener extends PacketListenerAbstract implements Listener {
+    private final BukkitEngine bukkitEngine;
+
+    @SneakyThrows
+    @EventHandler(priority = EventPriority.LOW)
+    public void onJoin(PlayerLoginEvent event) {
+        CraftPlayer player = (CraftPlayer) event.getPlayer();
+        GameProfile gameProfile = player.getHandle().getProfile();
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        ProfileDisguise profileDisguise = profile.getDisguise();
+
+        if (profileDisguise.isDisguised()) {
+            ReflectionUtils.setValue(gameProfile, true, "name", profileDisguise.getName());
+        } else {
+            ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
+    public void onQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        ProfileDisguise profileDisguise = profile.getDisguise();
+
+        if (profileDisguise.isDisguised()) {
+            UUID fakeUniqueId = profileDisguise.getUniqueId();
+
+            WrapperPlayServerPlayerInfoRemove packet = new WrapperPlayServerPlayerInfoRemove();
+            packet.setProfileIds(new ArrayList<>(Arrays.asList(fakeUniqueId, player.getUniqueId())));
+
+            WrapperPlayServerDestroyEntities destroyEntities = new WrapperPlayServerDestroyEntities();
+            destroyEntities.setEntityIds(new int[]{player.getEntityId()});
+
+            Bukkit.getOnlinePlayers().forEach(target -> {
+                target.hidePlayer(player);
+                NMS.getPlayerAccess().sendPacket(target, packet);
+                NMS.getPlayerAccess().sendPacket(target, destroyEntities);
+            });
+        }
+    }
+
+    @Override
+    public void onPacketSend(PacketSendEvent event) {
+        PacketTypeCommon packetType = event.getPacketType();
+        Player player = (Player) event.getPlayer();
+        if (player == null) {
+            return;
+        }
+
+        if (packetType == PacketType.Play.Server.SPAWN_PLAYER) {
+            WrapperPlayServerSpawnPlayer packet = new WrapperPlayServerSpawnPlayer(event);
+            UUID uniqueId = packet.getUUID();
+
+            Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(uniqueId);
+            if (profile == null) {
+                return;
+            }
+            ProfileDisguise profileDisguise = profile.getDisguise();
+
+            if (!player.getUniqueId().equals(uniqueId) && profileDisguise.isDisguised()) {
+                packet.setUUID(profileDisguise.getUniqueId());
+            }
+        }
+
+        if (packetType == PacketType.Play.Server.PLAYER_INFO_UPDATE) {
+            WrapperPlayServerPlayerInfoUpdate packet = new WrapperPlayServerPlayerInfoUpdate(event);
+            for (WrapperPlayServerPlayerInfoUpdate.PlayerInfo entry : packet.getEntries()) {
+                UserProfile userProfile = entry.getGameProfile();
+                Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(userProfile.getUUID());
+                if (profile == null) {
+                    return;
+                }
+                ProfileDisguise profileDisguise = profile.getDisguise();
+
+                if (!player.getUniqueId().equals(userProfile.getUUID()) && profileDisguise.isDisguised()) {
+                    userProfile.setName(profileDisguise.getName());
+                    userProfile.setUUID(profileDisguise.getUniqueId());
+                    userProfile.getTextureProperties().removeIf(textureProperty -> textureProperty.getName().equals("textures"));
+                    userProfile.getTextureProperties().add(new TextureProperty(
+                            "textures",
+                            profileDisguise.getTextureValue(),
+                            profileDisguise.getTextureSignature()
+                    ));
+                }
+            }
+        }
+
+        if (packetType == PacketType.Play.Server.PLAYER_INFO_REMOVE) {
+            WrapperPlayServerPlayerInfoRemove packet = new WrapperPlayServerPlayerInfoRemove(event);
+            for (UUID profileId : packet.getProfileIds()) {
+                Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(profileId);
+                if (profile == null) {
+                    return;
+                }
+                ProfileDisguise profileDisguise = profile.getDisguise();
+
+                if (!player.getUniqueId().equals(profileId) && profileDisguise.isDisguised()) {
+                    List<UUID> profileIds = new ArrayList<>(packet.getProfileIds());
+                    profileIds.add(profileDisguise.getUniqueId());
+                    packet.setProfileIds(profileIds);
+                }
+            }
+        }
+
+        if (packetType == PacketType.Play.Server.PLAYER_INFO) {
+            WrapperPlayServerPlayerInfo packet = new WrapperPlayServerPlayerInfo(event);
+            for (WrapperPlayServerPlayerInfo.PlayerData playerData : packet.getPlayerDataList()) {
+                UserProfile userProfile = playerData.getUserProfile();
+                if (userProfile == null) {
+                    return;
+                }
+
+                Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(userProfile.getUUID());
+                if (profile == null) {
+                    return;
+                }
+                ProfileDisguise profileDisguise = profile.getDisguise();
+
+                if (!player.getUniqueId().equals(userProfile.getUUID()) && profileDisguise.isDisguised()) {
+                    userProfile.setName(profileDisguise.getName());
+                    userProfile.setUUID(profileDisguise.getUniqueId());
+                    userProfile.getTextureProperties().removeIf(textureProperty -> textureProperty.getName().equals("textures"));
+                    userProfile.getTextureProperties().add(new TextureProperty(
+                            "textures",
+                            profileDisguise.getTextureValue(),
+                            profileDisguise.getTextureSignature()
+                    ));
+                }
+            }
+        }
+    }
+}

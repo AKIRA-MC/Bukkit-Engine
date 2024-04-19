@@ -15,7 +15,6 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
@@ -37,8 +36,12 @@ public class AntiCheatListener extends PacketListenerAbstract {
             }
 
             for (Equipment equipment : packet.getEquipment()) {
+                if (equipment == null || equipment.getItem() == null) {
+                    continue;
+                }
+
                 if (player.getEntityId() == packet.getEntityId()) {
-                    return;
+                    continue;
                 }
 
                 ItemStack itemStack = equipment.getItem();

@@ -15,19 +15,15 @@ import fr.akiramc.bukkit.player.protocol.menu.IgnoreListMenuListener;
 import fr.akiramc.bukkit.player.protocol.queue.QueueProtocolListener;
 import fr.akiramc.bukkit.protocol.HostAnnouncePacket;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
-import fr.akiramc.bukkit.server.command.DebugCommands;
-import fr.akiramc.bukkit.server.command.StopCommand;
-import fr.akiramc.bukkit.server.command.TwoFactorCommand;
-import fr.akiramc.bukkit.server.command.UtilitiesCommand;
-import fr.akiramc.bukkit.server.listener.AccessListener;
-import fr.akiramc.bukkit.server.listener.AntiCheatListener;
-import fr.akiramc.bukkit.server.listener.FixListener;
+import fr.akiramc.bukkit.server.command.*;
+import fr.akiramc.bukkit.server.listener.*;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
+import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
 import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
 import org.bukkit.Bukkit;
@@ -56,8 +52,10 @@ public class ServerHandler {
         EventManager eventManager = PacketEvents.getAPI().getEventManager();
         eventManager.registerListener(new FixListener(bukkitEngine));
         eventManager.registerListener(new AntiCheatListener(bukkitEngine));
+        eventManager.registerListener(new DisguiseListener(bukkitEngine));
 
         pluginManager.registerEvents(new AccessListener(bukkitEngine.getClientAPI()), bukkitEngine);
+        pluginManager.registerEvents(new DisguiseListener(bukkitEngine), bukkitEngine);
     }
 
     private void registerCommands() {
@@ -80,6 +78,7 @@ public class ServerHandler {
         protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(bukkitEngine.getClientAPI().getQueueHandler()));
         protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
+        protocolHandler.registerAdapter(BukkitDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine));
     }
 
     private void startTask() {
