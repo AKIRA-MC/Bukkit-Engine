@@ -5,6 +5,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import fr.akiramc.bukkit.actionbar.EngineActionBarHandler;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
@@ -51,6 +52,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineMenuHandler menuHandler;
     private EngineBossBarHandler bossBarHandler;
     private EngineSchedulerHandler schedulerHandler;
+    private EngineActionBarHandler actionBarHandler;
 
     private BukkitPunishmentHandler punishmentHandler;
     private BukkitAudiences adventure;
@@ -87,6 +89,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.menuHandler = new EngineMenuHandler(this);
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
+        this.actionBarHandler = new EngineActionBarHandler(this);
 
         this.menuOverrider = new BukkitMenuOverrider(this);
         this.punishmentHandler = new BukkitPunishmentHandler(this);

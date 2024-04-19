@@ -2,6 +2,7 @@ package fr.akiramc.bukkit;
 
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
+import fr.akiramc.bukkit.actionbar.ActionBarHandler;
 import fr.akiramc.bukkit.bossbar.BossBarHandler;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.effect.EffectHandler;
@@ -71,6 +72,10 @@ public class BukkitAPI {
         return implementation.getSchedulerHandler();
     }
 
+    public static ActionBarHandler getActionBarHandler(){
+        return implementation.getActionBarHandler();
+    }
+
     public static void setMenuOverrider(MenuOverrider menuOverrider) {
         implementation.setMenuOverrider(menuOverrider);
     }
@@ -111,6 +116,8 @@ public class BukkitAPI {
         BossBarHandler getBossBarHandler();
 
         SchedulerHandler getSchedulerHandler();
+
+        ActionBarHandler getActionBarHandler();
 
         void setMenuOverrider(MenuOverrider menuOverrider);
 
