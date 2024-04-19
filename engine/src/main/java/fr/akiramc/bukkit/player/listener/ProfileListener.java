@@ -32,7 +32,7 @@ import java.util.UUID;
 public class ProfileListener implements Listener {
     private final BukkitEngine bukkitEngine;
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onLogin(AsyncPlayerPreLoginEvent event) {
         UUID uuid = event.getUniqueId();
 
@@ -54,7 +54,7 @@ public class ProfileListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void cancelLogin(PlayerLoginEvent event) {
         Player player = event.getPlayer();
 

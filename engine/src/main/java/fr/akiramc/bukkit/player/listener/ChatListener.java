@@ -61,15 +61,15 @@ public class ChatListener implements Listener {
             return;
         }
 
-        Rank rank = profile.getRanks().getActiveGrant().getRank();
+        Rank rank = profile.getDisplayRank();
         ChatColor chatColor = rank.getWeight() > 0 ? ChatColor.WHITE : ChatColor.GRAY;
         Guild guild = profile.getGuild();
 
         event.setCancelled(true);
-        TextComponent prefix = new TextComponent(rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : ""));
+        TextComponent prefix = new TextComponent(profile.getDisplayPrefix() + (profile.getDisplayRank().isSpaceAfterPrefix() ? " " : ""));
 
         TextComponent name = new TextComponent(player.getName());
-        String rankPrefix = rank.getPrefix();
+        String rankPrefix = profile.getDisplayPrefix();
         String nameColor = rank.isSpaceAfterPrefix() ? rankPrefix.substring(rankPrefix.length() - 1) : rankPrefix.substring(1, 2);
         name.setColor(ChatColor.getByChar(nameColor).asBungee());
 
