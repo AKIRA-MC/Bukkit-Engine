@@ -72,7 +72,7 @@ public class BukkitAPI {
         return implementation.getSchedulerHandler();
     }
 
-    public static ActionBarHandler getActionBarHandler(){
+    public static ActionBarHandler getActionBarHandler() {
         return implementation.getActionBarHandler();
     }
 
