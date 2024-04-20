@@ -8,6 +8,7 @@ import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.bukkit.util.particle.ReflectionUtils;
@@ -35,16 +36,34 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
 
     @SneakyThrows
     @EventHandler(priority = EventPriority.LOW)
-    public void onJoin(PlayerLoginEvent event) {
+    public void onLogin(PlayerLoginEvent event) {
         CraftPlayer player = (CraftPlayer) event.getPlayer();
         GameProfile gameProfile = player.getHandle().getProfile();
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         ProfileDisguise profileDisguise = profile.getDisguise();
 
+        if (profileDisguise.isDisguiseOnUpdate() && !profileDisguise.isDisguised()) {
+            profileDisguise.setDisguiseOnUpdate(false);
+            profileDisguise.setDisguised(true);
+        } else if (profileDisguise.isDisguiseOnUpdate() && profileDisguise.isDisguised()) {
+            profileDisguise.setDisguiseOnUpdate(false);
+            profileDisguise.setDisguised(false);
+        }
+
         if (profileDisguise.isDisguised()) {
             ReflectionUtils.setValue(gameProfile, true, "name", profileDisguise.getName());
-        } else {
+
+            Property property = gameProfile.getProperties().get("textures").iterator().next();
+            gameProfile.getProperties().remove("textures", property);
+            gameProfile.getProperties().put("textures", new Property("textures", profileDisguise.getTextureValue(),
+                    profileDisguise.getTextureSignature()));
+        } else if (!gameProfile.getName().equals(profileDisguise.getName())) {
             ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
+
+            Property property = gameProfile.getProperties().get("textures").iterator().next();
+            gameProfile.getProperties().remove("textures", property);
+            gameProfile.getProperties().put("textures", new Property("textures", profile.getTextureValue(),
+                    profile.getTextureSignature()));
         }
     }
 

@@ -63,15 +63,10 @@ public class ProfileListener implements Listener {
 
         if (!profileLoaded) {
             event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "§cUne erreur est survenue lors du chargement de votre profile...");
+            return;
         }
-    }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        Player player = event.getPlayer();
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
-        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
-
         Property property = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures").iterator().next();
         String value = property.getValue();
         String signature = property.getSignature();
@@ -82,8 +77,11 @@ public class ProfileListener implements Listener {
             profileHandler.saveProfile(profile);
             profileHandler.getNameToTextureCache().put(profile.getName().toLowerCase(), value);
         }
+    }
 
-        bukkitEngine.getScoreboardHandler().onPlayerJoin(player);
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        bukkitEngine.getScoreboardHandler().onPlayerJoin(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
