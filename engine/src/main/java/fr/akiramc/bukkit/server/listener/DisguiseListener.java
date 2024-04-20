@@ -12,6 +12,7 @@ import com.mojang.authlib.properties.Property;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.bukkit.util.particle.ReflectionUtils;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.disguise.ProfileDisguise;
 import lombok.RequiredArgsConstructor;
@@ -45,23 +46,23 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
         if (profileDisguise.isDisguiseOnUpdate() && !profileDisguise.isDisguised()) {
             profileDisguise.setDisguiseOnUpdate(false);
             profileDisguise.setDisguised(true);
+            API.getProfileHandler().saveProfile(profile);
         } else if (profileDisguise.isDisguiseOnUpdate() && profileDisguise.isDisguised()) {
             profileDisguise.setDisguiseOnUpdate(false);
             profileDisguise.setDisguised(false);
+            API.getProfileHandler().saveProfile(profile);
         }
 
         if (profileDisguise.isDisguised()) {
             ReflectionUtils.setValue(gameProfile, true, "name", profileDisguise.getName());
 
-            Property property = gameProfile.getProperties().get("textures").iterator().next();
-            gameProfile.getProperties().remove("textures", property);
+            gameProfile.getProperties().removeAll("textures");
             gameProfile.getProperties().put("textures", new Property("textures", profileDisguise.getTextureValue(),
                     profileDisguise.getTextureSignature()));
         } else if (!gameProfile.getName().equals(profileDisguise.getName())) {
             ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
 
-            Property property = gameProfile.getProperties().get("textures").iterator().next();
-            gameProfile.getProperties().remove("textures", property);
+            gameProfile.getProperties().removeAll("textures");
             gameProfile.getProperties().put("textures", new Property("textures", profile.getTextureValue(),
                     profile.getTextureSignature()));
         }
@@ -123,9 +124,11 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
                 }
                 ProfileDisguise profileDisguise = profile.getDisguise();
 
-                if (!player.getUniqueId().equals(userProfile.getUUID()) && profileDisguise.isDisguised()) {
+                if (profileDisguise.isDisguised()) {
+                    if (!player.getUniqueId().equals(userProfile.getUUID())) {
+                        userProfile.setUUID(profileDisguise.getUniqueId());
+                    }
                     userProfile.setName(profileDisguise.getName());
-                    userProfile.setUUID(profileDisguise.getUniqueId());
                     userProfile.getTextureProperties().removeIf(textureProperty -> textureProperty.getName().equals("textures"));
                     userProfile.getTextureProperties().add(new TextureProperty(
                             "textures",
@@ -145,7 +148,7 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
                 }
                 ProfileDisguise profileDisguise = profile.getDisguise();
 
-                if (!player.getUniqueId().equals(profileId) && profileDisguise.isDisguised()) {
+                if (profileDisguise.isDisguised()) {
                     List<UUID> profileIds = new ArrayList<>(packet.getProfileIds());
                     profileIds.add(profileDisguise.getUniqueId());
                     packet.setProfileIds(profileIds);
@@ -167,9 +170,11 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
                 }
                 ProfileDisguise profileDisguise = profile.getDisguise();
 
-                if (!player.getUniqueId().equals(userProfile.getUUID()) && profileDisguise.isDisguised()) {
+                if (profileDisguise.isDisguised()) {
+                    if (!player.getUniqueId().equals(userProfile.getUUID())) {
+                        userProfile.setUUID(profileDisguise.getUniqueId());
+                    }
                     userProfile.setName(profileDisguise.getName());
-                    userProfile.setUUID(profileDisguise.getUniqueId());
                     userProfile.getTextureProperties().removeIf(textureProperty -> textureProperty.getName().equals("textures"));
                     userProfile.getTextureProperties().add(new TextureProperty(
                             "textures",
