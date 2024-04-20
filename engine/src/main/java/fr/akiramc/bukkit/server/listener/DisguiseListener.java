@@ -42,7 +42,6 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         ProfileDisguise profileDisguise = profile.getDisguise();
 
-
         if (profileDisguise.isDisguiseOnUpdate() && !profileDisguise.isDisguised()) {
             profileDisguise.setDisguiseOnUpdate(false);
             profileDisguise.setDisguised(true);
