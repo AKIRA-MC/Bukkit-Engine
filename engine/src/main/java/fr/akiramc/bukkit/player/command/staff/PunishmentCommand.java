@@ -31,6 +31,11 @@ public class PunishmentCommand {
             return;
         }
 
+        if (profile.isDisguiseProfile()) {
+            sender.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
+            return;
+        }
+
         bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentListMenu(null, profile.getName(), profile.getUniqueId(), false));
     }
 
@@ -45,6 +50,11 @@ public class PunishmentCommand {
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
             sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        if (profile.isDisguiseProfile()) {
+            sender.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
             return;
         }
 
