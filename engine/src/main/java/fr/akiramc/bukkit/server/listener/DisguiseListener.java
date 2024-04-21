@@ -6,7 +6,10 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
-import com.github.retrooper.packetevents.wrapper.play.server.*;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoRemove;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPlayer;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import fr.akiramc.bukkit.BukkitEngine;
@@ -27,7 +30,6 @@ import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -75,19 +77,16 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
         ProfileDisguise profileDisguise = profile.getDisguise();
 
         if (profileDisguise.isDisguised()) {
-            UUID fakeUniqueId = profileDisguise.getUniqueId();
-
-            WrapperPlayServerPlayerInfoRemove packet = new WrapperPlayServerPlayerInfoRemove();
-            packet.setProfileIds(new ArrayList<>(Arrays.asList(fakeUniqueId, player.getUniqueId())));
-
-            WrapperPlayServerDestroyEntities destroyEntities = new WrapperPlayServerDestroyEntities();
-            destroyEntities.setEntityIds(new int[]{player.getEntityId()});
+            WrapperPlayServerPlayerInfoRemove packet = new WrapperPlayServerPlayerInfoRemove(player.getUniqueId(), profileDisguise.getUniqueId());
 
             Bukkit.getOnlinePlayers().forEach(target -> {
-                target.hidePlayer(player);
                 NMS.getPlayerAccess().sendPacket(target, packet);
-                NMS.getPlayerAccess().sendPacket(target, destroyEntities);
+                target.hidePlayer(player);
             });
+            Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> Bukkit.getOnlinePlayers().forEach(target -> {
+                NMS.getPlayerAccess().sendPacket(target, packet);
+                target.hidePlayer(player);
+            }), 1);
         }
     }
 
