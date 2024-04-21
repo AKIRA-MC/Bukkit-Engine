@@ -41,6 +41,14 @@ public class FixListener extends PacketListenerAbstract {
     private final class PitchAndYaw {
         private final float pitch;
         private final float yaw;
+
+        public float getPitch() {
+            return pitch % 90;
+        }
+
+        public float getYaw() {
+            return yaw % 360;
+        }
     }
 
     @Override
@@ -53,7 +61,7 @@ public class FixListener extends PacketListenerAbstract {
 
             PitchAndYaw lastOne = lastPitchAndYaw.get(entityHuman);
             if (lastOne != null) {
-                previousPitchAndYaw.put(entityHuman, new PitchAndYaw(lastOne.pitch, lastOne.yaw));
+                previousPitchAndYaw.put(entityHuman, new PitchAndYaw(lastOne.getPitch(), lastOne.getYaw()));
             }
             lastPitchAndYaw.put(entityHuman, new PitchAndYaw(wrapper.getPitch(), wrapper.getYaw()));
         } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION) {
@@ -64,7 +72,7 @@ public class FixListener extends PacketListenerAbstract {
 
             PitchAndYaw lastOne = lastPitchAndYaw.get(entityHuman);
             if (lastOne != null) {
-                previousPitchAndYaw.put(entityHuman, new PitchAndYaw(lastOne.pitch, lastOne.yaw));
+                previousPitchAndYaw.put(entityHuman, new PitchAndYaw(lastOne.getPitch(), lastOne.getYaw()));
             }
             lastPitchAndYaw.put(entityHuman, new PitchAndYaw(wrapper.getPitch(), wrapper.getYaw()));
         }
@@ -98,8 +106,8 @@ public class FixListener extends PacketListenerAbstract {
                     WorldServer world = craftWorld.getHandle();
                     EntityPlayer human = ((CraftPlayer) player).getHandle();
                     PitchAndYaw pitchAndYaw = lastPitchAndYaw.get(human);
-                    MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false, pitchAndYaw.pitch, pitchAndYaw.yaw);
-
+                    MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false, pitchAndYaw.getPitch(),
+                            pitchAndYaw.getYaw());
                     if (!handleMovingObject(event, movingObjectPosition, world, player, holdingItemType)) {
                         reAttemptPlacement(event, human, world, player, holdingItemType);
                     }
@@ -117,15 +125,15 @@ public class FixListener extends PacketListenerAbstract {
                 }
 
                 PitchAndYaw pitchAndYaw = lastPitchAndYaw.get(human);
-                MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false, pitchAndYaw.pitch, pitchAndYaw.yaw);
+                MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false, pitchAndYaw.getPitch(), pitchAndYaw.getYaw());
 
                 if (handleMovingObject(event, movingObjectPosition, world, player, holdingItemType)) {
                     bool.set(true);
                 } else {
-                    float deltaPitch = pitchAndYaw.pitch - previousPitchAndYaw.get(human).pitch;
-                    float deltaYaw = pitchAndYaw.yaw - previousPitchAndYaw.get(human).yaw;
-                    float realPitch = pitchAndYaw.pitch + deltaPitch;
-                    float realYaw = pitchAndYaw.yaw + deltaYaw;
+                    float deltaPitch = pitchAndYaw.getPitch() - previousPitchAndYaw.get(human).getPitch();
+                    float deltaYaw = pitchAndYaw.getYaw() - previousPitchAndYaw.get(human).getYaw();
+                    float realPitch = pitchAndYaw.getPitch() + deltaPitch;
+                    float realYaw = pitchAndYaw.getYaw() + deltaYaw;
 
                     movingObjectPosition = getBucketMovingObject(world, human, false, realPitch, realYaw);
                     if (handleMovingObject(event, movingObjectPosition, world, player, holdingItemType)) {

@@ -75,10 +75,6 @@ public class FixPlayerListener implements Listener {
             }
             enginePlayer.setLastHit(System.currentTimeMillis());
         }
-
-        if (event.getDamager() instanceof FishHook fishHook && fishHook.getShooter() instanceof Player) {
-            event.setDamage(0.0D);
-        }
     }
 
     public static double calculateDamage(ItemStack itemStack, Player attacker, Player target) {

@@ -66,13 +66,13 @@ public class UtilitiesCommand {
     }
 
     @Command(names = "setblock", weight = RankWeight.MOD_TEST)
-    public void setBlock(Player sender, @Param(name = "material") Material material) {
+    public void setBlock(Player sender, @Param(name = "material") Material material, @Param(name = "data", baseValue = "0") int data) {
         if (!material.isBlock()) {
             sender.sendMessage(CC.error("§cL'item §4" + MaterialType.getItemInternalName(material) + "§c n'est pas un bloc."));
             return;
         }
 
-        sender.getWorld().getBlockAt(sender.getLocation()).setType(material);
+        sender.getWorld().getBlockAt(sender.getLocation()).setTypeIdAndData(material.getId(), (byte) data, true);
         sender.sendMessage(CC.prefix("§fVous avez placé le bloc §e" + MaterialType.getItemInternalName(material) +
                 " §fà votre position."));
     }
