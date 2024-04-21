@@ -64,7 +64,7 @@ public class FixListener extends PacketListenerAbstract {
                 return;
             }
             lastCall = System.currentTimeMillis();
-            if (wrapper.getBlockPosition().getY() > 4000) {
+            if (wrapper.getBlockPosition().getY() >= 255) {
                 CraftWorld craftWorld = (CraftWorld) player.getWorld();
                 WorldServer world = craftWorld.getHandle();
                 EntityPlayer human = ((CraftPlayer) player).getHandle();
