@@ -19,6 +19,7 @@ import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.server.tablist.TabListHandler;
 import fr.akiramc.bukkit.tablist.TabListAddon;
+import fr.akiramc.bukkit.util.EntityHider;
 import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -57,6 +58,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private ServerHandler serverHandler;
     private TabListHandler tabListHandler;
     private MenuOverrider menuOverrider;
+    private EntityHider entityHider;
 
     @Override
     public void onLoad() {
@@ -93,6 +95,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.serverHandler = new ServerHandler(this);
         this.tabListHandler = new TabListHandler(this);
         this.adventure = BukkitAudiences.create(this);
+        this.entityHider = new EntityHider(this);
 
         PacketEvents.getAPI().init();
     }
