@@ -30,7 +30,7 @@ public class EngineSidebar implements Sidebar {
     private final List<SidebarEntry> entries = new ArrayList<>();
     private final Set<UUID> playersDisplayUpdate = new HashSet<>();
 
-    private String title = "§8- §6§lAKIRA §8-";
+    private String title = "§6§lAKIRA";
 
     private boolean domainDisplay = true;
 
