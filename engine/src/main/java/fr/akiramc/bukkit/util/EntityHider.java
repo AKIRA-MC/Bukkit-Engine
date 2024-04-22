@@ -37,7 +37,6 @@ public class EntityHider implements Listener {
         put(PacketType.Play.Server.ENTITY_STATUS, WrapperPlayServerEntityStatus.class);
         put(PacketType.Play.Server.SPAWN_ENTITY, WrapperPlayServerSpawnEntity.class);
         put(PacketType.Play.Server.SPAWN_LIVING_ENTITY, WrapperPlayServerSpawnLivingEntity.class);
-        put(PacketType.Play.Server.SPAWN_PLAYER, WrapperPlayServerSpawnPlayer.class);
         put(PacketType.Play.Server.UPDATE_ATTRIBUTES, WrapperPlayServerUpdateAttributes.class);
     }};
 
