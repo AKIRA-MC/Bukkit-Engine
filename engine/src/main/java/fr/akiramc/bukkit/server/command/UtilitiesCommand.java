@@ -188,9 +188,9 @@ public class UtilitiesCommand {
     }
 
     @Command(names = {"paste"}, weight = RankWeight.RESP)
-    public void paste(Player sender, @Param(name = "schematic") String name) {
+    public void paste(Player sender, @Param(name = "schematic") String name, @Param(name = "async", baseValue = "true") boolean async) {
         File file = new File(bukkitEngine.getPlugin().getDataFolder(), "schematics/" + name + ".schematic");
-        Schematic schematic = new Schematic(file);
+        Schematic schematic = new Schematic(file, async);
 
         schematic.paste(sender.getLocation(), true);
     }
