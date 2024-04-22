@@ -1,8 +1,20 @@
 package fr.akiramc.bukkit.player.listener;
 
+import com.lunarclient.apollo.Apollo;
+import com.lunarclient.apollo.event.Listen;
+import com.lunarclient.apollo.event.player.ApolloRegisterPlayerEvent;
+import com.lunarclient.apollo.module.richpresence.RichPresenceModule;
+import com.lunarclient.apollo.module.richpresence.ServerRichPresence;
+import com.lunarclient.apollo.player.ApolloPlayer;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.util.nms.Title;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.lobby.LobbyServerData;
+import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -26,5 +38,45 @@ public class PlayerListener implements Listener {
         Player player = event.getPlayer();
 
         Title.clearTitle(player);
+    }
+
+    @Listen
+    public void onApolloRegister(ApolloRegisterPlayerEvent event) {
+        ApolloPlayer apolloPlayer = event.getPlayer();
+        ServerData serverData = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getPort());
+        RichPresenceModule richPresenceModule = Apollo.getModuleManager().getModule(RichPresenceModule.class);
+
+        if (serverData == null) {
+            richPresenceModule.resetServerRichPresence(apolloPlayer);
+            return;
+        }
+
+        ServerRichPresence.ServerRichPresenceBuilder richPresence = ServerRichPresence.builder()
+                .playerState("Joue")
+                .gameName("sur AKIRA ㊚　　　　　　　　　　　　　　　　　　　　　　　　");
+        if (serverData instanceof LobbyServerData lobbyData) {
+            String lobbyId = lobbyData.getId().split("-")[1];
+            richPresence.gameVariantName("Sur le Lobby #" + lobbyId);
+        } else if (serverData instanceof UHCServerData uhcData) {
+            String status = switch (uhcData.getStatus()) {
+                case WAITING -> "Attente: ";
+                case STARTING -> "Lancement: ";
+                case PLAYING, FINISHED -> "En Jeu: ";
+            };
+            String gameMode = uhcData.getGameMode().getCustomName();
+            richPresence.gameVariantName(status + gameMode);
+        } else if (serverData instanceof GameServerData gameData) {
+            String status = switch (gameData.getGameState()) {
+                case WAITING -> "Attente: ";
+                case STARTING -> "Lancement: ";
+                case PLAYING, FINISHED -> "En Jeu: ";
+            };
+            String gameMode = gameData.getGameMode().getCustomName();
+            richPresence.gameVariantName(status + gameMode);
+        } else if (serverData instanceof PracticeServerData) {
+            richPresence.gameVariantName("Connecté sur le Practice");
+        }
+
+        richPresenceModule.overrideServerRichPresence(apolloPlayer, richPresence.build());
     }
 }

@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.player;
 
+import com.lunarclient.apollo.event.EventBus;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.player.command.HelpCommand;
@@ -36,6 +37,9 @@ public class EnginePlayerHandler implements PlayerHandler {
         pluginManager.registerEvents(new PlayerListener(bukkitEngine), bukkitEngine);
         pluginManager.registerEvents(new FreezeListener(bukkitEngine), bukkitEngine);
         pluginManager.registerEvents(new FixPlayerListener(bukkitEngine), bukkitEngine);
+
+        EventBus eventBus = EventBus.getBus();
+        eventBus.register(new PlayerListener(bukkitEngine));
     }
 
     private void registerCommands() {
