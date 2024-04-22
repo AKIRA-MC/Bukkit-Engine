@@ -8,7 +8,6 @@ import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoRemove;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPlayer;
 import com.mojang.authlib.GameProfile;
@@ -30,8 +29,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo.PlayerData;
@@ -132,23 +129,6 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
                             profileDisguise.getTextureValue(),
                             profileDisguise.getTextureSignature()
                     ));
-                }
-            }
-        }
-
-        if (packetType == PacketType.Play.Server.PLAYER_INFO_REMOVE) {
-            WrapperPlayServerPlayerInfoRemove packet = new WrapperPlayServerPlayerInfoRemove(event);
-            for (UUID profileId : packet.getProfileIds()) {
-                Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(profileId);
-                if (profile == null) {
-                    return;
-                }
-                ProfileDisguise profileDisguise = profile.getDisguise();
-
-                if (profileDisguise.isDisguised()) {
-                    List<UUID> profileIds = new ArrayList<>(packet.getProfileIds());
-                    profileIds.add(profileDisguise.getUniqueId());
-                    packet.setProfileIds(profileIds);
                 }
             }
         }
