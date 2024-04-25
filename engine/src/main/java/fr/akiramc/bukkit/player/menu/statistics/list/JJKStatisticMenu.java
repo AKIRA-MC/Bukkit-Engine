@@ -21,6 +21,11 @@ public class JJKStatisticMenu extends RoleStatisticMenu {
     }
 
     @Override
+    public boolean hasSeasonZero() {
+        return true;
+    }
+
+    @Override
     public List<Button> getRolesOtherButtons(Player player) {
         List<Button> toReturn = new ArrayList<>();
 

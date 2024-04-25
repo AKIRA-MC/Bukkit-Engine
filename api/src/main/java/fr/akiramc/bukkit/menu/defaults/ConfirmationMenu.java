@@ -53,8 +53,12 @@ public class ConfirmationMenu extends Menu {
         buttons.put(11, new ValidateButton());
         buttons.put(15, new CancelButton());
 
-        buttons.put(13, new InformationButton());
-        buttons.put(22, new BackButton(oldMenu));
+        if (displayItem != null) {
+            buttons.put(13, new InformationButton());
+        }
+        if (oldMenu != null) {
+            buttons.put(22, new BackButton(oldMenu));
+        }
 
         return buttons;
     }

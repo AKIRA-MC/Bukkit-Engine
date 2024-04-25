@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 public class ReducedPageButton extends Button {
     private final int mod;
     private final ReducedPaginatedMenu menu;
+    private long lastClick = System.currentTimeMillis();
 
     public ReducedPageButton(final int mod, final ReducedPaginatedMenu menu) {
         this.mod = mod;
@@ -32,6 +33,11 @@ public class ReducedPageButton extends Button {
 
     @Override
     public void clicked(final Player player, final int i, final ClickType clickType, final int hb) {
+        if (System.currentTimeMillis() - lastClick < 200) {
+            return;
+        }
+
+        lastClick = System.currentTimeMillis();
         if (this.hasNext(player)) {
             this.menu.modPage(player, this.mod);
             Button.playNeutral(player);

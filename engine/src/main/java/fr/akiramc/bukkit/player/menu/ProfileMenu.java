@@ -105,6 +105,7 @@ public class ProfileMenu extends GlassMenu {
                     " §8» §7Grade: " + rank.getName(),
                     " §8» §7Hosts: " + ChatColor.DARK_AQUA + (targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
                             String.valueOf(targetProfile.getHosts())) + " ✍",
+                    " §8» §7AS Hosts: " + ChatColor.BLUE + targetProfile.getAsHosts() + " ✍",
                     " §8» §7Coins: " + ChatColor.YELLOW + coinsFormatted + " ⛁",
                     " §8» §7Guilde: " + (guild == null ? "§cAucune" : "§b" + guild.getName()),
                     " ",

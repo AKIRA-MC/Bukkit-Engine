@@ -21,12 +21,16 @@ import java.util.*;
 @AllArgsConstructor
 public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
     protected int season;
-    protected final String playerName;
+
+   protected final String playerName;
     protected final Menu oldMenu;
     protected final StatisticModel statisticModel;
     protected final GameMode gameMode;
 
+
     public abstract StatisticData getStatistic();
+
+    public abstract boolean hasSeasonZero();
 
     @Override
     public String getPrePaginatedTitle(Player player) {
@@ -56,7 +60,9 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         buttons.put(4, new SeasonInformationButton());
 
         if (season >= 1) {
-            buttons.put(21, new PreviousSeasonButton());
+            if (hasSeasonZero() || season != 1) {
+                buttons.put(21, new PreviousSeasonButton());
+            }
         }
 
         if (season < StatisticModel.SEASON_CURRENT) {
@@ -156,7 +162,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         public void clicked(Player player, ClickType clickType) {
             playNeutral(player);
             season++;
-
         }
 
         @Override

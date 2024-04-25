@@ -7,6 +7,8 @@ import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -63,9 +65,12 @@ public class BukkitCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-            if (!profile.getRanks().hasPermission(command.weight())) {
-                player.sendMessage(handler.getPermissionMessage());
-                return false;
+            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+            if (!(currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer() && command.privateUnlock())) {
+                if (!profile.getRanks().hasPermission(command.weight())) {
+                    player.sendMessage(handler.getPermissionMessage());
+                    return false;
+                }
             }
         }
 

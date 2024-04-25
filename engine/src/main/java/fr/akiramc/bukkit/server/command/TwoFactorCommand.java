@@ -31,7 +31,7 @@ import java.util.concurrent.CompletableFuture;
 public class TwoFactorCommand {
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "setup", description = "Enregistrer votre 2fa")
+    @SubCommand(names = "setup", description = "Enregistrer votre 2fa", priority = 1)
     public void setup(Player player) {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
@@ -80,7 +80,7 @@ public class TwoFactorCommand {
         }, API.getExecutorService());
     }
 
-    @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentifie votre 2fa")
+    @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentifie votre 2fa", priority = 2)
     public void auth(Player player, @Param(name = "code") int code) {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
@@ -99,7 +99,7 @@ public class TwoFactorCommand {
         }
     }
 
-    @SubCommand(names = "forcereset", weight = RankWeight.ADMIN, async = true, description = "Reset le 2fa d'un joueur")
+    @SubCommand(names = "forcereset", weight = RankWeight.ADMIN, async = true)
     public void forceReset(Player player, @Param(name = "player") String target) {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(target);
 
@@ -121,7 +121,7 @@ public class TwoFactorCommand {
         player.sendMessage(CC.prefix("Vous avez reset le 2fa de " + profile.getName() + "."));
     }
 
-    @SubCommand(names = "reset", async = true, description = "Reset votre 2fa")
+    @SubCommand(names = "reset", async = true, description = "Reset votre 2fa", priority = 3)
     public void reset(Player player) {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 

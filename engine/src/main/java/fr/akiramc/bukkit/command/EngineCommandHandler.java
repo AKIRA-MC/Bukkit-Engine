@@ -9,8 +9,8 @@ import fr.akiramc.bukkit.command.executor.BukkitCommand;
 import fr.akiramc.bukkit.command.executor.BukkitSubCommand;
 import fr.akiramc.bukkit.command.parameter.PData;
 import fr.akiramc.bukkit.command.parameter.PType;
-import fr.akiramc.bukkit.command.parameter.defaults.*;
 import fr.akiramc.bukkit.command.parameter.defaults.WorldType;
+import fr.akiramc.bukkit.command.parameter.defaults.*;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Reflection;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
@@ -36,8 +36,11 @@ public class EngineCommandHandler implements CommandHandler {
     private final BukkitEngine bukkitEngine;
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
     private final List<org.bukkit.command.Command> simpleCommands = new ArrayList<>();
+
     private final Map<String, String> nonFixedCommands = new HashMap<>();
+    private final Map<String, String> nonFixedMainCommand = new HashMap<>();
     private final Map<String, Object> nonFixedObjects = new HashMap<>();
+
     private EngineCommandMap commandMap;
     private SubCommandOverrider subCommandOverrider;
     private boolean deletedCommands = false;

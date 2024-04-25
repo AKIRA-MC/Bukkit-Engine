@@ -58,26 +58,48 @@ public class UtilitiesCommand {
         return "";
     }
 
-    @Command(names = "tp", weight = RankWeight.MOD_TEST)
-    public void teleport(Player sender, @Param(name = "joueur") Player target) {
-        sender.sendMessage(CC.prefix("§fVous avez été téléporté à §a" + target.getName() + "§f."));
+    @Command(names = "tp", weight = RankWeight.MOD_TEST, privateUnlock = true)
+    public void teleport(Player sender, @Param(name = "joueur") Player target,
+                         @Param(name = "joueur2", baseValue = " ", completePlayers = true) String target2Name) {
+        if (target2Name.isBlank()) {
+            sender.sendMessage(CC.prefix("§fVous avez été téléporté à §a" + target.getName() + "§f."));
+            sender.teleport(target);
+            return;
+        }
 
-        sender.teleport(target);
+        Player target2 = Bukkit.getPlayer(target2Name);
+        if (target2 == null) {
+            sender.sendMessage(CC.error("§cLe joueur §4" + target2Name + "§c n'existe pas."));
+            return;
+        }
+
+        if (sender.equals(target)) {
+            sender.sendMessage(CC.prefix("Vous vous êtes téléporté à §a" + target2.getName() + "§f."));
+        } else {
+            sender.sendMessage(CC.prefix("§fVous avez téléporté §a" + target.getName() + "§f à §a" + target2.getName() + "§f."));
+        }
+        target.teleport(target2);
     }
 
-    @Command(names = "setblock", weight = RankWeight.MOD_TEST)
+    @Command(names = "setblock", weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void setBlock(Player sender, @Param(name = "material") Material material, @Param(name = "data", baseValue = "0") int data) {
-        if (!material.isBlock()) {
-            sender.sendMessage(CC.error("§cL'item §4" + MaterialType.getItemInternalName(material) + "§c n'est pas un bloc."));
+        String internalName = MaterialType.getItemInternalName(material);
+        if (internalName == null) {
+            sender.sendMessage(CC.error("§cL'item §4" + material + "§c n'existe pas."));
+            return;
+        }
+
+        if (!material.isBlock() && material != Material.AIR) {
+            sender.sendMessage(CC.error("§cL'item §4" + internalName + "§c n'est pas un bloc."));
             return;
         }
 
         sender.getWorld().getBlockAt(sender.getLocation()).setTypeIdAndData(material.getId(), (byte) data, true);
-        sender.sendMessage(CC.prefix("§fVous avez placé le bloc §e" + MaterialType.getItemInternalName(material) +
+        sender.sendMessage(CC.prefix("§fVous avez placé le bloc §e" + internalName +
                 " §fà votre position."));
     }
 
-    @Command(names = "more", weight = RankWeight.RESP)
+    @Command(names = "more", weight = RankWeight.RESP, privateUnlock = true)
     public void more(Player sender) {
         if (sender.getItemInHand() == null) {
             sender.sendMessage(CC.error("§cVous n'avez pas d'item en main."));
@@ -89,12 +111,17 @@ public class UtilitiesCommand {
         sender.sendMessage(CC.prefix("§fVous avez reçu §a127 §fitems."));
     }
 
-    @Command(names = "give", weight = RankWeight.MOD_TEST)
+    @Command(names = "give", weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void giveItem(Player sender, @Param(name = "player") Player target, @Param(name = "material") Material material,
                          @Param(name = "amount", baseValue = "1") int amount, @Param(name = "data", baseValue = "0") int data) {
         ItemStack item = new ItemStack(material, amount, (short) data);
+        String internalName = MaterialType.getItemInternalName(material);
+        if (internalName == null) {
+            sender.sendMessage(CC.error("§cL'item §4" + material + "§c n'existe pas."));
+            return;
+        }
 
-        TextComponent textComponent = new TextComponent(CC.prefix("§fVous avez donné l'item §e" + MaterialType.getItemInternalName(material) +
+        TextComponent textComponent = new TextComponent(CC.prefix("§fVous avez donné l'item §e" + internalName +
                 " §fau joueur §a" + target.getName() + "§f."));
         HoverEvent hoverEvent = new HoverEvent(HoverEvent.Action.SHOW_ITEM, new BaseComponent[]{
                 new TextComponent(CraftItemStack.asNMSCopy(item).save(new NBTTagCompound()).toString())
@@ -106,13 +133,13 @@ public class UtilitiesCommand {
         sender.spigot().sendMessage(textComponent);
     }
 
-    @Command(names = "tppos", description = "Se téléporter dans un monde à une position", weight = RankWeight.ADMIN)
+    @Command(names = "tppos", description = "Se téléporter dans un monde à une position", weight = RankWeight.ADMIN, privateUnlock = true)
     public void teleportToWorld(Player player, @Param(name = "x") float x, @Param(name = "y") float y, @Param(name = "z") float z) {
         player.teleport(new Location(player.getWorld(), x, y, z));
         player.sendMessage(CC.prefix("Vous avez été téléporté dans le monde §e" + player.getWorld().getName() + "§f."));
     }
 
-    @Command(names = {"tphere", "s"}, weight = RankWeight.MOD_TEST)
+    @Command(names = {"tphere", "s"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void teleportHere(Player sender, @Param(name = "joueur") Player target) {
         sender.sendMessage(CC.prefix("§fVous avez téléporté §a" + target.getName() + "§f à vous."));
 
@@ -136,7 +163,7 @@ public class UtilitiesCommand {
         particle.display(offsetX, offsetY, offsetZ, speed, count, sender.getLocation());
     }
 
-    @Command(names = "rename", weight = RankWeight.RESP)
+    @Command(names = "rename", weight = RankWeight.RESP, privateUnlock = true)
     public void rename(Player sender, @Param(name = "name", wildcard = true) String name) {
         if (sender.getItemInHand() == null) {
             sender.sendMessage(CC.error("§cVous n'avez pas d'item en main."));
@@ -151,7 +178,7 @@ public class UtilitiesCommand {
         sender.sendMessage(CC.prefix("§fVous avez renommé l'item en §a" + name + "§f."));
     }
 
-    @Command(names = {"effect"}, weight = RankWeight.MOD_TEST)
+    @Command(names = {"effect"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void effect(Player sender, @Param(name = "joueur") Player target, @Param(name = "effect") PotionEffectType effectType,
                        @Param(name = "secondes") int seconds, @Param(name = "niveau", baseValue = "0") int level,
                        @Param(name = "particules", baseValue = "true") boolean particles) {
@@ -162,15 +189,24 @@ public class UtilitiesCommand {
                 "§f à §a" + target.getName() + "§f."));
     }
 
-    @Command(names = {"clear"}, weight = RankWeight.MOD_TEST)
-    public void clear(Player sender, @Param(name = "joueur") Player target) {
-        target.getInventory().clear();
-        target.getInventory().setArmorContents(null);
+    @Command(names = {"clear"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
+    public void clear(Player sender, @Param(name = "joueur") Player target, @Param(name = "item", baseValue = "minecraft:air") Material material) {
+        if (material == Material.AIR) {
+            target.getInventory().clear();
+            target.getInventory().setArmorContents(null);
+        } else {
+            target.getInventory().remove(material);
+        }
 
-        sender.sendMessage(CC.prefix("§fVous avez vidé l'inventaire de §a" + target.getName() + "§f."));
+        if (material == Material.AIR) {
+            sender.sendMessage(CC.prefix("§fVous avez vidé l'inventaire de §a" + target.getName() + "§f."));
+        } else {
+            sender.sendMessage(CC.prefix("§fVous avez retiré les items §a" + MaterialType.getItemInternalName(material) +
+                    " §fde l'inventaire de §a" + target.getName() + "§f."));
+        }
     }
 
-    @Command(names = {"enchant"}, weight = RankWeight.MOD_TEST)
+    @Command(names = {"enchant"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void enchant(Player sender, @Param(name = "joueur") Player target, @Param(name = "enchantement") Enchantment enchantment,
                         @Param(name = "niveau", baseValue = "1") int level) {
         if (target.getItemInHand() == null) {
@@ -246,7 +282,7 @@ public class UtilitiesCommand {
         });
     }
 
-    @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD_TEST)
+    @Command(names = {"gamemode", "gm"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void changeGameMode(Player sender,
                                @Param(name = "gamemode") GameMode gameMode,
                                @Param(name = "player", baseValue = "self") Player target) {

@@ -62,6 +62,8 @@ public class StatisticsMenu extends SmallPaginatedMenu {
 
         if (statisticModel != null) {
             buttons.put(0, new StatisticButton(statisticModel.getRoleJJKData(StatisticModel.SEASON_CURRENT), GameMode.JJK));
+            buttons.put(1, new StatisticButton(statisticModel.getRoleWanoData(StatisticModel.SEASON_CURRENT), GameMode.WANO));
+            buttons.put(2, new StatisticButton(statisticModel.getRoleAllStarsData(StatisticModel.SEASON_CURRENT), GameMode.ALL_STARS));
         }
 
         return buttons;

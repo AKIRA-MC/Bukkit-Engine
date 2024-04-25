@@ -53,6 +53,10 @@ public class FixListener extends PacketListenerAbstract {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPlayer() == null) {
+            return;
+        }
+
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
             WrapperPlayClientPlayerRotation wrapper = new WrapperPlayClientPlayerRotation(event);
             Player player = (Player) event.getPlayer();

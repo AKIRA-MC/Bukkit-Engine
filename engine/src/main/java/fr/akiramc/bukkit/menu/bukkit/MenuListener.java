@@ -49,9 +49,10 @@ public class MenuListener implements Listener {
             }
 
             openMenu.setInventoryChanged(true);
-
-            button.clicked(player, event.getClick());
-            button.clicked(player, event.getSlot(), event.getClick(), event.getHotbarButton());
+            if (event.getClick() != ClickType.DOUBLE_CLICK) {
+                button.clicked(player, event.getClick());
+                button.clicked(player, event.getSlot(), event.getClick(), event.getHotbarButton());
+            }
 
             if (instance.getOpenedMenus().containsKey(player.getUniqueId())) {
                 Menu newMenu = instance.getOpenedMenus().get(player.getUniqueId());
