@@ -13,15 +13,19 @@ import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.lunarclient.apollo.event.EventBus;
+import com.lunarclient.apollo.event.Listen;
+import com.lunarclient.apollo.event.packetenrichment.melee.ApolloPlayerAttackEvent;
 import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
 
 @RequiredArgsConstructor
 public class AntiCheatListener extends PacketListenerAbstract {
-    public static final Enchantment DEFAULT_ENCHANTMENT = Enchantment.builder().type(EnchantmentTypes.UNBREAKING).build();
+    public static final Enchantment DEFAULT_ENCHANTMENT = Enchantment.builder().type(EnchantmentTypes.UNBREAKING).level(-1).build();
 
     private final BukkitEngine bukkitEngine;
 
@@ -78,14 +82,14 @@ public class AntiCheatListener extends PacketListenerAbstract {
                 if (entityData.getIndex() == 6) {
                     float value = (float) entityData.getValue();
                     if (value > 0) {
-                        entityData.setValue(1f);
+                        entityData.setValue(Float.MAX_VALUE);
                     }
                 }
 
                 if (entityData.getIndex() == 17) {
                     float value = (float) entityData.getValue();
                     if (value > 0) {
-                        entityData.setValue(0f);
+                        entityData.setValue(Float.MAX_VALUE);
                     }
                 }
             }
