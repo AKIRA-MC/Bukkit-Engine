@@ -12,6 +12,7 @@ import fr.akiramc.bukkit.menu.EngineMenuHandler;
 import fr.akiramc.bukkit.nametag.EngineNametagHandler;
 import fr.akiramc.bukkit.overrider.BukkitMenuOverrider;
 import fr.akiramc.bukkit.overrider.MenuOverrider;
+import fr.akiramc.bukkit.overrider.PrivateOverrider;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
 import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
@@ -59,6 +60,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private TabListHandler tabListHandler;
     private MenuOverrider menuOverrider;
     private EntityHider entityHider;
+    private PrivateOverrider privateOverrider;
 
     @Override
     public void onLoad() {
@@ -108,6 +110,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     @Override
     public void setTabListOverrider(TabListAddon tabListOverrider) {
         this.tabListHandler.setTabListOverrider(tabListOverrider);
+    }
+
+    @Override
+    public void setPrivateOverrider(PrivateOverrider privateOverrider) {
+        this.privateOverrider = privateOverrider;
     }
 
     @Override

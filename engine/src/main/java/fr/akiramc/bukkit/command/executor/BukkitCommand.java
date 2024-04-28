@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.parameter.PType;
+import fr.akiramc.bukkit.overrider.PrivateOverrider;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -56,21 +57,19 @@ public class BukkitCommand extends org.bukkit.command.Command {
                 commandSender.sendMessage(CC.error("This command can only be executed as a player."));
                 return false;
             }
-
-            parameters.add(commandSender);
-        } else {
-            parameters.add(commandSender);
         }
+        parameters.add(commandSender);
 
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
             ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
-            if (!(currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer() && command.privateUnlock())) {
-                if (!profile.getRanks().hasPermission(command.weight())) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return false;
-                }
+            PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
+            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
+                    && command.privateUnlock() && overrider != null && overrider.hasPermission(player);
+            if (!profile.getRanks().hasPermission(command.weight()) && !privateServerPermission) {
+                player.sendMessage(handler.getPermissionMessage());
+                return false;
             }
         }
 
