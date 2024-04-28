@@ -22,11 +22,10 @@ import java.util.*;
 public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
     protected int season;
 
-   protected final String playerName;
+    protected final String playerName;
     protected final Menu oldMenu;
     protected final StatisticModel statisticModel;
     protected final GameMode gameMode;
-
 
     public abstract StatisticData getStatistic();
 
