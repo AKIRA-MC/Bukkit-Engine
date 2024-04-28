@@ -109,7 +109,11 @@ public class NametagBoard {
                 health = 1;
             }
 
-            objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (health + absorption) : percent);
+            if (healthView == HealthView.PERCENT) {
+                objective.setDisplayName(ChatColor.DARK_RED + "%");
+                continue;
+            }
+            objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (health + absorption) : percent * 5);
         }
     }
 
