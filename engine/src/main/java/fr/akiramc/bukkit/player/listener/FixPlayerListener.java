@@ -1,27 +1,17 @@
 package fr.akiramc.bukkit.player.listener;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffectType;
 
-import java.lang.reflect.Field;
 import java.util.List;
-import java.util.Map;
 
 @RequiredArgsConstructor
 public class FixPlayerListener implements Listener {
@@ -62,94 +52,5 @@ public class FixPlayerListener implements Listener {
                 }
             }, 1);
         }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onDamage(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player damager && event.getEntity() instanceof Player) {
-            EngineBukkitPlayer enginePlayer = bukkitEngine.getPlayerHandler().getPlayer(damager);
-            double difference = event.getDamage() - calculateDamage(damager.getInventory().getItemInHand(), damager, (Player) event.getEntity());
-            if (difference < -3.5) {
-                event.setCancelled(true);
-                return;
-            }
-            enginePlayer.setLastHit(System.currentTimeMillis());
-        }
-    }
-
-    public static double calculateDamage(ItemStack itemStack, Player attacker, Player target) {
-        double baseDamage = 0;
-        Material material = itemStack.getType();
-
-        if (material == Material.DIAMOND_SWORD) {
-            baseDamage = 7;
-        } else if (material == Material.IRON_SWORD) {
-            baseDamage = 6;
-        } else if (material == Material.STONE_SWORD) {
-            baseDamage = 5;
-        } else if (material == Material.GOLD_SWORD) {
-            baseDamage = 4;
-        } else if (material == Material.WOOD_SWORD) {
-            baseDamage = 4;
-        }
-
-        if (material == Material.DIAMOND_AXE) {
-            baseDamage = 9;
-        } else if (material == Material.IRON_AXE) {
-            baseDamage = 9;
-        } else if (material == Material.STONE_AXE) {
-            baseDamage = 9;
-        } else if (material == Material.GOLD_AXE) {
-            baseDamage = 7;
-        } else if (material == Material.WOOD_AXE) {
-            baseDamage = 7;
-        }
-
-        if (material == Material.DIAMOND_PICKAXE) {
-            baseDamage = 5;
-        } else if (material == Material.IRON_PICKAXE) {
-            baseDamage = 5;
-        } else if (material == Material.STONE_PICKAXE) {
-            baseDamage = 5;
-        } else if (material == Material.GOLD_PICKAXE) {
-            baseDamage = 3;
-        } else if (material == Material.WOOD_PICKAXE) {
-            baseDamage = 3;
-        }
-
-        int sharpnessLevel = itemStack.getEnchantmentLevel(Enchantment.DAMAGE_ALL);
-        baseDamage += 1.25 * sharpnessLevel;
-
-        if (attacker.hasPotionEffect(PotionEffectType.INCREASE_DAMAGE)) {
-            int strengthLevel = attacker.getActivePotionEffects().stream()
-                    .filter(e -> e.getType().equals(PotionEffectType.INCREASE_DAMAGE))
-                    .mapToInt(e -> e.getAmplifier() + 1)
-                    .max()
-                    .orElse(0);
-            baseDamage += 3 * (strengthLevel + 1);
-        }
-
-        if (attacker.hasPotionEffect(PotionEffectType.WEAKNESS)) {
-            int weaknessLevel = attacker.getActivePotionEffects().stream()
-                    .filter(e -> e.getType().equals(PotionEffectType.WEAKNESS))
-                    .mapToInt(e -> e.getAmplifier() + 1)
-                    .max()
-                    .orElse(0);
-            baseDamage -= 4 * (weaknessLevel + 1);
-        }
-
-        // Apply critical hit
-        if (attacker.getFallDistance() > 0 && !attacker.isOnGround() && !attacker.isInsideVehicle()) {
-            baseDamage *= 1.5;
-        }
-        return baseDamage + 1;
-    }
-
-    @SneakyThrows
-    public String toString(EntityDamageEvent event) {
-        Field field = EntityDamageEvent.class.getDeclaredField("modifiers");
-        field.setAccessible(true);
-        Map<EntityDamageEvent.DamageModifier, Double> modifiers = (Map<EntityDamageEvent.DamageModifier, Double>) field.get(event);
-        return "EntityDamageEvent{entity=" + event.getEntity() + ", damage=" + event.getDamage() + ", modifiers=" + modifiers + "}";
     }
 }
