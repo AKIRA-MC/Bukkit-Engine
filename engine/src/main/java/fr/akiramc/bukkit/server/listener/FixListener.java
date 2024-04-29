@@ -138,6 +138,11 @@ public class FixListener extends PacketListenerAbstract {
                     float deltaYaw = pitchAndYaw.getYaw() - previousPitchAndYaw.get(human).getYaw();
                     float realPitch = pitchAndYaw.getPitch() + deltaPitch;
                     float realYaw = pitchAndYaw.getYaw() + deltaYaw;
+                    if (realPitch >= 90) {
+                        realPitch = 89.9F;
+                    } else if (realPitch <= -90) {
+                        realPitch = -89.9F;
+                    }
 
                     movingObjectPosition = getBucketMovingObject(world, human, false, realPitch, realYaw);
                     if (handleMovingObject(event, movingObjectPosition, world, player, holdingItemType)) {
