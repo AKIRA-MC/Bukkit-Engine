@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.AnvilButton;
+import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.player.menu.friend.FriendsMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
@@ -35,11 +36,14 @@ public class ProfileMenu extends GlassMenu {
     private final Profile targetProfile;
     private final Guild guild;
 
-    public ProfileMenu(BukkitEngine bukkitEngine, Profile targetProfile, Guild guild) {
+    private final Menu oldMenu;
+
+    public ProfileMenu(BukkitEngine bukkitEngine, Profile targetProfile, Guild guild, Menu oldMenu) {
         this.setUpdateAfterClick(false);
         this.bukkitEngine = bukkitEngine;
         this.targetProfile = targetProfile;
         this.guild = guild;
+        this.oldMenu = oldMenu;
     }
 
     @Override
@@ -55,7 +59,7 @@ public class ProfileMenu extends GlassMenu {
             return new HashMap<>();
         }
 
-        buttons.put(4, new ProfileButton());
+        buttons.put(4, new ProfileButton(bukkitEngine, targetProfile, this, guild));
 
         buttons.put(20, new RanksButton());
         buttons.put(21, new SettingsButton());
@@ -80,9 +84,13 @@ public class ProfileMenu extends GlassMenu {
                     return;
                 }
 
-                BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(bukkitEngine, profile, guild));
+                BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(bukkitEngine, profile, guild, oldMenu));
             });
         }));
+
+        if (oldMenu != null) {
+            buttons.put(0, new BackButton(oldMenu));
+        }
 
         return buttons;
     }
@@ -93,14 +101,19 @@ public class ProfileMenu extends GlassMenu {
     }
 
     @RequiredArgsConstructor
-    public class ProfileButton extends Button {
+    public static class ProfileButton extends Button {
+        private final BukkitEngine bukkitEngine;
+        private final Profile targetProfile;
+        private final Menu menu;
+        private final Guild guild;
+
         @Override
         public ItemStack getItem(Player player) {
             Rank rank = targetProfile.getRanks().getActiveGrant().getRank();
             ProfileCoins coins = targetProfile.getCoins();
             String coinsFormatted = NumberUtils.coolFormat(coins.getCoins());
 
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(targetProfile.getName()).setLore(
+            List<String> lore = new ArrayList<>(List.of(
                     " ",
                     " §8» §7Grade: " + rank.getName(),
                     " §8» §7Hosts: " + ChatColor.DARK_AQUA + (targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
@@ -113,12 +126,17 @@ public class ProfileMenu extends GlassMenu {
                     " §8» §7Dernière connexion: " + ChatColor.GREEN + TimeUtil.formatDate(targetProfile.getLastSeen()),
                     " §8» §7Temps de jeu: " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime()),
                     " "
-            ).setName("§6§l" + targetProfile.getName()).toItemStack();
+            ));
+            if (!(menu instanceof ProfileMenu)) {
+                lore.add(CC.CLICK_ME);
+            }
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(lore)
+                    .setSkullOwner(targetProfile.getName()).setName("§6§l" + targetProfile.getName()).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(bukkitEngine, targetProfile, guild));
+            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(bukkitEngine, targetProfile, guild, menu));
         }
     }
 

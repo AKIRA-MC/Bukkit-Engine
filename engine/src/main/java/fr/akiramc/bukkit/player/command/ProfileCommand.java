@@ -38,7 +38,7 @@ public class ProfileCommand {
             guild = API.getGuildHandler().loadGuildSync(profile.getGuildId());
         }
 
-        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(bukkitEngine, profile, guild));
+        bukkitEngine.getMenuHandler().openMenu(sender, new ProfileMenu(bukkitEngine, profile, guild, null));
     }
 
     @SneakyThrows
