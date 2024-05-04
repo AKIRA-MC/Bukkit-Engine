@@ -38,6 +38,12 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.github.cdimascio</groupId>
+            <artifactId>java-dotenv</artifactId>
+            <version>5.2.2</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
             <groupId>spg.lgdev</groupId>
             <artifactId>ispigot-parent</artifactId>
             <version>1.8.8-R0.1</version>
