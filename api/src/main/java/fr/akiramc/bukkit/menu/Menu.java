@@ -35,7 +35,7 @@ public abstract class Menu {
         return (int) (Math.ceil((highest + 1) / 9D) * 9D);
     }
 
-    public void autoUpdate(Player player) {
+    public void manualUpdate(Player player) {
         if (!player.isOnline() || !player.isValid() || player.isDead()) {
             return;
         }

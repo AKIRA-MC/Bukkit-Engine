@@ -14,11 +14,12 @@ public abstract class GlassMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
 
         final HashMap<Integer, Button> buttons = new HashMap<>(getAllButtons(player));
-
         int size = getSize() == -1 ? size(buttons) : getSize();
 
         for (int i : new int[]{0, 1, 7, 8, 9, 17, size - 18, size - 10, size - 9, size - 8, size - 2, size - 1}) {
-            buttons.put(i, new GlassButton(this.getGlassColor()));
+            if (!buttons.containsKey(i)) {
+                buttons.put(i, new GlassButton(this.getGlassColor()));
+            }
         }
 
         return buttons;
