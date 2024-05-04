@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -30,13 +31,22 @@ public class FixPlayerListener implements Listener {
             Material.COOKED_RABBIT,
             Material.GOLDEN_CARROT,
             Material.POTION,
-            Material.BOW
+            Material.BOW,
+            Material.DIAMOND_SWORD,
+            Material.IRON_SWORD,
+            Material.STONE_SWORD,
+            Material.GOLD_SWORD,
+            Material.WOOD_SWORD
     );
 
     private final BukkitEngine bukkitEngine;
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onInteract(PlayerInteractEvent event) {
+        if (event.isCancelled()) {
+            return;
+        }
+
         Player player = event.getPlayer();
         ItemStack itemStack = event.getItem();
         int currentSlot = player.getInventory().getHeldItemSlot();
