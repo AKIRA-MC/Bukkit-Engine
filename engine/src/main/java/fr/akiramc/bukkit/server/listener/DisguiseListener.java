@@ -84,7 +84,8 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
             WrapperPlayServerPlayerInfo packet = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER,
                     playerData, playerData2);
 
-            Bukkit.getOnlinePlayers().forEach(target -> NMS.getPlayerAccess().sendPacket(target, packet));
+            Bukkit.getScheduler().runTaskLater(bukkitEngine, () ->
+                    Bukkit.getOnlinePlayers().forEach(target -> NMS.getPlayerAccess().sendPacket(target, packet)), 1);
         }
     }
 

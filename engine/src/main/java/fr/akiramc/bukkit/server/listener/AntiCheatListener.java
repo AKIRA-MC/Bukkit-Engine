@@ -85,13 +85,6 @@ public class AntiCheatListener extends PacketListenerAbstract {
                         entityData.setValue(Float.MAX_VALUE);
                     }
                 }
-
-                if (entityData.getIndex() == 17) {
-                    float value = (float) entityData.getValue();
-                    if (value > 0) {
-                        entityData.setValue(Float.MAX_VALUE);
-                    }
-                }
             }
         }
     }
