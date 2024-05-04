@@ -27,6 +27,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import io.github.cdimascio.dotenv.Dotenv;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
@@ -61,6 +62,8 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private MenuOverrider menuOverrider;
     private EntityHider entityHider;
     private PrivateOverrider privateOverrider;
+
+    private String botToken;
 
     @Override
     public void onLoad() {
@@ -100,6 +103,17 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.entityHider = new EntityHider(this);
 
         PacketEvents.getAPI().init();
+
+        this.loadDiscordToken();
+    }
+
+    private void loadDiscordToken() {
+        Dotenv dotenv = Dotenv.configure()
+                .directory(this.getDataFolder().getAbsolutePath())
+                .filename(".env")
+                .load();
+
+        this.botToken = dotenv.get("TOKEN");
     }
 
     @Override
