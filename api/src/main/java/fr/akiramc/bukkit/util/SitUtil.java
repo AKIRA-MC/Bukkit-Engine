@@ -18,15 +18,17 @@ public class SitUtil {
             EntityPlayer ep = ((CraftPlayer) player).getHandle();
             Location loc = player.getLocation();
 
-            EntityBat bat = new EntityBat(((CraftWorld) player.getWorld()).getHandle());
-            bat.setPosition(loc.getX(), loc.getY(), loc.getZ());
-            bat.setInvisible(true);
-            bat.setHealth(6F);
+            EntityArmorStand armorStand = new EntityArmorStand(((CraftWorld) player.getWorld()).getHandle());
+            armorStand.setPosition(loc.getX(), loc.getY() + 0.35, loc.getZ());
+            armorStand.setInvisible(true);
+            armorStand.setGravity(false);
+            armorStand.setSmall(true);
+            armorStand.n(true);
 
-            ENTITY_IDS.put(player.getUniqueId(), bat.getId());
+            ENTITY_IDS.put(player.getUniqueId(), armorStand.getId());
 
-            ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(bat));
-            ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, bat));
+            ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(armorStand));
+            ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, armorStand));
         } else {
             if (ENTITY_IDS.containsKey(player.getUniqueId())) {
                 ((CraftPlayer) player).getHandle().playerConnection.sendPacket(
