@@ -43,7 +43,7 @@ public class HistoryAllStarsMenu extends AbstractHistoryMenu<HistoryData<History
         Map<UUID, String> usernames = API.getProfileHandler().getUsernames(uuids);
 
         this.usernames.putAll(usernames);
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
     }
 
     @Override

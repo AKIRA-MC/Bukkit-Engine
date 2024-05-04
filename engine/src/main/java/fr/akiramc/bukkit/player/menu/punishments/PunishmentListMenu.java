@@ -99,7 +99,7 @@ public class PunishmentListMenu extends PaginatedMenu {
                 punishments.addAll(loadedPunishments);
             }
 
-            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
         });
     }
 

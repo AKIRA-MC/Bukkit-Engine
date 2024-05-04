@@ -46,7 +46,7 @@ public class HistoryMenu extends PaginatedMenu {
         Collection<UUID> historyIds = profile.getHistory().getHistoryIds();
         if (historyIds.isEmpty()) {
             histories = new ArrayList<>();
-            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             return;
         }
 
@@ -54,7 +54,7 @@ public class HistoryMenu extends PaginatedMenu {
             API.getHistoryHandler().loadHistory(historyId, history -> {
                 if (history == null) {
                     histories = new ArrayList<>();
-                    Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+                    Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
                     return;
                 }
 
@@ -63,7 +63,7 @@ public class HistoryMenu extends PaginatedMenu {
                 }
 
                 histories.add(history);
-                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             });
         }
     }

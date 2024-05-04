@@ -42,7 +42,7 @@ public class StatisticsMenu extends SmallPaginatedMenu {
 
         API.getStatisticsHandler().loadModel(playerId, statisticModel -> {
             this.statisticModel = statisticModel;
-            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
         });
     }
 

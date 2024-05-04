@@ -43,7 +43,7 @@ public class HistoryWanoMenu extends AbstractHistoryMenu<HistoryData<HistoryWano
         Map<UUID, String> usernames = API.getProfileHandler().getUsernames(uuids);
 
         this.usernames.putAll(usernames);
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
     }
 
     @Override
