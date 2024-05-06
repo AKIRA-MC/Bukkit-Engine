@@ -53,7 +53,7 @@ public class PlayerListener implements Listener {
 
         ServerRichPresence.ServerRichPresenceBuilder richPresence = ServerRichPresence.builder()
                 .playerState("Joue")
-                .gameName("㊚");
+                .gameName("sur AKIRA ㊚　　　　　　　　　　　　　　　　　　　　　　　　　　　");
         if (serverData instanceof LobbyServerData lobbyData) {
             String lobbyId = lobbyData.getId().split("-")[1];
             richPresence.gameVariantName("Sur le Lobby #" + lobbyId);
