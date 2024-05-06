@@ -9,6 +9,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.bukkit.util.block.BlockUtils;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
@@ -24,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
@@ -83,13 +85,20 @@ public class FixListener extends PacketListenerAbstract {
     private void placeLater(EntityPlayer human, WorldServer world, Player player, int slot) {
         Material holdingItemType = player.getInventory().getItem(slot).getType();
         boolean air = holdingItemType == Material.BUCKET;
-        BukkitAPI.getExecutorService().scheduleAtFixedRate(new Runnable() {
+
+        ScheduledFuture<?> future = BukkitAPI.getExecutorService().scheduleAtFixedRate(new Runnable() {
             private boolean cancel = false;
             private int i = 0;
 
             @Override
             public void run() {
-                if (cancel || i >= 5) {
+                if (cancel) {
+                    return;
+                }
+
+                if (i >= (air ? 5 : 12)) {
+                    player.updateInventory();
+                    cancel = true;
                     return;
                 }
 
@@ -102,7 +111,8 @@ public class FixListener extends PacketListenerAbstract {
                     cancel = true;
                 }
             }
-        }, air ? 5 : 25, 10, TimeUnit.MILLISECONDS);
+        }, air ? 15 : 23, air ? 5 : 10, TimeUnit.MILLISECONDS);
+        Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> future.cancel(true), 2);
     }
 
     private boolean handleMovingObject(MovingObjectPosition movingObjectPosition, WorldServer world, Player player, int slot, boolean simpleBucket) {
@@ -209,13 +219,15 @@ public class FixListener extends PacketListenerAbstract {
 
     private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z, int slot,
                                             Material slotMaterial) {
+        BlockUtils.setBlockInNativeDataPalette(world, x, y, z, material.getId(), (byte) 0);
         Bukkit.getScheduler().runTask(bukkitEngine, () -> {
-            Block block = world.getBlockAt(x, y, z);
-            block.setType(material, true);
             ItemStack currentItem = player.getInventory().getItem(slot);
-            if (currentItem.getType().name().contains("BUCKET")) {
+            if (currentItem != null && currentItem.getType().name().contains("BUCKET")) {
                 player.getInventory().setItem(slot, new ItemStack(slotMaterial));
             }
+
+            Block block = world.getBlockAt(x, y, z);
+            block.setType(material, true);
         });
     }
 
@@ -230,7 +242,7 @@ public class FixListener extends PacketListenerAbstract {
         float var16 = MathHelper.sin(-var4 * 0.017453292F);
         float var17 = var14 * var15;
         float var19 = var13 * var15;
-        double var20 = 5.2D;
+        double var20 = 5.45D;
         Vec3D var22 = var12.add((double) var17 * var20, (double) var16 * var20, (double) var19 * var20);
         return var1.rayTrace(var12, var22, var3, !var3, false);
     }
