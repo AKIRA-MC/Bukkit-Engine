@@ -75,7 +75,7 @@ public class HistoryMenu extends PaginatedMenu {
 
     @Override
     public boolean isAutoUpdate() {
-        return true;
+        return false;
     }
 
     @Override
