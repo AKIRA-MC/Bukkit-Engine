@@ -96,7 +96,7 @@ public class FixListener extends PacketListenerAbstract {
                     return;
                 }
 
-                if (i >= (air ? 5 : 12)) {
+                if (i >= (air ? 5 : 18)) {
                     player.updateInventory();
                     cancel = true;
                     return;
@@ -111,7 +111,7 @@ public class FixListener extends PacketListenerAbstract {
                     cancel = true;
                 }
             }
-        }, air ? 15 : 23, air ? 5 : 10, TimeUnit.MILLISECONDS);
+        }, air ? 15 : 23, air ? 3 : 10, TimeUnit.MILLISECONDS);
         Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> future.cancel(true), 2);
     }
 
@@ -219,7 +219,6 @@ public class FixListener extends PacketListenerAbstract {
 
     private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z, int slot,
                                             Material slotMaterial) {
-        BlockUtils.setBlockInNativeDataPalette(world, x, y, z, material.getId(), (byte) 0);
         Bukkit.getScheduler().runTask(bukkitEngine, () -> {
             ItemStack currentItem = player.getInventory().getItem(slot);
             if (currentItem != null && currentItem.getType().name().contains("BUCKET")) {
