@@ -79,10 +79,7 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
         if (profileDisguise.isDisguised() || profileDisguise.isDisguiseOnUpdate()) {
             UserProfile userProfile = new UserProfile(profileDisguise.getUniqueId(), profileDisguise.getName());
             PlayerData playerData = new PlayerData(null, userProfile, GameMode.SURVIVAL, 10);
-            UserProfile userProfile2 = new UserProfile(profile.getUniqueId(), profile.getName());
-            PlayerData playerData2 = new PlayerData(null, userProfile2, GameMode.SURVIVAL, 10);
-            WrapperPlayServerPlayerInfo packet = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER,
-                    playerData, playerData2);
+            WrapperPlayServerPlayerInfo packet = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER, playerData);
 
             Bukkit.getScheduler().runTaskLater(bukkitEngine, () ->
                     Bukkit.getOnlinePlayers().forEach(target -> NMS.getPlayerAccess().sendPacket(target, packet)), 1);
