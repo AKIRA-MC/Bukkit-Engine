@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.player.menu.MenuI18n;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
 import fr.akiramc.bukkit.player.menu.alts.AltsListMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentCategoryListMenu;
@@ -78,9 +79,10 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
 
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
+        MenuI18n locale = API.translation(MenuI18n.class, API.getProfileHandler().getProfile(player.getUniqueId()));
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(0, new ProfileMenu.ProfileButton(bukkitEngine, profile, this, guild));
+        buttons.put(0, new ProfileMenu.ProfileButton(bukkitEngine, profile, this, guild, locale));
         buttons.put(1, new DiscordLinkButton());
         buttons.put(2, new CheckPunishmentsButton());
         buttons.put(3, new PunishPlayerButton());
