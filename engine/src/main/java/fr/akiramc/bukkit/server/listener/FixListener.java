@@ -4,12 +4,8 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerPositionAndRotation;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerRotation;
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.BukkitPlayer;
-import fr.akiramc.bukkit.util.block.BlockUtils;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
@@ -23,17 +19,9 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
-
 @RequiredArgsConstructor
 public class FixListener extends PacketListenerAbstract {
     private final BukkitEngine bukkitEngine;
-
-    private final Map<EntityHuman, PitchAndYaw> lastPitchAndYaw = new ConcurrentHashMap<>();
-    private final Map<EntityHuman, PitchAndYaw> previousPitchAndYaw = new ConcurrentHashMap<>();
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
@@ -41,78 +29,29 @@ public class FixListener extends PacketListenerAbstract {
             return;
         }
 
-        if (event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
-            WrapperPlayClientPlayerRotation wrapper = new WrapperPlayClientPlayerRotation(event);
-            Player player = (Player) event.getPlayer();
-            CraftPlayer craftPlayer = (CraftPlayer) player;
-            EntityPlayer entityHuman = craftPlayer.getHandle();
-
-            PitchAndYaw lastOne = lastPitchAndYaw.get(entityHuman);
-            if (lastOne != null) {
-                previousPitchAndYaw.put(entityHuman, new PitchAndYaw(lastOne.getPitch(), lastOne.getYaw()));
-            }
-            lastPitchAndYaw.put(entityHuman, new PitchAndYaw(wrapper.getPitch(), wrapper.getYaw()));
-        } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION) {
-            WrapperPlayClientPlayerPositionAndRotation wrapper = new WrapperPlayClientPlayerPositionAndRotation(event);
-            Player player = (Player) event.getPlayer();
-            CraftPlayer craftPlayer = (CraftPlayer) player;
-            EntityPlayer entityHuman = craftPlayer.getHandle();
-
-            PitchAndYaw lastOne = lastPitchAndYaw.get(entityHuman);
-            if (lastOne != null) {
-                previousPitchAndYaw.put(entityHuman, new PitchAndYaw(lastOne.getPitch(), lastOne.getYaw()));
-            }
-            lastPitchAndYaw.put(entityHuman, new PitchAndYaw(wrapper.getPitch(), wrapper.getYaw()));
-        }
-
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
             CraftPlayer player = (CraftPlayer) event.getPlayer();
+
             int slot = player.getHandle().inventory.itemInHandIndex;
             Material holdingItemType = player.getItemInHand().getType();
-            if (holdingItemType.name().contains("BUCKET")) {
-                if (wrapper.getBlockPosition().getY() >= 255) {
-                    CraftWorld craftWorld = (CraftWorld) player.getWorld();
-                    WorldServer world = craftWorld.getHandle();
-                    EntityPlayer human = player.getHandle();
-                    event.setCancelled(true);
-                    placeLater(human, world, player, slot);
-                }
+            if (holdingItemType.name().contains("BUCKET") && wrapper.getBlockPosition().getY() >= 255) {
+                event.setCancelled(true);
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> {
+
+                    placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot, player.getEyeLocation().getYaw(),
+                            player.getEyeLocation().getPitch());
+                });
             }
         }
     }
 
-    private void placeLater(EntityPlayer human, WorldServer world, Player player, int slot) {
+    private void placeLiquid(EntityPlayer human, WorldServer world, Player player, int slot, float yaw, float pitch) {
         Material holdingItemType = player.getInventory().getItem(slot).getType();
         boolean air = holdingItemType == Material.BUCKET;
 
-        ScheduledFuture<?> future = BukkitAPI.getExecutorService().scheduleAtFixedRate(new Runnable() {
-            private boolean cancel = false;
-            private int i = 0;
-
-            @Override
-            public void run() {
-                if (cancel) {
-                    return;
-                }
-
-                if (i >= (air ? 5 : 18)) {
-                    player.updateInventory();
-                    cancel = true;
-                    return;
-                }
-
-                i++;
-                PitchAndYaw pitchAndYaw = lastPitchAndYaw.get(human);
-
-
-                MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, air, pitchAndYaw.getPitch(), pitchAndYaw.getYaw());
-                if (handleMovingObject(movingObjectPosition, world, player, slot, air)) {
-                    cancel = true;
-                }
-            }
-        }, air ? 15 : 23, air ? 3 : 10, TimeUnit.MILLISECONDS);
-        Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> future.cancel(true), 2);
+        MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, air, pitch, yaw);
+        handleMovingObject(movingObjectPosition, world, player, slot, air);
     }
 
     private boolean handleMovingObject(MovingObjectPosition movingObjectPosition, WorldServer world, Player player, int slot, boolean simpleBucket) {
@@ -157,10 +96,8 @@ public class FixListener extends PacketListenerAbstract {
             }
 
             if (holdingItemType == Material.WATER_BUCKET) {
-                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 this.updatePhysicsAndUpdateItem(player, Material.WATER, bukkitWorld, x, y, z, slot, Material.BUCKET);
             } else {
-                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 this.updatePhysicsAndUpdateItem(player, Material.LAVA, bukkitWorld, x, y, z, slot, Material.BUCKET);
             }
             return true;
@@ -180,10 +117,8 @@ public class FixListener extends PacketListenerAbstract {
             Block block = bukkitWorld.getBlockAt(x, y, z);
             IBlockData iblockdata = ((CraftWorld) bukkitWorld).getHandle().getType(new BlockPosition(x, y, z));
             if ((block.getType() == Material.WATER || block.getType() == Material.STATIONARY_WATER) && iblockdata.get(BlockFluids.LEVEL) == 0) {
-                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 this.updatePhysicsAndUpdateItem(player, Material.AIR, bukkitWorld, x, y, z, slot, Material.WATER_BUCKET);
             } else if ((block.getType() == Material.LAVA || block.getType() == Material.STATIONARY_LAVA) && iblockdata.get(BlockFluids.LEVEL) == 0) {
-                updateNearbyBlocks(player, bukkitWorld, x, y, z);
                 this.updatePhysicsAndUpdateItem(player, Material.AIR, bukkitWorld, x, y, z, slot, Material.LAVA_BUCKET);
             }
             return true;
@@ -191,43 +126,15 @@ public class FixListener extends PacketListenerAbstract {
         return false;
     }
 
-    private void updateNearbyBlocks(Player player, org.bukkit.World world, int x, int y, int z) {
-        BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
-
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                for (int k = -2; k <= 2; k++) {
-                    if (bukkitPlayer.getClientSideBlocks().contains(new Location(world, x + i, y + j, z + k))) {
-                        continue;
-                    }
-
-                    if (i == 0 && j == 0 && k == 0) {
-                        continue;
-                    }
-
-                    int finalI = i;
-                    int finalJ = j;
-                    int finalK = k;
-                    Bukkit.getScheduler().runTask(bukkitEngine, () -> {
-                        Block block = world.getBlockAt(x + finalI, y + finalJ, z + finalK);
-                        player.sendBlockChange(new Location(world, x + finalI, y + finalJ, z + finalK), block.getType(), block.getData());
-                    });
-                }
-            }
-        }
-    }
-
     private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z, int slot,
                                             Material slotMaterial) {
-        Bukkit.getScheduler().runTask(bukkitEngine, () -> {
-            ItemStack currentItem = player.getInventory().getItem(slot);
-            if (currentItem != null && currentItem.getType().name().contains("BUCKET")) {
-                player.getInventory().setItem(slot, new ItemStack(slotMaterial));
-            }
+        ItemStack currentItem = player.getInventory().getItem(slot);
+        if (currentItem != null && currentItem.getType().name().contains("BUCKET")) {
+            player.getInventory().setItem(slot, new ItemStack(slotMaterial));
+        }
 
-            Block block = world.getBlockAt(x, y, z);
-            block.setType(material, true);
-        });
+        Block block = world.getBlockAt(x, y, z);
+        block.setType(material, true);
     }
 
     public MovingObjectPosition getBucketMovingObject(World var1, EntityPlayer var2, boolean var3, float var4, float var5) {
@@ -244,19 +151,5 @@ public class FixListener extends PacketListenerAbstract {
         double var20 = 5.45D;
         Vec3D var22 = var12.add((double) var17 * var20, (double) var16 * var20, (double) var19 * var20);
         return var1.rayTrace(var12, var22, var3, !var3, false);
-    }
-
-    @RequiredArgsConstructor
-    private static final class PitchAndYaw {
-        private final float pitch;
-        private final float yaw;
-
-        public float getPitch() {
-            return pitch % 90;
-        }
-
-        public float getYaw() {
-            return yaw % 360;
-        }
     }
 }
