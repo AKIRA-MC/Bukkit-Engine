@@ -36,12 +36,9 @@ public class FixListener extends PacketListenerAbstract {
             int slot = player.getHandle().inventory.itemInHandIndex;
             Material holdingItemType = player.getItemInHand().getType();
             if (holdingItemType.name().contains("BUCKET") && wrapper.getBlockPosition().getY() >= 255) {
-                event.setCancelled(true);
-                Bukkit.getScheduler().runTask(bukkitEngine, () -> {
-
-                    placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot, player.getEyeLocation().getYaw(),
-                            player.getEyeLocation().getPitch());
-                });
+                Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot,
+                        player.getEyeLocation().getYaw(),
+                        player.getEyeLocation().getPitch()), 1);
             }
         }
     }
@@ -126,8 +123,7 @@ public class FixListener extends PacketListenerAbstract {
         return false;
     }
 
-    private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z, int slot,
-                                            Material slotMaterial) {
+    private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z, int slot, Material slotMaterial) {
         ItemStack currentItem = player.getInventory().getItem(slot);
         if (currentItem != null && currentItem.getType().name().contains("BUCKET")) {
             player.getInventory().setItem(slot, new ItemStack(slotMaterial));
@@ -148,7 +144,7 @@ public class FixListener extends PacketListenerAbstract {
         float var16 = MathHelper.sin(-var4 * 0.017453292F);
         float var17 = var14 * var15;
         float var19 = var13 * var15;
-        double var20 = 5.45D;
+        double var20 = 5.4D;
         Vec3D var22 = var12.add((double) var17 * var20, (double) var16 * var20, (double) var19 * var20);
         return var1.rayTrace(var12, var22, var3, !var3, false);
     }
