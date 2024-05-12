@@ -36,9 +36,9 @@ public class FixListener extends PacketListenerAbstract {
             int slot = player.getHandle().inventory.itemInHandIndex;
             Material holdingItemType = player.getItemInHand().getType();
             if (holdingItemType.name().contains("BUCKET") && wrapper.getBlockPosition().getY() >= 255) {
-                Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot,
+                Bukkit.getScheduler().runTask(bukkitEngine, () -> placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot,
                         player.getEyeLocation().getYaw(),
-                        player.getEyeLocation().getPitch()), 1);
+                        player.getEyeLocation().getPitch()));
             }
         }
     }
