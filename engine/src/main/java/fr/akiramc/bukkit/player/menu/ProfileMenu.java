@@ -10,6 +10,7 @@ import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.player.menu.friend.FriendsMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
 import fr.akiramc.bukkit.player.menu.ranks.RanksMenu;
+import fr.akiramc.bukkit.player.menu.settings.LanguageMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -37,6 +38,7 @@ public class ProfileMenu extends GlassMenu {
     private final Guild guild;
 
     private final Menu oldMenu;
+    private final MenuI18n locale;
 
     public ProfileMenu(BukkitEngine bukkitEngine, Profile targetProfile, Guild guild, Menu oldMenu) {
         this.setUpdateAfterClick(false);
@@ -44,6 +46,7 @@ public class ProfileMenu extends GlassMenu {
         this.targetProfile = targetProfile;
         this.guild = guild;
         this.oldMenu = oldMenu;
+        this.locale = API.translation(MenuI18n.class, targetProfile);
     }
 
     @Override
@@ -59,11 +62,11 @@ public class ProfileMenu extends GlassMenu {
             return new HashMap<>();
         }
 
-        buttons.put(4, new ProfileButton(bukkitEngine, targetProfile, this, guild));
+        buttons.put(4, new ProfileButton(bukkitEngine, targetProfile, this, guild, locale));
 
         buttons.put(20, new RanksButton());
         buttons.put(21, new SettingsButton());
-
+        buttons.put(22, new LanguageButton(bukkitEngine, targetProfile, guild, oldMenu, locale));
         buttons.put(23, new PunishmentsButton());
         buttons.put(24, new FriendsButton());
 
@@ -106,6 +109,7 @@ public class ProfileMenu extends GlassMenu {
         private final Profile targetProfile;
         private final Menu menu;
         private final Guild guild;
+        private final MenuI18n locale;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -113,22 +117,22 @@ public class ProfileMenu extends GlassMenu {
             ProfileCoins coins = targetProfile.getCoins();
             String coinsFormatted = NumberUtils.coolFormat(coins.getCoins());
 
-            List<String> lore = new ArrayList<>(List.of(
-                    " ",
-                    " §8» §7Grade: " + rank.getName(),
-                    " §8» §7Hosts: " + ChatColor.DARK_AQUA + (targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
-                            String.valueOf(targetProfile.getHosts())) + " ✍",
-                    " §8» §7AS Hosts: " + ChatColor.BLUE + targetProfile.getAsHosts() + " ✍",
-                    " §8» §7Coins: " + ChatColor.YELLOW + coinsFormatted + " ⛁",
-                    " §8» §7Guilde: " + (guild == null ? "§cAucune" : "§b" + guild.getName()),
-                    " ",
-                    " §8» §7Première connexion: " + ChatColor.GREEN + TimeUtil.formatDate(targetProfile.getFirstSeen()),
-                    " §8» §7Dernière connexion: " + ChatColor.GREEN + TimeUtil.formatDate(targetProfile.getLastSeen()),
-                    " §8» §7Temps de jeu: " + ChatColor.GREEN + TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime()),
-                    " "
-            ));
+            List<String> lore = locale.getProfileMenuProfileButtonLore();
+
+            lore.replaceAll(s -> s.replace("{rank}", rank.getName())
+                                  .replace("{hosts}", targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
+                                          String.valueOf(targetProfile.getHosts()))
+                                  .replace("{as_hosts}", String.valueOf(targetProfile.getAsHosts()))
+                                  .replace("{coins}", coinsFormatted)
+                                  .replace("{guild}", guild == null ? locale.getProfileMenuProfileButtonNoGuild() :
+                                          "§b" + guild.getName())
+                                  .replace("{first_join}", TimeUtil.formatDate(targetProfile.getFirstSeen()))
+                                  .replace("{last_join}", TimeUtil.formatDate(targetProfile.getLastSeen()))
+                                  .replace("{playtime}", TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime()))
+            );
+
             if (!(menu instanceof ProfileMenu)) {
-                lore.add(CC.CLICK_ME);
+                lore.add(locale.getProfileMenuProfileButtonClickMe());
             }
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(lore)
                     .setSkullOwner(targetProfile.getName()).setName("§6§l" + targetProfile.getName()).toItemStack();
@@ -313,6 +317,30 @@ public class ProfileMenu extends GlassMenu {
             Menu historyMenu = bukkitEngine.getMenuOverrider().getMatchHistoryMenu().getConstructor(Menu.class, Profile.class)
                     .newInstance(ProfileMenu.this, targetProfile);
             BukkitAPI.getMenuHandler().openMenu(player, historyMenu);
+        }
+    }
+
+    @RequiredArgsConstructor
+    private static class LanguageButton extends Button {
+        private final BukkitEngine bukkitEngine;
+
+        private final Profile targetProfile;
+        private final Guild guild;
+
+        private final Menu oldMenu;
+        private final MenuI18n locale;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.NOTE_BLOCK)
+                    .setName(locale.getProfileMenuLanguageButtonName())
+                    .setLore(locale.getProfileMenuLanguageButtonLore())
+                    .toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, targetProfile, guild, oldMenu));
         }
     }
 }
