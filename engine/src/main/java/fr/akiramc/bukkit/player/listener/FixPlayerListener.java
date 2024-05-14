@@ -6,7 +6,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -41,17 +40,18 @@ public class FixPlayerListener implements Listener {
 
     private final BukkitEngine bukkitEngine;
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler
     public void onInteract(PlayerInteractEvent event) {
-        if (event.isCancelled()) {
-            return;
-        }
-
         Player player = event.getPlayer();
         ItemStack itemStack = event.getItem();
         int currentSlot = player.getInventory().getHeldItemSlot();
 
         if (itemStack == null || event.getAction().name().contains("LEFT")) {
+            return;
+        }
+
+        if (itemStack.hasItemMeta() && itemStack.getItemMeta().hasDisplayName() && itemStack.getType() == Material.DIAMOND_SWORD
+                && itemStack.getItemMeta().getDisplayName().contains("Clic")) {
             return;
         }
 

@@ -38,23 +38,30 @@ public class FixListener extends PacketListenerAbstract {
         }
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION || event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
+            CraftPlayer player = (CraftPlayer) event.getPlayer();
+            double x = player.getHandle().locX;
+            double y = player.getHandle().locY;
+            double z = player.getHandle().locZ;
+
             float yaw;
             float pitch;
             if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION) {
                 WrapperPlayClientPlayerPositionAndRotation wrapper = new WrapperPlayClientPlayerPositionAndRotation(event);
                 yaw = wrapper.getYaw();
                 pitch = wrapper.getPitch();
+                x = wrapper.getPosition().getX();
+                y = wrapper.getPosition().getY();
+                z = wrapper.getPosition().getZ();
             } else {
                 WrapperPlayClientPlayerRotation wrapper = new WrapperPlayClientPlayerRotation(event);
                 yaw = wrapper.getYaw();
                 pitch = wrapper.getPitch();
             }
 
-            CraftPlayer player = (CraftPlayer) event.getPlayer();
 
             if (toPlace.containsKey(player)) {
                 int slot = toPlace.get(player);
-                placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot, yaw, pitch);
+                placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot, yaw, pitch, x, y, z);
                 toPlace.remove(player);
             }
         }
@@ -73,18 +80,18 @@ public class FixListener extends PacketListenerAbstract {
                     }
 
                     BukkitAPI.getExecutorService().execute(() -> placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot,
-                            player.getHandle().yaw, player.getHandle().pitch));
+                            player.getHandle().yaw, player.getHandle().pitch, player.getHandle().locX, player.getHandle().locY, player.getHandle().locZ));
                     toPlace.remove(player);
                 }, 1);
             }
         }
     }
 
-    private void placeLiquid(EntityPlayer human, WorldServer world, Player player, int slot, float yaw, float pitch) {
+    private void placeLiquid(EntityPlayer human, WorldServer world, Player player, int slot, float yaw, float pitch, double x, double y, double z) {
         Material holdingItemType = player.getInventory().getItem(slot).getType();
         boolean air = holdingItemType == Material.BUCKET;
 
-        MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, air, pitch, yaw);
+        MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, air, pitch, yaw, x, y, z);
         handleMovingObject(movingObjectPosition, world, player, slot, air);
     }
 
@@ -172,19 +179,17 @@ public class FixListener extends PacketListenerAbstract {
         });
     }
 
-    public MovingObjectPosition getBucketMovingObject(World var1, EntityPlayer var2, boolean var3, float var4, float var5) {
-        double var6 = var2.locX;
-        double var8 = var2.locY + (double) var2.getHeadHeight();
-        double var10 = var2.locZ;
-        Vec3D var12 = new Vec3D(var6, var8, var10);
-        float var13 = MathHelper.cos(-var5 * 0.017453292F - 3.1415927F);
-        float var14 = MathHelper.sin(-var5 * 0.017453292F - 3.1415927F);
-        float var15 = -MathHelper.cos(-var4 * 0.017453292F);
-        float var16 = MathHelper.sin(-var4 * 0.017453292F);
+    public MovingObjectPosition getBucketMovingObject(World var1, EntityPlayer var2, boolean air, float pitch, float yaw, double x, double y, double z) {
+        y += var2.getHeadHeight();
+        Vec3D var12 = new Vec3D(x, y, z);
+        float var13 = MathHelper.cos(-yaw * 0.017453292F - 3.1415927F);
+        float var14 = MathHelper.sin(-yaw * 0.017453292F - 3.1415927F);
+        float var15 = -MathHelper.cos(-pitch * 0.017453292F);
+        float var16 = MathHelper.sin(-pitch * 0.017453292F);
         float var17 = var14 * var15;
         float var19 = var13 * var15;
         double var20 = 5.3D;
         Vec3D var22 = var12.add((double) var17 * var20, (double) var16 * var20, (double) var19 * var20);
-        return var1.rayTrace(var12, var22, var3, !var3, false);
+        return var1.rayTrace(var12, var22, air, !air, false);
     }
 }

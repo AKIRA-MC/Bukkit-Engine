@@ -13,12 +13,8 @@ import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
-import com.lunarclient.apollo.event.EventBus;
-import com.lunarclient.apollo.event.Listen;
-import com.lunarclient.apollo.event.packetenrichment.melee.ApolloPlayerAttackEvent;
 import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
@@ -79,8 +75,13 @@ public class AntiCheatListener extends PacketListenerAbstract {
             }
 
             for (EntityData entityData : packet.getEntityMetadata()) {
-                if (entityData.getIndex() == 6) {
-                    float value = (float) entityData.getValue();
+                if (entityData.getIndex() == 6 && entityData.getValue() instanceof Float value) {
+                    if (value > 0) {
+                        entityData.setValue(Float.MAX_VALUE);
+                    }
+                }
+
+                if (entityData.getIndex() == 17 && entityData.getValue() instanceof Float value) {
                     if (value > 0) {
                         entityData.setValue(Float.MAX_VALUE);
                     }
