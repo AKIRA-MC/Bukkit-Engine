@@ -1,0 +1,116 @@
+package fr.akiramc.bukkit.server.menu.host;
+
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.Heads;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class HostSettingsMenu extends SmallPaginatedMenu {
+    private final BukkitEngine bukkitEngine;
+    private final ServerHandler serverHandler;
+
+    private final Menu oldMenu;
+    private final UHCGameMode gameMode;
+
+    private boolean privateHost;
+
+    public HostSettingsMenu(BukkitEngine bukkitEngine, ServerHandler serverHandler, Menu oldMenu, UHCGameMode gameMode) {
+        this.bukkitEngine = bukkitEngine;
+        this.serverHandler = serverHandler;
+        this.oldMenu = oldMenu;
+        this.gameMode = gameMode;
+        this.privateHost = gameMode.isOnlyPrivate();
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
+    }
+
+    @Override
+    public String getPrePaginatedTitle(Player player) {
+        return "Host » " + gameMode.getCustomName();
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        buttons.put(0, new HostPrivacyButton());
+        buttons.put(1, new ConfirmButton());
+
+        return buttons;
+    }
+
+    private class HostPrivacyButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.INK_SACK).setDurability(privateHost ? 1 : 10).setName("§6§lAccessibilité").setLore(
+                    "§7Permet de rendre le serveur",
+                    "§cprivé §7ou §apublic",
+                    " ",
+                    " §8» " + (gameMode.isOnlyPrivate() ? "§c§m" : privateHost ? "§7" : "§a") + "Serveur Public",
+                    " §8» " + (privateHost ? "§a" : "§7") + "Serveur Privé",
+                    " ",
+                    "§f§l» §eCliquez pour changer"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            if (gameMode.isOnlyPrivate()) {
+                return;
+            }
+
+            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+            privateHost = !privateHost;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class ConfirmButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName("§a§lConfirmer §2§l✔").setLore(
+                    "§7Permet de confirmer la création",
+                    "§7de votre serveur",
+                    " ",
+                    CC.CLICK_ME
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            String enoughCredit = gameMode.getCustomHostCurrency().hasEnoughCredit(profile);
+            if (enoughCredit != null) {
+                player.sendMessage(enoughCredit);
+                return;
+            }
+
+            player.closeInventory();
+            if (serverHandler.createHost(player, gameMode, privateHost)) {
+                gameMode.getCustomHostCurrency().removeCredit(profile);
+            }
+        }
+    }
+}

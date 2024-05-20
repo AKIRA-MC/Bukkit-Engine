@@ -15,9 +15,19 @@ import fr.akiramc.bukkit.player.protocol.menu.IgnoreListMenuListener;
 import fr.akiramc.bukkit.player.protocol.queue.QueueProtocolListener;
 import fr.akiramc.bukkit.protocol.HostAnnouncePacket;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
-import fr.akiramc.bukkit.server.command.*;
+import fr.akiramc.bukkit.scheduler.ActionRunnable;
+import fr.akiramc.bukkit.scheduler.Scheduler;
+import fr.akiramc.bukkit.server.command.DebugCommands;
+import fr.akiramc.bukkit.server.command.StopCommand;
+import fr.akiramc.bukkit.server.command.TwoFactorCommand;
+import fr.akiramc.bukkit.server.command.UtilitiesCommand;
 import fr.akiramc.bukkit.server.listener.*;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
@@ -25,12 +35,41 @@ import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
 import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
+import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
+import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class ServerHandler {
+    public static List<String> LOADING = Arrays.asList(
+            "▁▂▃▄▅▆▇▉▉▇▆▅▄▃▂▁",
+            "▁▁▂▃▄▅▆▇▉▉▇▆▅▄▃▂",
+            "▂▁▁▂▃▄▅▆▇▉▉▇▆▅▄▃",
+            "▃▂▁▁▂▃▄▅▆▇▉▉▇▆▅▄",
+            "▄▃▂▁▁▂▃▄▅▆▇▉▉▇▆▅",
+            "▅▄▃▂▁▁▂▃▄▅▆▇▉▉▇▆",
+            "▆▅▄▃▂▁▁▂▃▄▅▆▇▉▉▇",
+            "▇▆▅▄▃▂▁▁▂▃▄▅▆▇▉▉",
+            "▉▇▆▅▄▃▂▁▁▂▃▄▅▆▇▉",
+            "▉▉▇▆▅▄▃▂▁▁▂▃▄▅▆▇",
+            "▇▉▉▇▆▅▄▃▂▁▁▂▃▄▅▆",
+            "▆▇▉▉▇▆▅▄▃▂▁▁▂▃▄▅",
+            "▅▆▇▉▉▇▆▅▄▃▂▁▁▂▃▄",
+            "▄▅▆▇▉▉▇▆▅▄▃▂▁▁▂▃",
+            "▃▄▅▆▇▉▉▇▆▅▄▃▂▁▁▂",
+            "▂▃▄▅▆▇▉▉▇▆▅▄▃▂▁▁"
+    );
+
     private final BukkitEngine bukkitEngine;
     private int ticks = 1;
     private boolean caughtLateTick;
@@ -81,6 +120,72 @@ public class ServerHandler {
         protocolHandler.registerAdapter(BukkitDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine));
     }
 
+    public void attemptGameConnection(UHCServerData uhcServer, Player player) {
+        API.getExecutorService().execute(() -> {
+            Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
+            ProfileStaff staff = profile.getStaff();
+
+            if (staff.isStaff()) {
+                API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
+                return;
+            }
+
+            UHCBlacklist blacklist = uhcServer.getBlacklist().get(player.getUniqueId());
+
+            if (blacklist != null) {
+                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage(CC.error("Vous êtes actuellement blacklisté de ce serveur."));
+                player.sendMessage(" §8» §7Raison: §c" + blacklist.getReason());
+                player.sendMessage(" §8» §7Date: §c" + TimeUtil.formatDate(blacklist.getExecutedAt()));
+                player.sendMessage("§8§m+------------------------------------+");
+                return;
+            }
+
+            if (uhcServer.isPrivateServer() && !uhcServer.isWhitelisted(player.getName())) {
+                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage(CC.error("Vous n'êtes pas whitelisté sur ce serveur."));
+                player.sendMessage("§8§m+------------------------------------+");
+                return;
+            }
+
+            API.getQueueHandler().addPlayerUHCQueue(player.getUniqueId(), uhcServer.getId());
+        });
+    }
+
+    public void attemptGameConnection(GameServerData gameServerData, Player player) {
+        API.getExecutorService().execute(() -> {
+            Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
+            ProfileStaff staff = profile.getStaff();
+
+            if (staff.isStaff() || !gameServerData.isHostedGame()) {
+                API.getServerHandler().sendPlayer(player.getUniqueId(), gameServerData.getId());
+                return;
+            }
+
+            boolean isWhitelisted = false;
+
+            if (gameServerData.getHostUniqueId().equals(player.getUniqueId())) {
+                isWhitelisted = true;
+            } else {
+                for (String whitelist : gameServerData.getWhitelist()) {
+                    if (player.getName().equalsIgnoreCase(whitelist)) {
+                        isWhitelisted = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!isWhitelisted) {
+                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage(CC.error("Vous n'êtes pas whitelisté sur ce serveur."));
+                player.sendMessage("§8§m+------------------------------------+");
+                return;
+            }
+
+            API.getServerHandler().sendPlayer(player.getUniqueId(), gameServerData.getId());
+        });
+    }
+
     private void startTask() {
         Bukkit.getScheduler().runTaskTimer(bukkitEngine, () -> {
             long time = System.currentTimeMillis();
@@ -118,5 +223,76 @@ public class ServerHandler {
             // Scoreboard ticking (async)
             BukkitAPI.getExecutorService().execute(() -> bukkitEngine.getScoreboardHandler().tick(ticks));
         }, 1L, 1L);
+    }
+
+    public boolean createHost(Player player, UHCGameMode gameMode, boolean privateServer) {
+        return createHost(player, gameMode, gameMode.getServiceName(), privateServer);
+    }
+
+    public void createHub(Player player) {
+        createHost(player, null, "Lobby", false);
+    }
+
+    public boolean createHost(Player player, @Nullable UHCGameMode gameMode, String templateName, boolean privateServer) {
+        fr.akiramc.shared.server.ServerHandler serverHandler = API.getServerHandler();
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+        long lastCreatedServerTime = profile.getCreatedHostTime();
+        if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
+            player.sendMessage(CC.error("Vous devez attendre 5 minutes entre chaque commande de serveur."));
+            return false;
+        }
+
+        profile.setCreatedHostTime(System.currentTimeMillis());
+        API.getProfileHandler().saveProfile(profile);
+
+        player.sendMessage(" ");
+        player.sendMessage(" §8» §a§lServeur commandé...");
+        player.sendMessage("  §8■ §eInfo: §7Votre serveur a bien été commandé");
+        if (gameMode != null) {
+            player.sendMessage("  §8■ §eJeu: §c§l" + gameMode.getCustomName());
+        }
+        player.sendMessage("  §8■ §eType: §7" + (privateServer ? "§cServeur Privé" : "§aServeur Public"));
+        player.sendMessage(" ");
+        player.sendMessage(" §f[§a?§f] §aVous serez téléporté dans quelques instants...");
+        player.sendMessage(" ");
+
+        try {
+            serverHandler.createServer(templateName, privateServer, (port, serverName) -> {
+                new Scheduler.Builder()
+                        .asTimerTask(2)
+                        .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
+                        .addTimerCanceller(60 * 20, () -> {
+                            player.sendMessage(CC.prefix("§fVotre serveur n'a pas pu être §blancé§f. Veuillez réessayer."));
+
+                            try {
+                                serverHandler.deleteServer(serverName);
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("Server " + serverName + " not found");
+                            }
+                        })
+                        .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> {
+                            player.sendMessage(CC.prefix("§fVotre serveur a bien été §blancé§f. Téléportation vers celui-ci..."));
+                            serverHandler.sendPlayer(player.getUniqueId(), serverName);
+                        }).asTask(new ActionRunnable() {
+                            private int index = 0;
+
+                            @Override
+                            public void run() {
+                                index++;
+                                if (index >= LOADING.size()) {
+                                    index = 0;
+                                }
+
+                                Title.sendTitle(player, 0, 10, 0, " ", "§f§l" + LOADING.get(index));
+                            }
+                        }).run();
+            });
+            return true;
+        } catch (Exception ignored) {
+            player.sendMessage(CC.error("Une erreur est survenue lors de la création de votre serveur. Si le problème persiste, " +
+                    "veuillez contacter un administrateur."));
+            return false;
+        }
     }
 }

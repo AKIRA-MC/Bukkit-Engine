@@ -13,6 +13,7 @@ import fr.akiramc.bukkit.nametag.EngineNametagHandler;
 import fr.akiramc.bukkit.overrider.BukkitMenuOverrider;
 import fr.akiramc.bukkit.overrider.MenuOverrider;
 import fr.akiramc.bukkit.overrider.PrivateOverrider;
+import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
 import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
@@ -58,10 +59,12 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private BukkitPunishmentHandler punishmentHandler;
     private BukkitAudiences adventure;
     private ServerHandler serverHandler;
-    private TabListHandler tabListHandler;
-    private MenuOverrider menuOverrider;
     private EntityHider entityHider;
-    private PrivateOverrider privateOverrider;
+
+    private TabListHandler tabListHandler = null;
+    private MenuOverrider menuOverrider = null;
+    private PrivateOverrider privateOverrider = null;
+    private ServerSelectorOverrider serverSelectorOverrider = null;
 
     private String botToken;
 
@@ -129,6 +132,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     @Override
     public void setPrivateOverrider(PrivateOverrider privateOverrider) {
         this.privateOverrider = privateOverrider;
+    }
+
+    @Override
+    public void setServerSelectorOverrider(ServerSelectorOverrider serverSelectorOverrider) {
+        this.serverSelectorOverrider = serverSelectorOverrider;
     }
 
     @Override
