@@ -22,7 +22,6 @@ import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -117,18 +116,18 @@ public class ProfileMenu extends GlassMenu {
             ProfileCoins coins = targetProfile.getCoins();
             String coinsFormatted = NumberUtils.coolFormat(coins.getCoins());
 
-            List<String> lore = locale.getProfileMenuProfileButtonLore();
+            List<String> lore = new ArrayList<>(locale.getProfileMenuProfileButtonLore());
 
             lore.replaceAll(s -> s.replace("{rank}", rank.getName())
-                                  .replace("{hosts}", targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
-                                          String.valueOf(targetProfile.getHosts()))
-                                  .replace("{as_hosts}", String.valueOf(targetProfile.getAsHosts()))
-                                  .replace("{coins}", coinsFormatted)
-                                  .replace("{guild}", guild == null ? locale.getProfileMenuProfileButtonNoGuild() :
-                                          "§b" + guild.getName())
-                                  .replace("{first_join}", TimeUtil.formatDate(targetProfile.getFirstSeen()))
-                                  .replace("{last_join}", TimeUtil.formatDate(targetProfile.getLastSeen()))
-                                  .replace("{playtime}", TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime()))
+                    .replace("{hosts}", targetProfile.getRanks().hasUnlimitedHosts() ? "∞" :
+                            String.valueOf(targetProfile.getHosts()))
+                    .replace("{as_hosts}", String.valueOf(targetProfile.getAsHosts()))
+                    .replace("{coins}", coinsFormatted)
+                    .replace("{guild}", guild == null ? locale.getProfileMenuProfileButtonNoGuild() :
+                            "§b" + guild.getName())
+                    .replace("{first_join}", TimeUtil.formatDate(targetProfile.getFirstSeen()))
+                    .replace("{last_join}", TimeUtil.formatDate(targetProfile.getLastSeen()))
+                    .replace("{playtime}", TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime()))
             );
 
             if (!(menu instanceof ProfileMenu)) {

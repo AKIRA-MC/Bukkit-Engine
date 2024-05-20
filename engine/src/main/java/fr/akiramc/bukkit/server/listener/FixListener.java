@@ -39,9 +39,6 @@ public class FixListener extends PacketListenerAbstract {
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION || event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
             CraftPlayer player = (CraftPlayer) event.getPlayer();
-            double x = player.getHandle().locX;
-            double y = player.getHandle().locY;
-            double z = player.getHandle().locZ;
 
             float yaw;
             float pitch;
@@ -49,19 +46,15 @@ public class FixListener extends PacketListenerAbstract {
                 WrapperPlayClientPlayerPositionAndRotation wrapper = new WrapperPlayClientPlayerPositionAndRotation(event);
                 yaw = wrapper.getYaw();
                 pitch = wrapper.getPitch();
-                x = wrapper.getPosition().getX();
-                y = wrapper.getPosition().getY();
-                z = wrapper.getPosition().getZ();
             } else {
                 WrapperPlayClientPlayerRotation wrapper = new WrapperPlayClientPlayerRotation(event);
                 yaw = wrapper.getYaw();
                 pitch = wrapper.getPitch();
             }
 
-
             if (toPlace.containsKey(player)) {
                 int slot = toPlace.get(player);
-                placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot, yaw, pitch, x, y, z);
+                placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot, yaw, pitch);
                 toPlace.remove(player);
             }
         }
@@ -80,18 +73,18 @@ public class FixListener extends PacketListenerAbstract {
                     }
 
                     BukkitAPI.getExecutorService().execute(() -> placeLiquid(player.getHandle(), player.getHandle().getWorld(), player, slot,
-                            player.getHandle().yaw, player.getHandle().pitch, player.getHandle().locX, player.getHandle().locY, player.getHandle().locZ));
+                            player.getHandle().yaw, player.getHandle().pitch));
                     toPlace.remove(player);
                 }, 1);
             }
         }
     }
 
-    private void placeLiquid(EntityPlayer human, WorldServer world, Player player, int slot, float yaw, float pitch, double x, double y, double z) {
+    private void placeLiquid(EntityPlayer human, WorldServer world, Player player, int slot, float yaw, float pitch) {
         Material holdingItemType = player.getInventory().getItem(slot).getType();
         boolean air = holdingItemType == Material.BUCKET;
 
-        MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, air, pitch, yaw, x, y, z);
+        MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, air, pitch, yaw);
         handleMovingObject(movingObjectPosition, world, player, slot, air);
     }
 
@@ -179,8 +172,10 @@ public class FixListener extends PacketListenerAbstract {
         });
     }
 
-    public MovingObjectPosition getBucketMovingObject(World var1, EntityPlayer var2, boolean air, float pitch, float yaw, double x, double y, double z) {
-        y += var2.getHeadHeight();
+    public MovingObjectPosition getBucketMovingObject(World var1, EntityPlayer var2, boolean air, float pitch, float yaw) {
+        double x = var2.locX;
+        double y = var2.locY + (double) var2.getHeadHeight();
+        double z = var2.locZ;
         Vec3D var12 = new Vec3D(x, y, z);
         float var13 = MathHelper.cos(-yaw * 0.017453292F - 3.1415927F);
         float var14 = MathHelper.sin(-yaw * 0.017453292F - 3.1415927F);
