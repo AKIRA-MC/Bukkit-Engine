@@ -41,7 +41,6 @@ public class SmallPageButton extends Button {
 
         if (this.hasNext(player)) {
             this.menu.modPage(player, this.mod);
-            Button.playNeutral(player);
             InventoryUpdate.updateInventory(player, menu.getTitle(player));
         }
     }

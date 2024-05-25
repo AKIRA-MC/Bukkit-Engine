@@ -13,13 +13,14 @@ import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.Method;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 public class Schematic {
     private File schematicFile;
     private Method nbtCreateTagMethod;
-    private SchematicEvent defEvent = null;
     private boolean async = true;
 
     public Schematic(File file) {
@@ -29,7 +30,7 @@ public class Schematic {
     public Schematic(File file, boolean async) {
         try {
             this.schematicFile = file;
-            this.nbtCreateTagMethod = NBTBase.class.getDeclaredMethod("createTag", new Class[]{Byte.TYPE});
+            this.nbtCreateTagMethod = NBTBase.class.getDeclaredMethod("createTag", Byte.TYPE);
             this.nbtCreateTagMethod.setAccessible(true);
             this.async = async;
         } catch (Exception e) {
@@ -38,25 +39,12 @@ public class Schematic {
     }
 
     public void paste(Location loc, boolean log) {
-        this.paste(loc, log, new SchematicEvent() {
-            @Override
-            public BlockInfo onPaste(Location loc, BlockInfo info) {
-                return info;
-            }
-
-            @Override
-            public void onPasteEnd(Short width, Short length) {
-            }
-
-            @Override
-            public void onFileNotFound() {
-            }
-        });
+        this.paste(loc, log, new SchematicEvent());
     }
 
     public void paste(Location loc, boolean log, SchematicEvent event) {
         if (async) {
-            BukkitAPI.getExecutorService().execute(() -> pasteBlocks(loc, log, event, true));
+            BukkitAPI.getExecutorService().execute(() -> pasteBlocks(loc, log, event, async));
         } else {
             pasteBlocks(loc, log, event, false);
         }
@@ -125,10 +113,9 @@ public class Schematic {
             Map<BlockPosition, Map<String, Tag>> tileEntitiesMap = new HashMap<>();
 
             for (Tag tag : tileEntities) {
-                if (!(tag instanceof CompoundTag)) {
+                if (!(tag instanceof CompoundTag t)) {
                     continue;
                 }
-                CompoundTag t = (CompoundTag) tag;
 
                 int x = 0;
                 int y = 0;
@@ -137,17 +124,21 @@ public class Schematic {
                 Map<String, Tag> values = new HashMap<>();
 
                 for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
-                    if (entry.getKey().equals("x")) {
-                        if (entry.getValue() instanceof IntTag) {
-                            x = ((IntTag) entry.getValue()).getValue();
+                    switch (entry.getKey()) {
+                        case "x" -> {
+                            if (entry.getValue() instanceof IntTag) {
+                                x = ((IntTag) entry.getValue()).getValue();
+                            }
                         }
-                    } else if (entry.getKey().equals("y")) {
-                        if (entry.getValue() instanceof IntTag) {
-                            y = ((IntTag) entry.getValue()).getValue();
+                        case "y" -> {
+                            if (entry.getValue() instanceof IntTag) {
+                                y = ((IntTag) entry.getValue()).getValue();
+                            }
                         }
-                    } else if (entry.getKey().equals("z")) {
-                        if (entry.getValue() instanceof IntTag) {
-                            z = ((IntTag) entry.getValue()).getValue();
+                        case "z" -> {
+                            if (entry.getValue() instanceof IntTag) {
+                                z = ((IntTag) entry.getValue()).getValue();
+                            }
                         }
                     }
 
@@ -182,7 +173,7 @@ public class Schematic {
                             d = info.data;
                         }
 
-                        if (info.material == Material.AIR)
+                        if (info != null && info.material == Material.AIR)
                             continue;
 
                         if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN || !async) {
@@ -234,33 +225,6 @@ public class Schematic {
         }
     }
 
-    public Map<Material, List<Location>> search(Location loc, Collection<Material> types) {
-        Map<Material, List<Location>> found = new HashMap<>();
-        for (Material t : types) {
-            found.put(t, new ArrayList<>());
-        }
-
-        paste(loc, false, new SchematicEvent() {
-            @Override
-            public BlockInfo onPaste(Location loc, BlockInfo info) {
-                if (types.contains(info.material)) {
-                    found.get(info.material).add(loc);
-                }
-                return new BlockInfo(Material.AIR, (byte) 0);
-            }
-
-            @Override
-            public void onPasteEnd(Short width, Short length) {
-            }
-
-            @Override
-            public void onFileNotFound() {
-            }
-        });
-
-        return found;
-    }
-
     private <T extends Tag> T getChildTag(Map<String, Tag> items, String key, Class<T> expected) throws IllegalArgumentException {
         if (!items.containsKey(key)) {
             throw new IllegalArgumentException("Schematic file is missing a \"" + key + "\" tag");
@@ -279,48 +243,47 @@ public class Schematic {
         if ((foreign instanceof CompoundTag)) {
             NBTTagCompound tag = new NBTTagCompound();
             for (Map.Entry<String, Tag> entry : ((CompoundTag) foreign).getValue().entrySet()) {
-                tag.set((String) entry.getKey(), fromNative((Tag) entry.getValue()));
+                tag.set(entry.getKey(), fromNative(entry.getValue()));
             }
             return tag;
         }
         if ((foreign instanceof ByteTag)) {
-            return new NBTTagByte(((ByteTag) foreign).getValue().byteValue());
+            return new NBTTagByte(((ByteTag) foreign).getValue());
         }
         if ((foreign instanceof ByteArrayTag)) {
             return new NBTTagByteArray(((ByteArrayTag) foreign).getValue());
         }
         if ((foreign instanceof DoubleTag)) {
-            return new NBTTagDouble(((DoubleTag) foreign).getValue().doubleValue());
+            return new NBTTagDouble(((DoubleTag) foreign).getValue());
         }
         if ((foreign instanceof FloatTag)) {
-            return new NBTTagFloat(((FloatTag) foreign).getValue().floatValue());
+            return new NBTTagFloat(((FloatTag) foreign).getValue());
         }
         if ((foreign instanceof IntTag)) {
-            return new NBTTagInt(((IntTag) foreign).getValue().intValue());
+            return new NBTTagInt(((IntTag) foreign).getValue());
         }
         if ((foreign instanceof IntArrayTag)) {
             return new NBTTagIntArray(((IntArrayTag) foreign).getValue());
         }
-        if ((foreign instanceof ListTag)) {
+        if ((foreign instanceof ListTag foreignList)) {
             NBTTagList tag = new NBTTagList();
-            ListTag foreignList = (ListTag) foreign;
             for (Tag t : foreignList.getValue()) {
                 tag.add(fromNative(t));
             }
             return tag;
         }
         if ((foreign instanceof LongTag)) {
-            return new NBTTagLong(((LongTag) foreign).getValue().longValue());
+            return new NBTTagLong(((LongTag) foreign).getValue());
         }
         if ((foreign instanceof ShortTag)) {
-            return new NBTTagShort(((ShortTag) foreign).getValue().shortValue());
+            return new NBTTagShort(((ShortTag) foreign).getValue());
         }
         if ((foreign instanceof StringTag)) {
             return new NBTTagString(((StringTag) foreign).getValue());
         }
         if ((foreign instanceof EndTag)) {
             try {
-                return (NBTBase) this.nbtCreateTagMethod.invoke(null, new Object[]{Byte.valueOf((byte) 0)});
+                return (NBTBase) this.nbtCreateTagMethod.invoke(null, new Object[]{(byte) 0});
             } catch (Exception e) {
                 return null;
             }

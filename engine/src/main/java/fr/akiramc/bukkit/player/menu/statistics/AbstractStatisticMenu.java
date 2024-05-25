@@ -159,7 +159,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            playNeutral(player);
             season++;
         }
 
@@ -177,7 +176,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            playNeutral(player);
             season--;
         }
 

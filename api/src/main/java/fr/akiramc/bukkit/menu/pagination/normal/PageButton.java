@@ -40,7 +40,6 @@ public class PageButton extends Button {
         lastClick = System.currentTimeMillis();
         if (this.hasNext(player) && menu.onChangePage(player, this.menu.getPage() + this.mod)) {
             this.menu.modPage(player, this.mod);
-            Button.playNeutral(player);
             InventoryUpdate.updateInventory(player, menu.getTitle(player));
             menu.onPostChangePage(player, this.menu.getPage() + this.mod);
         }

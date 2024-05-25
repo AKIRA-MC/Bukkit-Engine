@@ -25,6 +25,5 @@ public class BackButton extends Button {
     @Override
     public void clicked(final Player player, final int i, final ClickType clickType, final int hb) {
         BukkitAPI.getMenuHandler().openMenu(player, this.back);
-        Button.playNeutral(player);
     }
 }

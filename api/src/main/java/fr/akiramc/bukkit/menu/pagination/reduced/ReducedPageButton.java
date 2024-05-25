@@ -40,7 +40,6 @@ public class ReducedPageButton extends Button {
         lastClick = System.currentTimeMillis();
         if (this.hasNext(player)) {
             this.menu.modPage(player, this.mod);
-            Button.playNeutral(player);
             InventoryUpdate.updateInventory(player, menu.getTitle(player));
         }
     }

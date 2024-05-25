@@ -4,6 +4,7 @@ import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 public class BlockUtils {
@@ -19,10 +20,6 @@ public class BlockUtils {
         }
 
         cs.setType(x & 15, y & 15, z & 15, ibd);
-        world.getNearbyEntities(new Location(world, x, y, z), 256, 256, 256).forEach(entity -> {
-            if (entity instanceof Player player) {
-                player.sendBlockChange(new Location(world, x, y, z), Material.getMaterial(blockId), data);
-            }
-        });
+        world.getNearbyEntities(new Location(world, x, y, z), 256, 256, 256).stream().filter(nearbyEntity -> nearbyEntity instanceof Player).map(nearbyEntity -> (Player) nearbyEntity).forEach(player -> player.sendBlockChange(new Location(world, x, y, z), Material.getMaterial(blockId), data));
     }
 }
