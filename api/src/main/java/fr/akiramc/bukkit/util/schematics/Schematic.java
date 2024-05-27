@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -13,6 +14,7 @@ import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,7 @@ public class Schematic {
     private void pasteBlocks(Location loc, boolean log, SchematicEvent event, boolean async) {
         try {
             long start = System.currentTimeMillis();
+            List<Chunk> chunks = new ArrayList<>();
             if (log)
                 Bukkit.getLogger().info("Pasting " + schematicFile.getAbsolutePath() + "...");
 
@@ -163,18 +166,20 @@ public class Schematic {
                         byte d = blockData[index];
                         Material m = Material.getMaterial(blocks[index]);
 
-                        if (m == Material.AIR)
-                            continue;
+                        Chunk chunk = l.getChunk();
+                        if (!chunks.contains(chunk)) {
+                            chunks.add(chunk);
+                        }
 
                         BlockInfo info = event.onPaste(l, new BlockInfo(m, d));
-
                         if (info != null) {
                             m = info.material;
                             d = info.data;
                         }
 
-                        if (info != null && info.material == Material.AIR)
+                        if (info != null && info.material == Material.AIR) {
                             continue;
+                        }
 
                         if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN || !async) {
                             Material finalM = m;
@@ -216,8 +221,13 @@ public class Schematic {
                 }
             }
 
-            if (log)
+            for (Chunk chunk : chunks) {
+                chunk.getWorld().refreshChunk(chunk.getX(), chunk.getZ());
+            }
+
+            if (log) {
                 Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
+            }
 
             event.onPasteEnd(width, length);
         } catch (Exception e) {
