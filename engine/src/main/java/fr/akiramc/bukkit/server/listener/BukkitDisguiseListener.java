@@ -43,7 +43,7 @@ public class BukkitDisguiseListener implements PacketListener {
         ProfileDisguise profileDisguise = packet.getDisguise();
 
         GameProfile gameProfile = ((CraftPlayer) player).getHandle().getProfile();
-        ReflectionUtils.setValue(gameProfile, true, "name", packet.getDisguise().isDisguised() ? profileDisguise.getName() : profile.getName());
+        ReflectionUtils.setValue(gameProfile, true, "name", profileDisguise.getName());
 
         for (Player target : Bukkit.getOnlinePlayers()) {
             target.hidePlayer(player);
