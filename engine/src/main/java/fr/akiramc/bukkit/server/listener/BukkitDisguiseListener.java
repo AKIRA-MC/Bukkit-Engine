@@ -7,7 +7,6 @@ import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.util.particle.ReflectionUtils;
 import fr.akiramc.shared.profile.Profile;
@@ -17,7 +16,6 @@ import fr.akiramc.shared.protocol.PacketListener;
 import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -65,7 +63,8 @@ public class BukkitDisguiseListener implements PacketListener {
                 target.showPlayer(player);
             });
 
-            List<TextureProperty> properties = List.of(new TextureProperty("textures", profileDisguise.getTextureValue(), profileDisguise.getTextureSignature()));
+            List<TextureProperty> properties = List.of(new TextureProperty("textures", profileDisguise.getTextureValue(),
+                    profileDisguise.getTextureSignature()));
             WrapperPlayServerPlayerInfo.PlayerData addData = new WrapperPlayServerPlayerInfo.PlayerData(null,
                     new UserProfile(profileDisguise.getUniqueId(), profileDisguise.getName(), properties), GameMode.SURVIVAL, 10);
             WrapperPlayServerPlayerInfo addPacket = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.ADD_PLAYER, addData);

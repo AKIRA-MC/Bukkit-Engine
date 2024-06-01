@@ -4,7 +4,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class RoundRectAttribute extends RectAttribute {
-
     private int arcWidth = 10;
     private int arcHeight = 10;
 
@@ -28,7 +27,8 @@ public class RoundRectAttribute extends RectAttribute {
             return x >= this.x && x <= this.x + getX2() && y >= this.y && y <= this.y + getY2();
         }
 
-        return x >= this.x && x <= this.x + getX2() && (y == this.y || y == this.y + getY2()) || y >= this.y && y <= this.y + getY2() && (x == this.x || x == this.x + getX2());
+        return x >= this.x && x <= this.x + getX2() && (y == this.y || y == this.y + getY2())
+                || y >= this.y && y <= this.y + getY2() && (x == this.x || x == this.x + getX2());
     }
 
     @Override

@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.picture;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
-import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
@@ -11,9 +10,7 @@ import org.bukkit.block.BlockFace;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class Picture {
     public static final int PIXELS_PER_FRAME = 128;

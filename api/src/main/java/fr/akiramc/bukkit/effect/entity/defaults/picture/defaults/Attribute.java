@@ -1,13 +1,11 @@
 package fr.akiramc.bukkit.effect.entity.defaults.picture.defaults;
 
-import com.google.common.collect.Table;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
 import fr.akiramc.bukkit.util.TriConsumer;
 import org.bukkit.entity.Player;
 
 import java.awt.image.BufferedImage;
-import java.util.function.Consumer;
 
 public abstract class Attribute implements PictureAttribute {
     protected int x;

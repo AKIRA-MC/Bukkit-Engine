@@ -1,15 +1,10 @@
 package fr.akiramc.bukkit.effect.entity.defaults.picture.defaults;
 
-import com.google.common.collect.Table;
-import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
-import org.bukkit.entity.Player;
-
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 
 public class TextAttribute extends Attribute {
-
     private String text = "";
     private Color color = Color.BLACK;
     private int size = 12;
@@ -48,7 +43,7 @@ public class TextAttribute extends Attribute {
         return this;
     }
 
-    public TextAttribute name(File file){
+    public TextAttribute name(File file) {
         if (!file.getName().endsWith(".ttg")) {
             return this;
         }
@@ -68,7 +63,7 @@ public class TextAttribute extends Attribute {
 
         Font font = new Font(name, style, size);
 
-        if(fontFile != null){
+        if (fontFile != null) {
             try {
                 font = Font.createFont(Font.TRUETYPE_FONT, fontFile);
                 font = font.deriveFont(style, size);

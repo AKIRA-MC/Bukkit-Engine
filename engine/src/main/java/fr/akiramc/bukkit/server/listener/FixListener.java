@@ -37,7 +37,8 @@ public class FixListener extends PacketListenerAbstract {
             return;
         }
 
-        if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION || event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION
+                || event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
             CraftPlayer player = (CraftPlayer) event.getPlayer();
 
             float yaw;
@@ -160,7 +161,8 @@ public class FixListener extends PacketListenerAbstract {
         return false;
     }
 
-    private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z, int slot, Material slotMaterial) {
+    private void updatePhysicsAndUpdateItem(Player player, Material material, org.bukkit.World world, int x, int y, int z,
+                                            int slot, Material slotMaterial) {
         Bukkit.getScheduler().runTask(bukkitEngine, () -> {
             ItemStack currentItem = player.getInventory().getItem(slot);
             if (currentItem != null && currentItem.getType().name().contains("BUCKET")) {

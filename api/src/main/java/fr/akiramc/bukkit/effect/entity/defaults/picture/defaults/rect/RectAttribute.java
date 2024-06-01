@@ -18,7 +18,6 @@ public class RectAttribute extends Attribute {
         this.y2 = y2;
     }
 
-
     public RectAttribute color(Color color) {
         this.color = color;
         return this;
@@ -35,7 +34,8 @@ public class RectAttribute extends Attribute {
             return x >= this.x && x <= this.x + x2 && y >= this.y && y <= this.y + y2;
         }
 
-        return x >= this.x && x <= this.x + x2 && (y == this.y || y == this.y + y2) || y >= this.y && y <= this.y + y2 && (x == this.x || x == this.x + x2);
+        return x >= this.x && x <= this.x + x2 && (y == this.y || y == this.y + y2)
+                || y >= this.y && y <= this.y + y2 && (x == this.x || x == this.x + x2);
     }
 
     public int getX2() {
@@ -57,6 +57,4 @@ public class RectAttribute extends Attribute {
         }
         graphics.dispose();
     }
-
-
 }
