@@ -1,0 +1,138 @@
+package fr.akiramc.bukkit.picture;
+
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
+import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
+import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
+
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Picture {
+    public static final int PIXELS_PER_FRAME = 128;
+
+    private BufferedImage image;
+    private final Location location;
+    private final BlockFace facing;
+
+    private FakeEntityVisibilityHandler globalVisibilityHandler;
+
+    private final List<PictureFakeEntity> fakeEntities = new ArrayList<>();
+
+    private final List<PictureAttribute> attributes = new ArrayList<>();
+
+    public Picture(BufferedImage image, Location location, BlockFace facing) {
+        this.image = image;
+        this.location = location;
+        this.facing = facing;
+    }
+
+    public FakeEntityVisibilityHandler getGlobalVisibilityHandler() {
+        return globalVisibilityHandler;
+    }
+
+    public void setGlobalVisibilityHandler(FakeEntityVisibilityHandler globalVisibilityHandler) {
+        this.globalVisibilityHandler = globalVisibilityHandler;
+        for (PictureFakeEntity fakeEntity : fakeEntities) {
+            fakeEntity.setVisibilityHandler(globalVisibilityHandler);
+        }
+    }
+
+    public void addAttribute(PictureAttribute attribute) {
+        attributes.add(attribute);
+    }
+
+    public void removeAttribute(PictureAttribute attribute) {
+        attributes.remove(attribute);
+    }
+
+    public List<PictureAttribute> getAttributes() {
+        return attributes;
+    }
+
+    private void remove() {
+        for (PictureFakeEntity fakeEntity : fakeEntities) {
+            fakeEntity.remove();
+        }
+        fakeEntities.clear();
+    }
+
+    public List<PictureFakeEntity> getFakeEntities() {
+        return fakeEntities;
+    }
+
+    private BufferedImage resizedImage(int xSection, int ySection) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+
+        if (width % PIXELS_PER_FRAME == 0 && height % PIXELS_PER_FRAME == 0) {
+            BufferedImage resizedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D graphics = resizedImage.createGraphics();
+            graphics.drawImage(image, 0, 0, null);
+            graphics.dispose();
+            return resizedImage;
+        }
+
+        Image resizedImage = image.getScaledInstance(xSection * PIXELS_PER_FRAME, ySection * PIXELS_PER_FRAME, BufferedImage.SCALE_DEFAULT);
+        BufferedImage image = new BufferedImage(xSection * PIXELS_PER_FRAME, ySection * PIXELS_PER_FRAME, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.drawImage(resizedImage, 0, 0, null);
+        graphics.dispose();
+        return image;
+    }
+
+    protected void render() {
+        int width = image.getWidth();
+        int height = image.getHeight();
+
+        int xSection = (int) Math.ceil((double) width / PIXELS_PER_FRAME);
+        int ySection = (int) Math.ceil((double) height / PIXELS_PER_FRAME);
+
+        BufferedImage image = resizedImage(xSection, ySection);
+
+        for (int x = 0; x < xSection; x++) {
+            for (int y = 0; y < ySection; y++) {
+                BufferedImage sectionImage = image.getSubimage(
+                        x * PIXELS_PER_FRAME,
+                        y * PIXELS_PER_FRAME,
+                        PIXELS_PER_FRAME,
+                        PIXELS_PER_FRAME
+                );
+
+                Location exactLocation = exactLocation(x, y);
+                PictureFakeEntity fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnPictureEntity(exactLocation, facing, sectionImage);
+                fakeEntities.add(fakeEntity);
+            }
+        }
+    }
+
+    private Location exactLocation(int x, int y) {
+        Location sectionLocation = location.clone();
+        switch (facing) {
+            case NORTH:
+                sectionLocation.add(-x, -y, 0);
+                break;
+            case SOUTH:
+                sectionLocation.add(x, -y, 0);
+                break;
+            case EAST:
+                sectionLocation.add(0, -y, -x);
+                break;
+            case WEST:
+                sectionLocation.add(0, -y, x);
+                break;
+        }
+        return sectionLocation;
+    }
+
+    public void setImage(BufferedImage image) {
+        this.image = image;
+    }
+}
