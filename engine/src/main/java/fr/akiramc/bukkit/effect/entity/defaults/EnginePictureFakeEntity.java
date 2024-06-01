@@ -1,16 +1,28 @@
 package fr.akiramc.bukkit.effect.entity.defaults;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.manager.player.PlayerManager;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.util.Vector3d;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMapData;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
-import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
+import fr.akiramc.bukkit.util.BukkitDataWatcherConverter;
 import fr.akiramc.bukkit.util.nms.Reflection;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.bukkit.util.nms.util.BoundingBox;
 import fr.akiramc.bukkit.util.nms.util.RayTraceResult;
+import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
@@ -18,7 +30,7 @@ import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.block.CraftBlock;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.map.MapPalette;
 import org.bukkit.util.Vector;
@@ -27,8 +39,8 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Getter
 public class EnginePictureFakeEntity extends EngineFakeEntity implements PictureFakeEntity {
@@ -36,8 +48,9 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
 
     private BufferedImage image;
     private final BlockFace facing;
+    private final BoundingBox boundingBox;
 
-    private final EntityItemFrame bukkitEntity;
+    private final EntityItemFrame nmsEntity;
 
     private final List<PictureAttribute> attributes = new ArrayList<>();
 
@@ -46,10 +59,24 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         super(entityId, location);
         this.image = image;
         this.facing = facing;
-        this.bukkitEntity = new EntityItemFrame(((CraftWorld) location.getWorld()).getHandle(), new BlockPosition(0, 0, 0), CraftBlock.blockFaceToNotch(facing));
-        Reflection.setValue(bukkitEntity, Entity.class, true, "id", this.getEntityId());
+        this.nmsEntity = new EntityItemFrame(((CraftWorld) location.getWorld()).getHandle(), new BlockPosition(0, 0, 0),
+                CraftBlock.blockFaceToNotch(facing));
+        Reflection.setValue(nmsEntity, Entity.class, true, "id", this.getEntityId());
         setEntityHandler(new FakePictureEntityHandler());
-        setInteractionHandler(new FakePictureInteractHandler());
+        PacketEvents.getAPI().getEventManager().registerListener(new FakePictureInteractHandler());
+
+        ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
+        itemStack.setData(getEntityId());
+
+        Location exactLocation = getExactLocation();
+
+        nmsEntity.setItem(itemStack);
+        nmsEntity.setLocation(exactLocation.getX(), exactLocation.getY(), exactLocation.getZ(), exactLocation.getYaw(), exactLocation.getPitch());
+        nmsEntity.setDirection(CraftBlock.blockFaceToNotch(facing));
+
+        AxisAlignedBB axis = nmsEntity.getBoundingBox();
+        boundingBox = BoundingBox.of(new Vector(axis.a, axis.b, axis.c), new Vector(axis.d, axis.e, axis.f));
+        boundingBox.expand(0.125);
     }
 
     @Override
@@ -86,11 +113,12 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             attribute.apply(image);
         }
 
-        PacketPlayOutMap mapPacket = new PacketPlayOutMap(getEntityId(), (byte) 3, Collections.emptyList(), getPixels(), 0, 0, 128, 128);
+        WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, null,
+                getPixels(), 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
 
+        PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
         for (Player viewer : getViewers()) {
-            PlayerConnection connection = (((CraftPlayer) viewer).getHandle()).playerConnection;
-            connection.sendPacket(mapPacket);
+            playerManager.sendPacket(viewer, mapDataPacket);
         }
     }
 
@@ -115,11 +143,41 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         graphics.dispose();
     }
 
-    public class FakePictureInteractHandler extends FakeEntityInteractionHandler {
+    public class FakePictureInteractHandler extends PacketListenerAbstract {
 
         @Override
-        public void onInteract(FakeEntity fakeEntity, Player player, boolean leftClick) {
-            BoundingBox boundingBox = NMS.getEntityAccess().getBoundingBox(bukkitEntity.getBukkitEntity());
+        public void onPacketReceive(PacketReceiveEvent event) {
+            if (!isAlive() || event.getPlayer() == null) {
+                return;
+            }
+
+            Player player = (Player) event.getPlayer();
+
+            if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+                Vector startVector = player.getEyeLocation().toVector();
+                Vector direction = player.getEyeLocation().getDirection();
+
+                if (boundingBox.rayTrace(startVector, direction, 100) != null) {
+                    this.onInteract(player, true);
+                }
+            }
+
+            if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
+                WrapperPlayClientPlayerBlockPlacement packet = new WrapperPlayClientPlayerBlockPlacement(event);
+                if (packet.getBlockPosition().getY() < 255) {
+                    return;
+                }
+
+                Vector startVector = player.getEyeLocation().toVector();
+                Vector direction = player.getEyeLocation().getDirection();
+
+                if (boundingBox.rayTrace(startVector, direction, 100) != null) {
+                    this.onInteract(player, false);
+                }
+            }
+        }
+
+        public void onInteract(Player player, boolean leftClick) {
             RayTraceResult result = boundingBox.rayTrace(player.getEyeLocation().toVector(), player.getEyeLocation().getDirection(), 10);
 
             if (result == null || result.getHitPosition() == null) {
@@ -128,17 +186,19 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
 
             Vector hitPosition = result.getHitPosition();
 
-            double hitX = hitPosition.getX();
-            double hitY = hitPosition.getY();
+            double hitA;
+            double hitB = hitPosition.getY();
 
-            int pixelX = (int) Math.abs(hitX * 128) % 128;
-            int pixelY = (int) Math.abs(hitY * 128) % 128;
+            if (facing == BlockFace.NORTH || facing == BlockFace.SOUTH) {
+                hitA = hitPosition.getX();
+            } else {
+                hitA = hitPosition.getZ();
+            }
+            int pixelA = (int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME;
+            int pixelB = (int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME;
 
-            getAttributes().stream()
-                    .filter(a -> a.isInteractable(pixelX, pixelY))
-                    .findFirst().ifPresent(attribute -> attribute.onInteract(EnginePictureFakeEntity.this, player, leftClick));
-
-            player.sendMessage("Pixel: " + pixelX + ", " + pixelY);
+            attributes.stream().filter(a -> a.isInteractable(pixelA, pixelB)).findFirst().ifPresent(attribute ->
+                    attribute.onInteract(EnginePictureFakeEntity.this, player, leftClick));
         }
     }
 
@@ -147,27 +207,22 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         public void onShow(FakeEntity entity, Collection<Player> viewers) {
             Location location = getExactLocation();
 
-            ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-            itemStack.setData(getEntityId());
+            org.bukkit.entity.Entity bukkitEntity = nmsEntity.getBukkitEntity();
+            WrapperPlayServerSpawnEntity spawnPacket = new WrapperPlayServerSpawnEntity(getEntityId(), Optional.of(bukkitEntity.getUniqueId()),
+                    SpigotConversionUtil.fromBukkitEntityType(EntityType.ITEM_FRAME), new Vector3d(location.getX(),
+                    location.getY(), location.getZ()), nmsEntity.yaw, nmsEntity.pitch, 0, nmsEntity.direction.b(), Optional.empty());
 
-            bukkitEntity.setItem(itemStack);
-            bukkitEntity.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
-            bukkitEntity.setDirection(CraftBlock.blockFaceToNotch(facing));
+            List<EntityData> entityData = BukkitDataWatcherConverter.convert(nmsEntity.getBukkitEntity());
+            WrapperPlayServerEntityMetadata metadataPacket = new WrapperPlayServerEntityMetadata(getEntityId(), entityData);
 
-            PacketPlayOutSpawnEntity spawnPacket = new PacketPlayOutSpawnEntity(bukkitEntity, 71, bukkitEntity.direction.b());
-            BlockPosition position = bukkitEntity.getBlockPosition();
-            spawnPacket.a(MathHelper.d((position.getX() * 32)));
-            spawnPacket.b(MathHelper.d((position.getY() * 32)));
-            spawnPacket.c(MathHelper.d((position.getZ() * 32)));
+            WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
+                    getPixels(), 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
 
-            PacketPlayOutEntityMetadata metadataPacket = new PacketPlayOutEntityMetadata(bukkitEntity.getId(), bukkitEntity.getDataWatcher(), true);
-            PacketPlayOutMap mapPacket = new PacketPlayOutMap(getEntityId(), (byte) 3, Collections.emptyList(), getPixels(), 0, 0, 128, 128);
-
+            PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
             for (Player viewer : viewers) {
-                PlayerConnection connection = (((CraftPlayer) viewer).getHandle()).playerConnection;
-                connection.sendPacket(spawnPacket);
-                connection.sendPacket(metadataPacket);
-                connection.sendPacket(mapPacket);
+                playerManager.sendPacket(viewer, spawnPacket);
+                playerManager.sendPacket(viewer, metadataPacket);
+                playerManager.sendPacket(viewer, mapDataPacket);
             }
         }
 
