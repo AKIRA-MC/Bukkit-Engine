@@ -78,6 +78,11 @@ public class EngineFakeEntity implements FakeEntity {
     }
 
     @Override
+    public void setLocation(Location location) {
+        this.location = location;
+    }
+
+    @Override
     public void move(Vector vector, float yaw, float pitch) {
         Location newLocation = transformedLocation.clone().add(vector);
         newLocation.setYaw(yaw);

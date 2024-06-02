@@ -17,6 +17,8 @@ public interface FakeEntity {
 
     void teleport(Location location);
 
+    void setLocation(Location location);
+
     void move(Vector vector, float yaw, float pitch);
 
     void move(Location location);

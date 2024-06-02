@@ -23,7 +23,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
 public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFakeEntity {
-
     protected final EntityType entityType;
     protected final Entity bukkitEntity;
 
