@@ -33,6 +33,7 @@ import org.bukkit.craftbukkit.v1_8_R3.block.CraftBlock;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.map.MapPalette;
+import org.bukkit.map.MapView;
 import org.bukkit.util.Vector;
 
 import java.awt.*;
@@ -105,15 +106,15 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         this.image = image;
         this.resize();
 
-        if (getViewers().isEmpty()) {
-            return;
-        }
-
         for (PictureAttribute attribute : attributes) {
             attribute.apply(image);
         }
 
-        WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, null,
+        if (getViewers().isEmpty()) {
+            return;
+        }
+
+        WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
                 getPixels(), 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
 
         PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
@@ -194,11 +195,13 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             } else {
                 hitA = hitPosition.getZ();
             }
-            int pixelA = (int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME;
-            int pixelB = (int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME;
+            int pixelA = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
+            int pixelB = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
 
             attributes.stream().filter(a -> a.isInteractable(pixelA, pixelB)).findFirst().ifPresent(attribute ->
                     attribute.onInteract(EnginePictureFakeEntity.this, player, leftClick));
+
+            player.sendMessage("Pixel A : " + pixelA + " Pixel B : " + pixelB);
         }
     }
 

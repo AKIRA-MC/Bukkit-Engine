@@ -28,15 +28,18 @@ public class PictureBuilder {
         return this;
     }
 
-    public PictureBuilder image(BufferedImage image) {
-        for (PictureFakeEntity entity : picture.getFakeEntities()) {
-            entity.setImage(image);
-        }
+    public PictureBuilder clearAttributes() {
+        picture.getAttributes().clear();
         return this;
     }
 
-    public PictureBuilder clearAttributes() {
-        picture.getAttributes().clear();
+    public PictureBuilder remove() {
+        picture.remove();
+        return this;
+    }
+
+    public PictureBuilder image(BufferedImage image) {
+        picture.setImage(image);
         return this;
     }
 

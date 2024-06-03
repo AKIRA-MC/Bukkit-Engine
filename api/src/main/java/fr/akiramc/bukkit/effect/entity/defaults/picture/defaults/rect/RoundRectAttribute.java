@@ -7,8 +7,8 @@ public class RoundRectAttribute extends RectAttribute {
     private int arcWidth = 10;
     private int arcHeight = 10;
 
-    public RoundRectAttribute(int x1, int y1, int x2, int y2) {
-        super(x1, y1, x2, y2);
+    public RoundRectAttribute(int x1, int y1, int width, int height) {
+        super(x1, y1, width, height);
     }
 
     public RoundRectAttribute arcWidth(int arcWidth) {
@@ -24,11 +24,11 @@ public class RoundRectAttribute extends RectAttribute {
     @Override
     public boolean isInteractable(int x, int y) {
         if (type == RectType.FILLED) {
-            return x >= this.x && x <= this.x + getX2() && y >= this.y && y <= this.y + getY2();
+            return x >= this.x && x <= this.x + width && y >= this.y && y <= this.y + height;
         }
 
-        return x >= this.x && x <= this.x + getX2() && (y == this.y || y == this.y + getY2())
-                || y >= this.y && y <= this.y + getY2() && (x == this.x || x == this.x + getX2());
+        return x >= this.x && x <= this.x + width && (y == this.y || y == this.y + height)
+                || y >= this.y && y <= this.y + height && (x == this.x || x == this.x + width);
     }
 
     @Override
@@ -36,9 +36,9 @@ public class RoundRectAttribute extends RectAttribute {
         Graphics2D graphics = image.createGraphics();
         graphics.setColor(color);
         if (type == RectType.FILLED) {
-            graphics.fillRoundRect(x, y, getX2(), getX2(), arcWidth, arcHeight);
+            graphics.fillRoundRect(x, y, width, height, arcWidth, arcHeight);
         } else {
-            graphics.drawRoundRect(x, y, getX2(), getY2(), arcWidth, arcHeight);
+            graphics.drawRoundRect(x, y, width, height, arcWidth, arcHeight);
         }
         graphics.dispose();
     }

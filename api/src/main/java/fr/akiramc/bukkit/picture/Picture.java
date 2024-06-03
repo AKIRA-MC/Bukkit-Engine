@@ -54,7 +54,7 @@ public class Picture {
         return attributes;
     }
 
-    private void remove() {
+    public void remove() {
         for (PictureFakeEntity fakeEntity : fakeEntities) {
             fakeEntity.remove();
         }
@@ -94,6 +94,10 @@ public class Picture {
 
         BufferedImage image = resizedImage(xSection, ySection);
 
+        for (PictureAttribute attribute : attributes) {
+            attribute.apply(image);
+        }
+
         for (int x = 0; x < xSection; x++) {
             for (int y = 0; y < ySection; y++) {
                 BufferedImage sectionImage = image.getSubimage(
@@ -105,6 +109,7 @@ public class Picture {
 
                 Location exactLocation = exactLocation(x, y);
                 PictureFakeEntity fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnPictureEntity(exactLocation, facing, sectionImage);
+                fakeEntity.setAttributes(attributes);
                 fakeEntities.add(fakeEntity);
             }
         }
@@ -131,5 +136,8 @@ public class Picture {
 
     public void setImage(BufferedImage image) {
         this.image = image;
+        for (PictureFakeEntity fakeEntity : fakeEntities) {
+            fakeEntity.setImage(image);
+        }
     }
 }

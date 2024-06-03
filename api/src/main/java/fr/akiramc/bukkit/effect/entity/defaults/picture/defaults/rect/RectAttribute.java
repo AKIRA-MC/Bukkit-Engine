@@ -6,16 +6,16 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class RectAttribute extends Attribute {
-    private final int x2;
-    private final int y2;
+    protected final int width;
+    protected final int height;
 
     protected Color color = Color.BLACK;
     protected RectType type = RectType.OUTLINE;
 
-    public RectAttribute(int x1, int y1, int x2, int y2) {
-        super(x1, y1);
-        this.x2 = x2;
-        this.y2 = y2;
+    public RectAttribute(int x, int y, int width, int height) {
+        super(x, y);
+        this.width = Math.min(width, 128);
+        this.height = Math.min(height, 128);
     }
 
     public RectAttribute color(Color color) {
@@ -31,19 +31,19 @@ public class RectAttribute extends Attribute {
     @Override
     public boolean isInteractable(int x, int y) {
         if (type == RectType.FILLED) {
-            return x >= this.x && x <= this.x + x2 && y >= this.y && y <= this.y + y2;
+            return x >= this.x && x <= this.x + width && y >= this.y && y <= this.y + height;
         }
 
-        return x >= this.x && x <= this.x + x2 && (y == this.y || y == this.y + y2)
-                || y >= this.y && y <= this.y + y2 && (x == this.x || x == this.x + x2);
+        return x >= this.x && x <= this.x + width && (y == this.y || y == this.y + height)
+                || y >= this.y && y <= this.y + height && (x == this.x || x == this.x + width);
     }
 
-    public int getX2() {
-        return x2;
+    public int getWidth() {
+        return width;
     }
 
-    public int getY2() {
-        return y2;
+    public int getHeight() {
+        return height;
     }
 
     @Override
@@ -51,9 +51,9 @@ public class RectAttribute extends Attribute {
         Graphics2D graphics = image.createGraphics();
         graphics.setColor(color);
         if (type == RectType.FILLED) {
-            graphics.fillRect(x, y, x2, y2);
+            graphics.fillRect(x, y, width, height);
         } else {
-            graphics.drawRect(x, y, x2, y2);
+            graphics.drawRect(x, y, width, height);
         }
         graphics.dispose();
     }
