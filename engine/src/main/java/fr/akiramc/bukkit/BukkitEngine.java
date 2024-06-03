@@ -14,6 +14,7 @@ import fr.akiramc.bukkit.overrider.BukkitMenuOverrider;
 import fr.akiramc.bukkit.overrider.MenuOverrider;
 import fr.akiramc.bukkit.overrider.PrivateOverrider;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
+import fr.akiramc.bukkit.picture.PictureCommand;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
 import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
@@ -104,6 +105,10 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.tabListHandler = new TabListHandler(this);
         this.adventure = BukkitAudiences.create(this);
         this.entityHider = new EntityHider(this);
+
+        this.commandHandler.registerCommandWithSubCommands(new PictureCommand());
+
+        saveResource("Inter-ExtraBold.ttf", true);
 
         PacketEvents.getAPI().init();
 

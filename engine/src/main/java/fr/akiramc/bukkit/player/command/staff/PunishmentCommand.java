@@ -9,7 +9,6 @@ import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
 import fr.akiramc.bukkit.punishments.PunishmentCategory;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;

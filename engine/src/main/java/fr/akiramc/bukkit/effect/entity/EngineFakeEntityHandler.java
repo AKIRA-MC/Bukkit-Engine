@@ -4,12 +4,14 @@ import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.defaults.*;
+import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.effect.entity.handler.TickingFakeEntityHandler;
 import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,6 +21,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -65,6 +68,13 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
     @Override
     public HumanFakeEntity spawnHumanEntity(Location at) {
         EngineHumanFakeEntity fakeEntity = new EngineHumanFakeEntity(getNextEntityId(), at);
+        addFakeEntity(fakeEntity);
+        return fakeEntity;
+    }
+
+    @Override
+    public PictureFakeEntity spawnPictureEntity(Location at, BlockFace facing, BufferedImage image) {
+        EnginePictureFakeEntity fakeEntity = new EnginePictureFakeEntity(getNextEntityId(), image, at, facing);
         addFakeEntity(fakeEntity);
         return fakeEntity;
     }
