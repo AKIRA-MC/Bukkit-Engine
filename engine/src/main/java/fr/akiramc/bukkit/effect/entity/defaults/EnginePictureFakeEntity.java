@@ -33,7 +33,6 @@ import org.bukkit.craftbukkit.v1_8_R3.block.CraftBlock;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.map.MapPalette;
-import org.bukkit.map.MapView;
 import org.bukkit.util.Vector;
 
 import java.awt.*;
@@ -195,13 +194,18 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             } else {
                 hitA = hitPosition.getZ();
             }
+
             int pixelA = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
             int pixelB = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
 
-            attributes.stream().filter(a -> a.isInteractable(pixelA, pixelB)).findFirst().ifPresent(attribute ->
-                    attribute.onInteract(EnginePictureFakeEntity.this, player, leftClick));
+            if (facing == BlockFace.WEST || facing == BlockFace.NORTH) {
+                pixelA = PIXELS_PER_FRAME - pixelA;
+            }
 
-            player.sendMessage("Pixel A : " + pixelA + " Pixel B : " + pixelB);
+            int finalPixelA = pixelA;
+            Location clickLocation = new Location(player.getWorld(), hitPosition.getX(), hitPosition.getY(), hitPosition.getZ());
+            attributes.stream().filter(a -> a.isInteractable(finalPixelA, pixelB)).findFirst().ifPresent(attribute ->
+                    attribute.onInteract(EnginePictureFakeEntity.this, player, clickLocation, leftClick));
         }
     }
 

@@ -30,12 +30,17 @@ public class RectAttribute extends Attribute {
 
     @Override
     public boolean isInteractable(int x, int y) {
+        int adjustedX = this.x - 5;
+        int adjustedY = this.y - 5;
+        int adjustedWidth = this.width + 5;
+        int adjustedHeight = this.height + 5;
+
         if (type == RectType.FILLED) {
-            return x >= this.x && x <= this.x + width && y >= this.y && y <= this.y + height;
+            return x >= adjustedX && x <= adjustedX + adjustedWidth && y >= adjustedY && y <= adjustedY + adjustedHeight;
         }
 
-        return x >= this.x && x <= this.x + width && (y == this.y || y == this.y + height)
-                || y >= this.y && y <= this.y + height && (x == this.x || x == this.x + width);
+        return (x >= adjustedX && x <= adjustedX + adjustedWidth && (y == adjustedY || y == adjustedY + adjustedHeight))
+                || (y >= adjustedY && y <= adjustedY + adjustedHeight && (x == adjustedX || x == adjustedX + adjustedWidth));
     }
 
     public int getWidth() {

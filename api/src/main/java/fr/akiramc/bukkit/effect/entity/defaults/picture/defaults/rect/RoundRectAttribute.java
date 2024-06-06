@@ -22,16 +22,6 @@ public class RoundRectAttribute extends RectAttribute {
     }
 
     @Override
-    public boolean isInteractable(int x, int y) {
-        if (type == RectType.FILLED) {
-            return x >= this.x && x <= this.x + width && y >= this.y && y <= this.y + height;
-        }
-
-        return x >= this.x && x <= this.x + width && (y == this.y || y == this.y + height)
-                || y >= this.y && y <= this.y + height && (x == this.x || x == this.x + width);
-    }
-
-    @Override
     public void apply(BufferedImage image) {
         Graphics2D graphics = image.createGraphics();
         graphics.setColor(color);

@@ -43,6 +43,11 @@ public class PictureBuilder {
         return this;
     }
 
+    public PictureBuilder imageAndUpdate(BufferedImage image) {
+        picture.setImageAndUpdate(image);
+        return this;
+    }
+
     public Picture build() {
         picture.render();
         return picture;

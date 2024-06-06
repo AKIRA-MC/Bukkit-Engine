@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 
@@ -96,6 +97,7 @@ public class Picture {
 
         for (PictureAttribute attribute : attributes) {
             attribute.apply(image);
+            Bukkit.broadcastMessage("Applied attribute");
         }
 
         for (int x = 0; x < xSection; x++) {
@@ -135,6 +137,10 @@ public class Picture {
     }
 
     public void setImage(BufferedImage image) {
+        this.image = image;
+    }
+
+    public void setImageAndUpdate(BufferedImage image) {
         this.image = image;
         for (PictureFakeEntity fakeEntity : fakeEntities) {
             fakeEntity.setImage(image);
