@@ -5,14 +5,21 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
+/**
+ * This is the sidebar entry.
+ */
 public abstract class SidebarEntry {
-
     private final Sidebar sidebar;
 
     public SidebarEntry(Sidebar sidebar) {
         this.sidebar = sidebar;
     }
 
+    /**
+     * Gets the sidebar.
+     *
+     * @return the sidebar
+     */
     public Sidebar getSidebar() {
         return sidebar;
     }

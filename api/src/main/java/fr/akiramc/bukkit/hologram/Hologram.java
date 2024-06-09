@@ -11,8 +11,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
 
+/**
+ * Represents a hologram.
+ */
 public class Hologram {
-
     private Location location;
 
     private List<Line<?>> lines = new ArrayList<>();
@@ -21,10 +23,20 @@ public class Hologram {
 
     private FakeEntityInteractionHandler globalInteractionHandler;
 
+    /**
+     * Creates a new hologram.
+     *
+     * @param location Location
+     */
     protected Hologram(Location location) {
         this.location = location;
     }
 
+    /**
+     * Adds a new line to the hologram.
+     *
+     * @param line Line
+     */
     protected void addLine(Line<?> line) {
         lines.add(line);
     }
@@ -91,10 +103,20 @@ public class Hologram {
         render(true);
     }
 
+    /**
+     * Returns the fake entity interaction handler.
+     *
+     * @return The fake entity interaction handler
+     */
     public FakeEntityInteractionHandler getGlobalInteractionHandler() {
         return globalInteractionHandler;
     }
 
+    /**
+     * Sets the fake entity interaction handler.
+     *
+     * @param globalInteractionHandler The fake entity interaction handler
+     */
     public void setGlobalInteractionHandler(FakeEntityInteractionHandler globalInteractionHandler) {
         this.globalInteractionHandler = globalInteractionHandler;
         for (Line<?> line : lines) {
@@ -102,6 +124,11 @@ public class Hologram {
         }
     }
 
+    /**
+     * Returns the global visibility handler.
+     *
+     * @return The global visibility handler
+     */
     public FakeEntityVisibilityHandler getGlobalVisibilityHandler() {
         return globalVisibilityHandler;
     }

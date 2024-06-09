@@ -5,42 +5,55 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Représente une annotation de commande principale.
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface MainCommand {
+    /**
+     * The display name of the command, used for the help command.
+     *
+     * @return The display name of the command
+     */
     String displayName();
 
     /**
-     * Permet de définir le nom de la commande.
-     * Le premier élément étant la commande principale et les autres étant les alias
+     * Returns the names of the command.
+     * The first name is the main name of the command, it will be used for
+     * global tab completion mainly.
      *
-     * @return les différents noms de la commande
+     * @return The names of the command
      */
     String[] names();
 
     /**
-     * Permet de définir l'argument pour la commande d'aide.
-     * Par exemple, si l'argument est "help", la commande d'aide sera "/command help"
+     * Returns the help command of the command.
+     * This string will be used to display the help of the command.
+     * Using the format /{@link #names()} helpCommand()
      *
-     * @return l'argument pour la commande d'aide
+     * @return The help command of the command
      */
     String helpCommand();
 
+    /**
+     * Returns the permission of the command.
+     *
+     * @return The permission of the command
+     */
     int weight() default 0;
 
     /**
-     * Définir la description de la commande permet d'afficher la description de la commande dans la commande d'aide.
-     * Si la description est vide, la commande n'apparaitra pas dans la commande d'aide.
+     * This string is not used for now.
      *
-     * @return permet de définir la description de la commande
+     * @return The description of the command
      */
     String description() default "";
 
     /**
-     * Définir l'usage de la commande permet d'afficher l'usage de la commande dans la commande d'aide.
-     * Si l'usage est "none", l'usage de la commande sera générée automatiquement.
+     * Returns the usage of the command.
      *
-     * @return permet de définir l'usage de la command
+     * @return The usage of the command
      */
     String usage() default "none";
 }

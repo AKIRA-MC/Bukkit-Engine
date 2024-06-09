@@ -5,40 +5,48 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Represents a parameter annotation for a command.
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.PARAMETER)
 public @interface Param {
     /**
-     * Définir le nom du paramètre permet d'afficher le nom du paramètre dans la commande d'aide.
-     * Le nom du paramètre est obligatoire.
-     * De plus, le nom du paramètre sera utilisé pour la tabulation ainsi que pour les messages d'utilisation de la commande.
+     * Defining the parameter name allows displaying the parameter name in the help command.
+     * The parameter name is mandatory.
+     * Moreover, the parameter name will be used for tab completion and for usage messages of the command.
      *
-     * @return le nom du paramètre
+     * @return The name of the parameter
      */
     String name();
 
     /**
-     * Définir le paramètre comme wildcard permet de prendre en compte tous les arguments restants.
-     * Cela veut dire qu'il est impossible rajouter des paramètres après un paramètre wildcard.
+     * Defining the parameter as a wildcard allows considering all the remaining arguments.
+     * This means it is impossible to add parameters after a wildcard parameter.
      *
-     * @return si le paramètre prend en compte tous les arguments restants
+     * @return Whether the parameter considers all the remaining arguments
      */
     boolean wildcard() default false;
 
     /**
-     * Définir la valeur par défaut du paramètre permet de définir une valeur par défaut pour le paramètre.
-     * Cela veut dire qu'il est impossible rajouter des paramètres après un paramètre avec une valeur par défaut.
+     * Defining the default value of the parameter allows setting a default value for the parameter.
+     * This means it is impossible to add parameters after a parameter with a default value.
      *
-     * @return la valeur par défaut du paramètre
+     * @return The default value of the parameter
      */
     String baseValue() default "";
 
     /**
-     * Définir une tabulation manuelle permet d'ajouter des valeurs à la tabulation du paramètre.
+     * Defining manual tab completion allows adding values to the tab completion of the parameter.
      *
-     * @return la tabulation manuelle du paramètre
+     * @return The manual tab completion of the parameter
      */
     String[] tabCompleteFlags() default "";
 
+    /**
+     * Defining the parameter as a player allows completing the online players.
+     *
+     * @return If the command should complete the online players
+     */
     boolean completePlayers() default false;
 }

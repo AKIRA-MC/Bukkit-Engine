@@ -6,6 +6,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * Button that displays an item when clicked.
+ */
 public class DisplayButton extends Button {
 
     private final ItemStack itemStack;

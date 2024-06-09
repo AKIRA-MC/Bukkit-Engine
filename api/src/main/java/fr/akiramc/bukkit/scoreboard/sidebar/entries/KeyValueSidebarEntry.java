@@ -6,8 +6,10 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
+/**
+ * This is the key/value sidebar entry.
+ */
 public class KeyValueSidebarEntry extends SidebarEntry {
-
     private String key;
     private String value;
 
@@ -129,6 +131,15 @@ public class KeyValueSidebarEntry extends SidebarEntry {
         return getValue();
     }
 
+    /**
+     * Returns the line.
+     *
+     * @param player        the player
+     * @param slots         the current lines slots
+     * @param position      the line position
+     * @param remainingSize the remaining size on the sidebar
+     * @return the line
+     */
     @Override
     public String getLine(Player player, List<String> slots, int position, int remainingSize) {
         String value = getValueFor(player);
@@ -139,8 +150,8 @@ public class KeyValueSidebarEntry extends SidebarEntry {
         String lastColor = "§7";
         for (int i = 0; i < value.length(); i++) {
             char c = value.toCharArray()[i];
-            if (c == '§') {
-                lastColor = "§" + value.toCharArray()[i + 1];
+            if (c == '\u00A7') {
+                lastColor = "\u00A7" + value.toCharArray()[i + 1];
             }
         }
         if (lastColor.equals("§7")) {

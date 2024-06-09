@@ -10,6 +10,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * This class is used to make a player sit.
+ */
 public class SitUtil {
     private static final Map<UUID, Integer> ENTITY_IDS = new HashMap<>();
 

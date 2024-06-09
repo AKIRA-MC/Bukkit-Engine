@@ -8,24 +8,47 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 
+/**
+ * Builder for Holograms to simplify the creation process.
+ */
 public class HologramBuilder {
-
     private final Hologram hologram;
 
+    /**
+     * @param location Location of the hologram
+     */
     public HologramBuilder(Location location) {
         hologram = new Hologram(location);
     }
 
+    /**
+     * Add a line to the hologram.
+     *
+     * @param line Line to add
+     * @return The hologram builder
+     */
     public HologramBuilder line(Line<?> line) {
         hologram.addLine(line);
         return this;
     }
 
+    /**
+     * Set the visibility handler for the hologram.
+     *
+     * @param visibilityHandler Visibility handler to set
+     * @return The hologram builder
+     */
     public HologramBuilder visibility(FakeEntityVisibilityHandler visibilityHandler) {
         hologram.setGlobalVisibilityHandler(visibilityHandler);
         return this;
     }
 
+    /**
+     * Set the interaction handler for the hologram.
+     *
+     * @param interactionHandler Interaction handler to set
+     * @return The hologram builder
+     */
     public HologramBuilder interaction(FakeEntityInteractionHandler interactionHandler) {
         hologram.setGlobalInteractionHandler(interactionHandler);
         return this;
@@ -42,6 +65,11 @@ public class HologramBuilder {
         return hologram;
     }
 
+    /**
+     * Get the hologram without rendering it.
+     *
+     * @return The hologram without rendering it
+     */
     public Hologram getNonRenderedHologram() {
         return hologram;
     }

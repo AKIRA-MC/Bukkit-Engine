@@ -8,6 +8,9 @@ import org.bukkit.entity.Player;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Menu that displays a glass pane around
+ */
 public abstract class GlassMenu extends Menu {
 
     @Override

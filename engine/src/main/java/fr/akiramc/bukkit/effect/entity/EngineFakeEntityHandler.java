@@ -73,8 +73,8 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
     }
 
     @Override
-    public PictureFakeEntity spawnPictureEntity(Location at, BlockFace facing, BufferedImage image) {
-        EnginePictureFakeEntity fakeEntity = new EnginePictureFakeEntity(getNextEntityId(), image, at, facing);
+    public PictureFakeEntity spawnPictureEntity(Location at, BlockFace facing, BufferedImage image, int x, int y) {
+        EnginePictureFakeEntity fakeEntity = new EnginePictureFakeEntity(getNextEntityId(), image, at, facing, x, y);
         addFakeEntity(fakeEntity);
         return fakeEntity;
     }

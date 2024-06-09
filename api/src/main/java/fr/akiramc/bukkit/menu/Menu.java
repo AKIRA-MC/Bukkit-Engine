@@ -7,6 +7,9 @@ import org.bukkit.event.inventory.InventoryType;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Menu that can be opened by a player
+ */
 public abstract class Menu {
     protected boolean alreadyRequested = false;
     private Map<Integer, Button> buttons = new HashMap<>();
@@ -35,6 +38,11 @@ public abstract class Menu {
         return (int) (Math.ceil((highest + 1) / 9D) * 9D);
     }
 
+    /**
+     * Opens the menu for the player
+     *
+     * @param player {@link Player} player viewing the menu
+     */
     public void manualUpdate(Player player) {
         if (!player.isOnline() || !player.isValid() || player.isDead()) {
             return;
@@ -70,6 +78,11 @@ public abstract class Menu {
      */
     public abstract String getTitle(Player player);
 
+    /**
+     * Get the type of inventory
+     *
+     * @return {@link InventoryType} the type of inventory
+     */
     public InventoryType getInventoryType() {
         return null;
     }
@@ -82,6 +95,11 @@ public abstract class Menu {
      */
     public abstract Map<Integer, Button> getButtons(Player player);
 
+    /**
+     * This method runs when the menu is opened
+     *
+     * @param player {@link Player} player viewing the menu
+     */
     public void onOpen(Player player) {
     }
 

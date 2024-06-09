@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * Represents a cuboid in the world.
+ */
 public class Cuboid {
     private final Location minLoc;
 

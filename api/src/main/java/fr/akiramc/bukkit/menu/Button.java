@@ -10,6 +10,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.List;
 
+/**
+ * Button that can be placed in a menu
+ */
 public abstract class Button {
     public static Button placeholder(Material material, byte data, String... title) {
         return (new Button() {

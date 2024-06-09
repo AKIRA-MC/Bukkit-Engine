@@ -6,8 +6,10 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
+/**
+ * This is the title sidebar entry.
+ */
 public class TitleSidebarEntry extends SidebarEntry {
-
     public String title;
 
     public String color = ChatColor.YELLOW.toString();
@@ -96,6 +98,15 @@ public class TitleSidebarEntry extends SidebarEntry {
         return getTitle();
     }
 
+    /**
+     * Returns the line.
+     *
+     * @param player        the player
+     * @param slots         the current lines slots
+     * @param position      the line position
+     * @param remainingSize the remaining size on the sidebar
+     * @return the line
+     */
     @Override
     public String getLine(Player player, List<String> slots, int position, int remainingSize) {
         return getColor() + ChatColor.BOLD + getTitleFor(player);

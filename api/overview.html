@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bukkit API 1.0.4-RELEASE Implementation</title>
+</head>
+<body>
+<h1>Bukkit 1.0.4-RELEASE API Implementation</h1>
+
+<p>Welcome to the Bukkit API documentation for integrating the Shared API on a Bukkit server. This implementation ensures full support for the Shared
+    API functionalities specifically tailored for Bukkit environments. With this API, you can manage player profiles, create entities, handle
+    scheduling tasks, and load images efficiently within your Bukkit server.</p>
+
+<h2>Setting Up the Bukkit API Implementation</h2>
+
+<p>To set up the API implementation in a Bukkit environment, use the following code snippet:</p>
+<pre><code>API.setImplementation(clientAPI = new ClientAPI(this.getServer().getLogger()));</code></pre>
+
+<h2>Creating Entities</h2>
+<p>You can create holograms and spawn fake human entities using the following code examples:</p>
+<h3>Holograms</h3>
+<pre><code>Hologram hologram = new HologramBuilder(location)
+                .line(new TextLine("§afirst line!"))
+                .line(SpacerLine.createSmall())
+                .line(new TextLine("§clast line with spacer before!"))
+                .build();</code></pre>
+
+<h3>Fake Human Entities</h3>
+<pre><code>HumanFakeEntity fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHumanEntity(statsLocation);
+fakeEntity.setSkin(new Skin("skin_value", "skin_signature"));</code></pre>
+
+<h2>Scheduling Tasks</h2>
+<p>You can schedule tasks and create timer tasks using the following code example:</p>
+<pre><code>new Scheduler.Builder().asTimerTask(20L)
+.addSupplierCanceller(() -> my_condition())
+.asTask(() -> Bukkit.broadcastMessage("this message is sent one time per second!"))
+.run();</code></pre>
+
+<h2>Loading Images</h2>
+<p>You can load images and display them at specific locations using the following code snippet:</p>
+<pre><code>Location location = new Location(location);
+File spoilerImageFile = new File(lobby.getDataFolder(), SPOILER_IMAGE_PATH);
+BufferedImage image = ImageIO.read(spoilerImageFile);
+
+PictureBuilder pictureBuilder = new PictureBuilder(image, location, BlockFace.EAST);
+pictureBuilder.build();</code></pre>
+
+<h2>Retrieving Player Profiles</h2>
+<p>To load and handle player profiles, you can use the following code snippet:</p>
+<pre><code>Profile profile = API.getProfileHandler().loadProfile(searchName);
+if (profile == null) {
+    // Player does not exist
+    return;
+}
+sender.sendMessage("Rank of the player is " + profile.getDisplayRank().getName());</code></pre>
+
+<h2>Managing Server Instances</h2>
+<p>To check a player's current server and possibly send them to a different server, use this snippet:</p>
+<pre><code>ServerHandler serverHandler = API.getServerHandler();
+ServerData playersServer = serverHandler.getServer(Bukkit.getPort());
+if (playersServer instanceof LobbyServerData) {
+    // Already on lobby server
+} else {
+    serverHandler.sendPlayer(player.getUniqueId(), "Lobby-1");
+}</code></pre>
+
+<h2>Additional Information</h2>
+<p>This documentation covers the basic usage and setup of the Bukkit API implementation. The goal of the Bukkit API is to provide robust support for
+    the Shared API functionalities within the Bukkit server environment. For detailed information on each component and additional functionalities,
+    refer to the API's specific documentation and code comments.</p>
+</body>
+</html>

@@ -3,6 +3,9 @@ package fr.akiramc.bukkit.util;
 import com.google.common.base.Strings;
 import org.bukkit.ChatColor;
 
+/**
+ * Utility class to create progress bars.
+ */
 public class ProgressBar {
     public static String getProgressBar(int current, int max, int totalBars) {
         return getProgressBar(current, max, totalBars, '|', ChatColor.GREEN, ChatColor.GOLD, ChatColor.GRAY);

@@ -34,7 +34,7 @@ import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
-import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
+import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;

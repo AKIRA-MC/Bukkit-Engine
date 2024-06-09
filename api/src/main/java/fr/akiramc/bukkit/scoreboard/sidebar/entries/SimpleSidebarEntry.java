@@ -5,8 +5,10 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
+/**
+ * This is the simple sidebar entry.
+ */
 public class SimpleSidebarEntry extends SidebarEntry {
-
     private String text;
 
     /**
@@ -43,6 +45,15 @@ public class SimpleSidebarEntry extends SidebarEntry {
         getSidebar().update(this);
     }
 
+    /**
+     * Returns the line.
+     *
+     * @param player        the player
+     * @param slots         the current lines slots
+     * @param position      the line position
+     * @param remainingSize the remaining size on the sidebar
+     * @return the line
+     */
     @Override
     public String getLine(Player player, List<String> slots, int position, int remainingSize) {
         return text;

@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * Menu that asks for confirmation before executing an action.
+ */
 public class ConfirmationMenu extends Menu {
     private final String title;
     private final ItemStack displayItem;

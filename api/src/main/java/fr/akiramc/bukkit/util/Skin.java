@@ -1,5 +1,8 @@
 package fr.akiramc.bukkit.util;
 
+/**
+ * Represents a skin value and signature.
+ */
 public class Skin {
     private final String value;
     private final String signature;

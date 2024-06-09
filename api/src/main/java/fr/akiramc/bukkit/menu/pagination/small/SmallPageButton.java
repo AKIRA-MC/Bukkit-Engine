@@ -9,6 +9,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * Button that changes the page of a SmallPaginatedMenu when clicked.
+ */
 public class SmallPageButton extends Button {
     private final int mod;
     private final SmallPaginatedMenu menu;

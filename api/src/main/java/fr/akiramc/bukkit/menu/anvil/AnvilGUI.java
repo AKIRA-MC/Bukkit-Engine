@@ -19,8 +19,10 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+/**
+ * A class that allows for the creation of an anvil GUI
+ */
 public class AnvilGUI {
-
     /**
      * The local {@link VersionWrapper} object for the server's version
      */

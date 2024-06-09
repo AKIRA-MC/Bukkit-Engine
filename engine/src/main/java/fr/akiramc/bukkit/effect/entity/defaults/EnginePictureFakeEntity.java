@@ -26,6 +26,7 @@ import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -54,11 +55,16 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
 
     private final List<PictureAttribute> attributes = new ArrayList<>();
 
+    private final int x;
+    private final int y;
+
     @SneakyThrows
-    public EnginePictureFakeEntity(int entityId, BufferedImage image, Location location, BlockFace facing) {
+    public EnginePictureFakeEntity(int entityId, BufferedImage image, Location location, BlockFace facing, int x, int y) {
         super(entityId, location);
         this.image = image;
         this.facing = facing;
+        this.x = x;
+        this.y = y;
         this.nmsEntity = new EntityItemFrame(((CraftWorld) location.getWorld()).getHandle(), new BlockPosition(0, 0, 0),
                 CraftBlock.blockFaceToNotch(facing));
         Reflection.setValue(nmsEntity, Entity.class, true, "id", this.getEntityId());
@@ -198,13 +204,19 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             int pixelA = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
             int pixelB = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
 
-            if (facing == BlockFace.WEST || facing == BlockFace.NORTH) {
+            if ((facing == BlockFace.NORTH || facing == BlockFace.SOUTH) && getLocation().getX() >= 0) {
                 pixelA = PIXELS_PER_FRAME - pixelA;
             }
 
-            int finalPixelA = pixelA;
+            if ((facing == BlockFace.WEST || facing == BlockFace.EAST) && getLocation().getZ() >= 0) {
+                pixelA = PIXELS_PER_FRAME - pixelA;
+            }
+
+            int realPixelA = PIXELS_PER_FRAME * x + pixelA;
+            int realPixelB = PIXELS_PER_FRAME * y + pixelB;
+
             Location clickLocation = new Location(player.getWorld(), hitPosition.getX(), hitPosition.getY(), hitPosition.getZ());
-            attributes.stream().filter(a -> a.isInteractable(finalPixelA, pixelB)).findFirst().ifPresent(attribute ->
+            attributes.stream().filter(a -> a.isInteractable(realPixelA, realPixelB)).findFirst().ifPresent(attribute ->
                     attribute.onInteract(EnginePictureFakeEntity.this, player, clickLocation, leftClick));
         }
     }

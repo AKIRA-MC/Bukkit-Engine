@@ -6,7 +6,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;
-import fr.akiramc.shared.protocol.packets.link.ProfileLinkPacket;
+import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

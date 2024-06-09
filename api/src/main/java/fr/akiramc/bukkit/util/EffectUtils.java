@@ -5,6 +5,9 @@ import org.bukkit.potion.PotionEffectType;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Contains utility classes for potion effects.
+ */
 public class EffectUtils {
     public static final Map<PotionEffectType, String> TYPE_TO_NAME = new HashMap<>() {{
         put(PotionEffectType.SPEED, "Speed");

@@ -1,10 +1,10 @@
 package fr.akiramc.bukkit.picture;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 
@@ -13,6 +13,9 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This class is used to create a picture in the world.
+ */
 public class Picture {
     public static final int PIXELS_PER_FRAME = 128;
 
@@ -26,16 +29,31 @@ public class Picture {
 
     private final List<PictureAttribute> attributes = new ArrayList<>();
 
+    /**
+     * @param image    The image to display
+     * @param location The location of the picture
+     * @param facing   The facing of the picture
+     */
     public Picture(BufferedImage image, Location location, BlockFace facing) {
         this.image = image;
         this.location = location;
         this.facing = facing;
     }
 
+    /**
+     * Returns the visibility handler of the picture
+     *
+     * @return The visibility handler of the picture
+     */
     public FakeEntityVisibilityHandler getGlobalVisibilityHandler() {
         return globalVisibilityHandler;
     }
 
+    /**
+     * Sets the visibility handler of the picture
+     *
+     * @param globalVisibilityHandler The visibility handler of the picture
+     */
     public void setGlobalVisibilityHandler(FakeEntityVisibilityHandler globalVisibilityHandler) {
         this.globalVisibilityHandler = globalVisibilityHandler;
         for (PictureFakeEntity fakeEntity : fakeEntities) {
@@ -43,18 +61,36 @@ public class Picture {
         }
     }
 
+    /**
+     * Add an attribute to the picture.
+     *
+     * @param attribute The attribute to add
+     */
     public void addAttribute(PictureAttribute attribute) {
         attributes.add(attribute);
     }
 
+    /**
+     * Remove an attribute from the picture.
+     *
+     * @param attribute The attribute to remove
+     */
     public void removeAttribute(PictureAttribute attribute) {
         attributes.remove(attribute);
     }
 
+    /**
+     * Returns the attributes of the picture
+     *
+     * @return The attributes of the picture
+     */
     public List<PictureAttribute> getAttributes() {
         return attributes;
     }
 
+    /**
+     * Removes the picture from the world.
+     */
     public void remove() {
         for (PictureFakeEntity fakeEntity : fakeEntities) {
             fakeEntity.remove();
@@ -62,10 +98,22 @@ public class Picture {
         fakeEntities.clear();
     }
 
+    /**
+     * Returns the different fake entities of the picture
+     *
+     * @return The different fake entities of the picture
+     */
     public List<PictureFakeEntity> getFakeEntities() {
         return fakeEntities;
     }
 
+    /**
+     * Returns the resized image of the picture
+     *
+     * @param xSection The x section
+     * @param ySection The y section
+     * @return The resized image
+     */
     private BufferedImage resizedImage(int xSection, int ySection) {
         int width = image.getWidth();
         int height = image.getHeight();
@@ -86,6 +134,9 @@ public class Picture {
         return image;
     }
 
+    /**
+     * Render the picture in the world.
+     */
     protected void render() {
         int width = image.getWidth();
         int height = image.getHeight();
@@ -97,7 +148,6 @@ public class Picture {
 
         for (PictureAttribute attribute : attributes) {
             attribute.apply(image);
-            Bukkit.broadcastMessage("Applied attribute");
         }
 
         for (int x = 0; x < xSection; x++) {
@@ -110,13 +160,21 @@ public class Picture {
                 );
 
                 Location exactLocation = exactLocation(x, y);
-                PictureFakeEntity fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnPictureEntity(exactLocation, facing, sectionImage);
+                FakeEntityHandler fakeEntityHandler = BukkitAPI.getEffectHandler().getFakeEntityHandler();
+                PictureFakeEntity fakeEntity = fakeEntityHandler.spawnPictureEntity(exactLocation, facing, sectionImage, x, y);
                 fakeEntity.setAttributes(attributes);
                 fakeEntities.add(fakeEntity);
             }
         }
     }
 
+    /**
+     * Returns the exact location of the section taking into account the facing of the picture.
+     *
+     * @param x The x section
+     * @param y The y section
+     * @return The exact location of the section
+     */
     private Location exactLocation(int x, int y) {
         Location sectionLocation = location.clone();
         switch (facing) {
@@ -136,10 +194,20 @@ public class Picture {
         return sectionLocation;
     }
 
+    /**
+     * Returns the image of the picture
+     *
+     * @param image The image to display
+     */
     public void setImage(BufferedImage image) {
         this.image = image;
     }
 
+    /**
+     * Returns the image of the picture and update the fake entities
+     *
+     * @param image The image to display
+     */
     public void setImageAndUpdate(BufferedImage image) {
         this.image = image;
         for (PictureFakeEntity fakeEntity : fakeEntities) {

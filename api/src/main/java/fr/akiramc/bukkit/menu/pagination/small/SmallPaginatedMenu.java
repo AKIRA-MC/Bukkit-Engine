@@ -10,6 +10,9 @@ import org.bukkit.entity.Player;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Menu that displays a paginated list of buttons.
+ */
 public abstract class SmallPaginatedMenu extends Menu {
     private int page;
 

@@ -6,6 +6,9 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * Button that displays a glass pane.
+ */
 public class GlassButton extends Button {
     private final int durability;
 

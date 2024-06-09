@@ -9,6 +9,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * Button that goes back to the previous menu when clicked.
+ */
 public class BackButton extends Button {
     private final Menu back;
 

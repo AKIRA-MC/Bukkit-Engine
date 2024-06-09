@@ -10,8 +10,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * This is the separator sidebar addon.
+ */
 public class SeparatorSidebarAddon extends SidebarAddon {
-
     private static int ID_INDEX;
 
     /**
@@ -23,6 +25,13 @@ public class SeparatorSidebarAddon extends SidebarAddon {
         super(plugin, "separator" + ID_INDEX++);
     }
 
+    /**
+     * Registers the entries.
+     *
+     * @param sidebar        the sidebar
+     * @param currentEntries the current entries
+     * @return the entries
+     */
     @Override
     public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
         if (currentEntries.size() == 0) {
@@ -36,8 +45,10 @@ public class SeparatorSidebarAddon extends SidebarAddon {
         return Collections.singletonList(new SeparatorEntry(sidebar));
     }
 
+    /**
+     * This is the separator sidebar entry.
+     */
     public static class SeparatorEntry extends SidebarEntry {
-
         private static final ChatColor[] INVISIBLE_CHARS = ChatColor.values();
 
         /**
@@ -49,11 +60,26 @@ public class SeparatorSidebarAddon extends SidebarAddon {
             super(sidebar);
         }
 
+        /**
+         * Returns the invisible line.
+         *
+         * @param position the position
+         * @return the invisible line
+         */
         public static String getInvisibleLine(int position) {
             return INVISIBLE_CHARS[position / INVISIBLE_CHARS.length % INVISIBLE_CHARS.length].toString()
                     + INVISIBLE_CHARS[position % INVISIBLE_CHARS.length];
         }
 
+        /**
+         * Returns the invisible line.
+         *
+         * @param player        the player
+         * @param slots         the current lines slots
+         * @param position      the line position
+         * @param remainingSize the remaining size on the sidebar
+         * @return the line
+         */
         @Override
         public String getLine(Player player, List<String> slots, int position, int remainingSize) {
             if (position <= 0) {

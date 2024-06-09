@@ -9,6 +9,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * Button that changes the page of a PaginatedMenu when clicked.
+ */
 public class PageButton extends Button {
     private final int mod;
     private final PaginatedMenu menu;
