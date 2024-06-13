@@ -177,11 +177,15 @@ public class Schematic {
                             d = info.data;
                         }
 
-                        if (info != null && info.material == Material.AIR) {
+                        if (info != null && info.material == Material.AIR && info.data == 0) {
                             continue;
                         }
 
-                        if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN || !async) {
+                        if (info != null && info.material == Material.AIR && info.data == 1) {
+                            info.data = 0;
+                        }
+
+                        if (!async || m == Material.SIGN || m == Material.MOB_SPAWNER || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
                             Material finalM = m;
                             byte finalD = d;
                             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
