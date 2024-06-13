@@ -8,6 +8,7 @@ import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
+import fr.akiramc.shared.guild.modules.banner.ClientGuildBanner;
 import fr.akiramc.shared.guild.modules.banner.ClientGuildPattern;
 import fr.akiramc.shared.guild.modules.banner.GuildBanner;
 import fr.akiramc.shared.guild.modules.banner.GuildPattern;
@@ -37,7 +38,7 @@ public class GuildBannerMenu extends PaginatedMenu {
     public GuildBannerMenu(Menu oldMenu, Guild guild, GuildBanner banner) {
         this.oldMenu = oldMenu;
         this.guild = guild;
-        this.newBanner = banner.clone();
+        this.newBanner = ((ClientGuildBanner) banner).clone();
         setOldMenu(oldMenu);
     }
 
