@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.util.particle;
 
+import com.github.retrooper.packetevents.util.MathUtil;
 import com.google.common.base.Preconditions;
 import fr.akiramc.bukkit.BukkitAPI;
 import org.bukkit.Bukkit;
@@ -1644,12 +1645,10 @@ public enum ParticleEffect {
             if (range < 1) {
                 throw new IllegalArgumentException("The range is lower than 1");
             }
-            String worldName = center.getWorld().getName();
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (!player.getWorld().getName().equals(worldName)) {
-                    continue;
+            for (Player player : center.getWorld().getPlayers()) {
+                if (player.getLocation().distance(center) <= range) {
+                    sendTo(center, player);
                 }
-                sendTo(center, player);
             }
         }
 
