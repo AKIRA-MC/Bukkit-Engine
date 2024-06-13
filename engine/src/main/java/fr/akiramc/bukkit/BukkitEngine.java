@@ -39,6 +39,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.concurrent.ScheduledExecutorService;
+
 @Getter
 public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation {
     @Getter
@@ -110,6 +112,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         PacketEvents.getAPI().init();
 
         this.loadDiscordToken();
+    }
+
+    @Override
+    public ScheduledExecutorService getExecutorService() {
+        return executorService;
     }
 
     private void loadDiscordToken() {

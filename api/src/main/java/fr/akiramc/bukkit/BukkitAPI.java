@@ -21,6 +21,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.concurrent.ScheduledExecutorService;
+
 /**
  * The main class of the Bukkit API, this class is used to access all the features of the API
  */
@@ -52,7 +54,7 @@ public class BukkitAPI {
      *
      * @return The executor service used by the API
      */
-    public static ListeningScheduledExecutorService getExecutorService() {
+    public static ScheduledExecutorService getExecutorService() {
         return implementation.getExecutorService();
     }
 
@@ -229,7 +231,7 @@ public class BukkitAPI {
          * @return The executor service used by the API
          * @see BukkitAPI#getExecutorService()
          */
-        ListeningScheduledExecutorService getExecutorService();
+        ScheduledExecutorService getExecutorService();
 
         /**
          * @return The plugin that is using the API
