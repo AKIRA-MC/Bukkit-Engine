@@ -172,7 +172,9 @@ public enum Heads {
             new ItemStack(Material.IRON_INGOT)),
     USA("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNhYzk3NzRkYTEyMTcyNDg1MzJjZTE0N" +
             "2Y3ODMxZjY3YTEyZmRjY2ExY2YwY2I0YjM4NDhkZTZiYzk0YjQifX19",
-            new ItemStack(Material.GOLD_INGOT));
+            new ItemStack(Material.GOLD_INGOT)),
+    FIRE_CHARGE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWMyZTlkODM5NWNhY2Q5OTIyOD" +
+            "Y5YzE1MzczY2Y3Y2IxNmRhMGE1Y2U1ZjNjNjMyYjE5Y2ViMzkyOWM5YTExIn19fQ==", new ItemStack(Material.FIREBALL));
 
     private final String base;
     private final ItemStack fallback;
