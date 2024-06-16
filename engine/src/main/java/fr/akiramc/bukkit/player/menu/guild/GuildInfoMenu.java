@@ -9,11 +9,8 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.guild.modules.banner.GuildBanner;
 import fr.akiramc.shared.guild.modules.banner.GuildPattern;
-import fr.akiramc.shared.guild.modules.data.GuildData;
 import fr.akiramc.shared.guild.modules.member.GuildMember;
 import fr.akiramc.shared.guild.modules.member.GuildRole;
-import fr.akiramc.shared.guild.modules.member.prestige.GuildPrestige;
-import fr.akiramc.shared.guild.modules.member.prestige.PrestigeType;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.DyeColor;
@@ -126,14 +123,10 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
 
-            GuildPrestige prestige = member.getPrestige();
-            PrestigeType prestigeType = prestige.getPrestigeType();
-
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
                     " ",
                     "§8┃ Informations:",
                     " §8» §7Rôle: §a" + member.getRole().getName(),
-                    " §8» §7Prestige: " + prestigeType.getColor() + prestigeType.getName(),
                     " §8» §7Tag: §a" + (member.getTag().isEmpty() ? "§cAucun" : member.getTag()),
                     " §8» §7Join: §a" + TimeUtil.formatDate(member.getJoinTime()),
                     " ",
@@ -155,18 +148,15 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                 builder.addBannerPattern(new Pattern(DyeColor.getByDyeData(pattern.getDyeData()), PatternType.getByIdentifier(pattern.getPattern())));
             }
 
-            GuildData data = guild.getData();
-            PrestigeType prestigeType = guild.getPrestigeType();
 
             builder.hideItemFlags();
             builder.setLore(" ",
                     "§8┃ Informations:",
-                    " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10",
+                    " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a" + guild.getSlots(),
                     " §8» §7Leader: §e" + usernames.get(guild.getLeader().getUniqueId()),
                     " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()),
-                    " §8» §7Prestige: " + prestigeType.getColor() + prestigeType.getName(),
-                    " §8» §7Niveaux: §d" + data.getLevel() + " §5✦",
-                    " §8» §7Experience: §d" + data.getExperience() + "/" + data.getExperienceNeeded(),
+                    " §8» §7Niveaux: §d" + guild.getLevel() + " §5✦",
+                    " §8» §7Experience: §d" + guild.getExperience() + "/" + guild.getExperienceNeeded(),
                     " ",
                     "§f§l» §eGuilde: §c" + guild.getName());
             return builder.toItemStack();

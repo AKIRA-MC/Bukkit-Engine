@@ -79,11 +79,10 @@ public class ChatListener implements Listener {
                     "§e§l" + guild.getName() + "\n" +
                             " " + "\n" +
                             "§8┃ Informations:" + "\n" +
-                            " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a10" + "\n" +
+                            " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a" + guild.getSlots() + "\n" +
                             " §8» §7Création: §b" + TimeUtil.formatDate(guild.getCreationDate()) + "\n" +
-                            " §8» §7Prestige: " + guild.getPrestigeType().getColor() + guild.getPrestigeType().getName() + "\n" +
-                            " §8» §7Niveaux: §d" + guild.getData().getLevel() + " §5✦" + "\n" +
-                            " §8» §7Experience: §d" + guild.getData().getExperience() + "/" + guild.getData().getExperienceNeeded() + "\n" +
+                            " §8» §7Niveaux: §d" + guild.getLevel() + " §5✦" + "\n" +
+                            " §8» §7Experience: §d" + guild.getExperience() + "/" + guild.getExperienceNeeded() + "\n" +
                             " " + "\n" +
                             "§f§l» §eGuilde: §c" + guild.getName()
             )}));
