@@ -60,16 +60,16 @@ public class FixListener extends PacketListenerAbstract {
                 WrapperPlayClientPlayerPositionAndRotation wrapper = new WrapperPlayClientPlayerPositionAndRotation(event);
                 yaw = wrapper.getYaw();
                 pitch = wrapper.getPitch();
-                x = wrapper.getPosition().getX();
-                y = wrapper.getPosition().getY();
-                z = wrapper.getPosition().getZ();
+                x = player.getLocation().getX();
+                y = player.getLocation().getY();
+                z = player.getLocation().getZ();
             } else {
                 WrapperPlayClientPlayerPosition wrapper = new WrapperPlayClientPlayerPosition(event);
                 yaw = player.getLocation().getYaw();
                 pitch = player.getLocation().getPitch();
-                x = wrapper.getPosition().getX();
-                y = wrapper.getPosition().getY();
-                z = wrapper.getPosition().getZ();
+                x = player.getLocation().getX();
+                y = player.getLocation().getY();
+                z = player.getLocation().getZ();
             }
             EntityPlayer human = player.getHandle();
             WorldServer world = human.getWorld();
