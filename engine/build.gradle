@@ -1,0 +1,12 @@
+dependencies {
+    implementation "fr.akiramc:shared-client:2.0.0"
+    implementation project(":api")
+
+    implementation "net.kyori:adventure-platform-bukkit:4.3.0"
+    implementation "io.github.cdimascio:java-dotenv:5.2.2"
+
+    compileOnly "eu.cloudnetservice.cloudnet:driver:4.0.0-RC9"
+    compileOnly "eu.cloudnetservice.cloudnet:bridge:4.0.0-RC9"
+
+    compileOnly "spg.lgdev:ispigot-parent:1.8.8-R0.1"
+}

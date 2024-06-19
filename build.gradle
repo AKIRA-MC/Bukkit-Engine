@@ -1,0 +1,104 @@
+plugins {
+    id 'idea'
+    id 'java'
+    id 'com.netflix.nebula.maven-publish' version '20.2.0'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'fr.akiramc'
+version = '2.0.0'
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+
+    maven {
+        url 'https://repo.mincats.eu/mirrors'
+    }
+
+//    maven {
+//        url 'https://repo.akiramc.fr/repository/akira-api/'
+//        name 'akiraApi'
+//        credentials(PasswordCredentials)
+//    }
+//
+//    maven {
+//        url 'https://repo.akiramc.fr/repository/akira-releases/'
+//        name 'akiraReleases'
+//        credentials(PasswordCredentials)
+//    }
+}
+
+subprojects {
+    apply plugin: 'idea'
+    apply plugin: 'java'
+    apply plugin: 'com.github.johnrengelman.shadow'
+    apply plugin: 'com.netflix.nebula.maven-publish'
+
+    group = "${rootProject.group}"
+    version = "${rootProject.version}"
+
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        maven {
+            url 'https://repo.mincats.eu/mirrors'
+        }
+        //TODO: akira repos
+    }
+
+    tasks.withType(JavaCompile) {
+        options.encoding = 'UTF-8'
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    dependencies {
+        annotationProcessor 'org.projectlombok:lombok:1.18.30'
+        compileOnly 'org.projectlombok:lombok:1.18.30'
+
+        compileOnly "com.google.code.gson:gson:2.9.0"
+        compileOnly "com.github.retrooper.packetevents:spigot:2.2.1-CUSTOM"
+        compileOnly "com.google.guava:guava:32.1.3-jre"
+        compileOnly "org.mongodb:mongodb-driver-reactivestreams:4.8.1"
+        compileOnly "io.projectreactor:reactor-core:3.5.1"
+        compileOnly "com.hazelcast:hazelcast-enterprise:5.2.1"
+        compileOnly "org.redisson:redisson:3.17.1"
+        compileOnly "com.squareup.okhttp3:okhttp:4.11.0"
+        compileOnly "com.squareup.retrofit2:retrofit:2.11.0"
+        compileOnly "com.squareup.retrofit2:converter-gson:2.11.0"
+        compileOnly "commons-codec:commons-codec:1.16.0"
+        compileOnly "org.apache.commons:commons-lang3:3.12.0"
+
+        compileOnly "com.lunarclient:apollo-api:1.1.2"
+        compileOnly "com.github.retrooper.packetevents:spigot:2.2.1-CUSTOM"
+        compileOnly "fr.akiramc:injector:2.0.0"
+        compileOnly "fr.akiramc:shared-api:2.0.0"
+    }
+
+    publishing {
+        publications {
+            nebula(MavenPublication) {
+                groupId "$group"
+                artifactId "bukkit-${project.name}"
+                version "$version"
+            }
+        }
+    }
+
+    shadowJar {
+        exclude '**/*.kotlin_metadata'
+        exclude '**/*.kotlin_builtins'
+
+        archiveFileName = "bukkit-${project.name}-${project.version}.jar"
+
+        relocate 'com.google.common', 'fr.akiramc.injector.guava'
+        relocate 'com.google.gson', 'fr.akiramc.injector.gson'
+        relocate 'org.redisson', 'fr.akiramc.injector.redisson'
+        relocate 'io.projectreactor', 'fr.akiramc.injector.reactor'
+        relocate 'commons-codec', 'fr.akiramc.injector.commons-codec'
+    }
+}
