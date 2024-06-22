@@ -204,18 +204,23 @@ public class FixListener extends PacketListenerAbstract {
         Material blockType = block.getType();
         if (blockType != Material.AIR && !blockType.name().contains("WATER") && !blockType.name().contains("LAVA")) {
             Vector3i blockPosition = new Vector3i(x, y, z);
-            WrapperPlayServerEffect packet = new WrapperPlayServerEffect(2001, blockPosition, block.getTypeId(), false);
+            IBlockData iblockdata = ((CraftWorld) world).getHandle().getType(new BlockPosition(x, y, z));
+            WrapperPlayServerEffect packet = new WrapperPlayServerEffect(2001, blockPosition,
+                    net.minecraft.server.v1_8_R3.Block.getCombinedId(iblockdata), false);
             world.getPlayers().forEach(onlinePlayer -> PacketEvents.getAPI().getPlayerManager().sendPacket(onlinePlayer, packet));
         }
 
         block.setType(material, true);
 
+        BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
         for (int nearX = -1; nearX <= 1; nearX++) {
             for (int nearZ = -1; nearZ <= 1; nearZ++) {
                 for (int nearY = -1; nearY <= 1; nearY++) {
                     if (!(nearX == 0 && nearY == 0 && nearZ == 0)) {
                         Block nearBlock = world.getBlockAt(x + nearX, y + nearY, z + nearZ);
-                        player.sendBlockChange(nearBlock.getLocation(), nearBlock.getType(), nearBlock.getData());
+                        if (!bukkitPlayer.getClientSideBlocks().contains(nearBlock.getLocation())) {
+                            player.sendBlockChange(nearBlock.getLocation(), nearBlock.getType(), nearBlock.getData());
+                        }
                     }
                 }
             }
