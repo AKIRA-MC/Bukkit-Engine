@@ -75,7 +75,7 @@ public class ChatListener implements Listener {
 
         TextComponent guildTag = new TextComponent(guild == null ? "" : " §7[" + guild.getTag() + "]");
         if (guild != null) {
-            guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(
+            /*guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(
                     "§e§l" + guild.getName() + "\n" +
                             " " + "\n" +
                             "§8┃ Informations:" + "\n" +
@@ -85,7 +85,7 @@ public class ChatListener implements Listener {
                             " §8» §7Experience: §d" + guild.getExperience() + "/" + guild.getExperienceNeeded() + "\n" +
                             " " + "\n" +
                             "§f§l» §eGuilde: §c" + guild.getName()
-            )}));
+            )}));*/ // todo fix this
             guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
         }
 

@@ -148,8 +148,8 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                 builder.addBannerPattern(new Pattern(DyeColor.getByDyeData(pattern.getDyeData()), PatternType.getByIdentifier(pattern.getPattern())));
             }
 
-
             builder.hideItemFlags();
+            /*
             builder.setLore(" ",
                     "§8┃ Informations:",
                     " §8» §7Membres: §a" + guild.getMembers().size() + "§8/§a" + guild.getSlots(),
@@ -158,7 +158,7 @@ public class GuildInfoMenu extends ReducedPaginatedMenu {
                     " §8» §7Niveaux: §d" + guild.getLevel() + " §5✦",
                     " §8» §7Experience: §d" + guild.getExperience() + "/" + guild.getExperienceNeeded(),
                     " ",
-                    "§f§l» §eGuilde: §c" + guild.getName());
+                    "§f§l» §eGuilde: §c" + guild.getName());*/ // todo: fix this
             return builder.toItemStack();
         }
 
