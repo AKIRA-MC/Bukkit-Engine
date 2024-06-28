@@ -10,6 +10,7 @@ import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import lombok.Getter;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -22,6 +23,7 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 
+@Getter
 public class BukkitSubCommand extends org.bukkit.command.Command {
     private final HelpCommand helpCommand;
     private final EngineCommandHandler handler;
@@ -388,6 +390,6 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             return false;
         }
 
-        return true;
+        return profile.getRanks().hasPermission(mainCommand.weight());
     }
 }

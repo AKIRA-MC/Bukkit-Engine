@@ -37,6 +37,15 @@ public @interface MainCommand {
     String helpCommand();
 
     /**
+     * Returns if the tab completion should be disabled.
+     * Disabling the tab completion will prevent the command from being
+     * tab completed on the server command list.
+     *
+     * @return If the tab completion should be disabled
+     */
+    boolean disableTabCompletion() default false;
+
+    /**
      * Returns the permission of the command.
      *
      * @return The permission of the command

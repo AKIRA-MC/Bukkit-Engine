@@ -60,7 +60,7 @@ public class EngineCommandMap extends SimpleCommandMap {
                         }
 
                         if (command instanceof BukkitSubCommand subCommand) {
-                            return subCommand.hasPermission(player, false);
+                            return subCommand.hasPermission(player, false) && !subCommand.getMainCommand().disableTabCompletion();
                         } else if (command instanceof BukkitCommand bukkitCommand) {
                             return bukkitCommand.hasPermission(player);
                         }

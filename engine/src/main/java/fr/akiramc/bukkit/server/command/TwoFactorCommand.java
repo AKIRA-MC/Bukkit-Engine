@@ -27,7 +27,7 @@ import java.net.URL;
 import java.util.concurrent.CompletableFuture;
 
 @RequiredArgsConstructor
-@MainCommand(names = "2fa", displayName = "Authentification", helpCommand = "help")
+@MainCommand(names = "2fa", displayName = "Authentification", helpCommand = "help", disableTabCompletion = true)
 public class TwoFactorCommand {
     private final BukkitEngine bukkitEngine;
 
