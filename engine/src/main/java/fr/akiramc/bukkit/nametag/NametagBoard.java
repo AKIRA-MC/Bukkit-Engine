@@ -147,7 +147,7 @@ public class NametagBoard {
             if (bufferedNametag.isShowNametag()) {
                 team.setNameTagVisibility(NameTagVisibility.ALWAYS);
             } else {
-                team.setNameTagVisibility(NameTagVisibility.HIDE_FOR_OTHER_TEAMS);
+                team.setNameTagVisibility(NameTagVisibility.NEVER);
             }
 
             if (bufferedNametag.getPlayerName() != null) {
