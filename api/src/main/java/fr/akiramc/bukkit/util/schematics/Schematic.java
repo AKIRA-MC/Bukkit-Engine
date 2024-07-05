@@ -55,7 +55,6 @@ public class Schematic {
     private void pasteBlocks(Location loc, boolean log, SchematicEvent event, boolean async) {
         try {
             long start = System.currentTimeMillis();
-            List<Chunk> chunks = new ArrayList<>();
             if (log)
                 Bukkit.getLogger().info("Pasting " + schematicFile.getAbsolutePath() + "...");
 
@@ -166,11 +165,6 @@ public class Schematic {
                         byte d = blockData[index];
                         Material m = Material.getMaterial(blocks[index]);
 
-                        Chunk chunk = l.getChunk();
-                        if (!chunks.contains(chunk)) {
-                            chunks.add(chunk);
-                        }
-
                         BlockInfo info = event.onPaste(l, new BlockInfo(m, d));
                         if (info != null) {
                             m = info.material;
@@ -223,10 +217,6 @@ public class Schematic {
                         }
                     }
                 }
-            }
-
-            for (Chunk chunk : chunks) {
-                chunk.getWorld().refreshChunk(chunk.getX(), chunk.getZ());
             }
 
             if (log) {
