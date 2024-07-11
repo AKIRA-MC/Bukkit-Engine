@@ -7,7 +7,6 @@ import com.github.retrooper.packetevents.manager.player.PlayerManager;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.util.Vector3d;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMapData;
@@ -26,7 +25,6 @@ import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -58,6 +56,8 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
     private final int x;
     private final int y;
 
+    private byte[] pixels = null;
+
     @SneakyThrows
     public EnginePictureFakeEntity(int entityId, BufferedImage image, Location location, BlockFace facing, int x, int y) {
         super(entityId, location);
@@ -83,6 +83,8 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         AxisAlignedBB axis = nmsEntity.getBoundingBox();
         boundingBox = BoundingBox.of(new Vector(axis.a, axis.b, axis.c), new Vector(axis.d, axis.e, axis.f));
         boundingBox.expand(0.125);
+
+        this.getPixels();
     }
 
     @Override
@@ -95,6 +97,10 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
     }
 
     private byte[] getPixels() {
+        if (pixels != null) {
+            return pixels;
+        }
+
         int numberOfPixels = image.getWidth() * image.getHeight();
         int[] pixels = new int[numberOfPixels];
         image.getRGB(0, 0, image.getWidth(), image.getHeight(), pixels, 0, image.getWidth());
@@ -103,6 +109,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         for (int i = 0; i < numberOfPixels; i++) {
             pixelColors[i] = MapPalette.matchColor(new Color(pixels[i], true));
         }
+        this.pixels = pixelColors;
         return pixelColors;
     }
 
@@ -134,6 +141,13 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         this.attributes.addAll(attributes);
     }
 
+    @Override
+    public void removeFor(Player player) {
+        WrapperPlayServerDestroyEntities packet = new WrapperPlayServerDestroyEntities(getEntityId());
+        NMS.getPlayerAccess().sendPacket(player, packet);
+        viewers.remove(player);
+    }
+
     private void resize() {
         int width = image.getWidth();
         int height = image.getHeight();
@@ -163,16 +177,19 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
                 Vector startVector = player.getEyeLocation().toVector();
                 Vector direction = player.getEyeLocation().getDirection();
 
-                if (boundingBox.rayTrace(startVector, direction, 100) != null) {
+                boolean visible = isVisibleFor(player);
+                if (visible && boundingBox.rayTrace(startVector, direction, 100) != null) {
                     this.onInteract(player, true);
                 }
             }
 
-            if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
+            /*if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
                 WrapperPlayClientPlayerBlockPlacement packet = new WrapperPlayClientPlayerBlockPlacement(event);
                 if (packet.getBlockPosition().getY() < 255) {
                     return;
                 }
+
+                boolean visible =
 
                 Vector startVector = player.getEyeLocation().toVector();
                 Vector direction = player.getEyeLocation().getDirection();
@@ -180,7 +197,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
                 if (boundingBox.rayTrace(startVector, direction, 100) != null) {
                     this.onInteract(player, false);
                 }
-            }
+            }*/
         }
 
         public void onInteract(Player player, boolean leftClick) {
@@ -204,7 +221,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             int pixelA = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
             int pixelB = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
 
-            if ((facing == BlockFace.NORTH || facing == BlockFace.SOUTH) && getLocation().getX() >= 0) {
+            if ((facing == BlockFace.NORTH || facing == BlockFace.SOUTH) && getLocation().getX() < 0) {
                 pixelA = PIXELS_PER_FRAME - pixelA;
             }
 

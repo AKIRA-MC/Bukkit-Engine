@@ -9,6 +9,8 @@ import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.effect.entity.handler.TickingFakeEntityHandler;
 import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.util.nms.access.NMS;
+import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.server.ClientServerHandler;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
@@ -74,7 +76,10 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
 
     @Override
     public PictureFakeEntity spawnPictureEntity(Location at, BlockFace facing, BufferedImage image, int x, int y) {
-        EnginePictureFakeEntity fakeEntity = new EnginePictureFakeEntity(getNextEntityId(), image, at, facing, x, y);
+        ClientServerHandler serverHandler = ClientAPI.getInstance().getServerHandler();
+        int nextId = serverHandler.getCurrentPictureEntityId();
+        EnginePictureFakeEntity fakeEntity = new EnginePictureFakeEntity(nextId, image, at, facing, x, y);
+        serverHandler.handleNewPictureEntityId(nextId + 1 >= 32700 ? 5_000 : nextId + 1);
         addFakeEntity(fakeEntity);
         return fakeEntity;
     }

@@ -86,7 +86,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     public void onEnable() {
         instance = this;
 
-        API.setImplementation(clientAPI = new ClientAPI(this.getServer().getLogger()));
+        API.setImplementation(clientAPI = new ClientAPI(getServer().getPort(), this.getServer().getLogger()));
         BukkitAPI.setImplementation(this);
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(this, "Bukkit-Engine"));

@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Player;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -212,6 +213,12 @@ public class Picture {
         this.image = image;
         for (PictureFakeEntity fakeEntity : fakeEntities) {
             fakeEntity.setImage(image);
+        }
+    }
+
+    public void removeFor(Player player) {
+        for (PictureFakeEntity fakeEntity : fakeEntities) {
+            fakeEntity.removeFor(player);
         }
     }
 }

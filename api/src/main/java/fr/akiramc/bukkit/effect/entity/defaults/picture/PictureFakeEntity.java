@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.effect.entity.defaults.picture;
 
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Player;
 
 import java.awt.image.BufferedImage;
 import java.util.Collection;
@@ -44,4 +45,6 @@ public interface PictureFakeEntity extends FakeEntity {
      * @return The attributes of the entity.
      */
     Collection<PictureAttribute> getAttributes();
+
+    void removeFor(Player player);
 }

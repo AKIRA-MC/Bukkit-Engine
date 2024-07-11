@@ -23,8 +23,8 @@ public class RectAttribute extends Attribute {
      */
     public RectAttribute(int x, int y, int width, int height) {
         super(x, y);
-        this.width = Math.min(width, 128);
-        this.height = Math.min(height, 128);
+        this.width = width;
+        this.height = height;
     }
 
     /**

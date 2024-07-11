@@ -19,7 +19,7 @@ public class EngineFakeEntity implements FakeEntity {
 
     private final EngineFakeEntityTrackerProperties trackerProperties = new EngineFakeEntityTrackerProperties();
 
-    private final Set<Player> viewers = new HashSet<>();
+    protected final Set<Player> viewers = new HashSet<>();
     public int livingTicks;
     public int maxLivingTicks;
     public Location prevLocation;
