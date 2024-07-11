@@ -1,5 +1,7 @@
 package fr.akiramc.bukkit.server.command;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChangeGameState;
 import com.google.common.base.Strings;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
@@ -30,8 +32,6 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.io.File;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.List;
 
 @RequiredArgsConstructor
 public class UtilitiesCommand {
@@ -56,6 +56,18 @@ public class UtilitiesCommand {
         }
 
         return "";
+    }
+
+    @Command(names = "demo", weight = RankWeight.RESP)
+    public void demo(Player player, @Param(name = "target") Player target) {
+        WrapperPlayServerChangeGameState wrapper = new WrapperPlayServerChangeGameState(WrapperPlayServerChangeGameState.Reason.DEMO_EVENT, 0f);
+        PacketEvents.getAPI().getPlayerManager().sendPacket(target, wrapper);
+    }
+
+    @Command(names = "credits", weight = RankWeight.RESP)
+    public void credits(Player player, @Param(name = "target") Player target) {
+        WrapperPlayServerChangeGameState wrapper = new WrapperPlayServerChangeGameState(WrapperPlayServerChangeGameState.Reason.WIN_GAME, 0f);
+        PacketEvents.getAPI().getPlayerManager().sendPacket(target, wrapper);
     }
 
     @Command(names = "tp", weight = RankWeight.MOD_TEST, privateUnlock = true)
