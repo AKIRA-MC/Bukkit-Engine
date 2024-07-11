@@ -1,8 +1,14 @@
 package fr.akiramc.bukkit.util.block;
 
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+
+import java.lang.reflect.Field;
+import java.util.List;
 
 public class BlockUtils {
     public static void setBlockInNativeDataPalette(Location location, org.bukkit.Material material, byte data) {
@@ -10,11 +16,12 @@ public class BlockUtils {
     }
 
     public static void setBlockInNativeDataPalette(Location location, org.bukkit.Material material) {
-        setBlockInNativeDataPalette(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ(), material.getId(), (byte) 0);
+        setBlockInNativeDataPalette(location.getWorld(), location.getBlockX(), location.getBlockY(),
+                location.getBlockZ(), material.getId(), (byte) 0);
     }
 
     public static void setBlockInNativeDataPalette(org.bukkit.World world, int x, int y, int z, int blockId, byte data) {
-        World nmsWorld = ((CraftWorld) world).getHandle();
+        WorldServer nmsWorld = ((CraftWorld) world).getHandle();
         Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
         IBlockData ibd = Block.getByCombinedId(blockId + (data << 12));
 
@@ -25,6 +32,28 @@ public class BlockUtils {
         }
 
         cs.setType(x & 15, y & 15, z & 15, ibd);
-        nmsWorld.notify(new BlockPosition(x, y, z));
+    }
+
+    public static WrapperPlayServerMultiBlockChange.EncodedBlock getEncodedBlock(Location location, org.bukkit.Material material, byte data) {
+        int globalId = (material.getId() << 4) | (data & 15);
+        return new WrapperPlayServerMultiBlockChange.EncodedBlock(globalId, location.getBlockX(), location.getBlockY(), location.getBlockZ());
+    }
+
+    public static Vector3i getChunkPosition(Location location) {
+        return new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
+    }
+
+    public static List<CraftPlayer> getPlayersChunkMap(Location location) {
+        PlayerChunkMap playerChunkMap = ((CraftWorld) location.getWorld()).getHandle().getPlayerChunkMap();
+        List<EntityPlayer> players;
+
+        try {
+            Field managedPlayersField = playerChunkMap.getClass().getDeclaredField("managedPlayers");
+            managedPlayersField.setAccessible(true);
+            players = (List<EntityPlayer>) managedPlayersField.get(playerChunkMap);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+        return players.stream().map(EntityPlayer::getBukkitEntity).toList();
     }
 }
