@@ -15,6 +15,7 @@ import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureAttribute;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.util.BukkitDataWatcherConverter;
 import fr.akiramc.bukkit.util.nms.Reflection;
@@ -46,30 +47,34 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
     private static final int PIXELS_PER_FRAME = 128;
 
     private BufferedImage image;
-    private final BlockFace facing;
-    private final BoundingBox boundingBox;
+    private BlockFace facing;
+    private BoundingBox boundingBox;
 
-    private final EntityItemFrame nmsEntity;
+    private EntityItemFrame nmsEntity;
 
-    private final List<PictureAttribute> attributes = new ArrayList<>();
+    private List<PictureAttribute> attributes = new ArrayList<>();
 
     private final int x;
     private final int y;
 
     private byte[] pixels = null;
 
+    private final FakePictureInteractHandler interactHandler;
+
     @SneakyThrows
-    public EnginePictureFakeEntity(int entityId, BufferedImage image, Location location, BlockFace facing, int x, int y) {
+    public EnginePictureFakeEntity(int entityId, BufferedImage image, Location location, BlockFace facing, int x, int y,
+                                   FakeEntityVisibilityHandler visibilityHandler) {
         super(entityId, location);
         this.image = image;
         this.facing = facing;
         this.x = x;
         this.y = y;
+        this.visibilityHandler = visibilityHandler;
         this.nmsEntity = new EntityItemFrame(((CraftWorld) location.getWorld()).getHandle(), new BlockPosition(0, 0, 0),
                 CraftBlock.blockFaceToNotch(facing));
         Reflection.setValue(nmsEntity, Entity.class, true, "id", this.getEntityId());
         setEntityHandler(new FakePictureEntityHandler());
-        PacketEvents.getAPI().getEventManager().registerListener(new FakePictureInteractHandler());
+        PacketEvents.getAPI().getEventManager().registerListener(interactHandler = new FakePictureInteractHandler());
 
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
         itemStack.setData(getEntityId());
@@ -84,7 +89,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         boundingBox = BoundingBox.of(new Vector(axis.a, axis.b, axis.c), new Vector(axis.d, axis.e, axis.f));
         boundingBox.expand(0.125);
 
-        this.getPixels();
+        this.loadPixels();
     }
 
     @Override
@@ -96,9 +101,9 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         return getLocation().getBlock().getRelative(facing).getLocation();
     }
 
-    private byte[] getPixels() {
+    private void loadPixels() {
         if (pixels != null) {
-            return pixels;
+            return;
         }
 
         int numberOfPixels = image.getWidth() * image.getHeight();
@@ -110,7 +115,6 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             pixelColors[i] = MapPalette.matchColor(new Color(pixels[i], true));
         }
         this.pixels = pixelColors;
-        return pixelColors;
     }
 
     @Override
@@ -127,7 +131,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         }
 
         WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
-                getPixels(), 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
+                pixels, 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
 
         PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
         for (Player viewer : getViewers()) {
@@ -146,6 +150,20 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         WrapperPlayServerDestroyEntities packet = new WrapperPlayServerDestroyEntities(getEntityId());
         NMS.getPlayerAccess().sendPacket(player, packet);
         viewers.remove(player);
+    }
+
+    @Override
+    public void remove() {
+        PacketEvents.getAPI().getEventManager().unregisterListener(interactHandler);
+
+        super.remove();
+        image = null;
+        facing = null;
+        boundingBox = null;
+        nmsEntity.shouldBeRemoved = true;
+        nmsEntity = null;
+        attributes = null;
+        pixels = null;
     }
 
     private void resize() {
@@ -182,22 +200,6 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
                     this.onInteract(player, true);
                 }
             }
-
-            /*if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
-                WrapperPlayClientPlayerBlockPlacement packet = new WrapperPlayClientPlayerBlockPlacement(event);
-                if (packet.getBlockPosition().getY() < 255) {
-                    return;
-                }
-
-                boolean visible =
-
-                Vector startVector = player.getEyeLocation().toVector();
-                Vector direction = player.getEyeLocation().getDirection();
-
-                if (boundingBox.rayTrace(startVector, direction, 100) != null) {
-                    this.onInteract(player, false);
-                }
-            }*/
         }
 
         public void onInteract(Player player, boolean leftClick) {
@@ -242,6 +244,9 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         @Override
         public void onShow(FakeEntity entity, Collection<Player> viewers) {
             Location location = getExactLocation();
+            if (pixels == null) {
+                return;
+            }
 
             org.bukkit.entity.Entity bukkitEntity = nmsEntity.getBukkitEntity();
             WrapperPlayServerSpawnEntity spawnPacket = new WrapperPlayServerSpawnEntity(getEntityId(), Optional.of(bukkitEntity.getUniqueId()),
@@ -252,7 +257,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             WrapperPlayServerEntityMetadata metadataPacket = new WrapperPlayServerEntityMetadata(getEntityId(), entityData);
 
             WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
-                    getPixels(), 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
+                    pixels, 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
 
             PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
             for (Player viewer : viewers) {

@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.HandlerList;
 
 import java.util.Map;
 import java.util.UUID;
@@ -56,33 +55,5 @@ public class EngineNametagHandler implements NametagHandler {
         }
 
         this.thread = new NametagThread(this);
-    }
-
-    public void cleanup() {
-        // Unregister Thread.
-        if (this.thread != null) {
-            this.thread.interrupt();
-            this.thread = null;
-        }
-
-        // Unregister Listeners.
-        if (this.listeners != null) {
-            HandlerList.unregisterAll(this.listeners);
-            this.listeners = null;
-        }
-
-        // Destroy boards.
-        for (UUID uuid : getBoards().keySet()) {
-            Player player = Bukkit.getPlayer(uuid);
-
-            if (player == null || !player.isOnline()) {
-                continue;
-            }
-
-            this.boards.remove(uuid);
-            if (!this.hook) {
-                player.setScoreboard(Bukkit.getScoreboardManager().getNewScoreboard());
-            }
-        }
     }
 }

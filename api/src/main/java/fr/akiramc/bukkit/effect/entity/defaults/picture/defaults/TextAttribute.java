@@ -29,30 +29,32 @@ public class TextAttribute extends Attribute {
     /**
      * Adds a text item to the attribute.
      *
-     * @param text     The text to display.
-     * @param color    The color of the text.
-     * @param size     The size of the text.
-     * @param name     The name of the font.
-     * @param style    The style of the text.
-     * @param fontFile The file of the font (can be null).
+     * @param text         The text to display.
+     * @param color        The color of the text.
+     * @param size         The size of the text.
+     * @param name         The name of the font.
+     * @param style        The style of the text.
+     * @param fontFile     The file of the font (can be null).
+     * @param outlineColor The outline color of the text (can be null).
      * @return The text attribute.
      */
-    public TextAttribute addTextItem(String text, Color color, int size, String name, int style, File fontFile) {
-        textItems.add(new TextItem(text, color, size, name, style, fontFile));
+    public TextAttribute addTextItem(String text, Color color, int size, String name, int style, File fontFile, Color outlineColor) {
+        textItems.add(new TextItem(text, color, size, name, style, fontFile, outlineColor));
         return this;
     }
 
     /**
      * Adds a text item to the attribute.
      *
-     * @param text  The text to display.
-     * @param color The color of the text.
-     * @param size  The size of the text.
-     * @param style The style of the text.
+     * @param text         The text to display.
+     * @param color        The color of the text.
+     * @param size         The size of the text.
+     * @param style        The style of the text.
+     * @param outlineColor The outline color of the text (can be null).
      * @return The text attribute.
      */
-    public TextAttribute addTextItem(String text, Color color, int size, int style) {
-        textItems.add(new TextItem(text, color, size, style));
+    public TextAttribute addTextItem(String text, Color color, int size, int style, Color outlineColor) {
+        textItems.add(new TextItem(text, color, size, style, outlineColor));
         return this;
     }
 
@@ -64,10 +66,11 @@ public class TextAttribute extends Attribute {
      * @param size         The size of the text.
      * @param style        The style of the text.
      * @param maxLineWidth The maximum line width.
+     * @param outlineColor The outline color of the text (can be null).
      * @return The text attribute.
      */
-    public TextAttribute addTextItem(String text, Color color, int size, int style, int maxLineWidth) {
-        textItems.add(new TextItem(text, color, size, style, maxLineWidth));
+    public TextAttribute addTextItem(String text, Color color, int size, int style, int maxLineWidth, Color outlineColor) {
+        textItems.add(new TextItem(text, color, size, style, maxLineWidth, outlineColor));
         return this;
     }
 
@@ -113,6 +116,15 @@ public class TextAttribute extends Attribute {
             }
 
             graphics.setFont(font);
+
+            if (item.outlineColor != null) {
+                graphics.setColor(item.outlineColor);
+                graphics.drawString(text, xOffset - 1, y - 1);
+                graphics.drawString(text, xOffset - 1, y + 1);
+                graphics.drawString(text, xOffset + 1, y - 1);
+                graphics.drawString(text, xOffset + 1, y + 1);
+            }
+
             graphics.setColor(item.color);
             graphics.drawString(text, xOffset, y);
             xOffset += graphics.getFontMetrics().stringWidth(text);
@@ -129,8 +141,9 @@ public class TextAttribute extends Attribute {
         private final int style;
         private final File fontFile;
         private final int maxLineWidth;
+        private final Color outlineColor;
 
-        public TextItem(String text, Color color, int size, String name, int style, File fontFile) {
+        public TextItem(String text, Color color, int size, String name, int style, File fontFile, Color outlineColor) {
             this.text = text;
             this.color = color;
             this.size = size;
@@ -138,9 +151,10 @@ public class TextAttribute extends Attribute {
             this.style = style;
             this.fontFile = fontFile;
             this.maxLineWidth = -1;
+            this.outlineColor = outlineColor;
         }
 
-        public TextItem(String text, Color color, int size, int style) {
+        public TextItem(String text, Color color, int size, int style, Color outlineColor) {
             this.text = text;
             this.color = color;
             this.size = size;
@@ -148,9 +162,10 @@ public class TextAttribute extends Attribute {
             this.name = "Arial";
             this.fontFile = null;
             this.maxLineWidth = -1;
+            this.outlineColor = outlineColor;
         }
 
-        public TextItem(String text, Color color, int size, int style, int maxLineWidth) {
+        public TextItem(String text, Color color, int size, int style, int maxLineWidth, Color outlineColor) {
             this.text = text;
             this.color = color;
             this.size = size;
@@ -158,6 +173,7 @@ public class TextAttribute extends Attribute {
             this.name = "Arial";
             this.fontFile = null;
             this.maxLineWidth = maxLineWidth;
+            this.outlineColor = outlineColor;
         }
     }
 }

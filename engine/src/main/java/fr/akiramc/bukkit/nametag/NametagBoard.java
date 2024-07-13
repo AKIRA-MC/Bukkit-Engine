@@ -122,7 +122,7 @@ public class NametagBoard {
      * @param player     object.
      * @param scoreboard of player.
      */
-    private void updateNametags(Player player, Scoreboard scoreboard) {
+    private void    updateNametags(Player player, Scoreboard scoreboard) {
         List<BufferedNametag> nametags = this.engineNametagHandler.getAdapter().getPlate(player);
 
         if (nametags == null) {

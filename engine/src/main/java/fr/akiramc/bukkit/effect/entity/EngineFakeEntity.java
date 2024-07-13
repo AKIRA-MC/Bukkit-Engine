@@ -28,8 +28,8 @@ public class EngineFakeEntity implements FakeEntity {
     public boolean needToMove;
     boolean boundingBox = true;
     private FakeEntityWrapper entityHandler;
-    private FakeEntityInteractionHandler interactionHandler;
-    private FakeEntityVisibilityHandler visibilityHandler;
+    protected FakeEntityInteractionHandler interactionHandler;
+    protected FakeEntityVisibilityHandler visibilityHandler;
     private FakeEntityMoveHandler moveHandler;
     private List<FakeEntityTicker> entityTickers;
     private Location location;

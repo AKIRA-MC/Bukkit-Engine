@@ -88,13 +88,19 @@ public class PictureBuilder {
         return this;
     }
 
+    public Picture builder() {
+        picture.render(null);
+        return picture;
+    }
+
     /**
      * Builds the picture
      *
+     * @param visibilityHandler The visibility handler
      * @return The picture
      */
-    public Picture build() {
-        picture.render();
+    public Picture build(FakeEntityVisibilityHandler visibilityHandler) {
+        picture.render(visibilityHandler);
         return picture;
     }
 
@@ -105,13 +111,11 @@ public class PictureBuilder {
      * @return The picture
      */
     public Picture buildFor(Collection<Player> players) {
-        Picture picture = build();
-        picture.setGlobalVisibilityHandler(new FakeEntityVisibilityHandler() {
+        return build(new FakeEntityVisibilityHandler() {
             @Override
             public boolean isVisibleFor(Player otherPlayer) {
                 return players.contains(otherPlayer);
             }
         });
-        return picture;
     }
 }

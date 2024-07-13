@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.listener;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -10,20 +11,73 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.lunarclient.apollo.event.Listen;
+import com.lunarclient.apollo.event.packetenrichment.melee.ApolloPlayerAttackEvent;
+import com.lunarclient.apollo.module.packetenrichment.PlayerInfo;
 import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 public class AntiCheatListener extends PacketListenerAbstract {
     public static final Enchantment DEFAULT_ENCHANTMENT = Enchantment.builder().type(EnchantmentTypes.UNBREAKING).level(-1).build();
 
     private final BukkitEngine bukkitEngine;
+
+    private final Map<String, Long> lastLunarPackets = new HashMap<>();
+
+    private final Object testLunarPacketLock = new Object();
+
+    @Listen
+    public void onApolloReach(ApolloPlayerAttackEvent event) {
+        PlayerInfo playerInfo = event.getAttackerInfo();
+        Player player = Bukkit.getPlayer(playerInfo.getPlayerUuid());
+        if (player == null) {
+            return;
+        }
+
+        synchronized (testLunarPacketLock) {
+            lastLunarPackets.put(player.getUniqueId().toString(), System.currentTimeMillis());
+        }
+    }
+
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
+            WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
+            Player player = (Player) event.getPlayer();
+
+            if (packet.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
+                Player target = Bukkit.getOnlinePlayers().stream()
+                        .filter(onlinePlayer -> onlinePlayer.getEntityId() == packet.getEntityId())
+                        .findFirst().orElse(null);
+                if (target == null) {
+                    return;
+                }
+
+                bukkitEngine.getExecutorService().schedule(() -> {
+                    synchronized (testLunarPacketLock) {
+                        long latestVanillaPacket = lastLunarPackets.getOrDefault(player.getUniqueId().toString(), System.currentTimeMillis());
+                        if (System.currentTimeMillis() - latestVanillaPacket > 180) {
+                            //Bukkit.broadcastMessage("DEBUG // REACH " + player.getName());
+                        }
+                    }
+                }, 90, TimeUnit.MILLISECONDS);
+
+            }
+        }
+    }
 
     @Override
     public void onPacketSend(PacketSendEvent event) {

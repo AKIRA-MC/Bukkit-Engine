@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.EventManager;
+import com.lunarclient.apollo.event.EventBus;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -89,9 +90,13 @@ public class ServerHandler {
         PluginManager pluginManager = bukkitEngine.getServer().getPluginManager();
 
         EventManager eventManager = PacketEvents.getAPI().getEventManager();
+        AntiCheatListener antiCheatListener = new AntiCheatListener(bukkitEngine);
         eventManager.registerListener(new FixListener(bukkitEngine));
-        eventManager.registerListener(new AntiCheatListener(bukkitEngine));
+        eventManager.registerListener(antiCheatListener);
         eventManager.registerListener(new DisguiseListener(bukkitEngine));
+
+        EventBus eventBus = EventBus.getBus();
+        eventBus.register(antiCheatListener);
 
         pluginManager.registerEvents(new AccessListener(bukkitEngine.getClientAPI()), bukkitEngine);
         pluginManager.registerEvents(new DisguiseListener(bukkitEngine), bukkitEngine);

@@ -93,6 +93,19 @@ public class UtilitiesCommand {
         target.teleport(target2);
     }
 
+    @Command(names = "tpallhere", weight = RankWeight.MOD_TEST, privateUnlock = true)
+    public void teleportAllHere(Player sender) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.equals(sender)) {
+                continue;
+            }
+
+            player.teleport(sender);
+        }
+
+        sender.sendMessage(CC.prefix("§fVous avez §atéléporté§f tous les joueurs à §bvous§f."));
+    }
+
     @Command(names = "setblock", weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void setBlock(Player sender, @Param(name = "material") Material material, @Param(name = "data", baseValue = "0") int data) {
         String internalName = MaterialType.getItemInternalName(material);

@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
 import fr.akiramc.bukkit.effect.entity.defaults.HologramFakeEntity;
 import fr.akiramc.bukkit.effect.entity.defaults.HumanFakeEntity;
 import fr.akiramc.bukkit.effect.entity.defaults.picture.PictureFakeEntity;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
@@ -53,12 +54,14 @@ public interface FakeEntityHandler {
     /**
      * Spawns a picture entity at a given location.
      *
-     * @param at     The location to spawn the entity at.
-     * @param facing The facing of the picture entity.
-     * @param image  The image to display.
-     * @param x      The x offset of the image.
-     * @param y      The y offset of the image.
+     * @param at                The location to spawn the entity at.
+     * @param facing            The facing of the picture entity.
+     * @param image             The image to display.
+     * @param x                 The x offset of the image.
+     * @param y                 The y offset of the image.
+     * @param visibilityHandler The visibility handler of the picture entity.
      * @return The spawned picture entity.
      */
-    PictureFakeEntity spawnPictureEntity(Location at, BlockFace facing, BufferedImage image, int x, int y);
+    PictureFakeEntity spawnPictureEntity(Location at, BlockFace facing, BufferedImage image, int x, int y,
+                                         FakeEntityVisibilityHandler visibilityHandler);
 }

@@ -97,6 +97,9 @@ public class Picture {
             fakeEntity.remove();
         }
         fakeEntities.clear();
+        attributes.clear();
+        globalVisibilityHandler = null;
+        image = null;
     }
 
     /**
@@ -137,8 +140,10 @@ public class Picture {
 
     /**
      * Render the picture in the world.
+     *
+     * @param visibilityHandler The visibility handler of the picture
      */
-    protected void render() {
+    protected void render(FakeEntityVisibilityHandler visibilityHandler) {
         int width = image.getWidth();
         int height = image.getHeight();
 
@@ -162,7 +167,7 @@ public class Picture {
 
                 Location exactLocation = exactLocation(x, y);
                 FakeEntityHandler fakeEntityHandler = BukkitAPI.getEffectHandler().getFakeEntityHandler();
-                PictureFakeEntity fakeEntity = fakeEntityHandler.spawnPictureEntity(exactLocation, facing, sectionImage, x, y);
+                PictureFakeEntity fakeEntity = fakeEntityHandler.spawnPictureEntity(exactLocation, facing, sectionImage, x, y, visibilityHandler);
                 fakeEntity.setAttributes(attributes);
                 fakeEntities.add(fakeEntity);
             }

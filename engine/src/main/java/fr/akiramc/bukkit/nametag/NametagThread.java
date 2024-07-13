@@ -1,9 +1,11 @@
 package fr.akiramc.bukkit.nametag;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import org.bukkit.entity.Player;
 
-public class NametagThread extends Thread {
+import java.util.concurrent.TimeUnit;
 
+public class NametagThread {
     private final EngineNametagHandler engineNameTagHandler;
 
     /**
@@ -13,19 +15,8 @@ public class NametagThread extends Thread {
      */
     public NametagThread(EngineNametagHandler engineNameTagHandler) {
         this.engineNameTagHandler = engineNameTagHandler;
-        this.start();
-    }
 
-    @Override
-    public void run() {
-        while (true) {
-            try {
-                this.tick();
-                sleep(50 * engineNameTagHandler.getTicks());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
+        engineNameTagHandler.getBukkitEngine().getExecutorService().scheduleAtFixedRate(this::tick, 0, 100, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -39,11 +30,9 @@ public class NametagThread extends Thread {
         for (Player player : this.engineNameTagHandler.getBukkitEngine().getServer().getOnlinePlayers()) {
             NametagBoard board = this.engineNameTagHandler.getBoards().get(player.getUniqueId());
 
-            // This shouldn't happen, but just in case.
             if (board != null) {
                 board.update();
             }
         }
     }
-
 }
