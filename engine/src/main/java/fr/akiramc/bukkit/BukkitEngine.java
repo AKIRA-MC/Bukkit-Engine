@@ -107,8 +107,6 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.adventure = BukkitAudiences.create(this);
         this.entityHider = new EntityHider(this);
 
-        saveResource("Inter-ExtraBold.ttf", true);
-
         PacketEvents.getAPI().init();
 
         this.loadDiscordToken();
