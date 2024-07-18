@@ -196,6 +196,10 @@ public class Schematic {
                         info.data = 0;
                     }
 
+                    if (m == null) {
+                        continue;
+                    }
+
                     if (!async || m == Material.SIGN || m == Material.MOB_SPAWNER || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
                         Material finalM = m;
                         byte finalD = d;
