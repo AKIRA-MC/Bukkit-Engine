@@ -51,6 +51,7 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
 
         if (profile.getDiscordId() == null) {
             discordName = null;
+            this.manualUpdate(player);
             return;
         }
         URL url = new URL("https://discord.com/api/v9/users/" + profile.getDiscordId());
