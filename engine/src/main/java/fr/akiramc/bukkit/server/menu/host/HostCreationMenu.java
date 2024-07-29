@@ -37,7 +37,7 @@ public class HostCreationMenu extends SmallPaginatedMenu {
 
         buttons.put(0, new GameModeButton(UHCGameMode.JJK, Heads.GOJO.createItemStack(player)));
         buttons.put(1, new GameModeButton(UHCGameMode.WANO, Heads.LUFFY.createItemStack(player)));
-        buttons.put(2, new GameModeButton(UHCGameMode.ALL_STARS, Heads.TANJIRO.createItemStack(player)));
+        buttons.put(2, new GameModeButton(UHCGameMode.ALL_STARS, Heads.MUZAN.createItemStack(player)));
 
         return buttons;
     }

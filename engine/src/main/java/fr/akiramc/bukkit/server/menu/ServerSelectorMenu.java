@@ -252,7 +252,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.TANJIRO.createItemStack(player)).setName("§6§lAllStars §8(§cPrivé§8)").setLore(
+            return new ItemBuilder(Heads.MUZAN.createItemStack(player)).setName("§6§lAllStars §8(§cPrivé§8)").setLore(
                     "§7Rejoignez tous les §eserveurs",
                     "§7organisés par la §bcommunauté§7.",
                     " ",
