@@ -71,6 +71,10 @@ public class TabListHandler {
 
     @NotNull
     private String getServerDataString(ServerData serverData) {
+        if (serverData == null) {
+            return "§7Serveur §8» §fInconnu";
+        }
+
         int id = Integer.parseInt(serverData.getId().split("-")[1]);
         String serverIdString = "§8(§7" + id + "§8)";
         String serverName = serverData instanceof UHCServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
