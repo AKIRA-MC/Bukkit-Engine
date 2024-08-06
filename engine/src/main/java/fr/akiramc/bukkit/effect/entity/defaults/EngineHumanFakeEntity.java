@@ -285,7 +285,8 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
 
     private WrapperPlayServerEntityMetadata getMetadataPacket() {
         EntityData entityStateData = new EntityData(0, EntityDataTypes.BYTE, HumanEntityState.getMasked(activeStates));
-        return new WrapperPlayServerEntityMetadata(getEntityId(), Collections.singletonList(entityStateData));
+        EntityData entitySkinData = new EntityData(10, EntityDataTypes.BYTE, (byte) 127); // Skin flags
+        return new WrapperPlayServerEntityMetadata(getEntityId(), List.of(entityStateData, entitySkinData));
     }
 
     private WrapperPlayServerEntityEquipment getEquipmentPacket(EquipmentSlot slot, ItemStack itemStack) {
