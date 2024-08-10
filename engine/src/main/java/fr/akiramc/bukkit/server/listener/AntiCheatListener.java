@@ -22,22 +22,39 @@ import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerLoginEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
-public class AntiCheatListener extends PacketListenerAbstract {
+public class AntiCheatListener extends PacketListenerAbstract implements Listener {
     public static final Enchantment DEFAULT_ENCHANTMENT = Enchantment.builder().type(EnchantmentTypes.UNBREAKING).level(-1).build();
 
     private final BukkitEngine bukkitEngine;
 
-    private final Map<String, Long> lastLunarPackets = new HashMap<>();
+    private final Map<Integer, Player> onlinePlayers = new HashMap<>();
 
+    private final Map<String, Long> lastLunarPackets = new HashMap<>();
     private final Object testLunarPacketLock = new Object();
+
+    @EventHandler
+    public void onPlayerJoin(PlayerLoginEvent event) {
+        Player player = event.getPlayer();
+        onlinePlayers.put(player.getEntityId(), player);
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        onlinePlayers.remove(player.getEntityId());
+    }
 
     @Listen
     public void onApolloReach(ApolloPlayerAttackEvent event) {
@@ -85,7 +102,7 @@ public class AntiCheatListener extends PacketListenerAbstract {
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_EQUIPMENT) {
             WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(event);
-            if (player.getEntityId() == packet.getEntityId()) {
+            if (player.getEntityId() == packet.getEntityId() || !onlinePlayers.containsKey(packet.getEntityId())) {
                 return;
             }
 
@@ -107,7 +124,7 @@ public class AntiCheatListener extends PacketListenerAbstract {
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_EFFECT) {
             WrapperPlayServerEntityEffect packet = new WrapperPlayServerEntityEffect(event);
-            if (player.getEntityId() == packet.getEntityId()) {
+            if (player.getEntityId() == packet.getEntityId() || !onlinePlayers.containsKey(packet.getEntityId())) {
                 return;
             }
 
@@ -124,7 +141,7 @@ public class AntiCheatListener extends PacketListenerAbstract {
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
             WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(event);
-            if (player.getEntityId() == packet.getEntityId()) {
+            if (player.getEntityId() == packet.getEntityId() || !onlinePlayers.containsKey(packet.getEntityId())) {
                 return;
             }
 
