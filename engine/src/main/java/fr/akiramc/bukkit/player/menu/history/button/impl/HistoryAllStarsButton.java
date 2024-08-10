@@ -28,7 +28,7 @@ public class HistoryAllStarsButton extends AbstractHistoryButton<HistoryData<His
 
     @Override
     public ItemStack getItem(Player player) {
-        ItemBuilder builder = new ItemBuilder(Heads.LUFFY.createItemStack(player));
+        ItemBuilder builder = new ItemBuilder(Heads.MUZAN.createItemStack(player));
         builder.setDurability(SkullType.PLAYER.ordinal());
 
         HistoryData<HistoryAllStars> historyData = getHistoryData();
