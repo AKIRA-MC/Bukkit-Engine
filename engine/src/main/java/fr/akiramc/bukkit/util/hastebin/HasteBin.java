@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 public class HasteBin {
-    public static String ENDPOINT = "https://haste.flaxeneel2.net/";
+    public static String ENDPOINT = "https://paste.akiramc.fr/";
 
     private static String parseAndGet(String s) {
         return new JsonParser().parse(s).getAsJsonObject().get(ENDPOINT).getAsString();
