@@ -91,7 +91,6 @@ public class ServerHandler {
 
         EventManager eventManager = PacketEvents.getAPI().getEventManager();
         AntiCheatListener antiCheatListener = new AntiCheatListener(bukkitEngine);
-        eventManager.registerListener(new FixListener(bukkitEngine));
         eventManager.registerListener(antiCheatListener);
         eventManager.registerListener(new DisguiseListener(bukkitEngine));
         pluginManager.registerEvents(antiCheatListener, bukkitEngine);
