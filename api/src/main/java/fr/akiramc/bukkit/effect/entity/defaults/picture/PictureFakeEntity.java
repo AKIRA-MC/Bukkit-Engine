@@ -19,13 +19,6 @@ public interface PictureFakeEntity extends FakeEntity {
     BufferedImage getImage();
 
     /**
-     * Sets the buffered image of the entity.
-     *
-     * @param image The image to set.
-     */
-    void setImage(BufferedImage image);
-
-    /**
      * Gets the facing of the entity.
      *
      * @return The facing of the entity.

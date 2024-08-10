@@ -77,17 +77,6 @@ public class PictureBuilder {
         return this;
     }
 
-    /**
-     * Sets the image of the picture and updates it
-     *
-     * @param image The image to set
-     * @return The builder
-     */
-    public PictureBuilder imageAndUpdate(BufferedImage image) {
-        picture.setImageAndUpdate(image);
-        return this;
-    }
-
     public Picture builder() {
         picture.render(null);
         return picture;

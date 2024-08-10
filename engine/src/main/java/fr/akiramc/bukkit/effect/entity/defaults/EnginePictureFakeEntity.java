@@ -26,6 +26,7 @@ import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -90,6 +91,16 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         boundingBox.expand(0.125);
 
         this.loadPixels();
+
+        // update cache for all players
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            NMS.getPlayerAccess().sendPacket(onlinePlayer, getMapDataPacket());
+        }
+    }
+
+    public WrapperPlayServerMapData getMapDataPacket() {
+        return new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
+                pixels, 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
     }
 
     @Override
@@ -115,28 +126,6 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             pixelColors[i] = MapPalette.matchColor(new Color(pixels[i], true));
         }
         this.pixels = pixelColors;
-    }
-
-    @Override
-    public void setImage(BufferedImage image) {
-        this.image = image;
-        this.resize();
-
-        for (PictureAttribute attribute : attributes) {
-            attribute.apply(image);
-        }
-
-        if (getViewers().isEmpty()) {
-            return;
-        }
-
-        WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
-                pixels, 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
-
-        PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
-        for (Player viewer : getViewers()) {
-            playerManager.sendPacket(viewer, mapDataPacket);
-        }
     }
 
     @Override
@@ -223,11 +212,15 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             int pixelA = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitA * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
             int pixelB = PIXELS_PER_FRAME - 1 - ((int) Math.abs(hitB * PIXELS_PER_FRAME) % PIXELS_PER_FRAME);
 
-            if ((facing == BlockFace.NORTH || facing == BlockFace.SOUTH) && getLocation().getX() < 0) {
+            if (facing == BlockFace.SOUTH && getLocation().getX() >= 0) {
+                pixelA = PIXELS_PER_FRAME - pixelA;
+            } else if (facing == BlockFace.NORTH && getLocation().getX() < 0) {
                 pixelA = PIXELS_PER_FRAME - pixelA;
             }
 
-            if ((facing == BlockFace.WEST || facing == BlockFace.EAST) && getLocation().getZ() >= 0) {
+            if (facing == BlockFace.WEST && getLocation().getZ() >= 0) {
+                pixelA = PIXELS_PER_FRAME - pixelA;
+            } else if (facing == BlockFace.EAST && getLocation().getZ() < 0) {
                 pixelA = PIXELS_PER_FRAME - pixelA;
             }
 
@@ -256,14 +249,10 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
             List<EntityData> entityData = BukkitDataWatcherConverter.convert(nmsEntity.getBukkitEntity());
             WrapperPlayServerEntityMetadata metadataPacket = new WrapperPlayServerEntityMetadata(getEntityId(), entityData);
 
-            WrapperPlayServerMapData mapDataPacket = new WrapperPlayServerMapData(getEntityId(), (byte) 3, false, new ArrayList<>(),
-                    pixels, 0, 0, PIXELS_PER_FRAME, PIXELS_PER_FRAME);
-
             PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
             for (Player viewer : viewers) {
                 playerManager.sendPacket(viewer, spawnPacket);
                 playerManager.sendPacket(viewer, metadataPacket);
-                playerManager.sendPacket(viewer, mapDataPacket);
             }
         }
 

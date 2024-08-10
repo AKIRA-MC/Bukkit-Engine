@@ -21,6 +21,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
@@ -200,6 +201,17 @@ public class EngineFakeEntityHandler implements FakeEntityHandler, Listener {
         synchronized (fakeEntitiesLock) {
             for (EngineFakeEntity fakeEntity : fakeEntities) {
                 fakeEntity.getViewers().remove(event.getPlayer());
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        synchronized (fakeEntitiesLock) {
+            for (EngineFakeEntity fakeEntity : fakeEntities) {
+                if (fakeEntity instanceof EnginePictureFakeEntity pictureFakeEntity) {
+                    NMS.getPlayerAccess().sendPacket(event.getPlayer(), pictureFakeEntity.getMapDataPacket());
+                }
             }
         }
     }

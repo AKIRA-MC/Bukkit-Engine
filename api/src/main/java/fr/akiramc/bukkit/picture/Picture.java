@@ -209,21 +209,13 @@ public class Picture {
         this.image = image;
     }
 
-    /**
-     * Returns the image of the picture and update the fake entities
-     *
-     * @param image The image to display
-     */
-    public void setImageAndUpdate(BufferedImage image) {
-        this.image = image;
-        for (PictureFakeEntity fakeEntity : fakeEntities) {
-            fakeEntity.setImage(image);
-        }
-    }
-
     public void removeFor(Player player) {
         for (PictureFakeEntity fakeEntity : fakeEntities) {
             fakeEntity.removeFor(player);
         }
+    }
+
+    public Location getLocation() {
+        return location;
     }
 }
