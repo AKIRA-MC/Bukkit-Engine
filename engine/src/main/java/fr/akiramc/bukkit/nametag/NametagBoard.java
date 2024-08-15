@@ -2,7 +2,6 @@ package fr.akiramc.bukkit.nametag;
 
 import com.google.common.collect.Sets;
 import lombok.Getter;
-import org.apache.commons.lang.StringEscapeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
@@ -84,8 +83,6 @@ public class NametagBoard {
             if (scoreboard.getObjective(DisplaySlot.BELOW_NAME) == null) {
                 Objective objective = scoreboard.registerNewObjective("nametaghealth", "nametaghealth");
                 objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
-                objective.setDisplayName(ChatColor.DARK_RED + StringEscapeUtils.unescapeJava("❤"));
-
                 this.updatePlayerHealthBelow(player, objective, healthView);
             } else {
                 Objective objective = scoreboard.getObjective(DisplaySlot.BELOW_NAME);
@@ -101,18 +98,22 @@ public class NametagBoard {
 
     private void updatePlayerHealthBelow(Player player, Objective objective, HealthView healthView) {
         for (Player loopPlayer : Bukkit.getOnlinePlayers()) {
-            int absorption = Math.round(((CraftPlayer) loopPlayer).getHandle().getAbsorptionHearts());
-            int health = (int) Math.round(loopPlayer.getHealth());
-            int percent = (int) Math.round(((health * 20 / loopPlayer.getMaxHealth()) + (absorption)));
-            if (player.getHealth() > 0 && (health == 0 || percent == 0)) {
-                percent = 1;
-                health = 1;
-            }
+            float absorption = ((CraftPlayer) loopPlayer).getHandle().getAbsorptionHearts();
+            double health = loopPlayer.getHealth();
+            double totalHealth = absorption + health;
+            int normalHealth = (int) Math.ceil(totalHealth);
+
+            double maxHealth = player.getMaxHealth();
+            double percent = health / maxHealth + (absorption / 20.0);
+            int percentValue = (int) Math.ceil(percent * 100);
 
             if (healthView == HealthView.PERCENT) {
+                objective.getScore(loopPlayer.getName()).setScore(percentValue);
                 objective.setDisplayName(ChatColor.DARK_RED + "%");
+            } else {
+                objective.getScore(loopPlayer.getName()).setScore(normalHealth);
+                objective.setDisplayName(ChatColor.DARK_RED + "❤");
             }
-            objective.getScore(loopPlayer).setScore(healthView == HealthView.HEALTH ? (health + absorption) : percent * 5);
         }
     }
 
@@ -122,7 +123,7 @@ public class NametagBoard {
      * @param player     object.
      * @param scoreboard of player.
      */
-    private void    updateNametags(Player player, Scoreboard scoreboard) {
+    private void updateNametags(Player player, Scoreboard scoreboard) {
         List<BufferedNametag> nametags = this.engineNametagHandler.getAdapter().getPlate(player);
 
         if (nametags == null) {
