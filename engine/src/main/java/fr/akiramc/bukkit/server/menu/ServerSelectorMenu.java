@@ -184,10 +184,10 @@ public class ServerSelectorMenu extends GlassMenu {
                     .sum();
 
             return new ItemBuilder(Heads.GOJO.createItemStack(player)).setName("§6§lJujutsu Kaisen UHC").setLore(
-                    "§7Rejoignez tous les §eserveurs",
-                    "§7organisés par la §bcommunauté§7.",
+                    "§7Permet de §bvisualiser§7 tous les",
+                    "§eserveurs§7 liés à ce mode de jeu.",
                     " ",
-                    "§8┃ §8Nouvelle version : §f2.0",
+                    "§8┃ §8Nouvelle version: §f2.0",
                     " §8» §7Refonte des rôles",
                     " §8» §7Novelles particularités",
                     " §8» §7Nouvelles mécaniques",
@@ -219,10 +219,10 @@ public class ServerSelectorMenu extends GlassMenu {
                     .sum();
 
             return new ItemBuilder(Heads.LUFFY.createItemStack(player)).setName("§6§lWano").setLore(
-                    "§7Rejoignez tous les §eserveurs",
-                    "§7organisés par la §bcommunauté§7.",
+                    "§7Permet de §bvisualiser§7 tous les",
+                    "§eserveurs§7 liés à ce mode de jeu.",
                     " ",
-                    "§8┃ §8Ouverture du mode : §fWano",
+                    "§8┃ §8Ouverture du mode: §fWano",
                     " §8» §731 rôles et 5 empereurs",
                     " §8» §7Map custom et inédite",
                     " §8» §7Team de 5 joueurs",
@@ -253,10 +253,10 @@ public class ServerSelectorMenu extends GlassMenu {
                     .sum();
 
             return new ItemBuilder(Heads.MUZAN.createItemStack(player)).setName("§6§lAllStars §8(§cPrivé§8)").setLore(
-                    "§7Rejoignez tous les §eserveurs",
-                    "§7organisés par la §bcommunauté§7.",
+                    "§7Permet de §bvisualiser§7 tous les",
+                    "§eserveurs§7 liés à ce mode de jeu.",
                     " ",
-                    "§8┃ §8Mode de Jeu privé : §fAllStars",
+                    "§8┃ §8Mode de Jeu privé: §fAllStars",
                     " §8» §7Des rôles d'univers différents",
                     " §8» §7Des mécaniques inédites",
                     " ",
