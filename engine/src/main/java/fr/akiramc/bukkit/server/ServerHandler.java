@@ -22,7 +22,10 @@ import fr.akiramc.bukkit.server.command.DebugCommands;
 import fr.akiramc.bukkit.server.command.StopCommand;
 import fr.akiramc.bukkit.server.command.TwoFactorCommand;
 import fr.akiramc.bukkit.server.command.UtilitiesCommand;
-import fr.akiramc.bukkit.server.listener.*;
+import fr.akiramc.bukkit.server.listener.AccessListener;
+import fr.akiramc.bukkit.server.listener.AntiCheatListener;
+import fr.akiramc.bukkit.server.listener.BukkitDisguiseListener;
+import fr.akiramc.bukkit.server.listener.DisguiseListener;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
@@ -74,7 +77,7 @@ public class ServerHandler {
     private final BukkitEngine bukkitEngine;
     private int ticks = 1;
     private boolean caughtLateTick;
-    private int ticksExcessTime;
+    private long ticksExcessTime;
     private long lastTickTime;
 
     public ServerHandler(BukkitEngine bukkitEngine) {
@@ -230,15 +233,16 @@ public class ServerHandler {
         }, 1L, 1L);
     }
 
-    public boolean createHost(Player player, UHCGameMode gameMode, boolean privateServer) {
-        return createHost(player, gameMode, gameMode.getServiceName(), privateServer);
+    public boolean createHost(Player player, UHCGameMode gameMode, boolean privateServer, boolean mumble, boolean vanillaMap) {
+        return createHost(player, gameMode, gameMode.getServiceName(), privateServer, mumble, vanillaMap);
     }
 
     public void createHub(Player player) {
-        createHost(player, null, "Lobby", false);
+        createHost(player, null, "Lobby", false, false, false);
     }
 
-    public boolean createHost(Player player, @Nullable UHCGameMode gameMode, String templateName, boolean privateServer) {
+    public boolean createHost(Player player, @Nullable UHCGameMode gameMode, String templateName, boolean privateServer,
+                              boolean mumble, boolean vanillaMap) {
         fr.akiramc.shared.server.ServerHandler serverHandler = API.getServerHandler();
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
@@ -263,7 +267,7 @@ public class ServerHandler {
         player.sendMessage(" ");
 
         try {
-            serverHandler.createServer(templateName, privateServer, (port, serverName) -> {
+            serverHandler.createServer(templateName, privateServer, mumble, vanillaMap, (port, serverName) -> {
                 new Scheduler.Builder()
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
