@@ -80,13 +80,14 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
 
         getLogger().info("Initializing NMS...");
         NMS.init(getLogger());
+
+        API.setImplementation(clientAPI = new ClientAPI(getServer().getPort(), this.getServer().getLogger()));
     }
 
     @Override
     public void onEnable() {
         instance = this;
 
-        API.setImplementation(clientAPI = new ClientAPI(getServer().getPort(), this.getServer().getLogger()));
         BukkitAPI.setImplementation(this);
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(this, "Bukkit-Engine"));
