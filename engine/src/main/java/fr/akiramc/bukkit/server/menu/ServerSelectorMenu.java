@@ -187,11 +187,13 @@ public class ServerSelectorMenu extends GlassMenu {
                     "§7Permet de §bvisualiser§7 tous les",
                     "§eserveurs§7 liés à ce mode de jeu.",
                     " ",
-                    "§8┃ §8Nouvelle version: §f2.0",
-                    " §8» §7Refonte des rôles",
-                    " §8» §7Novelles particularités",
-                    " §8» §7Nouvelles mécaniques",
-                    " §8» §7et bien plus...",
+                    "§8§m┃ §8§mNouvelle version: §7§m2.0",
+                    " §8§m» §7§mRefonte des rôles",
+                    " §8§m» §7§mNovelles particularités",
+                    " §8§m» §7§mNouvelles mécaniques",
+                    " §8§m» §7§met bien plus...",
+                    " ",
+                    " §8» §7Version §a1.5§7...",
                     " ",
                     "§7Développé par §cRhodless",
                     " ",
@@ -252,7 +254,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.MUZAN.createItemStack(player)).setName("§6§lAllStars §8(§cPrivé§8)").setLore(
+            return new ItemBuilder(Heads.KILLUA.createItemStack(player)).setName("§6§lAllStars §8(§cPrivé§8)").setLore(
                     "§7Permet de §bvisualiser§7 tous les",
                     "§eserveurs§7 liés à ce mode de jeu.",
                     " ",

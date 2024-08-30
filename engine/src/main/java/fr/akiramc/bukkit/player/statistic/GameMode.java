@@ -25,7 +25,7 @@ public enum GameMode {
     JJK(Heads.GOJO, JJKStatisticMenu.class),
     WANO(Heads.LUFFY, WanoStatisticMenu.class),
     ONE_SHOT(Heads.TARGET, null),
-    ALL_STARS(Heads.MUZAN, AllStarsStatisticMenu.class);
+    ALL_STARS(Heads.KILLUA, AllStarsStatisticMenu.class);
 
     private final Heads head;
     private final Class<? extends AbstractStatisticMenu> menuClass;
