@@ -95,7 +95,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.QUARTZ).setName("§b§lMumble").setLore(
-                    "§7Permet d'§aactiver§7ou de",
+                    "§7Permet d'§aactiver§7 ou de",
                     "§cdésactiver §7le mumble",
                     "§7automatisé sur votre §bpartie§f.",
                     " ",
