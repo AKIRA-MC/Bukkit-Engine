@@ -8,9 +8,11 @@ import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.craftbukkit.v1_8_R3.CraftChunk;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 
 import java.io.File;
@@ -252,6 +254,8 @@ public class Schematic {
             Vector3i chunkPosition = entry.getKey();
             EncodedBlock[] encodedBlockList = entry.getValue().toArray(new EncodedBlock[0]);
 
+            Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
+            ((CraftChunk) chunk).getHandle().initLighting();
             WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
             BlockUtils.getPlayersChunkMap(loc).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
         }
