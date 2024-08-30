@@ -13,6 +13,8 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.impl.lobby.LobbyServerData;
 import fr.akiramc.shared.util.totp.GoogleAuthenticatorKey;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -31,12 +33,18 @@ import java.util.concurrent.CompletableFuture;
 public class TwoFactorCommand {
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "setup", description = "Enregistrer votre 2fa", priority = 1)
+    @SubCommand(names = "setup", weight = RankWeight.VIP, description = "Enregistrer votre 2fa", priority = 1)
     public void setup(Player player) {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canSetup(player.getUniqueId())) {
             player.sendMessage(CC.error("Vous êtes déjà enregistré."));
+            return;
+        }
+
+        ServerData currentServer = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getPort());
+        if (!(currentServer instanceof LobbyServerData)) {
+            player.sendMessage(CC.error("Vous devez être dans le lobby pour enregistrer votre 2fa."));
             return;
         }
 
