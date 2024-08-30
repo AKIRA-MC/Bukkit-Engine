@@ -3,11 +3,16 @@ package fr.akiramc.bukkit.player.listener;
 import com.lunarclient.apollo.Apollo;
 import com.lunarclient.apollo.event.Listen;
 import com.lunarclient.apollo.event.player.ApolloRegisterPlayerEvent;
+import com.lunarclient.apollo.mods.impl.ModMemory;
+import com.lunarclient.apollo.module.modsetting.ModSettingModule;
+import com.lunarclient.apollo.module.nametag.NametagModule;
 import com.lunarclient.apollo.module.richpresence.RichPresenceModule;
 import com.lunarclient.apollo.module.richpresence.ServerRichPresence;
+import com.lunarclient.apollo.module.staffmod.StaffModModule;
 import com.lunarclient.apollo.player.ApolloPlayer;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.util.nms.Title;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.lobby.LobbyServerData;
@@ -15,12 +20,16 @@ import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
+
+import java.awt.*;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 public class PlayerListener implements Listener {
@@ -49,6 +58,12 @@ public class PlayerListener implements Listener {
         if (serverData == null) {
             richPresenceModule.resetServerRichPresence(apolloPlayer);
             return;
+        }
+
+        Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(apolloPlayer.getUniqueId());
+        if (profile.getStaff().isStaff()) {
+            StaffModModule staffModModule = Apollo.getModuleManager().getModule(StaffModModule.class);
+            staffModModule.enableAllStaffMods(apolloPlayer);
         }
 
         ServerRichPresence.ServerRichPresenceBuilder richPresence = ServerRichPresence.builder()
