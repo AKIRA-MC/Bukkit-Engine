@@ -15,7 +15,7 @@ import java.util.Map;
  */
 public abstract class ReducedPaginatedMenu extends Menu {
     private int page;
-    private int glassColor;
+    private int glassColor = 5;
     private Menu oldMenu;
 
     public ReducedPaginatedMenu() {

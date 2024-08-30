@@ -36,10 +36,6 @@ public class SmallPageButton extends Button {
 
     @Override
     public void clicked(final Player player, final int i, final ClickType clickType, final int hb) {
-        if (System.currentTimeMillis() - lastClick < 100) {
-            return;
-        }
-
         lastClick = System.currentTimeMillis();
 
         if (this.hasNext(player)) {
