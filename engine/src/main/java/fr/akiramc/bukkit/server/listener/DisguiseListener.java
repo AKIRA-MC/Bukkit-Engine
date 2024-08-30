@@ -2,7 +2,6 @@ package fr.akiramc.bukkit.server.listener;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
@@ -54,9 +53,8 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
         }
 
         if (packetType == PacketType.Play.Server.SPAWN_PLAYER) {
-            Object clonedBytes = event.getFullBufferClone();
-            int entityId = ByteBufHelper.readVarInt(clonedBytes);
-            UUID uniqueId = new UUID(ByteBufHelper.readLong(clonedBytes), ByteBufHelper.readLong(clonedBytes));
+            WrapperPlayServerSpawnPlayer packet = new WrapperPlayServerSpawnPlayer(event);
+            UUID uniqueId = packet.getUUID();
 
             Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(uniqueId);
             if (profile == null) {
@@ -65,7 +63,6 @@ public class DisguiseListener extends PacketListenerAbstract implements Listener
             ProfileDisguise profileDisguise = profile.getDisguise();
 
             if (!player.getUniqueId().equals(uniqueId) && profileDisguise.isDisguised()) {
-                WrapperPlayServerSpawnPlayer packet = new WrapperPlayServerSpawnPlayer(event);
                 packet.setUUID(profileDisguise.getUniqueId());
             }
         }

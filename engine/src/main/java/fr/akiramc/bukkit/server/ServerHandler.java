@@ -30,6 +30,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.protocol.ProtocolHandler;
@@ -37,9 +38,8 @@ import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
-import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
+import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
-import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
@@ -117,15 +117,16 @@ public class ServerHandler {
     private void registerPackets() {
         ProtocolHandler protocolHandler = bukkitEngine.getClientAPI().getProtocolHandler();
 
+        ClientAPI clientAPI = bukkitEngine.getClientAPI();
         protocolHandler.registerAdapter(ProfileLinkPacket.class, new ProfileLinkListener(bukkitEngine));
         protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(GrantListMenuPacket.class, new GrantListMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(bukkitEngine));
         protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(bukkitEngine));
-        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(bukkitEngine.getClientAPI().getQueueHandler()));
+        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
         protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
-        protocolHandler.registerAdapter(BukkitDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine));
+        protocolHandler.registerAdapter(PlayerDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine, clientAPI.getProfileHandler()));
     }
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
@@ -247,10 +248,10 @@ public class ServerHandler {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         long lastCreatedServerTime = profile.getCreatedHostTime();
-        if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
+        /*if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
             player.sendMessage(CC.error("Vous devez attendre 5 minutes entre chaque commande de serveur."));
             return false;
-        }
+        }*/
 
         profile.setCreatedHostTime(System.currentTimeMillis());
         API.getProfileHandler().saveProfile(profile);
