@@ -44,7 +44,7 @@ public class ModerationCommand {
 
     @Command(names = "invsee", weight = RankWeight.MOD_TEST)
     public void invsee(Player player, @Param(name = "joueur") Player target) {
-        BukkitAPI.getMenuHandler().openMenu(player, new ViewInventoryMenu(target));
+        BukkitAPI.getMenuHandler().openMenu(player, new ViewInventoryMenu(target, null));
     }
 
     @Command(names = {"lag", "tps"}, weight = RankWeight.MOD_TEST)
