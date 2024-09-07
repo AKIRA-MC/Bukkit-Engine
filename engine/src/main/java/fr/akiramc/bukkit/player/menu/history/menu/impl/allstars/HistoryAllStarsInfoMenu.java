@@ -48,7 +48,9 @@ public class HistoryAllStarsInfoMenu extends GlassMenu {
         buttons.put(13, new WinnersButton());
         buttons.put(14, new KillsButton());
 
-        buttons.put(22, new BackButton(oldMenu));
+        if (oldMenu != null) {
+            buttons.put(22, new BackButton(oldMenu));
+        }
 
         return buttons;
     }
@@ -208,11 +210,15 @@ public class HistoryAllStarsInfoMenu extends GlassMenu {
                 lore.add(" §8» §7Joueurs: §cAucun");
             } else {
                 lore.add(" §8» §7Joueurs:");
-                for (HistoryKillData killData : historyAllStarsProfile.getKillData()) {
-                    UUID killer = killData.getUniqueId();
-                    HistoryAllStarsProfile killerProfile = historyData.getHistory().getProfile(killer);
-                    lore.add("  §8» " + killerProfile.getRoleName().substring(0, 2) + usernames.get(killer) +
-                            " §8(" + killerProfile.getRoleName() + "§8) (§e" + TimeUtil.niceTime(killData.getTime()) + "§8)");
+                if (historyAllStarsProfile.getRoleName().equals("§6Eren")) {
+                    lore.add("  §8» §7§kzaufgjazejfgiza");
+                } else {
+                    for (HistoryKillData killData : historyAllStarsProfile.getKillData()) {
+                        UUID killer = killData.getUniqueId();
+                        HistoryAllStarsProfile killerProfile = historyData.getHistory().getProfile(killer);
+                        lore.add("  §8» " + killerProfile.getRoleName().substring(0, 2) + usernames.get(killer) +
+                                " §8(" + killerProfile.getRoleName() + "§8) (§e" + TimeUtil.niceTime(killData.getTime()) + "§8)");
+                    }
                 }
             }
 

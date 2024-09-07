@@ -41,8 +41,8 @@ public enum HistoryFilter {
     }
 
     @SneakyThrows
-    public Button getButton(Menu oldMenu, Profile profile, HistoryData<?> historyData) {
-        return buttonClass.getConstructor(Menu.class, Profile.class, HistoryData.class).newInstance(oldMenu, profile, historyData);
+    public Button getButton(Menu oldMenu, Menu menu, Profile profile, HistoryData<?> historyData) {
+        return buttonClass.getConstructor(Menu.class, Menu.class, Profile.class, HistoryData.class).newInstance(oldMenu, menu, profile, historyData);
     }
 
     @SneakyThrows

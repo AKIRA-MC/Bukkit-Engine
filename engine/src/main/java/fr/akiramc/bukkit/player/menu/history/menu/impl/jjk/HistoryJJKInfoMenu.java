@@ -50,7 +50,9 @@ public class HistoryJJKInfoMenu extends GlassMenu {
         buttons.put(14, new KillsButton());
         buttons.put(15, new JJKButton());
 
-        buttons.put(22, new BackButton(oldMenu));
+        if (oldMenu != null) {
+            buttons.put(22, new BackButton(oldMenu));
+        }
 
         return buttons;
     }

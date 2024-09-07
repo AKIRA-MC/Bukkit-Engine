@@ -49,7 +49,9 @@ public class HistoryWanoInfoMenu extends GlassMenu {
         buttons.put(13, new WinnersButton());
         buttons.put(14, new KillsButton());
 
-        buttons.put(22, new BackButton(oldMenu));
+        if (oldMenu != null) {
+            buttons.put(22, new BackButton(oldMenu));
+        }
 
         return buttons;
     }

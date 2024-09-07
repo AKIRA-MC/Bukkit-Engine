@@ -31,6 +31,8 @@ public class HistoryMenu extends PaginatedMenu {
     private HistoryFilter historyFilter = HistoryFilter.ALL;
     private List<HistoryData> histories = null;
 
+    private final Object historyLock = new Object();
+
     public HistoryMenu(Menu oldMenu, Profile profile) {
         this.oldMenu = oldMenu;
         this.profile = profile;
@@ -61,8 +63,9 @@ public class HistoryMenu extends PaginatedMenu {
                 if (histories == null) {
                     histories = new ArrayList<>();
                 }
-
-                histories.add(history);
+                synchronized (historyLock) {
+                    histories.add(history);
+                }
                 Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             });
         }
@@ -93,24 +96,29 @@ public class HistoryMenu extends PaginatedMenu {
         histories.sort(Comparator.comparingLong((ToLongFunction<HistoryData>) HistoryData::getTime).reversed());
 
         if (historyFilter == HistoryFilter.ALL) {
-            for (HistoryData historyData : histories) {
-                for (HistoryFilter historyFilter : HistoryFilter.values()) {
+            synchronized (historyLock) {
+                for (HistoryData historyData : histories) {
+                    for (HistoryFilter historyFilter : HistoryFilter.values()) {
 
-                    if (historyFilter == HistoryFilter.ALL) {
-                        continue;
-                    }
+                        if (historyFilter == HistoryFilter.ALL) {
+                            continue;
+                        }
 
-                    if (historyFilter.getPredicate().test(historyData)) {
-                        buttons.put(buttons.size(), historyFilter.getButton(this, profile, (ClientHistoryData<?>) historyData));
+                        if (historyFilter.getPredicate().test(historyData)) {
+                            buttons.put(buttons.size(), historyFilter.getButton(this, HistoryMenu.this, profile, (ClientHistoryData<?>) historyData));
+                        }
                     }
                 }
             }
+
             return buttons;
         }
 
-        for (HistoryData historyData : histories) {
-            if (historyFilter.getPredicate().test(historyData)) {
-                buttons.put(buttons.size(), historyFilter.getButton(this, profile, (ClientHistoryData<?>) historyData));
+        synchronized (historyLock) {
+            for (HistoryData historyData : histories) {
+                if (historyFilter.getPredicate().test(historyData)) {
+                    buttons.put(buttons.size(), historyFilter.getButton(this, HistoryMenu.this, profile, (ClientHistoryData<?>) historyData));
+                }
             }
         }
 

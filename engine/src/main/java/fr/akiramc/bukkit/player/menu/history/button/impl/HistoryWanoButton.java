@@ -22,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HistoryWanoButton extends AbstractHistoryButton<HistoryData<HistoryWano>> {
-    public HistoryWanoButton(Menu oldMenu, Profile profile, HistoryData<HistoryWano> historyData) {
-        super(oldMenu, profile, historyData, HistoryFilter.WANO);
+    public HistoryWanoButton(Menu oldMenu, Menu menu, Profile profile, HistoryData<HistoryWano> historyData) {
+        super(oldMenu, menu, profile, historyData, HistoryFilter.WANO);
     }
 
     @Override
