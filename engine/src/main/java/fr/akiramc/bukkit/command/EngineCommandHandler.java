@@ -12,7 +12,6 @@ import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.command.parameter.defaults.WorldType;
 import fr.akiramc.bukkit.command.parameter.defaults.*;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.nms.Reflection;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.shared.rank.Rank;
 import lombok.Getter;
@@ -26,9 +25,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.annotation.Annotation;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.*;
 
 @Getter
@@ -248,15 +245,9 @@ public class EngineCommandHandler implements CommandHandler {
 
     @SneakyThrows
     private void changeCommandMap() {
-        Field commandMapField = ((CraftServer) bukkitEngine.getServer()).getClass().getDeclaredField("commandMap");
-        commandMapField.setAccessible(true);
-
-        Field modifiers = Reflection.getModifiersField();
-        modifiers.setAccessible(true);
-        modifiers.setInt(commandMapField, commandMapField.getModifiers() & ~Modifier.FINAL);
-
-        commandMap = new EngineCommandMap(this, bukkitEngine.getServer());
-        commandMapField.set(bukkitEngine.getServer(), commandMap);
+        CraftServer craftServer = (CraftServer) Bukkit.getServer();
+        EngineCommandMap commandMap = new EngineCommandMap(this, craftServer);
+        this.commandMap = (EngineCommandMap) (craftServer.commandMap = commandMap);
     }
 
     @Override
