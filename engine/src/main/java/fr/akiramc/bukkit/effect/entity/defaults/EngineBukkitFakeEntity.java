@@ -11,7 +11,6 @@ import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.util.BukkitDataWatcherConverter;
 import fr.akiramc.bukkit.util.nms.access.NMS;
-import fr.akiramc.bukkit.util.nms.access.NMSVersion;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
@@ -32,7 +31,6 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
 
     protected final Set<Integer> dataWatcherUpdateIndex = new HashSet<>();
     protected final Set<UUID> dataWatcherUpdateViewers = new HashSet<>();
-    protected boolean fixBrightness;
     protected Set<EquipmentSlot> equipmentSlots;
     protected int dataWatcherUpdated;
 
@@ -68,7 +66,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
     @Override
     public void setDataWatcher(EntityData value) {
         dataWatcher.put(value.getIndex(), value);
-        if (getViewers().size() > 0) {
+        if (!getViewers().isEmpty()) {
             WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(getEntityId(), Collections.singletonList(value));
             for (Player viewer : getViewers()) {
                 NMS.getPlayerAccess().sendPacket(viewer, packet);
@@ -123,7 +121,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
         }
 
         dataWatcherUpdated = 0;
-        if (getViewers().size() > 0) {
+        if (!getViewers().isEmpty()) {
             List<EntityData> dataWatcherToUpdate;
             if (dataWatcherUpdateIndex.isEmpty()) {
                 dataWatcherToUpdate = new ArrayList<>(dataWatcher.values());
@@ -135,13 +133,6 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
             }
 
             WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(getEntityId(), dataWatcherToUpdate);
-
-            // Fix brightness
-            if (fixBrightness && NMS.getVersion().isAboveOrEqual(NMSVersion.MC1_9)) { // 1.9+ only
-                // ToDo
-                //NMS.getProtocolAccess().fixEntityMetadataBrightness(packet);
-            }
-
             for (Player viewer : getViewers()) {
                 if (dataWatcherUpdateViewers.isEmpty() || dataWatcherUpdateViewers.contains(viewer.getUniqueId())) {
                     NMS.getPlayerAccess().sendPacket(viewer, packet);
@@ -160,7 +151,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
 
         equipmentSlots.add(slot);
 
-        if (getViewers().size() > 0) {
+        if (!getViewers().isEmpty()) {
             WrapperPlayServerEntityEquipment packet = getEquipmentPacket(slot);
             if (packet == null) {
                 return;
@@ -182,25 +173,19 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
         if (itemStack == null) {
             return null;
         }
-        return new WrapperPlayServerEntityEquipment(getEntityId(), Arrays.asList(new Equipment(slot,
-                SpigotConversionUtil.fromBukkitItemStack(itemStack))));
+        return new WrapperPlayServerEntityEquipment(getEntityId(), List.of(new Equipment(slot, SpigotConversionUtil.fromBukkitItemStack(itemStack))));
     }
 
     private ItemStack getEquipmentItemStack(EquipmentSlot slot) {
-        if (bukkitEntity instanceof ArmorStand) {
-            ArmorStand armorStand = (ArmorStand) bukkitEntity;
-            switch (slot) {
-                case HELMET:
-                    return armorStand.getHelmet();
-                case CHEST_PLATE:
-                    return armorStand.getChestplate();
-                case LEGGINGS:
-                    return armorStand.getLeggings();
-                case BOOTS:
-                    return armorStand.getBoots();
-                case MAIN_HAND:
-                    return armorStand.getItemInHand();
-            }
+        if (bukkitEntity instanceof ArmorStand armorStand) {
+            return switch (slot) {
+                case HELMET -> armorStand.getHelmet();
+                case CHEST_PLATE -> armorStand.getChestplate();
+                case LEGGINGS -> armorStand.getLeggings();
+                case BOOTS -> armorStand.getBoots();
+                case MAIN_HAND -> armorStand.getItemInHand();
+                default -> null;
+            };
         }
         return null;
     }
@@ -238,10 +223,6 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
                         NMS.getPlayerAccess().sendPacket(viewer, packet);
                     }
                 }
-            }
-
-            if (fixBrightness && !NMS.getVersion().equals(NMSVersion.MC1_8)) {
-                updateDataWatcher(0, viewers);
             }
         }
 
