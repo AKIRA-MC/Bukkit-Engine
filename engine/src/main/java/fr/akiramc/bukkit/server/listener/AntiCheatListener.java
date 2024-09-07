@@ -15,6 +15,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.lunarclient.apollo.Apollo;
 import com.lunarclient.apollo.event.Listen;
 import com.lunarclient.apollo.event.packetenrichment.melee.ApolloPlayerAttackEvent;
 import com.lunarclient.apollo.module.packetenrichment.PlayerInfo;
@@ -82,14 +83,18 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
                     return;
                 }
 
+                if (!Apollo.getPlayerManager().hasSupport(target.getUniqueId())) {
+                    return;
+                }
+
                 bukkitEngine.getExecutorService().schedule(() -> {
                     synchronized (testLunarPacketLock) {
                         long latestVanillaPacket = lastLunarPackets.getOrDefault(player.getUniqueId().toString(), System.currentTimeMillis());
-                        if (System.currentTimeMillis() - latestVanillaPacket > 180) {
-                            //Bukkit.broadcastMessage("DEBUG // REACH " + player.getName());
+                        if (System.currentTimeMillis() - latestVanillaPacket > 200) {
+                            System.out.println("Detected " + player.getName() + " for using Reach");
                         }
                     }
-                }, 90, TimeUnit.MILLISECONDS);
+                }, 100, TimeUnit.MILLISECONDS);
 
             }
         }
