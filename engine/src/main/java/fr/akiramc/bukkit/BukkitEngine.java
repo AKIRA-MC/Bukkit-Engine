@@ -80,7 +80,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         PacketEvents.getAPI().load();
 
         getLogger().info("Initializing NMS...");
-        NMS.init(getLogger());
+        NMS.init();
 
         API.setImplementation(clientAPI = new ClientAPI(InetAddress.getLoopbackAddress().getHostAddress(), getServer().getPort(), this.getServer().getLogger()));
     }
