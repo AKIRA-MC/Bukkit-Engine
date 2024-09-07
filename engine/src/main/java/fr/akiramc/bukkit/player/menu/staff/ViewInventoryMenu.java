@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.player.menu.staff;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.EffectUtils;
@@ -20,6 +21,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class ViewInventoryMenu extends Menu {
     private final Player target;
+    private final Menu oldMenu;
 
     @Override
     public String getTitle(Player player) {
@@ -74,6 +76,10 @@ public class ViewInventoryMenu extends Menu {
         for (ItemStack content : inv.getContents()) {
             buttons.put(i, new DisplayButton(Objects.requireNonNullElseGet(content, () -> new ItemStack(Material.AIR))));
             i++;
+        }
+
+        if (oldMenu != null) {
+            buttons.put(8, new BackButton(oldMenu));
         }
 
         return buttons;
