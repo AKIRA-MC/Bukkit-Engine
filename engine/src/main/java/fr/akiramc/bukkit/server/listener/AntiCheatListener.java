@@ -24,7 +24,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -124,7 +123,7 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_EFFECT) {
             WrapperPlayServerEntityEffect packet = new WrapperPlayServerEntityEffect(event);
-            if (player.getEntityId() == packet.getEntityId() || !onlinePlayers.containsKey(packet.getEntityId())) {
+            if (player.getEntityId() == packet.getEntityID() || !onlinePlayers.containsKey(packet.getEntityID())) {
                 return;
             }
 
@@ -132,10 +131,9 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
                 return;
             }
 
-            if (!packet.isVisible()) {
+            if (packet.isHideParticles()) {
                 packet.setPotionType(PotionTypes.WATER_BREATHING);
                 packet.setEffectAmplifier(0);
-                packet.setAmbient(false);
             }
         }
 
