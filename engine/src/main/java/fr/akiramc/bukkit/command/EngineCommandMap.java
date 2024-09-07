@@ -33,10 +33,6 @@ public class EngineCommandMap extends SimpleCommandMap {
         return this.knownCommands;
     }
 
-    public void registerCommand(Command command) {
-        this.register(command.getName(), command);
-    }
-
     @Override
     public List<String> tabComplete(CommandSender sender, String cmdLine) {
         return this.tabComplete(sender, cmdLine, null);
@@ -71,8 +67,7 @@ public class EngineCommandMap extends SimpleCommandMap {
                         }
 
                         return true;
-                    }).map(Command::getName)
-                    .toList()
+                    }).map(Command::getName).toList()
             );
             possibleCommands.addAll(ADDITIONAL_COMMANDS);
 
