@@ -23,4 +23,21 @@
             <url>http://repo.akiramc.fr/repository/akira-api/</url>
         </repository>
     </distributionManagement>
+
+    <repositories>
+        <repository>
+            <id>mincats-repo</id>
+            <name>Mincats Repositories</name>
+            <url>https://repo.mincats.eu/mirrors</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.github.paperspigot</groupId>
+            <artifactId>1.8.8</artifactId>
+            <version>1.8.8</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
 </project>

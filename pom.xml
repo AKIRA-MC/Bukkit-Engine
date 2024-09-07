@@ -65,11 +65,5 @@
             <version>1.0.4</version>
             <scope>provided</scope>
         </dependency>
-        <dependency>
-            <groupId>org.github.paperspigot</groupId>
-            <artifactId>1.8.8</artifactId>
-            <version>1.8.8</version>
-            <scope>provided</scope>
-        </dependency>
     </dependencies>
 </project>
