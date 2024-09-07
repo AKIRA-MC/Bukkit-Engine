@@ -25,6 +25,10 @@ public class BlockUtils {
         Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
         IBlockData ibd = Block.getByCombinedId(blockId + (data << 12));
 
+        if (y < 0 || y > 255) {
+            return;
+        }
+
         ChunkSection cs = nmsChunk.getSections()[y >> 4];
         if (cs == null) {
             cs = new ChunkSection(y >> 4 << 4, !nmsWorld.worldProvider.o());
