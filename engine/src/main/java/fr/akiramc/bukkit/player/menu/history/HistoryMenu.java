@@ -31,8 +31,6 @@ public class HistoryMenu extends PaginatedMenu {
     private HistoryFilter historyFilter = HistoryFilter.ALL;
     private List<HistoryData> histories = null;
 
-    private final Object historyLock = new Object();
-
     public HistoryMenu(Menu oldMenu, Profile profile) {
         this.oldMenu = oldMenu;
         this.profile = profile;
@@ -63,7 +61,7 @@ public class HistoryMenu extends PaginatedMenu {
                 if (histories == null) {
                     histories = new ArrayList<>();
                 }
-                synchronized (historyLock) {
+                synchronized (histories) {
                     histories.add(history);
                 }
                 Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
@@ -93,10 +91,12 @@ public class HistoryMenu extends PaginatedMenu {
             return buttons;
         }
 
-        histories.sort(Comparator.comparingLong((ToLongFunction<HistoryData>) HistoryData::getTime).reversed());
+        synchronized (histories) {
+            histories.sort(Comparator.comparingLong((ToLongFunction<HistoryData>) HistoryData::getTime).reversed());
+        }
 
         if (historyFilter == HistoryFilter.ALL) {
-            synchronized (historyLock) {
+            synchronized (histories) {
                 for (HistoryData historyData : histories) {
                     for (HistoryFilter historyFilter : HistoryFilter.values()) {
 
@@ -114,7 +114,7 @@ public class HistoryMenu extends PaginatedMenu {
             return buttons;
         }
 
-        synchronized (historyLock) {
+        synchronized (histories) {
             for (HistoryData historyData : histories) {
                 if (historyFilter.getPredicate().test(historyData)) {
                     buttons.put(buttons.size(), historyFilter.getButton(this, HistoryMenu.this, profile, (ClientHistoryData<?>) historyData));
