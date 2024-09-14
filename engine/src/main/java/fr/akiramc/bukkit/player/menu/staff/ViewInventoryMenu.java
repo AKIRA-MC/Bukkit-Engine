@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.EffectUtils;
+import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,8 @@ import java.util.*;
 
 @RequiredArgsConstructor
 public class ViewInventoryMenu extends Menu {
-    private final Player target;
-    private final Menu oldMenu;
+    protected final Player target;
+    protected final Menu oldMenu;
 
     @Override
     public String getTitle(Player player) {
@@ -70,10 +71,20 @@ public class ViewInventoryMenu extends Menu {
 
         lore.add(" ");
         buttons.put(7, new DisplayButton(new ItemBuilder(Material.BREWING_STAND_ITEM)
-                .setName("§e§lEffets de potions").hideItemFlags().setLore(lore).toItemStack()));
+                .setName("§6§lEffets de potions").hideItemFlags().setLore(lore).toItemStack()));
+
+        ItemStack displayItem = getOptionalItemStack();
+        if (displayItem != null) {
+            buttons.put(8, new DisplayButton(displayItem));
+        }
 
         int i = 18;
         for (ItemStack content : inv.getContents()) {
+            if (!isValid(content)) {
+                buttons.put(i, new DisplayButton(new ItemBuilder(Heads.SOON.createItemStack(player)).setName("§8» §c§lItem Caché §8«").toItemStack()));
+                continue;
+            }
+
             buttons.put(i, new DisplayButton(Objects.requireNonNullElseGet(content, () -> new ItemStack(Material.AIR))));
             i++;
         }
@@ -83,5 +94,13 @@ public class ViewInventoryMenu extends Menu {
         }
 
         return buttons;
+    }
+
+    protected boolean isValid(ItemStack itemStack) {
+        return true;
+    }
+
+    protected ItemStack getOptionalItemStack() {
+        return null;
     }
 }
