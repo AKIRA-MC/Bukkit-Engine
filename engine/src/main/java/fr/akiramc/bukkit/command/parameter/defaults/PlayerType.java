@@ -1,7 +1,10 @@
 package fr.akiramc.bukkit.command.parameter.defaults;
 
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.shared.profile.Profile;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -9,7 +12,10 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 public class PlayerType implements PType<Player> {
+    private final BukkitEngine bukkitEngine;
+
     @Override
     public Player transform(CommandSender sender, String source) {
         if (sender instanceof Player && (source.equalsIgnoreCase("self") || source.equals(""))) {
@@ -36,8 +42,11 @@ public class PlayerType implements PType<Player> {
         List<String> completions = new ArrayList<>();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
+            Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
             if (player.getName().toLowerCase().startsWith(source.toLowerCase())) {
-                completions.add(player.getName());
+                if (!profile.getStaff().isStaff()) {
+                    completions.add(player.getName());
+                }
             }
         }
 

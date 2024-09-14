@@ -358,7 +358,10 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 String arg = strings[strings.length - 1];
                 if (arg.isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(arg.toLowerCase())) {
-                    onlinePlayers.add(onlinePlayer.getName());
+                    Profile onlineProfile = handler.getBukkitEngine().getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+                    if (!onlineProfile.getStaff().isStaff()) {
+                        onlinePlayers.add(onlinePlayer.getName());
+                    }
                 }
             }
 

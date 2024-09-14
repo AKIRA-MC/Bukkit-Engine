@@ -217,7 +217,7 @@ public class EngineCommandHandler implements CommandHandler {
         registerType(new PotionType(), PotionEffectType.class);
         registerType(new EnchantType(), Enchantment.class);
         registerType(new StringType(), String.class);
-        registerType(new PlayerType(), Player.class);
+        registerType(new PlayerType(bukkitEngine), Player.class);
         registerType(new RankType(bukkitEngine), Rank.class);
         registerType(new WorldType(), World.class);
         registerType(new SoundType(), Sound.class);
