@@ -21,8 +21,8 @@
 
     <repositories>
         <repository>
-            <id>akira-repos-api</id>
-            <url>http://repo.akiramc.fr/repository/akira-api/</url>
+            <id>akiramc-base</id>
+            <url>https://repo.akiramc.fr/base/</url>
         </repository>
         <repository>
             <id>mincats-repo</id>
@@ -41,8 +41,8 @@
 
     <distributionManagement>
         <repository>
-            <id>akira-repos-api</id>
-            <url>http://repo.akiramc.fr/repository/akira-api/</url>
+            <id>akiramc-base</id>
+            <url>https://repo.akiramc.fr/base/</url>
         </repository>
     </distributionManagement>
 

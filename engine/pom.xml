@@ -19,20 +19,15 @@
 
     <repositories>
         <repository>
-            <id>akira-repos-releases</id>
-            <url>http://repo.akiramc.fr/repository/akira-releases/</url>
-        </repository>
-        <repository>
-            <id>mincats-repo-mirrors</id>
-            <name>Mincats Repositories</name>
-            <url>https://repo.mincats.eu/mirrors</url>
+            <id>akiramc-client</id>
+            <url>https://repo.akiramc.fr/client/</url>
         </repository>
     </repositories>
 
     <distributionManagement>
         <repository>
-            <id>akira-repos-releases</id>
-            <url>http://repo.akiramc.fr/repository/akira-releases/</url>
+            <id>akiramc-client</id>
+            <url>https://repo.akiramc.fr/client/</url>
         </repository>
     </distributionManagement>
 
