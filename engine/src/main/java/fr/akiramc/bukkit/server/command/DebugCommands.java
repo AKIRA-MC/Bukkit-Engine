@@ -13,19 +13,14 @@ import fr.akiramc.shared.history.HistoryType;
 import fr.akiramc.shared.history.data.ClientHistoryData;
 import fr.akiramc.shared.history.impl.ClientHistoryAllStars;
 import fr.akiramc.shared.history.profile.defaults.HistoryAllStarsProfile;
-import fr.akiramc.shared.history.profile.impl.ClientHistoryAllStarsProfile;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.mongo.collections.HistoryCollection;
-import fr.akiramc.shared.mongo.collections.ProfileCollection;
-import fr.akiramc.shared.mongo.collections.StatisticCollection;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.statistics.ClientStatisticsHandler;
-import fr.akiramc.shared.statistics.StatisticsHandler;
-import fr.akiramc.shared.statistics.defaults.list.AllStarsStatisticData;
 import fr.akiramc.shared.statistics.defaults.list.ClientAllStarsStatisticData;
 import fr.akiramc.shared.statistics.model.ClientStatisticModel;
 import fr.akiramc.shared.statistics.model.StatisticModel;
@@ -56,6 +51,20 @@ public class DebugCommands {
         }
 
         sender.sendMessage("Forwarded a total of " + i + " player stats.");
+    }
+
+    @Command(names = "forceupdateprofile", weight = RankWeight.ADMIN)
+    public void forceUpdateProfile(Player sender) {
+        ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
+        MongoHandler mongoHandler = ClientAPI.getInstance().getMongoHandler();
+
+        AtomicInteger i = new AtomicInteger();
+        profileHandler.getPlayersCache().forEach((uuid, profile) -> {
+            mongoHandler.getProfileCollection().saveProfile(profile).subscribe();
+            Title.sendActionBar(sender, "Saved Profile " + i.incrementAndGet());
+        });
+
+        sender.sendMessage("Saved a total of " + i.get() + " profiles.");
     }
 
     @Command(names = "loadplayertextures", weight = RankWeight.ADMIN)
@@ -144,7 +153,7 @@ public class DebugCommands {
                     historyCollection.deleteHistory(allstartHistory.getId()).subscribe();
                     historyHandler.getHistoryCache().remove(allstartHistory.getId());
                 }
-            sender.sendMessage("All Stars history cleared.");
+                sender.sendMessage("All Stars history cleared.");
             });
         });
     }
