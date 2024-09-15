@@ -58,7 +58,9 @@ public class FixPlayerListener implements Listener {
         if (FLAG_MATERIALS.contains(itemStack.getType())) {
             Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> {
                 if (player.getOpenInventory() != null && player.getOpenInventory().getType() != InventoryType.CRAFTING) {
-                    player.getInventory().setHeldItemSlot(currentSlot == 0 ? 1 : 0);
+                    ItemStack currentItem = player.getInventory().getItem(currentSlot);
+                    player.getInventory().setItem(currentSlot, null);
+                    player.getInventory().setItem(currentSlot, currentItem);
                 }
             }, 1);
         }

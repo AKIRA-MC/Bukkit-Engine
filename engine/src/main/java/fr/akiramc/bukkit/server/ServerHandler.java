@@ -22,11 +22,15 @@ import fr.akiramc.bukkit.server.command.DebugCommands;
 import fr.akiramc.bukkit.server.command.StopCommand;
 import fr.akiramc.bukkit.server.command.TwoFactorCommand;
 import fr.akiramc.bukkit.server.command.UtilitiesCommand;
-import fr.akiramc.bukkit.server.listener.*;
+import fr.akiramc.bukkit.server.listener.AccessListener;
+import fr.akiramc.bukkit.server.listener.AntiCheatListener;
+import fr.akiramc.bukkit.server.listener.BukkitDisguiseListener;
+import fr.akiramc.bukkit.server.listener.DisguiseListener;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.protocol.ProtocolHandler;
@@ -34,9 +38,8 @@ import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
-import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
+import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
-import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
@@ -74,7 +77,7 @@ public class ServerHandler {
     private final BukkitEngine bukkitEngine;
     private int ticks = 1;
     private boolean caughtLateTick;
-    private int ticksExcessTime;
+    private long ticksExcessTime;
     private long lastTickTime;
 
     public ServerHandler(BukkitEngine bukkitEngine) {
@@ -114,15 +117,16 @@ public class ServerHandler {
     private void registerPackets() {
         ProtocolHandler protocolHandler = bukkitEngine.getClientAPI().getProtocolHandler();
 
+        ClientAPI clientAPI = bukkitEngine.getClientAPI();
         protocolHandler.registerAdapter(ProfileLinkPacket.class, new ProfileLinkListener(bukkitEngine));
         protocolHandler.registerAdapter(FriendListMenuPacket.class, new FriendListMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(GrantListMenuPacket.class, new GrantListMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(IgnoreListMenuPacket.class, new IgnoreListMenuListener(bukkitEngine));
         protocolHandler.registerAdapter(MessageSendPacket.class, new MessageSendListener(bukkitEngine));
         protocolHandler.registerAdapter(GuildMenuPacket.class, new GuildMenuListener(bukkitEngine));
-        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(bukkitEngine.getClientAPI().getQueueHandler()));
+        protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
         protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
-        protocolHandler.registerAdapter(BukkitDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine));
+        protocolHandler.registerAdapter(PlayerDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine, clientAPI.getProfileHandler()));
     }
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
@@ -230,23 +234,24 @@ public class ServerHandler {
         }, 1L, 1L);
     }
 
-    public boolean createHost(Player player, UHCGameMode gameMode, boolean privateServer) {
-        return createHost(player, gameMode, gameMode.getServiceName(), privateServer);
+    public boolean createHost(Player player, UHCGameMode gameMode, boolean privateServer, boolean mumble, boolean vanillaMap) {
+        return createHost(player, gameMode, gameMode.getServiceName(), privateServer, mumble, vanillaMap);
     }
 
     public void createHub(Player player) {
-        createHost(player, null, "Lobby", false);
+        createHost(player, null, "Lobby", false, false, false);
     }
 
-    public boolean createHost(Player player, @Nullable UHCGameMode gameMode, String templateName, boolean privateServer) {
+    public boolean createHost(Player player, @Nullable UHCGameMode gameMode, String templateName, boolean privateServer,
+                              boolean mumble, boolean vanillaMap) {
         fr.akiramc.shared.server.ServerHandler serverHandler = API.getServerHandler();
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         long lastCreatedServerTime = profile.getCreatedHostTime();
-        if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
+        /*if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
             player.sendMessage(CC.error("Vous devez attendre 5 minutes entre chaque commande de serveur."));
             return false;
-        }
+        }*/
 
         profile.setCreatedHostTime(System.currentTimeMillis());
         API.getProfileHandler().saveProfile(profile);
@@ -263,7 +268,7 @@ public class ServerHandler {
         player.sendMessage(" ");
 
         try {
-            serverHandler.createServer(templateName, privateServer, (port, serverName) -> {
+            serverHandler.createServer(templateName, privateServer, mumble, vanillaMap, (port, serverName) -> {
                 new Scheduler.Builder()
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))

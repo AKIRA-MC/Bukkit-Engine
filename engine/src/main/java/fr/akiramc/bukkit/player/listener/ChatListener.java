@@ -7,10 +7,8 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -91,10 +89,10 @@ public class ChatListener implements Listener {
 
         TextComponent arrow = new TextComponent(" §8§l» ");
 
-        TextComponent message = new TextComponent(event.getMessage());
-        message.setColor(chatColor.asBungee());
-
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            TextComponent message = new TextComponent(event.getMessage());
+            message.setColor(chatColor.asBungee());
+
             if (message.getText().startsWith(onlinePlayer.getName()) || message.getText().contains(onlinePlayer.getName() + " ")
                     || message.getText().endsWith(" " + onlinePlayer.getName())) {
                 message.setText(message.getText().replace(onlinePlayer.getName(), "§b@" + onlinePlayer.getName() + chatColor));

@@ -64,7 +64,7 @@ public class HistoryWanoMenu extends AbstractHistoryMenu<HistoryData<HistoryWano
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        return Map.of(4, new HistoryWanoButton(this, profile, historyData));
+        return Map.of(4, new HistoryWanoButton(this, HistoryWanoMenu.this, profile, historyData));
     }
 
     @RequiredArgsConstructor

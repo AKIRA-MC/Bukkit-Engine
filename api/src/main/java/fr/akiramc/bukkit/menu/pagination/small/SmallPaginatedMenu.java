@@ -87,7 +87,7 @@ public abstract class SmallPaginatedMenu extends Menu {
     }
 
     public int getGlassColor() {
-        return 15;
+        return 5;
     }
 
     public Menu getOldMenu() {

@@ -13,7 +13,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -401,9 +404,7 @@ public class AnvilGUI {
          * @param completeFunction An {@link BiFunction} that is called when the user clicks the output slot
          * @return The {@link Builder} instance
          * @throws IllegalArgumentException when the completeFunction is null
-         * @deprecated Since 1.6.2, use {@link #onComplete(Function)}
          */
-        @Deprecated
         public Builder onComplete(BiFunction<Player, String, List<ResponseAction>> completeFunction) {
             Validate.notNull(completeFunction, "Complete function cannot be null");
             this.completeFunction = completion -> completeFunction.apply(completion.player, completion.text);
@@ -471,9 +472,7 @@ public class AnvilGUI {
          * @param item The {@link ItemStack} to be put in the first slot
          * @return The {@link Builder} instance
          * @throws IllegalArgumentException if the {@link ItemStack} is null
-         * @deprecated As of version 1.4.0, use {@link AnvilGUI.Builder#itemLeft}
          */
-        @Deprecated
         public Builder item(ItemStack item) {
             return itemLeft(item);
         }
@@ -605,19 +604,15 @@ public class AnvilGUI {
 
     /**
      * Represents a response when the player clicks the output item in the anvil GUI
-     *
-     * @deprecated Since 1.6.2, use {@link ResponseAction}
      */
-    @Deprecated
     public static class Response {
         /**
          * Returns an {@link Response} object for when the anvil GUI is to close
          *
          * @return An {@link Response} object for when the anvil GUI is to display text to the user
-         * @deprecated Since 1.6.2, use {@link ResponseAction#close()}
          */
         public static List<ResponseAction> close() {
-            return Arrays.asList(ResponseAction.close());
+            return List.of(ResponseAction.close());
         }
 
         /**
@@ -625,10 +620,9 @@ public class AnvilGUI {
          *
          * @param text The text that is to be displayed to the user
          * @return A list containing the {@link ResponseAction} for legacy compat
-         * @deprecated Since 1.6.2, use {@link ResponseAction#replaceInputText(String)}
          */
         public static List<ResponseAction> text(String text) {
-            return Arrays.asList(ResponseAction.replaceInputText(text));
+            return List.of(ResponseAction.replaceInputText(text));
         }
 
         /**
@@ -636,10 +630,9 @@ public class AnvilGUI {
          *
          * @param inventory The inventory to open
          * @return A list containing the {@link ResponseAction} for legacy compat
-         * @deprecated Since 1.6.2, use {@link ResponseAction#openInventory(Inventory)}
          */
         public static List<ResponseAction> openInventory(Inventory inventory) {
-            return Arrays.asList(ResponseAction.openInventory(inventory));
+            return List.of(ResponseAction.openInventory(inventory));
         }
     }
 

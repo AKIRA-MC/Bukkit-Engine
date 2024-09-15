@@ -65,7 +65,7 @@ public class ProfileMenu extends GlassMenu {
 
         buttons.put(20, new RanksButton());
         buttons.put(21, new SettingsButton());
-        buttons.put(22, new LanguageButton(bukkitEngine, targetProfile, guild, oldMenu, locale));
+        //buttons.put(22, new LanguageButton(bukkitEngine, targetProfile, guild, oldMenu, locale));
         buttons.put(23, new PunishmentsButton());
         buttons.put(24, new FriendsButton());
 

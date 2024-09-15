@@ -39,6 +39,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.net.InetAddress;
 import java.util.concurrent.ScheduledExecutorService;
 
 @Getter
@@ -79,14 +80,15 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         PacketEvents.getAPI().load();
 
         getLogger().info("Initializing NMS...");
-        NMS.init(getLogger());
+        NMS.init();
+
+        API.setImplementation(clientAPI = new ClientAPI(InetAddress.getLoopbackAddress().getHostAddress(), getServer().getPort(), this.getServer().getLogger()));
     }
 
     @Override
     public void onEnable() {
         instance = this;
 
-        API.setImplementation(clientAPI = new ClientAPI(getServer().getPort(), this.getServer().getLogger()));
         BukkitAPI.setImplementation(this);
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(this, "Bukkit-Engine"));

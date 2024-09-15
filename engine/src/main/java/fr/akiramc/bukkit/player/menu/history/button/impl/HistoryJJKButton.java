@@ -22,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HistoryJJKButton extends AbstractHistoryButton<HistoryData<HistoryJJK>> {
-    public HistoryJJKButton(Menu oldMenu, Profile profile, HistoryData<HistoryJJK> historyData) {
-        super(oldMenu, profile, historyData, HistoryFilter.JJK);
+    public HistoryJJKButton(Menu oldMenu, Menu menu, Profile profile, HistoryData<HistoryJJK> historyData) {
+        super(oldMenu, menu, profile, historyData, HistoryFilter.JJK);
     }
 
     @Override

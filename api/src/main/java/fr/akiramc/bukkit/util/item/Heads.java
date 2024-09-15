@@ -161,6 +161,8 @@ public enum Heads {
     LUFFY("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDgwMjY3NWQ5MjVmY2MyMDUwMz" +
             "k3NDMzYzYxMTg4NTkxY2Y3MWIwYTY4ZTJjNWY5ZjQxYzNmNGU5Mjg3NWZlNCJ9fX0=",
             new ItemStack(Material.ITEM_FRAME)),
+    KILLUA("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDMwZjQzNWVjYzA5ZDZhNTkwZT" +
+            "UyNjFhMzQ0NzZiNGVmNzAyZDlhZGU4NzRmZDViYjNlNDE1Mzc1YzhiMWYyMyJ9fX0=", new ItemStack(Material.ITEM_FRAME)),
     TARGET("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODZmY2FlZmExOTY2OWQ4YmUwMmN" +
             "mNWJhOWE3ZjJjZjZkMjdlNjM2NDEwNDk2ZmZjZmE2MmIwM2RjZWI5ZDM3OCJ9fX0=",
             new ItemStack(Material.NAME_TAG)),

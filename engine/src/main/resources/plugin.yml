@@ -5,3 +5,4 @@ author: Rhodless
 depend:
   - BukkitDependency
   - Apollo-Bukkit
+load: STARTUP

@@ -328,14 +328,24 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             return toReturn;
         }
 
+        for (Annotation annotation : method.getParameters()[method.getParameterCount() - 1].getAnnotations()) {
+            if (annotation instanceof Param tmpParam && tmpParam.wildcard()) {
+                param = tmpParam;
+                break;
+            }
+        }
+
         int index = args.length - 1;
-        if (args.length == 0 || args.length > (method.getParameterCount() - 1)) {
+        if (param == null && (args.length == 0 || args.length > (method.getParameterCount() - 1))) {
             return new ArrayList<>();
         }
-        for (Annotation annotation : method.getParameters()[args.length].getAnnotations()) {
-            if (annotation instanceof Param) {
-                param = (Param) annotation;
-                break;
+
+        if (param == null) {
+            for (Annotation annotation : method.getParameters()[args.length].getAnnotations()) {
+                if (annotation instanceof Param) {
+                    param = (Param) annotation;
+                    break;
+                }
             }
         }
 
@@ -346,8 +356,12 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (param.completePlayers()) {
             List<String> onlinePlayers = new ArrayList<>();
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                if (args[0].isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(args[0].toLowerCase())) {
-                    onlinePlayers.add(onlinePlayer.getName());
+                String arg = strings[strings.length - 1];
+                if (arg.isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(arg.toLowerCase())) {
+                    Profile onlineProfile = handler.getBukkitEngine().getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+                    if (!onlineProfile.getStaff().isStaff()) {
+                        onlinePlayers.add(onlinePlayer.getName());
+                    }
                 }
             }
 
@@ -355,7 +369,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         }
 
         if (!Arrays.equals(param.tabCompleteFlags(), new String[]{""})) {
-            return (Arrays.asList(param.tabCompleteFlags()));
+            return Arrays.asList(param.tabCompleteFlags());
         }
 
         PType<?> pType = handler.getTypesMap().get(method.getParameterTypes()[args.length]);

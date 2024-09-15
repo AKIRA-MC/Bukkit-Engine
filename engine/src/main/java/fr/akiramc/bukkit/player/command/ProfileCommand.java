@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
+import fr.akiramc.bukkit.player.menu.history.HistoryFilter;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.bukkit.entity.Player;
 
+import java.util.Arrays;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -55,6 +57,29 @@ public class ProfileCommand {
         Menu historyMenu = bukkitEngine.getMenuOverrider().getMatchHistoryMenu().getConstructor(Menu.class, Profile.class)
                 .newInstance(null, targetProfile);
         BukkitAPI.getMenuHandler().openMenu(sender, historyMenu);
+    }
+
+    @Command(names = "match", async = true)
+    public void match(Player sender, @Param(name = "id") String id) {
+        UUID matchId;
+        try {
+            matchId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            sender.sendMessage(CC.error("L'identifiant du match est invalide."));
+            return;
+        }
+
+        Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
+        API.getHistoryHandler().loadHistory(matchId, historyData -> {
+            if (historyData == null) {
+                sender.sendMessage(CC.error("Ce match n'existe pas."));
+                return;
+            }
+
+            Arrays.stream(HistoryFilter.values()).filter(historyFilter -> historyFilter != HistoryFilter.ALL)
+                    .filter(historyFilter -> historyFilter.getPredicate().test(historyData)).findFirst()
+                    .ifPresent(historyFilter -> bukkitEngine.getMenuHandler().openMenu(sender, historyFilter.getMenu(null, profile, historyData)));
+        });
     }
 
     @SneakyThrows

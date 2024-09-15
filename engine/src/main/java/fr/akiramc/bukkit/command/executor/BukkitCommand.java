@@ -228,8 +228,12 @@ public class BukkitCommand extends org.bukkit.command.Command {
         if (param.completePlayers()) {
             List<String> onlinePlayers = new ArrayList<>();
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                if (args[0].isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(args[0].toLowerCase())) {
-                    onlinePlayers.add(onlinePlayer.getName());
+                if (args[index].isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(args[index].toLowerCase())) {
+                    Profile profile = handler.getBukkitEngine().getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+
+                    if (!profile.getStaff().isStaff()) {
+                        onlinePlayers.add(onlinePlayer.getName());
+                    }
                 }
             }
 

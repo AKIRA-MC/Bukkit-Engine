@@ -18,7 +18,7 @@ import java.util.UUID;
 @Getter
 public class EngineMenuHandler implements MenuHandler {
     private final Map<UUID, Menu> openedMenus = new HashMap<>();
-    private BukkitEngine bukkitEngine;
+    private final BukkitEngine bukkitEngine;
 
     /**
      * Create an instance of MenuHandler with support for configuration

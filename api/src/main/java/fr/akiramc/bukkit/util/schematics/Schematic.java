@@ -8,9 +8,11 @@ import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.craftbukkit.v1_8_R3.CraftChunk;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 
 import java.io.File;
@@ -200,11 +202,7 @@ public class Schematic {
                         continue;
                     }
 
-                    if (!async || m == Material.AIR || m == Material.SIGN || m == Material.MOB_SPAWNER || m == Material.SIGN_POST
-                            || m == Material.WALL_SIGN || m == Material.SKULL || m == Material.BANNER || m == Material.STANDING_BANNER
-                            || m == Material.WALL_BANNER || m == Material.CHEST || m == Material.TRAPPED_CHEST || m == Material.FURNACE
-                            || m == Material.BURNING_FURNACE || m == Material.DISPENSER || m == Material.DROPPER || m == Material.HOPPER
-                            || m == Material.BREWING_STAND || m == Material.ENCHANTMENT_TABLE || m == Material.COMMAND) {
+                    if (!async) {
                         Material finalM = m;
                         byte finalD = d;
                         Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
@@ -212,6 +210,10 @@ public class Schematic {
                             b.setTypeIdAndData(finalM.getId(), finalD, false);
                         });
                     } else {
+                        if (m == Material.SIGN || m == Material.WALL_SIGN) {
+                            continue;
+                        }
+
                         BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
 
                         Vector3i chunkPosition = new Vector3i(l.getBlockX() >> 4, 0, l.getBlockZ() >> 4);
@@ -252,6 +254,8 @@ public class Schematic {
             Vector3i chunkPosition = entry.getKey();
             EncodedBlock[] encodedBlockList = entry.getValue().toArray(new EncodedBlock[0]);
 
+            Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
+            ((CraftChunk) chunk).getHandle().initLighting();
             WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
             BlockUtils.getPlayersChunkMap(loc).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
         }

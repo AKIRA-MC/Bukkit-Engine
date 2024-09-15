@@ -177,17 +177,6 @@ public class UtilitiesCommand {
         sender.playSound(sender.getLocation(), sound, volume, pitch);
     }
 
-    @Command(names = {"particle"}, weight = RankWeight.MOD_TEST)
-    public void spawnParticle(Player sender,
-                              @Param(name = "particle") ParticleEffect particle,
-                              @Param(name = "offsetX", baseValue = "0") float offsetX,
-                              @Param(name = "offsetY", baseValue = "0") float offsetY,
-                              @Param(name = "offsetZ", baseValue = "0") float offsetZ,
-                              @Param(name = "speed", baseValue = "0") float speed,
-                              @Param(name = "count", baseValue = "1") int count) {
-        particle.display(offsetX, offsetY, offsetZ, speed, count, sender.getLocation());
-    }
-
     @Command(names = "rename", weight = RankWeight.RESP, privateUnlock = true)
     public void rename(Player sender, @Param(name = "name", wildcard = true) String name) {
         if (sender.getItemInHand() == null) {

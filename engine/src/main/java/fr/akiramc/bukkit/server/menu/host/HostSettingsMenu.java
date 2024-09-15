@@ -28,6 +28,8 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
     private final UHCGameMode gameMode;
 
     private boolean privateHost;
+    private boolean mumble = true;
+    private boolean vanillaMap = true;
 
     public HostSettingsMenu(BukkitEngine bukkitEngine, ServerHandler serverHandler, Menu oldMenu, UHCGameMode gameMode) {
         this.bukkitEngine = bukkitEngine;
@@ -52,7 +54,9 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new HostPrivacyButton());
-        buttons.put(1, new ConfirmButton());
+        buttons.put(1, new MumbleButton());
+        buttons.put(2, new ForestButton());
+        buttons.put(3, new ConfirmButton());
 
         return buttons;
     }
@@ -87,6 +91,58 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         }
     }
 
+    private class MumbleButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.QUARTZ).setName("§b§lMumble").setLore(
+                    "§7Permet d'§aactiver§7 ou de",
+                    "§cdésactiver §7le mumble",
+                    "§7automatisé sur votre §bpartie§f.",
+                    " ",
+                    " §8» §7Mumble: " + (mumble ? "§aActivé" : "§cDésactivé"),
+                    " ",
+                    "§f§l» §eCliquez pour changer"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+            mumble = !mumble;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class ForestButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.SAPLING).setName("§a§lForêts").setLore(
+                    "§7Permet de changer le type",
+                    "§7de forêts de votre §bpartie§f.",
+                    " ",
+                    " §8» " + (!vanillaMap ? "§7" : "§a") + "Roofed Vanilla",
+                    " §8» " + (!vanillaMap ? "§a" : "§7") + "Roofed Snowtyy",
+                    " ",
+                    "§f§l» §eCliquez pour changer"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+            vanillaMap = !vanillaMap;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
     private class ConfirmButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
@@ -108,7 +164,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
             }
 
             player.closeInventory();
-            if (serverHandler.createHost(player, gameMode, privateHost)) {
+            if (serverHandler.createHost(player, gameMode, privateHost, mumble, vanillaMap)) {
                 gameMode.getCustomHostCurrency().removeCredit(profile);
             }
         }

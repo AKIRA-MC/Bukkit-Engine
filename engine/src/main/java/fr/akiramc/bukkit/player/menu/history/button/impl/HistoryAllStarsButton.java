@@ -22,13 +22,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HistoryAllStarsButton extends AbstractHistoryButton<HistoryData<HistoryAllStars>> {
-    public HistoryAllStarsButton(Menu oldMenu, Profile profile, HistoryData<HistoryAllStars> historyData) {
-        super(oldMenu, profile, historyData, HistoryFilter.ALL_STARS);
+    public HistoryAllStarsButton(Menu oldMenu, Menu menu, Profile profile, HistoryData<HistoryAllStars> historyData) {
+        super(oldMenu, menu, profile, historyData, HistoryFilter.ALL_STARS);
     }
 
     @Override
     public ItemStack getItem(Player player) {
-        ItemBuilder builder = new ItemBuilder(Heads.MUZAN.createItemStack(player));
+        ItemBuilder builder = new ItemBuilder(Heads.KILLUA.createItemStack(player));
         builder.setDurability(SkullType.PLAYER.ordinal());
 
         HistoryData<HistoryAllStars> historyData = getHistoryData();

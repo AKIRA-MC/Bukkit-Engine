@@ -1,60 +1,20 @@
 package fr.akiramc.bukkit.util.nms.access;
 
-import org.bukkit.Bukkit;
-
-import java.util.logging.Logger;
+import lombok.Getter;
 
 public class NMS {
-    private static NMSVersion version;
+    @Getter
     private static PlayerAccess playerAccess;
+
+    @Getter
     private static EntityAccess entityAccess;
+
+    @Getter
     private static ItemAccess itemAccess;
-    private static MiscAccess miscAccess;
-    private static ProtocolAccess protocolAccess;
 
-    public static void init(Logger logger) {
-        if (version != null) {
-            throw new IllegalStateException();
-        }
-
-        version = getNmsVersion();
-
-        logger.info("[NativeNMS] Register version " + version);
-
+    public static void init() {
         playerAccess = new PlayerAccess();
         entityAccess = new EntityAccess();
         itemAccess = new ItemAccess();
-        miscAccess = new MiscAccess();
-        protocolAccess = new ProtocolAccess();
-        protocolAccess.init();
-    }
-
-    private static NMSVersion getNmsVersion() {
-        String packageVersion = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
-        return NMSVersion.getByPackage(packageVersion);
-    }
-
-    public static NMSVersion getVersion() {
-        return version;
-    }
-
-    public static EntityAccess getEntityAccess() {
-        return entityAccess;
-    }
-
-    public static ItemAccess getItemAccess() {
-        return itemAccess;
-    }
-
-    public static MiscAccess getMiscAccess() {
-        return miscAccess;
-    }
-
-    public static ProtocolAccess getProtocolAccess() {
-        return protocolAccess;
-    }
-
-    public static PlayerAccess getPlayerAccess() {
-        return playerAccess;
     }
 }

@@ -3,7 +3,7 @@ package fr.akiramc.bukkit.scoreboard.animation;
 import org.bukkit.ChatColor;
 
 public class FancyIp {
-    public final static String IP_TEXT = "play.akiramc.fr";
+    public final static String IP_TEXT = "discord.gg/akiramc";
 
     private final static ChatColor MAIN_COLOR = ChatColor.GOLD;
     private final static ChatColor INTERMEDIATE_COLOR = ChatColor.YELLOW;
