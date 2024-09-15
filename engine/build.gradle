@@ -1,0 +1,19 @@
+repositories {
+    maven {
+        url 'https://repo.akiramc.fr/client/'
+        credentials {
+            username = findProperty("akiraBaseUsername") ?: ""
+            password = findProperty("akiraBasePassword") ?: ""
+        }
+    }
+}
+
+dependencies {
+    implementation "fr.akiramc:shared-client:2.0.0"
+    implementation project(":api")
+
+    implementation "net.kyori:adventure-platform-bukkit:4.3.0"
+    implementation "io.github.cdimascio:java-dotenv:5.2.2"
+
+    compileOnly "fr.akiramc:spigot:1.8.8"
+}

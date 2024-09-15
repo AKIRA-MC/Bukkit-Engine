@@ -1,0 +1,4 @@
+rootProject.name = 'akira-bukkit'
+
+include 'api'
+include 'engine'
