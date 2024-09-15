@@ -1,6 +1,4 @@
 dependencies {
-    compileOnly "eu.cloudnetservice.cloudnet:driver:4.0.0-RC9"
-    compileOnly "eu.cloudnetservice.cloudnet:bridge:4.0.0-RC9"
-
-    compileOnly "org.github.paperspigot:1.8.8:1.8.8"
+    compileOnly "fr.akiramc:spigot-api:1.8.8"
+    compileOnly "fr.akiramc:paper:1.8.8"
 }
