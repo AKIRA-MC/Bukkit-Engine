@@ -56,7 +56,7 @@ subprojects {
     publishing {
         publications {
             nebula(MavenPublication) {
-                artifactId "shared-${project.name}"
+                artifactId "bukkit-${project.name}"
             }
         }
 
@@ -78,6 +78,11 @@ subprojects {
     tasks.register("akira")
     akira {
         dependsOn publishNebulaPublicationToMavenLocal
+    }
+
+    tasks.register("akiraPublish")
+    akiraPublish {
+        dependsOn publishNebulaPublicationToMavenRepository, akira
     }
 
     group = "${rootProject.group}"
