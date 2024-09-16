@@ -100,10 +100,8 @@ subprojects {
             }
         }
 
-        repositories {
-            maven {
-                url 'https://repo.lunarclient.dev'
-            }
+        maven {
+            url 'https://repo.lunarclient.dev'
         }
     }
 
@@ -120,7 +118,7 @@ subprojects {
         annotationProcessor 'org.projectlombok:lombok:1.18.30'
 
         compileOnly "fr.akiramc:shared-api:2.0.0"
-        compileOnly "com.lunarclient:apollo-api:1.1.2"
+        compileOnly "com.lunarclient:apollo-api:1.1.5"
 
         compileOnly "commons-codec:commons-codec:1.17.1"
         compileOnly "com.google.code.gson:gson:2.9.0"
@@ -138,8 +136,6 @@ subprojects {
 
         relocate 'com.google.common', 'fr.akiramc.injector.guava'
         relocate 'com.google.gson', 'fr.akiramc.injector.gson'
-        relocate 'org.redisson', 'fr.akiramc.injector.redisson'
-        relocate 'io.projectreactor', 'fr.akiramc.injector.reactor'
         relocate 'commons-codec', 'fr.akiramc.injector.commons-codec'
     }
 }
