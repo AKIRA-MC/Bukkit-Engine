@@ -231,7 +231,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
                 if (args[index].isEmpty() || onlinePlayer.getName().toLowerCase().startsWith(args[index].toLowerCase())) {
                     Profile profile = handler.getBukkitEngine().getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
 
-                    if (!profile.getStaff().isStaff()) {
+                    if (!profile.getStaff().isStaff() || player.getName().equalsIgnoreCase(onlinePlayer.getName())) {
                         onlinePlayers.add(onlinePlayer.getName());
                     }
                 }

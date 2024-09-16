@@ -44,7 +44,7 @@ public class PlayerType implements PType<Player> {
         for (Player player : Bukkit.getOnlinePlayers()) {
             Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
             if (player.getName().toLowerCase().startsWith(source.toLowerCase())) {
-                if (!profile.getStaff().isStaff()) {
+                if (!profile.getStaff().isStaff() || player.getName().equalsIgnoreCase(sender.getName())) {
                     completions.add(player.getName());
                 }
             }
