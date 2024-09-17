@@ -37,14 +37,14 @@ public class Schematic {
     }
 
     public Schematic(File file, boolean async) {
+        this.schematicFile = file;
         try {
-            this.schematicFile = file;
             this.nbtCreateTagMethod = NBTBase.class.getDeclaredMethod("createTag", Byte.TYPE);
-            this.nbtCreateTagMethod.setAccessible(true);
-            this.async = async;
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new UnsupportedOperationException("Failed to get NBTBase.createTag method", e);
         }
+        this.nbtCreateTagMethod.setAccessible(true);
+        this.async = async;
     }
 
     public void paste(Location loc, boolean log) {
@@ -64,7 +64,7 @@ public class Schematic {
             try {
                 pasteBlocks(loc, log, event, false);
             } catch (Exception e) {
-                e.printStackTrace();
+                throw new RuntimeException(e);
             }
         }
     }
@@ -80,9 +80,7 @@ public class Schematic {
             return;
         }
 
-        NBTInputStream nbtStream = new NBTInputStream(
-                new GZIPInputStream(new FileInputStream(schematicFile)));
-
+        NBTInputStream nbtStream = new NBTInputStream(new GZIPInputStream(new FileInputStream(schematicFile)));
         NamedTag rootTag = nbtStream.readNamedTag();
         nbtStream.close();
         if (!rootTag.getName().equals("Schematic")) {
@@ -91,13 +89,11 @@ public class Schematic {
 
         CompoundTag schematicTag = (CompoundTag) rootTag.getTag();
 
-        // Check
         Map<String, Tag> schematic = schematicTag.getValue();
         if (!schematic.containsKey("Blocks")) {
             throw new DataException("Schematic file is missing a \"Blocks\" tag");
         }
 
-        // Get information
         short width = getChildTag(schematic, "Width", ShortTag.class).getValue();
         short length = getChildTag(schematic, "Length", ShortTag.class).getValue();
         short height = getChildTag(schematic, "Height", ShortTag.class).getValue();
@@ -106,17 +102,14 @@ public class Schematic {
         final byte[] blockData = getChildTag(schematic, "Data", ByteArrayTag.class).getValue();
 
         byte[] addId = new byte[0];
-        short[] blocks = new short[blockId.length]; // Have to later combine IDs
+        short[] blocks = new short[blockId.length];
 
-        // We support 4096 block IDs using the same method as vanilla Minecraft, where
-        // the highest 4 bits are stored in a separate byte array.
         if (schematic.containsKey("AddBlocks")) {
             addId = getChildTag(schematic, "AddBlocks", ByteArrayTag.class).getValue();
         }
 
-        // Combine the AddBlocks data with the first 8-bit block ID
         for (int index = 0; index < blockId.length; index++) {
-            if ((index >> 1) >= addId.length) { // No corresponding AddBlocks index
+            if ((index >> 1) >= addId.length) {
                 blocks[index] = (short) (blockId[index] & 0xFF);
             } else {
                 if ((index & 1) == 0) {
@@ -127,8 +120,7 @@ public class Schematic {
             }
         }
 
-        List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class)
-                .getValue();
+        List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class).getValue();
         Map<BlockPosition, Map<String, Tag>> tileEntitiesMap = new HashMap<>();
 
         for (Tag tag : tileEntities) {
@@ -141,24 +133,15 @@ public class Schematic {
             int z = 0;
 
             Map<String, Tag> values = new HashMap<>();
-
             for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
+                if (!(entry.getValue() instanceof IntTag intTag)) {
+                    continue;
+                }
+
                 switch (entry.getKey()) {
-                    case "x" -> {
-                        if (entry.getValue() instanceof IntTag) {
-                            x = ((IntTag) entry.getValue()).getValue();
-                        }
-                    }
-                    case "y" -> {
-                        if (entry.getValue() instanceof IntTag) {
-                            y = ((IntTag) entry.getValue()).getValue();
-                        }
-                    }
-                    case "z" -> {
-                        if (entry.getValue() instanceof IntTag) {
-                            z = ((IntTag) entry.getValue()).getValue();
-                        }
-                    }
+                    case "x" -> x = intTag.getValue();
+                    case "y" -> y = intTag.getValue();
+                    case "z" -> z = intTag.getValue();
                 }
 
                 values.put(entry.getKey(), entry.getValue());
@@ -179,15 +162,15 @@ public class Schematic {
             for (int y = 0; y < height; ++y) {
                 for (int z = 0; z < length; ++z) {
                     int index = y * width * length + z * width + x;
-                    BlockPosition pt = new BlockPosition(x, y, z);
-                    Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
-                    byte d = blockData[index];
-                    Material m = Material.getMaterial(blocks[index]);
+                    BlockPosition blockPosition = new BlockPosition(x, y, z);
+                    Location location = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
+                    byte data = blockData[index];
+                    Material material = Material.getMaterial(blocks[index]);
 
-                    BlockInfo info = event.onPaste(l, new BlockInfo(m, d));
+                    BlockInfo info = event.onPaste(location, new BlockInfo(material, data));
                     if (info != null) {
-                        m = info.material;
-                        d = info.data;
+                        material = info.material;
+                        data = info.data;
                     }
 
                     if (info != null && info.material == Material.AIR && info.data == 0) {
@@ -198,41 +181,41 @@ public class Schematic {
                         info.data = 0;
                     }
 
-                    if (m == null) {
+                    if (material == null) {
                         continue;
                     }
 
                     if (!async) {
-                        Material finalM = m;
-                        byte finalD = d;
+                        Material finalM = material;
+                        byte finalD = data;
                         Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-                            Block b = l.getBlock();
+                            Block b = location.getBlock();
                             b.setTypeIdAndData(finalM.getId(), finalD, false);
                         });
                     } else {
-                        if (m == Material.SIGN || m == Material.WALL_SIGN) {
+                        if (material == Material.SIGN || material == Material.WALL_SIGN) {
                             continue;
                         }
 
-                        BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
+                        BlockUtils.setBlockInNativeDataPalette(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ(), material.getId(), data);
 
-                        Vector3i chunkPosition = new Vector3i(l.getBlockX() >> 4, 0, l.getBlockZ() >> 4);
+                        Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
                         List<EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
-                        int globalId = (m.getId() << 4) | (d & 15);
-                        list.add(new EncodedBlock(globalId, l.getBlockX(), l.getBlockY(), l.getBlockZ()));
+                        int globalId = (material.getId() << 4) | (data & 15);
+                        list.add(new EncodedBlock(globalId, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
                         encodedBlocks.put(chunkPosition, list);
                     }
 
-                    if (tileEntitiesMap.containsKey(pt)) {
-                        CraftWorld cw = ((CraftWorld) l.getWorld());
-                        TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(l.getX(), l.getY(), l.getZ()));
-                        CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(pt));
+                    if (tileEntitiesMap.containsKey(blockPosition)) {
+                        CraftWorld cw = ((CraftWorld) location.getWorld());
+                        TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(location.getX(), location.getY(), location.getZ()));
+                        CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(blockPosition));
 
                         if (tileEntity != null) {
                             NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
-                            tag.set("x", new NBTTagInt(l.getBlockX()));
-                            tag.set("y", new NBTTagInt(l.getBlockY()));
-                            tag.set("z", new NBTTagInt(l.getBlockZ()));
+                            tag.set("x", new NBTTagInt(location.getBlockX()));
+                            tag.set("y", new NBTTagInt(location.getBlockY()));
+                            tag.set("z", new NBTTagInt(location.getBlockZ()));
                             tileEntity.a(tag);
                         }
                     }
