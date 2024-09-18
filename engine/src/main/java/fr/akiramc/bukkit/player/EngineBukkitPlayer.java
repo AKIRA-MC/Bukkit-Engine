@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
 import fr.akiramc.bukkit.player.chat.ChatData;
 import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
 import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
+import fr.akiramc.bukkit.server.football.FootballTeam;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -28,6 +29,9 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private ChatData chatData = new ChatData();
     private Set<WitherBossBar> internalBossBars = Sets.newConcurrentHashSet();
     private boolean reportCooldown = false;
+
+    private FootballTeam footballTeam = null;
+    private int footballLeaveTimer = 0;
 
     private final List<Location> clientSideBlocks = new ArrayList<>();
 
