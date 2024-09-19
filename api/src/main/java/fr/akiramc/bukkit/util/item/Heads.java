@@ -158,6 +158,9 @@ public enum Heads {
             "zBlZWVjNmZiMTkwMjJjODFlNTZmZjcyYmNjNWY4ZjBmM2UwODcyMWEyM2UzMGRkMWMxZjllMGNmMiJ9fX0=",
             new ItemStack(Material.INK_SACK, 1, (short) 1)),
 
+    REDSTONE_BLUE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDU5ZTNkYmZjMWQx" +
+            "ZWE5NTMzMDExYTBlMGE0YTVmMTgyN2ZjNmJlY2Q3ZjJkOGM4MmI2M2JhN2VjYjgxNDkwMSJ9fX0=",
+            new ItemStack(Material.ENDER_PORTAL_FRAME)),
     LUFFY("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDgwMjY3NWQ5MjVmY2MyMDUwMz" +
             "k3NDMzYzYxMTg4NTkxY2Y3MWIwYTY4ZTJjNWY5ZjQxYzNmNGU5Mjg3NWZlNCJ9fX0=",
             new ItemStack(Material.ITEM_FRAME)),
