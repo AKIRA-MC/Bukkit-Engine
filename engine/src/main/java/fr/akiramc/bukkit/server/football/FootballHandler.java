@@ -59,6 +59,7 @@ public class FootballHandler implements Listener {
     private long lastCollision = -1L;
 
     private long startTime = -1L;
+    private long ticksOutside = 0L;
 
     private int redScore = 0;
     private int blueScore = 0;
@@ -160,7 +161,7 @@ public class FootballHandler implements Listener {
 
         this.checkBall();
 
-        for (EngineBukkitPlayer player : this.playingPlayers) {
+        for (EngineBukkitPlayer player : new ArrayList<>(this.playingPlayers)) {
             FootballTeam team = player.getFootballTeam();
             if (ticks % 20 == 0) {
                 Title.sendActionBar(player.getPlayer(), CC.prefix(team.getChatColor() + "Équipe " + team.getName() +
@@ -173,7 +174,6 @@ public class FootballHandler implements Listener {
                 this.checkCollision(player.getPlayer());
             } else {
                 if (ticks % 20 == 0) {
-
                     player.setFootballLeaveTimer(player.getFootballLeaveTimer() - 1);
 
                     if (player.getFootballLeaveTimer() <= 0) {
@@ -215,6 +215,11 @@ public class FootballHandler implements Listener {
         }
 
         if (!this.territory.isInside(ballLocation)) {
+            this.ticksOutside++;
+            if (this.ticksOutside >= 5 * 20L) {
+                this.ball.teleport(wrapper.getCenterLocation().clone().add(0, 5, 0));
+            }
+
             if (this.lastCollision != -1 && System.currentTimeMillis() - lastCollision < 300 || this.lastVelocity == null) {
                 return;
             }
@@ -238,6 +243,11 @@ public class FootballHandler implements Listener {
                 vector.setX(vector.getX() * -1);
             }
 
+            Location toLocationVector = ballLocation.clone().add(vector);
+            if (!territory.isInside(toLocationVector)) {
+                vector = territory.getCenter().toVector().subtract(ballLocation.toVector()).normalize().multiply(1.5);
+            }
+
             this.ball.setVelocity(vector);
             this.lastVelocity = vector.clone();
 
@@ -246,6 +256,8 @@ public class FootballHandler implements Listener {
 
                 ParticleEffect.EXPLOSION_LARGE.display(0.5F, 0.5F, 0.5F, 0.5F, 10, ballLocation, lobbyPlayer.getPlayer());
             });
+        } else {
+            this.ticksOutside = 0;
         }
     }
 
