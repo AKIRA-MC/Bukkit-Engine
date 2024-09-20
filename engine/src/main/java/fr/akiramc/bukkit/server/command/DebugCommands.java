@@ -3,6 +3,8 @@ package fr.akiramc.bukkit.server.command;
 import com.google.gson.JsonObject;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
+import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.injector.gson.reflect.TypeToken;
 import fr.akiramc.shared.API;
@@ -19,6 +21,7 @@ import fr.akiramc.shared.mongo.collections.HistoryCollection;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.ProfileHandler;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.statistics.ClientStatisticsHandler;
 import fr.akiramc.shared.statistics.defaults.list.ClientAllStarsStatisticData;
@@ -155,6 +158,23 @@ public class DebugCommands {
                 }
                 sender.sendMessage("All Stars history cleared.");
             });
+        });
+    }
+
+    @Command(names = "ashost", weight = RankWeight.ADMIN)
+    public void asHost(Player sender, @Param(name = "pseudo", completePlayers = true) String name, @Param(name = "host") int host) {
+        ProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+
+        API.getExecutorService().execute(() -> {
+            Profile profile = profileHandler.loadProfile(name);
+            if (profile == null) {
+                sender.sendMessage(CC.prefix("Ce profile n'existe pas."));
+                return;
+            }
+
+            profile.setAsHosts(host);
+            profileHandler.saveProfile(profile);
+            sender.sendMessage(CC.prefix("Vous avez mis §a" + host + "§f hosts à §a" + name + "§f."));
         });
     }
 }
