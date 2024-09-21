@@ -14,11 +14,11 @@ public interface MenuOverrider {
     Class<? extends Menu> getSettingsMenu();
 
     /**
-     * Get the class of the match history menu.
+     * Get the class of the match match menu.
      *
-     * @return The class of the match history menu.
+     * @return The class of the match match menu.
      */
-    Class<? extends Menu> getMatchHistoryMenu();
+    Class<? extends Menu> getMatchMatchMenu();
 
     /**
      * Get the class of the statistics menu.

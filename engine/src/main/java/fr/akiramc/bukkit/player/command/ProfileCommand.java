@@ -6,7 +6,7 @@ import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
-import fr.akiramc.bukkit.player.menu.history.HistoryFilter;
+import fr.akiramc.bukkit.player.menu.match.MatchFilter;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
@@ -31,7 +31,7 @@ public class ProfileCommand {
             profile = API.getProfileHandler().loadProfile(searchName);
         }
         if (profile == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + searchName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -45,18 +45,18 @@ public class ProfileCommand {
 
     @SneakyThrows
     @Command(names = {"matchhistory", "mh"}, async = true)
-    public void matchHistory(Player sender, @Param(name = "joueur", completePlayers = true, baseValue = "self") String searchName) {
+    public void matchMatch(Player sender, @Param(name = "joueur", completePlayers = true, baseValue = "self") String searchName) {
         Profile targetProfile = searchName.equals("self") ? API.getProfileHandler().getProfile(sender.getUniqueId()) :
                 API.getProfileHandler().loadProfile(searchName);
 
         if (targetProfile == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + searchName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
-        Menu historyMenu = bukkitEngine.getMenuOverrider().getMatchHistoryMenu().getConstructor(Menu.class, Profile.class)
+        Menu MatchMenu = bukkitEngine.getMenuOverrider().getMatchMatchMenu().getConstructor(Menu.class, Profile.class)
                 .newInstance(null, targetProfile);
-        BukkitAPI.getMenuHandler().openMenu(sender, historyMenu);
+        BukkitAPI.getMenuHandler().openMenu(sender, MatchMenu);
     }
 
     @Command(names = "match", async = true)
@@ -65,20 +65,20 @@ public class ProfileCommand {
         try {
             matchId = UUID.fromString(id);
         } catch (IllegalArgumentException e) {
-            sender.sendMessage(CC.error("L'identifiant du match est invalide."));
+            sender.sendMessage(CC.prefix("§cL'identifiant du match est invalide.", CC.AKIRA_PREFIX));
             return;
         }
 
         Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
-        API.getHistoryHandler().loadHistory(matchId, historyData -> {
-            if (historyData == null) {
-                sender.sendMessage(CC.error("Ce match n'existe pas."));
+        API.getMatchHandler().loadMatch(matchId, MatchData -> {
+            if (MatchData == null) {
+                sender.sendMessage(CC.prefix("§cCe match n'existe pas.", CC.AKIRA_PREFIX));
                 return;
             }
 
-            Arrays.stream(HistoryFilter.values()).filter(historyFilter -> historyFilter != HistoryFilter.ALL)
-                    .filter(historyFilter -> historyFilter.getPredicate().test(historyData)).findFirst()
-                    .ifPresent(historyFilter -> bukkitEngine.getMenuHandler().openMenu(sender, historyFilter.getMenu(null, profile, historyData)));
+            Arrays.stream(MatchFilter.values()).filter(MatchFilter -> MatchFilter != MatchFilter.ALL)
+                    .filter(MatchFilter -> MatchFilter.getPredicate().test(MatchData)).findFirst()
+                    .ifPresent(MatchFilter -> bukkitEngine.getMenuHandler().openMenu(sender, MatchFilter.getMenu(null, profile, MatchData)));
         });
     }
 
@@ -91,7 +91,7 @@ public class ProfileCommand {
             target = API.getProfileHandler().getUniqueId(searchName);
 
             if (target == null) {
-                sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+                sender.sendMessage(CC.prefix("§cLe joueur §4" + searchName + " §cn'existe pas.", CC.AKIRA_PREFIX));
                 return;
             }
 
@@ -102,7 +102,7 @@ public class ProfileCommand {
         }
 
         if (target == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            sender.sendMessage(CC.error("Le joueur §4" + searchName + " §cn'existe pas."));
             return;
         }
 

@@ -28,7 +28,7 @@ public class MaterialType implements PType<Material> {
         }
 
         if (material == null || material == Material.AIR) {
-            sender.sendMessage(CC.error("§cL'item §4" + string + "§c n'existe pas."));
+            sender.sendMessage(CC.prefix("§cL'item §4" + string + "§c n'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }
 

@@ -58,7 +58,7 @@ public class HostCreationMenu extends SmallPaginatedMenu {
                     "§7Permet de créer un serveur §aUHC",
                     "§7avec le mode §b" + gameMode.getCustomName(),
                     " ",
-                    "§f§l» §eCliquez pour créer un serveur"
+                    "§6§l» §eClique pour créer un serveur"
             ).toItemStack();
         }
 

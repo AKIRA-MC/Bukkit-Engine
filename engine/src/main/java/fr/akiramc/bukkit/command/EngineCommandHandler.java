@@ -43,7 +43,7 @@ public class EngineCommandHandler implements CommandHandler {
     private boolean deletedCommands = false;
 
     @Setter
-    private String permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
+    private String permissionMessage = CC.prefix("§cVous n'avez pas la permission requise.", CC.AKIRA_PREFIX);
 
     public EngineCommandHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
@@ -221,7 +221,6 @@ public class EngineCommandHandler implements CommandHandler {
         registerType(new RankType(bukkitEngine), Rank.class);
         registerType(new WorldType(), World.class);
         registerType(new SoundType(), Sound.class);
-        registerType(new ParticleType(), ParticleEffect.class);
     }
 
     @SneakyThrows

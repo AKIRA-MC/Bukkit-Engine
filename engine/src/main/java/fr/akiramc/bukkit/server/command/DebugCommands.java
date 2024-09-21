@@ -9,15 +9,15 @@ import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.injector.gson.reflect.TypeToken;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
-import fr.akiramc.shared.history.ClientHistory;
-import fr.akiramc.shared.history.ClientHistoryHandler;
-import fr.akiramc.shared.history.HistoryType;
-import fr.akiramc.shared.history.data.ClientHistoryData;
-import fr.akiramc.shared.history.impl.ClientHistoryAllStars;
-import fr.akiramc.shared.history.profile.defaults.HistoryAllStarsProfile;
+import fr.akiramc.shared.match.ClientMatch;
+import fr.akiramc.shared.match.ClientMatchHandler;
+import fr.akiramc.shared.match.MatchType;
+import fr.akiramc.shared.match.data.ClientMatchData;
+import fr.akiramc.shared.match.impl.ClientMatchAS;
+import fr.akiramc.shared.match.profile.defaults.MatchASProfile;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.mongo.MongoHandler;
-import fr.akiramc.shared.mongo.collections.HistoryCollection;
+import fr.akiramc.shared.mongo.collections.MatchCollection;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
@@ -111,11 +111,11 @@ public class DebugCommands {
         profileHandler.saveProfile(clientProfile);
     }
 
-    @Command(names = "clearallstarshistory", weight = RankWeight.ADMIN)
-    public void clearAllStarsHistory(CommandSender sender) {
+    @Command(names = "clearallstarsMatch", weight = RankWeight.ADMIN)
+    public void clearAllStarsMatch(CommandSender sender) {
         MongoHandler mongoHandler = bukkitEngine.getClientAPI().getMongoHandler();
-        HistoryCollection historyCollection = mongoHandler.getHistoryCollection();
-        ClientHistoryHandler historyHandler = bukkitEngine.getClientAPI().getHistoryHandler();
+        MatchCollection MatchCollection = mongoHandler.getMatchCollection();
+        ClientMatchHandler MatchHandler = bukkitEngine.getClientAPI().getMatchHandler();
 
         JsonWriterSettings settings = JsonWriterSettings.builder().objectIdConverter((objectId, strictJsonWriter) -> {
             strictJsonWriter.writeString(objectId.toHexString());
@@ -124,25 +124,25 @@ public class DebugCommands {
         }).build();
 
         API.getExecutorService().execute(() -> {
-            historyCollection.findAll().subscribe(document -> {
-                HistoryType historyType = HistoryType.valueOf(document.getString("type"));
+            MatchCollection.findAll().subscribe(document -> {
+                MatchType matchType = MatchType.valueOf(document.getString("type"));
 
-                if (historyType != HistoryType.ALL_STARS) {
+                if (matchType != MatchType.ALL_STARS) {
                     return;
                 }
 
-                Class<? extends ClientHistory> clientHistoryClass = historyType.getClientHistoryClass();
-                Type type = TypeToken.getParameterized(ClientHistoryData.class, new Type[]{clientHistoryClass}).getType();
-                ClientHistoryData<?> allstartHistory = HistoryCollection.GSON.fromJson(document.toJson(settings), type);
+                Class<? extends ClientMatch> clientMatchClass = matchType.getMatchClass();
+                Type type = TypeToken.getParameterized(ClientMatchData.class, new Type[]{clientMatchClass}).getType();
+                ClientMatchData<?> allstartMatch = MongoCollection.GSON.fromJson(document.toJson(settings), type);
 
-                if (allstartHistory.getHistory() instanceof ClientHistoryAllStars clientHistoryAllStars) {
-                    for (HistoryAllStarsProfile allStarsProfile : clientHistoryAllStars.getProfiles()) {
+                if (allstartMatch.getMatch() instanceof ClientMatchAS clientMatchAllStars) {
+                    for (MatchASProfile allStarsProfile : clientMatchAllStars.getProfiles()) {
                         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(allStarsProfile.getUniqueId());
                         if (profile == null) {
                             continue;
                         }
 
-                        profile.getHistory().removeHistoryId(allstartHistory.getId());
+                        profile.getMatch().removeMatchId(allstartMatch.getId());
                         bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
                         ClientStatisticsHandler statisticsHandler = bukkitEngine.getClientAPI().getStatisticsHandler();
@@ -153,10 +153,10 @@ public class DebugCommands {
                             }
                         });
                     }
-                    historyCollection.deleteHistory(allstartHistory.getId()).subscribe();
-                    historyHandler.getHistoryCache().remove(allstartHistory.getId());
+                    MatchCollection.deleteMatch(allstartMatch.getId()).subscribe();
+                    MatchHandler.getMatchCache().remove(allstartMatch.getId());
                 }
-                sender.sendMessage("All Stars history cleared.");
+                sender.sendMessage("All Stars Match cleared.");
             });
         });
     }

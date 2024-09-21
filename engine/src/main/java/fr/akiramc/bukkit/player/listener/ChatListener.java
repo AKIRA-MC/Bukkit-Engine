@@ -82,7 +82,7 @@ public class ChatListener implements Listener {
                             " §8» §7Niveaux: §d" + guild.getLevel() + " §5✦" + "\n" +
                             " §8» §7Experience: §d" + guild.getExperience() + "/" + guild.getExperienceNeeded() + "\n" +
                             " " + "\n" +
-                            "§f§l» §eGuilde: §c" + guild.getName()
+                            "§6§l» §eGuilde: §c" + guild.getName()
             )}));*/ // todo fix this
             guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
         }

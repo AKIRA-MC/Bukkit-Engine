@@ -107,7 +107,7 @@ public class GrantsMenu extends SmallPaginatedMenu {
                 lore.add(" §8» §7Temps restant: §b" + TimeUtil.compactedDuration(timeRemaining));
             }
             lore.add(" ");
-            lore.add("§f§l» §eTouche-drop: §cSupprimer");
+            lore.add("§6§l» §eTouche-drop: §cSupprimer");
 
             return new ItemBuilder((active ? (isInOneWeek ? Heads.ORANGE_DYE : Heads.LIME_DYE) : Heads.RED_DYE).createItemStack(player))
                     .setName("§6§lGrade " + grant.getId().toString().substring(0, 6)).setLore(lore).toItemStack();

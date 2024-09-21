@@ -96,7 +96,7 @@ public class ConfirmationMenu extends Menu {
         public ItemStack getItem(Player player) {
             List<String> lore = displayItem.getItemMeta().getLore();
             String lastLine = lore.get(lore.size() - 1);
-            lastLine = lastLine.replace("§f§l» §e", "§4§l» §c§m");
+            lastLine = lastLine.replace("§6§l» §e", "§4§l» §c§m");
             lore.set(lore.size() - 1, lastLine);
 
             return new ItemBuilder(displayItem).setLore(lore).toItemStack();

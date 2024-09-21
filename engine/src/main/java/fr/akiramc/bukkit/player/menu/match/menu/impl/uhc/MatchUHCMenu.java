@@ -1,17 +1,17 @@
-package fr.akiramc.bukkit.player.menu.history.menu.impl.allstars;
+package fr.akiramc.bukkit.player.menu.match.menu.impl.uhc;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.player.menu.history.button.impl.HistoryAllStarsButton;
-import fr.akiramc.bukkit.player.menu.history.menu.AbstractHistoryMenu;
-import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.player.menu.match.MatchFilter;
+import fr.akiramc.bukkit.player.menu.match.button.uhc.MatchUHCButton;
+import fr.akiramc.bukkit.player.menu.match.menu.AbstractMatchMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.history.data.HistoryData;
-import fr.akiramc.shared.history.defaults.HistoryAllStars;
-import fr.akiramc.shared.history.profile.HistoryProfile;
-import fr.akiramc.shared.history.profile.defaults.HistoryAllStarsProfile;
+import fr.akiramc.shared.match.data.MatchData;
+import fr.akiramc.shared.match.defaults.MatchUHC;
+import fr.akiramc.shared.match.profile.MatchProfile;
+import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -24,11 +24,11 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class HistoryAllStarsMenu extends AbstractHistoryMenu<HistoryData<HistoryAllStars>> {
+public class MatchUHCMenu<T extends MatchUHC> extends AbstractMatchMenu<T> {
     private final Map<UUID, String> usernames = new HashMap<>();
 
-    public HistoryAllStarsMenu(Menu oldMenu, Profile profile, HistoryData<HistoryAllStars> historyData) {
-        super(oldMenu, profile, historyData);
+    public MatchUHCMenu(Menu oldMenu, Profile profile, MatchData<T> matchData, MatchFilter matchFilter) {
+        super(oldMenu, profile, matchData, matchFilter);
     }
 
     @Override
@@ -39,7 +39,8 @@ public class HistoryAllStarsMenu extends AbstractHistoryMenu<HistoryData<History
 
         alreadyRequested = true;
 
-        Set<UUID> uuids = getHistoryData().getHistory().getProfiles().stream().map(HistoryProfile::getUniqueId).collect(Collectors.toSet());
+        Collection<MatchUHCProfile> profiles = matchData.getMatch().getProfiles();
+        Set<UUID> uuids = profiles.stream().map(MatchProfile::getUniqueId).collect(Collectors.toSet());
         Map<UUID, String> usernames = API.getProfileHandler().getUsernames(uuids);
 
         this.usernames.putAll(usernames);
@@ -48,15 +49,16 @@ public class HistoryAllStarsMenu extends AbstractHistoryMenu<HistoryData<History
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Historique - " + getHistoryData().getId().toString().substring(0, 8);
+        return "Matches - " + getMatchData().getId();
     }
 
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (HistoryAllStarsProfile allStarsProfile : getHistoryData().getHistory().getProfiles()) {
-            buttons.put(buttons.size(), new GameProfileButton(allStarsProfile, usernames.get(allStarsProfile.getUniqueId())));
+        Collection<MatchUHCProfile> profiles = matchData.getMatch().getProfiles();
+        for (MatchUHCProfile uhcProfile : profiles) {
+            buttons.put(buttons.size(), new GameProfileButton(uhcProfile, usernames.get(uhcProfile.getUniqueId())));
         }
 
         return buttons;
@@ -64,12 +66,12 @@ public class HistoryAllStarsMenu extends AbstractHistoryMenu<HistoryData<History
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        return Map.of(4, new HistoryAllStarsButton(this, this, profile, historyData));
+        return Map.of(4, new MatchUHCButton<>(this, this, profile, matchData, matchFilter));
     }
 
     @RequiredArgsConstructor
     private class GameProfileButton extends Button {
-        private final HistoryAllStarsProfile allStarsProfile;
+        private final MatchUHCProfile uhcProfile;
         private final String username;
 
         @Override
@@ -79,23 +81,14 @@ public class HistoryAllStarsMenu extends AbstractHistoryMenu<HistoryData<History
             builder.setSkullOwner(username);
             builder.setName("§6§l" + (username == null ? "§c§lChargement..." : username));
 
-            List<String> lore = List.of(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Rôle: §a" + allStarsProfile.getRoleName(),
-                    " §8» §7Camp: §a" + allStarsProfile.getCampName(),
-                    " ",
-                    CC.CLICK_ME
-            );
-
-            builder.setLore(lore);
+            // todo redo
+            builder.setLore(new ArrayList<>());
             return builder.toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new HistoryAllStarsInfoMenu(HistoryAllStarsMenu.this, usernames, getHistoryData(),
-                    allStarsProfile));
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchUHCInfoMenu(MatchUHCMenu.this, usernames, (MatchData<MatchUHC>) matchData, uhcProfile));
         }
     }
 }

@@ -151,7 +151,7 @@ public class BukkitAPI {
 
     /**
      * Sets the menu overrider that overrides the default menu system
-     * such as the settings menu, match history menu or stats menu
+     * such as the settings menu, match match menu or stats menu
      *
      * @param menuOverrider The menu overrider to set
      */

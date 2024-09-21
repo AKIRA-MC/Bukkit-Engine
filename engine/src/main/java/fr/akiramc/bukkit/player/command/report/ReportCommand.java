@@ -16,13 +16,13 @@ public class ReportCommand {
     @Command(names = {"report"})
     public void reportPlayer(Player player, @Param(name = "joueur") Player target) {
         if (target.equals(player)) {
-            player.sendMessage(CC.error("Vous ne pouvez pas vous report vous même."));
+            player.sendMessage(CC.prefix("§cVous ne pouvez pas vous report vous même.", CC.AKIRA_PREFIX));
             return;
         }
 
         BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
         if (bukkitPlayer.isReportCooldown()) {
-            player.sendMessage(CC.error("Vous devez attendre avant de pouvoir report un joueur."));
+            player.sendMessage(CC.prefix("§cVous devez attendre avant de pouvoir report un joueur.", CC.AKIRA_PREFIX));
             return;
         }
 

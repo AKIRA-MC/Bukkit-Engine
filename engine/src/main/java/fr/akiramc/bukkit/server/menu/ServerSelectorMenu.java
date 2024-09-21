@@ -103,7 +103,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     " ",
                     " §8» §a" + serversSize + " §7joueurs en jeu",
                     " ",
-                    "§f§l» §eCliquez-ici pour y accéder"
+                    "§6§l» §eClique pour y accéder"
             ).toItemStack();
         }
 
@@ -134,7 +134,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     " ",
                     " §8» §a" + playerCount + " §7joueurs en jeu",
                     " ",
-                    "§f§l» §eCliquez-ici pour y accéder"
+                    "§6§l» §eClique pour y accéder"
             ).toItemStack();
         }
 
@@ -152,7 +152,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     "§8[§c?§8] §8Demande un grade §3Kyoto",
                     " ",
                     "§7Permet de créer un serveur §ahost",
-                    "§7que vous pourrez §bpersonnaliser",
+                    "§7que vous tu peux §bpersonnaliser",
                     "§7de A à Z.",
                     " ",
                     CC.CLICK_ME
@@ -163,6 +163,7 @@ public class ServerSelectorMenu extends GlassMenu {
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(RankWeight.VIP + 1)) {
+                // todo redo message
                 player.sendMessage(CC.error("Vous devez être gradé pour pouvoir créer un serveur."));
                 player.sendMessage(" §8» §fLien vers la §aBoutique: §bhttps://store.akiramc.fr/");
                 playFail(player);

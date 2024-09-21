@@ -71,7 +71,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (gameMode.isOnlyPrivate() ? "§c§m" : privateHost ? "§7" : "§a") + "Serveur Public",
                     " §8» " + (privateHost ? "§a" : "§7") + "Serveur Privé",
                     " ",
-                    "§f§l» §eCliquez pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -101,7 +101,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
                     " ",
                     " §8» §7Mumble: " + (mumble ? "§aActivé" : "§cDésactivé"),
                     " ",
-                    "§f§l» §eCliquez pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -127,7 +127,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (!vanillaMap ? "§7" : "§a") + "Roofed Vanilla",
                     " §8» " + (!vanillaMap ? "§a" : "§7") + "Roofed Snowtyy",
                     " ",
-                    "§f§l» §eCliquez pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 

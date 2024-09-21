@@ -93,7 +93,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 try {
                     page = Integer.parseInt(strings[1]);
                 } catch (NumberFormatException e) {
-                    commandSender.sendMessage(CC.error("La page doit être un nombre."));
+                    commandSender.sendMessage(CC.prefix("§cLa page doit être un nombre.", CC.AKIRA_PREFIX));
                     return false;
                 }
             }
@@ -117,7 +117,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 SubCommandOverrider overrider = handler.getSubCommandOverrider();
 
                 if (overrider == null || !overrider.overrideSubCommand(player, mainCommand, commandName, args)) {
-                    commandSender.sendMessage(CC.error("La sous-commande §4" + commandName + " §cn'existe pas."));
+                    commandSender.sendMessage(CC.prefix("§cImpossible de trouver la commande §4" + commandName + "§c.", CC.AKIRA_PREFIX));
                 }
             }
             return false;
@@ -145,7 +145,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(subCommand.weight())) {
-                commandSender.sendMessage(CC.error("La sous-commande §4" + commandName + " §cn'existe pas."));
+                commandSender.sendMessage(CC.prefix("§cImpossible de trouver la commande §4" + commandName + "§c.", CC.AKIRA_PREFIX));
                 return false;
             }
         }
@@ -193,7 +193,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
                         String name = subCommand.names()[0];
                         if (commandSender instanceof Player) {
-                            commandSender.sendMessage(CC.prefix("Merci d'utiliser §6/§e" + alias + " " + name + " §7" + usage));
+                            commandSender.sendMessage(CC.usage(alias + " " + name, usage.toString()));
                         }
                         return false;
                     }
@@ -212,7 +212,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                             }
                             String name = subCommand.names()[0];
                             if (commandSender instanceof Player) {
-                                commandSender.sendMessage(CC.prefix("Merci d'utiliser §6/§e" + alias + " " + name + " §7" + usage));
+                                commandSender.sendMessage(CC.usage(alias + " " + name, usage.toString()));
                             }
                             return false;
                         }

@@ -109,7 +109,7 @@ public class StatisticsMenu extends SmallPaginatedMenu {
                 lore.add("§7page vos statistiques");
             }
             lore.add(" ");
-            lore.add("§f§l» §eCliquez-ici pour rafraîchir");
+            lore.add("§6§l» §eClique pour rafraîchir");
 
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(playerName).setLore(lore)
                     .setName("§6§l" + playerName).toItemStack();

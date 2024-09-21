@@ -55,7 +55,7 @@ public class EditPunishmentMenu extends GlassMenu {
                 " ",
                 " §8» §7Durée: §a" + TimeUtil.compactedDuration(duration),
                 " ",
-                "§f§l» §eCliquez-ici pour modifier"
+                "§6§l» §eClique pour modifier"
         ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDurationEnglish(duration), (player1, durationStr) -> {
             long duration = TimeUtil.getDuration(durationStr);
 
@@ -70,7 +70,7 @@ public class EditPunishmentMenu extends GlassMenu {
                 " ",
                 " §8» §7Raison: §a" + reason,
                 " ",
-                "§f§l» §eCliquez-ici pour modifier"
+                "§6§l» §eClique pour modifier"
         ).toItemStack(), "Raison", reason, (player1, reason) -> {
             this.reason = reason;
 
@@ -95,7 +95,7 @@ public class EditPunishmentMenu extends GlassMenu {
                     " §8» §7Durée: §a" + TimeUtil.compactedDuration(duration),
                     " §8» §7Raison: §a" + reason,
                     " ",
-                    "§f§l» §eCliquez-ici pour valider"
+                    "§6§l» §eClique pour valider"
             ).toItemStack();
         }
 

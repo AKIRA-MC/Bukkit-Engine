@@ -49,6 +49,11 @@ public class ProfileMenu extends GlassMenu {
     }
 
     @Override
+    public int getGlassColor() {
+        return 4;
+    }
+
+    @Override
     public String getTitle(Player player) {
         return "Mon Profil";
     }
@@ -71,7 +76,7 @@ public class ProfileMenu extends GlassMenu {
 
         buttons.put(30, new StatisticsButton());
         buttons.put(31, new PrestigeButton());
-        buttons.put(32, new HistoryButton());
+        buttons.put(32, new MatchButton());
 
         buttons.put(26, new AnvilButton(new ItemBuilder(Material.SIGN).setName("§6§lRechercher un joueur").setLore(
                 "§7Permet de rechercher le profil",
@@ -156,7 +161,7 @@ public class ProfileMenu extends GlassMenu {
                 lore.add("§7de vos amis.");
             }
             lore.add(" ");
-            lore.add("§f§l» §eCliquez-ici pour y accéder");
+            lore.add("§6§l» §eClique pour y accéder");
             return new ItemBuilder(Material.NAME_TAG).setName("§6§lFriends").setLore(lore).toItemStack();
         }
 
@@ -180,7 +185,7 @@ public class ProfileMenu extends GlassMenu {
             }
             lore.add(" ");
             if (viewing) {
-                lore.add("§4§l» §c§mCliquez-ici pour y accéder");
+                lore.add("§4§l» §c§mClique pour y accéder");
             } else {
                 lore.add(CC.CLICK_ME);
             }
@@ -292,7 +297,7 @@ public class ProfileMenu extends GlassMenu {
     }
 
     @RequiredArgsConstructor
-    private class HistoryButton extends Button {
+    private class MatchButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
@@ -313,9 +318,9 @@ public class ProfileMenu extends GlassMenu {
         @Override
         @SneakyThrows
         public void clicked(Player player, ClickType clickType) {
-            Menu historyMenu = bukkitEngine.getMenuOverrider().getMatchHistoryMenu().getConstructor(Menu.class, Profile.class)
+            Menu MatchMenu = bukkitEngine.getMenuOverrider().getMatchMatchMenu().getConstructor(Menu.class, Profile.class)
                     .newInstance(ProfileMenu.this, targetProfile);
-            BukkitAPI.getMenuHandler().openMenu(player, historyMenu);
+            BukkitAPI.getMenuHandler().openMenu(player, MatchMenu);
         }
     }
 

@@ -13,17 +13,19 @@ public class MenuI18n implements Translatable {
     private String languageMenuTitle = "Langue";
 
     private String profileMenuProfileButtonNoGuild = "§cAucune";
-    private String profileMenuProfileButtonClickMe = "§f§l» §eCliquez-ici pour y accéder";
+    private String profileMenuProfileButtonClickMe = "§6§l» §eClique pour y accéder";
     private List<String> profileMenuProfileButtonLore = Arrays.asList(
             " ",
+            "§8┃ Informations:",
             " §8» §7Grade: {rank}",
             " §8» §7Hosts: §3{hosts}",
             " §8» §7AS Hosts: §9{as_hosts} ✍",
             " §8» §7Coins: §e{coins} ⛁",
             " §8» §7Guilde: {guild}",
             " ",
-            " §8» §7Première connexion: §a{first_join}",
-            " §8» §7Dernière connexion: §a{last_join}",
+            "§8┃ Connexions:",
+            " §8» §7Première: §a{first_join}",
+            " §8» §7Dernière: §a{last_join}",
             " §8» §7Temps de jeu: §a{playtime}",
             " "
     );
@@ -33,7 +35,7 @@ public class MenuI18n implements Translatable {
             "§7Permet de modifier la",
             "§blangue §7du serveur",
             " ",
-            "§f§l» §eCliquez-ici pour y accéder"
+            "§6§l» §eClique pour y accéder"
     );
 
     @Override

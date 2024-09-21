@@ -60,6 +60,7 @@ public class ModerationCommand {
 
         String tps = sb.substring(0, sb.length() - 2);
 
+        // todo redo and remove permission
         sender.sendMessage(" ");
         sender.sendMessage("§6§lServer Info§7:");
         sender.sendMessage(" §7» §eTPS§7: §6" + tps);
@@ -85,27 +86,25 @@ public class ModerationCommand {
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
 
         if (!playerProfile.getRanks().hasPermission(targetProfile.getRanks().getActiveGrant().getRank().getWeight())) {
-            sender.sendMessage(CC.error("Vous n'avez pas la permission de freeze ce joueur."));
+            sender.sendMessage(CC.prefix("§cVous n'avez pas la permission de freeze ce joueur.", CC.STAFF_PREFIX));
             return;
         }
 
         if (frozen) {
             target.removeMetadata("frozen", bukkitEngine);
 
-            Bukkit.broadcastMessage(CC.prefix("§aLe joueur §2" + target.getName() + "§a a été unfreeze."));
-            sender.sendMessage(CC.prefix("§aVous avez unfreeze le joueur §2" + target.getName() + "§a."));
-            target.sendMessage(CC.prefix("§aVous avez été unfreeze par §2" + sender.getName() + "§a."));
+            sender.sendMessage(CC.prefix("§aVous avez unfreeze le joueur §2" + target.getName() + "§a.", CC.STAFF_PREFIX));
+            target.sendMessage(CC.prefix("§aVous avez été unfreeze par §2" + sender.getName() + "§a.", CC.STAFF_PREFIX));
             target.removePotionEffect(PotionEffectType.BLINDNESS);
             SitUtil.sit(target, false);
         } else {
             target.setMetadata("frozen", new FixedMetadataValue(bukkitEngine, true));
-            sender.sendMessage(CC.error("Vous avez freeze le joueur §4" + target.getName() + "§c."));
 
             target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, Integer.MAX_VALUE, 100, false, false));
 
             SitUtil.sit(target, true);
 
-            Bukkit.broadcastMessage(CC.error("Le joueur §4" + target.getName() + "§c s'est fait freeze."));
+            Bukkit.broadcastMessage(CC.prefix("§cLe joueur §4" + target.getName() + "§c s'est fait freeze par un modérateur.", CC.STAFF_PREFIX));
 
             target.closeInventory();
 
@@ -134,7 +133,7 @@ public class ModerationCommand {
                 }
             }
         }
-        sender.sendMessage(CC.prefix("§c" + count + "§f entités ont été supprimées."));
+        sender.sendMessage(CC.prefix("§c" + count + "§f entités ont été supprimées.", CC.AKIRA_PREFIX));
     }
 
     private String format(double tps) {

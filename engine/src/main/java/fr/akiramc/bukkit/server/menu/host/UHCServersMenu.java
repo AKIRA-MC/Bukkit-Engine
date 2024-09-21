@@ -99,7 +99,7 @@ public class UHCServersMenu extends PaginatedMenu {
             lore.add("§8┃ Informations:");
             lore.add(" §8» §7Host: §e§l" + uhcServer.getHostName());
             lore.add(" §8» §7Nom: §6" + uhcServer.getCustomName());
-            lore.add(" §8» §7État : " + priority.getName());
+            lore.add(" §8» §7État: " + priority.getName());
             lore.add(" §8» §7Joueurs: §a§l" + uhcServer.getOnlinePlayers() + "§a/§l" + uhcServer.getMaxPlayers());
             lore.add(" ");
             lore.add("§8┃ Game:");
@@ -123,7 +123,7 @@ public class UHCServersMenu extends PaginatedMenu {
             }
             lore.add(" ");
 
-            lore.add("§f§l» §eCliquez-ici pour rejoindre");
+            lore.add("§6§l» §eClique pour rejoindre");
 
             return new ItemBuilder(priority.getItem(player)).setName("§6§lHOST-" + uhcServer.getServerId().substring(0, 6))
                     .setAmount(uhcServer.getOnlinePlayers()).setLore(lore).toItemStack();

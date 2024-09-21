@@ -15,7 +15,7 @@ public class IntegerType implements PType<Integer> {
         try {
             return (Integer.parseInt(source));
         } catch (NumberFormatException exception) {
-            sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
             return (null);
         }
     }

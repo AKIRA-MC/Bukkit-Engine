@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.player.menu.history;
+package fr.akiramc.bukkit.player.menu.match;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
@@ -7,10 +7,10 @@ import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.history.data.ClientHistoryData;
-import fr.akiramc.shared.history.data.HistoryData;
+import fr.akiramc.shared.match.data.ClientMatchData;
+import fr.akiramc.shared.match.data.MatchData;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.history.ProfileHistory;
+import fr.akiramc.shared.profile.modules.match.ProfileMatch;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -25,13 +25,13 @@ import java.util.function.ToLongFunction;
 
 @Getter
 @Setter
-public class HistoryMenu extends PaginatedMenu {
+public class MatchMenu extends PaginatedMenu {
     private final Profile profile;
     private final Menu oldMenu;
-    private HistoryFilter historyFilter = HistoryFilter.ALL;
-    private List<HistoryData> histories = null;
+    private MatchFilter matchFilter = MatchFilter.ALL;
+    private List<MatchData> matches = null;
 
-    public HistoryMenu(Menu oldMenu, Profile profile) {
+    public MatchMenu(Menu oldMenu, Profile profile) {
         this.oldMenu = oldMenu;
         this.profile = profile;
     }
@@ -43,26 +43,26 @@ public class HistoryMenu extends PaginatedMenu {
         }
         alreadyRequested = true;
 
-        Collection<UUID> historyIds = profile.getHistory().getHistoryIds();
-        if (historyIds.isEmpty()) {
-            histories = new ArrayList<>();
+        Collection<UUID> MatchIds = profile.getMatch().getMatchIds();
+        if (MatchIds.isEmpty()) {
+            matches = new ArrayList<>();
             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             return;
         }
 
-        for (UUID historyId : historyIds) {
-            API.getHistoryHandler().loadHistory(historyId, history -> {
-                if (history == null) {
-                    histories = new ArrayList<>();
+        for (UUID MatchId : MatchIds) {
+            API.getMatchHandler().loadMatch(MatchId, Match -> {
+                if (Match == null) {
+                    matches = new ArrayList<>();
                     Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
                     return;
                 }
 
-                if (histories == null) {
-                    histories = new ArrayList<>();
+                if (matches == null) {
+                    matches = new ArrayList<>();
                 }
-                synchronized (histories) {
-                    histories.add(history);
+                synchronized (matches) {
+                    matches.add(Match);
                 }
                 Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             });
@@ -82,30 +82,30 @@ public class HistoryMenu extends PaginatedMenu {
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
-        ProfileHistory profileHistory = profile.getHistory();
-        if (profileHistory.getHistoryIds().isEmpty()) {
+        ProfileMatch profileMatch = profile.getMatch();
+        if (profileMatch.getMatchIds().isEmpty()) {
             return new HashMap<>();
         }
 
-        if (histories == null) {
+        if (matches == null) {
             return buttons;
         }
 
-        synchronized (histories) {
-            histories.sort(Comparator.comparingLong((ToLongFunction<HistoryData>) HistoryData::getTime).reversed());
+        synchronized (matches) {
+            matches.sort(Comparator.comparingLong((ToLongFunction<MatchData>) MatchData::getTime).reversed());
         }
 
-        if (historyFilter == HistoryFilter.ALL) {
-            synchronized (histories) {
-                for (HistoryData historyData : histories) {
-                    for (HistoryFilter historyFilter : HistoryFilter.values()) {
+        if (matchFilter == MatchFilter.ALL) {
+            synchronized (matches) {
+                for (MatchData matchData : matches) {
+                    for (MatchFilter matchFilter : MatchFilter.values()) {
 
-                        if (historyFilter == HistoryFilter.ALL) {
+                        if (matchFilter == MatchFilter.ALL) {
                             continue;
                         }
 
-                        if (historyFilter.getPredicate().test(historyData)) {
-                            buttons.put(buttons.size(), historyFilter.getButton(this, HistoryMenu.this, profile, (ClientHistoryData<?>) historyData));
+                        if (matchFilter.getPredicate().test(matchData)) {
+                            buttons.put(buttons.size(), matchFilter.getButton(this, MatchMenu.this, profile, (ClientMatchData<?>) matchData));
                         }
                     }
                 }
@@ -114,10 +114,10 @@ public class HistoryMenu extends PaginatedMenu {
             return buttons;
         }
 
-        synchronized (histories) {
-            for (HistoryData historyData : histories) {
-                if (historyFilter.getPredicate().test(historyData)) {
-                    buttons.put(buttons.size(), historyFilter.getButton(this, HistoryMenu.this, profile, (ClientHistoryData<?>) historyData));
+        synchronized (matches) {
+            for (MatchData matchData : matches) {
+                if (matchFilter.getPredicate().test(matchData)) {
+                    buttons.put(buttons.size(), matchFilter.getButton(this, MatchMenu.this, profile, (ClientMatchData<?>) matchData));
                 }
             }
         }
@@ -129,14 +129,14 @@ public class HistoryMenu extends PaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (histories == null) {
+        if (matches == null) {
             return buttons;
         }
 
-        if (histories.isEmpty()) {
+        if (matches.isEmpty()) {
             buttons.put(22, new EmptyButton());
         } else {
-            buttons.put(4, new FilterButton(historyFilter));
+            buttons.put(4, new FilterButton(matchFilter));
         }
 
         return buttons;
@@ -162,7 +162,7 @@ public class HistoryMenu extends PaginatedMenu {
     @RequiredArgsConstructor
     private class FilterButton extends Button {
 
-        private final HistoryFilter historyFilter;
+        private final MatchFilter matchFilter;
 
         @Override
         public ItemStack getItem(Player player) {
@@ -172,18 +172,18 @@ public class HistoryMenu extends PaginatedMenu {
                     " "
             ));
 
-            for (HistoryFilter value : HistoryFilter.values()) {
-                lore.add(" §8» " + ((historyFilter == value ? "§a" : "§7")) + value.getName());
+            for (MatchFilter value : MatchFilter.values()) {
+                lore.add(" §8» " + ((matchFilter == value ? "§a" : "§7")) + value.getName());
             }
             lore.add(" ");
-            lore.add("§f§l» §eCliquez-ici pour changer");
+            lore.add("§6§l» §eClique pour changer");
 
             return new ItemBuilder(Heads.INFO.createItemStack(player)).setName("§6§lParamètre").setLore(lore).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            HistoryMenu.this.setHistoryFilter(historyFilter.next());
+            MatchMenu.this.setMatchFilter(matchFilter.next());
         }
 
         @Override

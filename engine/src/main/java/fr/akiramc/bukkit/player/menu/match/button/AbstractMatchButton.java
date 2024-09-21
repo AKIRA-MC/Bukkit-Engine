@@ -1,11 +1,12 @@
-package fr.akiramc.bukkit.player.menu.history.button;
+package fr.akiramc.bukkit.player.menu.match.button;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.player.menu.history.HistoryFilter;
-import fr.akiramc.bukkit.player.menu.history.menu.AbstractHistoryMenu;
-import fr.akiramc.shared.history.data.HistoryData;
+import fr.akiramc.bukkit.player.menu.match.MatchFilter;
+import fr.akiramc.bukkit.player.menu.match.menu.AbstractMatchMenu;
+import fr.akiramc.shared.match.Match;
+import fr.akiramc.shared.match.data.MatchData;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -14,24 +15,24 @@ import org.bukkit.event.inventory.ClickType;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class AbstractHistoryButton<T extends HistoryData> extends Button {
+public abstract class AbstractMatchButton<T extends Match> extends Button {
     protected final Menu oldMenu;
     protected final Menu menu;
     protected final Profile profile;
-    protected final T historyData;
-    protected final HistoryFilter historyFilter;
+    protected final MatchData<T> matchData;
+    protected final MatchFilter matchFilter;
 
     @Override
     public final void clicked(Player player, ClickType clickType) {
-        if (historyFilter.getMenuClass() == null) {
+        if (matchFilter.getMenuClass() == null) {
             return;
         }
 
-        if (menu instanceof AbstractHistoryMenu<?>) {
+        if (menu instanceof AbstractMatchMenu<?>) {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(player, historyFilter.getMenu(oldMenu, profile, historyData));
+        BukkitAPI.getMenuHandler().openMenu(player, matchFilter.getMenu(oldMenu, profile, matchData));
     }
 
     @Override

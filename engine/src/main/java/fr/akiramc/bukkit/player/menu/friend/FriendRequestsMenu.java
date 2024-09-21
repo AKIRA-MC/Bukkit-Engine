@@ -80,7 +80,7 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
                     "§7Permet de gérer la demande d'ami",
                     "§7de §b" + name + "§7.",
                     " ",
-                    "§f§l» §eCliquez-ici pour le gérer"
+                    "§6§l» §eClique pour le gérer"
             ).setName("§e§l" + name).toItemStack();
         }
 
@@ -101,7 +101,7 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
                     " §8» §aDemandes d'amis",
                     " §8» §7Liste d'amis",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 

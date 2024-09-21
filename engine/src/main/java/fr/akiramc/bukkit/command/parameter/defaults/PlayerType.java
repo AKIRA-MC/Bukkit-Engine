@@ -18,10 +18,10 @@ public class PlayerType implements PType<Player> {
 
     @Override
     public Player transform(CommandSender sender, String source) {
-        if (sender instanceof Player && (source.equalsIgnoreCase("self") || source.equals(""))) {
+        if (sender instanceof Player && (source.equalsIgnoreCase("self") || source.isEmpty())) {
             return ((Player) sender);
         }
-        if (!(sender instanceof Player) && (source.equalsIgnoreCase("self") || source.equals(""))) {
+        if (!(sender instanceof Player) && (source.equalsIgnoreCase("self") || source.isEmpty())) {
             return (null);
         }
 
@@ -29,7 +29,7 @@ public class PlayerType implements PType<Player> {
 
         if (player == null) {
             if (sender instanceof Player) {
-                sender.sendMessage(CC.error("Ce joueur n'est pas connecté."));
+                sender.sendMessage(CC.prefix("§cLe joueur §4" + source + " §cn'est pas en ligne.", CC.AKIRA_PREFIX));
             }
             return null;
         }

@@ -13,7 +13,7 @@ public class DoubleType implements PType<Double> {
     @Override
     public Double transform(CommandSender sender, String source) {
         if (source.toLowerCase().contains("e")) {
-            sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
             return (null);
         }
 
@@ -21,14 +21,14 @@ public class DoubleType implements PType<Double> {
             double parsed = Double.parseDouble(source);
 
             if (Double.isNaN(parsed) || !Double.isFinite(parsed)) {
-                sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+                sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
                 return (null);
             }
 
             return (parsed);
         } catch (NumberFormatException exception) {
             if (sender instanceof Player) {
-                sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+                sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
             }
             return (null);
         }

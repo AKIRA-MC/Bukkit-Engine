@@ -85,7 +85,7 @@ public class IgnoreListMenu extends PaginatedMenu {
                             "§7ni demande d'§aami§7 de la part",
                             "§7de §b" + ignoredPlayer + "§7.",
                             " ",
-                            "§f§l» §eCliquez-ici pour débloquer ce joueur"
+                            "§6§l» §eClique pour débloquer ce joueur"
                     ).toItemStack();
         }
 

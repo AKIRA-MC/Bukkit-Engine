@@ -65,7 +65,7 @@ public class AltsListMenu extends SmallPaginatedMenu {
                     " §8» §7Banni: " + (banned ? "§cOui" : "§aNon"),
                     " §8» §7Date: §b" + TimeUtil.formatDate(alt.getMatchedTime()),
                     " ",
-                    "§f§l» §eTouche-drop: §cSupprimer"
+                    "§6§l» §eTouche-drop: §cSupprimer"
             ).setName((banned ? "§c" : "§6") + "§l" + name).toItemStack();
         }
 

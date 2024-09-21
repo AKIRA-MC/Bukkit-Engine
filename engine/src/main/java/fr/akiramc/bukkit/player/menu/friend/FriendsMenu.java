@@ -95,7 +95,7 @@ public class FriendsMenu extends PaginatedMenu {
             lore.add(" §8» §7Status : " + (online ? "§aEn ligne" : "§cHors ligne"));
             lore.add(" ");
             if (!viewing) {
-                lore.add("§f§l» §eTouche-drop: §cSupprimer");
+                lore.add("§6§l» §eTouche-drop: §cSupprimer");
             }
 
             return new ItemBuilder(Material.SKULL_ITEM).setAmount(online ? 1 : 0).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
@@ -139,7 +139,7 @@ public class FriendsMenu extends PaginatedMenu {
                     " §8» §7Demandes d'amis",
                     " §8» §aListe d'amis",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -158,7 +158,7 @@ public class FriendsMenu extends PaginatedMenu {
                     "§7en utilisant la commande",
                     "§b/friend add <joueur>§7.",
                     " ",
-                    "§f§l» §eCliquez-ici pour ajouter"
+                    "§6§l» §eClique pour ajouter"
             ).toItemStack();
         }
 

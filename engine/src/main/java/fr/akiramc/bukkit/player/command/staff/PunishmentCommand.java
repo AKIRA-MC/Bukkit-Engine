@@ -22,13 +22,13 @@ public class PunishmentCommand {
     public void managerUser(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.error("Vous n'avez pas la permission d'éxécuter cette commande."));
+            sender.sendMessage(CC.prefix("§cVous n'avez pas la permission d'éxécuter cette commande.", CC.STAFF_PREFIX));
             return;
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 

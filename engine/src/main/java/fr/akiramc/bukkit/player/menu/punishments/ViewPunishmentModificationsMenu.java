@@ -90,7 +90,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
                     "§7pour §aajouter§7 ou §cretirer§7 du temps",
                     "§7de sanction",
                     " ",
-                    "§f§l» §eCliquez-ici pour modifier la sanction"
+                    "§6§l» §eClique pour modifier la sanction"
             ).toItemStack();
         }
 

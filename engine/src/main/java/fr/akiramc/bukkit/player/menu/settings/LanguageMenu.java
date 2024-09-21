@@ -48,7 +48,7 @@ public class LanguageMenu extends GlassMenu {
                     public ItemStack getItem(Player player) {
                         return new ItemBuilder(Heads.FRANCE.createItemStack(player))
                                 .setName("§6§lFrançais")
-                                .setLore("§7Cliquez pour passer en §bfrançais")
+                                .setLore("§7Clique pour passer en §bfrançais")
                                 .toItemStack();
                     }
 

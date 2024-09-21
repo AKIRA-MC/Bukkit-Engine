@@ -16,6 +16,7 @@ public class HelpCommand {
 
     @Command(names = {"aide", "help", "store", "boutique", "shop", "discord", "twitter"})
     public void helpCommand(Player sender) {
+        // todo remake this
         sender.sendMessage(" ");
         sender.sendMessage(" §6§l┃§e §lAide§7 » §fCommandes du Serveur");
         sender.sendMessage(" ");
@@ -46,7 +47,7 @@ public class HelpCommand {
         TextComponent shopComponent = new TextComponent(" [➽ Boutique]");
         shopComponent.setColor(ChatColor.YELLOW);
         shopComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                new TextComponent(CC.prefix("§fCliquez-§aici§f pour rejoindre notre §eBoutique §f!"))
+                new TextComponent(CC.prefix("§fClique pour rejoindre notre §eBoutique §f!"))
         }));
         shopComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://store.akiramc.fr/"));
 

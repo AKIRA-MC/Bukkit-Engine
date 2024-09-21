@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.command.parameter.defaults;
 
 import fr.akiramc.bukkit.command.parameter.PType;
+import fr.akiramc.bukkit.util.chat.CC;
 import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -16,7 +17,7 @@ public class SoundType implements PType<Sound> {
         try {
             sound = Sound.valueOf(string.toUpperCase());
         } catch (IllegalArgumentException e) {
-            sender.sendMessage("§cLe son §4" + string + "§c n'existe pas.");
+            sender.sendMessage(CC.prefix("§cLe son §4" + string + "§c n'existe pas.", CC.AKIRA_PREFIX));
         }
         return sound;
     }

@@ -102,7 +102,7 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
                     " ",
                     " §8» §7Compte: " + (discordName == null ? "§4Non lié" : discordName.isEmpty() ? "§cChargement..." : "§6" + discordName),
                     " ",
-                    "§f§l» §eTouche-drop: §cSupprimer le lien"
+                    "§6§l» §eTouche-drop: §cSupprimer le lien"
             ).toItemStack();
         }
 

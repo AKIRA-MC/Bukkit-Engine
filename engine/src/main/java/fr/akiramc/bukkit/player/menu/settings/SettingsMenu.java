@@ -76,7 +76,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (settings == MessagesSettings.FRIENDS ? "§a" : "§7") + "Uniquements vos amis",
                     " §8» " + (settings == MessagesSettings.NOBODY ? "§a" : "§7") + "Aucun joueur",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -113,7 +113,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (settings.isJoinAnnouncement() ? "§a" : "§7") + "Activé",
                     " §8» " + (!settings.isJoinAnnouncement() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -147,7 +147,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Activé",
                     " §8» " + (!profile.getSettings().isFriendRequests() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -181,7 +181,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (profile.getSettings().isNotifications() ? "§a" : "§7") + "Activé",
                     " §8» " + (!profile.getSettings().isNotifications() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 
@@ -216,7 +216,7 @@ public class SettingsMenu extends SmallPaginatedMenu {
                     " §8» " + (profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Activé",
                     " §8» " + (!profile.getSettings().isGameNotifications() ? "§a" : "§7") + "Désactivé",
                     " ",
-                    "§f§l» §eCliquez-ici pour changer"
+                    "§6§l» §eClique pour changer"
             ).toItemStack();
         }
 

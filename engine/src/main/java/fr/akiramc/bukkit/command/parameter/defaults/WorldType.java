@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.command.parameter.defaults;
 
 import fr.akiramc.bukkit.command.parameter.PType;
+import fr.akiramc.bukkit.util.chat.CC;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -13,7 +14,7 @@ public class WorldType implements PType<World> {
     public World transform(CommandSender sender, String string) {
         World world = sender.getServer().getWorld(string);
         if (world == null) {
-            sender.sendMessage("This world does not exist.");
+            sender.sendMessage(CC.prefix("§cLe monde §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }
 

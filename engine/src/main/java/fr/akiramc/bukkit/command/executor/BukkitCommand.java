@@ -47,14 +47,14 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
         if (method.getParameterTypes()[0].equals(ConsoleCommandSender.class)) {
             if (!(commandSender instanceof ConsoleCommandSender)) {
-                commandSender.sendMessage(CC.error("This command can only be executed with the console."));
+                commandSender.sendMessage(CC.error("This command can only be executed with the console." ));
                 return false;
             }
         }
 
         if (method.getParameterTypes()[0].equals(Player.class)) {
             if (!(commandSender instanceof Player)) {
-                commandSender.sendMessage(CC.error("This command can only be executed as a player."));
+                commandSender.sendMessage(CC.error("This command can only be executed as a player." ));
                 return false;
             }
         }
@@ -96,7 +96,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
                         for (Annotation annotation : annotationArray) {
                             if (annotation instanceof Param) {
                                 param = (Param) annotation;
-                                if (param.baseValue().equalsIgnoreCase("")) {
+                                if (param.baseValue().equalsIgnoreCase("" )) {
                                     bool = true;
                                 } else {
                                     parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i])
@@ -112,31 +112,31 @@ public class BukkitCommand extends org.bukkit.command.Command {
                             for (Annotation annotation : annotations) {
                                 if (annotation instanceof Param) {
                                     param = (Param) annotation;
-                                    usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
+                                    usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" " );
                                 }
                             }
                         }
 
                         if (commandSender instanceof Player) {
-                            commandSender.sendMessage(CC.prefix("Merci d'utiliser §6/§e" + alias + " §7" + usage));
+                            commandSender.sendMessage(CC.usage(alias, usage.toString()));
                         }
                         return false;
                     }
                 } else {
                     if (args.length <= index - 1 || args[index - 1] == null || args[index - 1].isEmpty()) {
-                        if (param.baseValue().equalsIgnoreCase("")) {
+                        if (param.baseValue().equalsIgnoreCase("" )) {
                             StringBuilder usage = new StringBuilder();
                             for (Annotation[] annotations : method.getParameterAnnotations()) {
                                 for (Annotation annotation : annotations) {
                                     if (annotation instanceof Param) {
                                         param = (Param) annotation;
                                         usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' +
-                                                param.name() + '>').append(" ");
+                                                param.name() + '>').append(" " );
                                     }
                                 }
                             }
 
-                            commandSender.sendMessage(CC.prefix("Merci d'utiliser §6/§e" + alias + " §7" + usage));
+                            commandSender.sendMessage(CC.usage(alias, usage.toString()));
                             return false;
                         }
 
@@ -183,7 +183,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
             for (int arg = index - 1; arg < args.length; arg++) {
                 if (!sb.isEmpty()) {
-                    sb.append(" ");
+                    sb.append(" " );
                 }
 
                 sb.append(args[arg]);
@@ -251,7 +251,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
             for (int arg = index; arg < args.length - 1; arg++) {
                 if (!sb.isEmpty()) {
-                    sb.append(" ");
+                    sb.append(" " );
                 }
 
                 sb.append(args[arg]);

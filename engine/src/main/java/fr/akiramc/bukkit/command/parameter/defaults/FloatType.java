@@ -13,7 +13,7 @@ public class FloatType implements PType<Float> {
     @Override
     public Float transform(CommandSender sender, String source) {
         if (source.toLowerCase().contains("e")) {
-            sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
             return (null);
         }
 
@@ -21,13 +21,13 @@ public class FloatType implements PType<Float> {
             float parsed = Float.parseFloat(source);
 
             if (Float.isNaN(parsed) || !Float.isFinite(parsed)) {
-                sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+                sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
                 return (null);
             }
 
             return (parsed);
         } catch (NumberFormatException exception) {
-            sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
             return (null);
         }
     }

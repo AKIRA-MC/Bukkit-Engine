@@ -74,11 +74,11 @@ public class PunishmentListMenu extends PaginatedMenu {
         }
         if (viewing) {
             lore.add(" ");
-            lore.add("§f§l» §eAccéder aux modifications");
+            lore.add("§6§l» §eAccéder aux modifications");
         } else if (showLore) {
             lore.add(" ");
-            lore.add("§f§l» §eClic-droit: §aModifier");
-            lore.add("§f§l» §eTouche-drop: §cSupprimer");
+            lore.add("§6§l» §eClic-droit: §aModifier");
+            lore.add("§6§l» §eTouche-drop: §cSupprimer");
         }
 
         return new ItemBuilder(material).setName("§6§lSanction " + punishment.getId().toString().substring(0, 4)).setLore(lore).toItemStack();

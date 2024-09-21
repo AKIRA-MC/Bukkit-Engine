@@ -1,0 +1,83 @@
+package fr.akiramc.bukkit.player.menu.match.button.uhc;
+
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.player.menu.match.MatchFilter;
+import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
+import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.match.data.MatchData;
+import fr.akiramc.shared.match.defaults.MatchUHC;
+import fr.akiramc.shared.match.defaults.MatchUHC;
+import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
+import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
+import fr.akiramc.shared.match.win.MatchWinData;
+import fr.akiramc.shared.match.win.defaults.MatchRoleWinData;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.util.TimeUtil;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
+    public MatchUHCButton(Menu oldMenu, Menu menu, Profile profile, MatchData<T> matchData, MatchFilter filter) {
+        super(oldMenu, menu, profile, matchData, filter);
+    }
+
+    @Override
+    public ItemStack getItem(Player player) {
+        ItemBuilder builder = new ItemBuilder(matchFilter.getGameMode().getItem(player));
+        builder.setName("§6§lMatch" + matchData.getId().toString().substring(0, 6));
+        MatchUHC match = matchData.getMatch();
+
+        MatchUHCProfile profile = match.getProfile(this.profile.getUniqueId());
+        List<String> lore = new ArrayList<>();
+
+        lore.add(" ");
+        lore.add("§8┃ Informations:");
+        lore.add(" §8» §7Host: §b" + API.getProfileHandler().getUsername(match.getHostUniqueId()));
+        lore.add(" §8» §7Name: §b" + match.getGameName());
+        lore.add(" §8» §7Durée: §b" + TimeUtil.niceTime(match.getDuration()));
+        lore.add(" §8» §7Date: §b" + TimeUtil.formatDate(matchData.getTime()));
+        lore.add(" ");
+        lore.add("§8┃ " + this.profile.getName() + ":");
+        lore.add(" §8» §7Kills: §c" + profile.getKills());
+        lore.add(" §8» §7Mort: §c" + (profile.isDead() ? "§aOui" : "§cNon"));
+
+        if (profile instanceof MatchRoleProfile roleProfile) {
+            lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
+        }
+        lore.add(" §8» §7Dégâts: §c" + getFormat(profile.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(profile.getDamageTaken()) + "§4❤");
+
+        MatchWinData winData = match.getWinData();
+        Collection<UUID> winners = winData.getWinners();
+        if (!winners.isEmpty()) {
+            lore.add(" ");
+            lore.add("§8┃ §aGagnants" + (winData instanceof MatchRoleWinData roleWinData ? " (" + roleWinData.getCampName() + ")" : "") + ":");
+            int i = 5;
+            for (UUID winner : winners) {
+                if (i == 0) {
+                    lore.add(" §8» §7§oet " + (winners.size() - 5) + " autres...");
+                    break;
+                }
+                MatchUHCProfile uhcProfile = match.getProfile(winner);
+                String name = API.getProfileHandler().getUsername(uhcProfile.getUniqueId());
+                lore.add(" §8» §7" + name + " §8[§c" + uhcProfile.getKills() + "§8]");
+                i--;
+            }
+        }
+
+        builder.setLore(lore);
+        return builder.toItemStack();
+    }
+
+    private String getFormat(double value) {
+        DecimalFormat format = new DecimalFormat("##.#");
+        return format.format(value);
+    }
+}

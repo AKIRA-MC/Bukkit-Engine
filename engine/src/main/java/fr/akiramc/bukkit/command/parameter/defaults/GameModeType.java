@@ -22,7 +22,7 @@ public class GameModeType implements PType<GameMode> {
         }
 
         if (toReturn == null) {
-            sender.sendMessage(CC.error("Le gamemode §4" + string + " §cn'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe gamemode §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }
 
