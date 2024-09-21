@@ -70,15 +70,15 @@ public class ProfileCommand {
         }
 
         Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
-        API.getMatchHandler().loadMatch(matchId, MatchData -> {
-            if (MatchData == null) {
+        API.getMatchHandler().loadMatch(matchId, matchData -> {
+            if (matchData == null) {
                 sender.sendMessage(CC.prefix("§cCe match n'existe pas.", CC.AKIRA_PREFIX));
                 return;
             }
 
-            Arrays.stream(MatchFilter.values()).filter(MatchFilter -> MatchFilter != MatchFilter.ALL)
-                    .filter(MatchFilter -> MatchFilter.getPredicate().test(MatchData)).findFirst()
-                    .ifPresent(MatchFilter -> bukkitEngine.getMenuHandler().openMenu(sender, MatchFilter.getMenu(null, profile, MatchData)));
+            Arrays.stream(MatchFilter.values()).filter(matchFilter -> matchFilter != MatchFilter.ALL)
+                    .filter(matchFilter -> matchFilter.getPredicate().test(matchData)).findFirst()
+                    .ifPresent(matchFilter -> bukkitEngine.getMenuHandler().openMenu(sender, matchFilter.getMenu(null, profile, matchData)));
         });
     }
 

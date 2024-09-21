@@ -77,7 +77,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             ));
 
             if (matchUHCProfile instanceof MatchRoleProfile roleProfile) {
-                lore.add(" §8» §7Rôle: §a" + roleProfile);
+                lore.add(" §8» §7Rôle: §a" + roleProfile.getRoleName());
             }
 
             if (matchUHCProfile.isDead()) {
@@ -128,7 +128,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
                 MatchUHCProfile winnerProfile = matchData.getMatch().getProfile(winner);
                 MatchRoleProfile roleProfile = winnerProfile instanceof MatchRoleProfile ? (MatchRoleProfile) winnerProfile : null;
                 String rolePrefix = roleProfile != null ? roleProfile.getRoleName().substring(0, 2) : "§7";
-                lore.add("  §8» " + rolePrefix + usernames.get(winner) + (roleProfile == null ? "" : " §8(" + roleProfile + "§8)"));
+                lore.add("  §8» " + rolePrefix + usernames.get(winner) + (roleProfile == null ? "" : " §8(" + roleProfile.getRoleName() + "§8)"));
             }
 
             lore.add(" ");
