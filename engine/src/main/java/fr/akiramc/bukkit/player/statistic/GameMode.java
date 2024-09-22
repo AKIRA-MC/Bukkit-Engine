@@ -47,7 +47,6 @@ public enum GameMode {
         ));
         lore.addAll(List.of(
                 "§8┃ Statistiques:",
-                " §8» §7Killstreak: §b" + statistic.getKillStreak(),
                 " §8» §7Temps de jeu: §b" + (playTime == -0L ? "§c0s" : TimeUtil.compactedDuration(playTime))
         ));
         if (season > 0) {
