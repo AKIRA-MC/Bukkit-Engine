@@ -31,13 +31,17 @@ public class AccessListener implements Listener {
         if (profile.getDiscordId() == null) {
             SitUtil.sit(player, true);
 
-            player.sendMessage(CC.error("Votre compte §4Discord §cdoit être lié à votre compte §4Minecraft §cpour pouvoir jouer sur le " +
-                    "serveur."));
-            player.sendMessage(CC.error("Utilisez la commande §4/§clink pour recevoir votre code de vérification à mettre sur Discord."));
-            player.sendMessage(CC.error("§4⚠ §cÉvitez de montrer le code de vérification à d'autres personnes."));
-            player.sendMessage("§8» §fDiscord: §6discord.gg/akiramc");
-
-            Title.sendTitle(player, 10, 5 * 20 * 60, 10, "§c§lNON LIÉ", "§4§l⚠ §cUtilisez §4/link §cpour vous lier");
+            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
+            player.sendMessage();
+            player.sendMessage(" §8» §9§lCompte Discord non lié...");
+            player.sendMessage();
+            player.sendMessage("  §7■ §eInfo: §7Lie ton compte Discord pour accéder au serveur.");
+            player.sendMessage();
+            player.sendMessage(" §f[§a?§f] §fUtilise la commande §6/§elink§f pour les instructions.");
+            player.sendMessage(" §f[§9☰§f] §bdiscord.gg/akiramc");
+            player.sendMessage();
+            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
+            Title.sendTitle(player, 10, 100 * 20 * 60, 10, "§9§lCOMPTE DISCORD", "§7Regardez votre §3chat§7 attentivement.");
             return;
         }
 
@@ -46,15 +50,15 @@ public class AccessListener implements Listener {
                 return;
             }
 
-            player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f. §7(/2fa auth <code>)"));
+            player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
             SitUtil.sit(player, true);
             return;
         }
 
         if (profile.getRanks().isModerator()) {
-            player.sendMessage(CC.prefix("Vous n'avez pas activé la 2fa, veuillez l'§eactiver§f. §7(/2fa setup)"));
-            player.sendMessage(CC.prefix("Une fois la 2fa activée, vous pourrez vous §eauthentifier§f en utilisant la commande §6/§e2fa " +
-                    "auth §7<code>§f."));
+            player.sendMessage(CC.prefix("Tu dois activer ta §62FA§f en tant que §9modérateur§f, en utilisant §6/§e2fa setup§f.", CC.STAFF_PREFIX));
+            player.sendMessage(CC.prefix("Une fois la §62FA§f activée, tu peux t'§eauthentifier§f en utilisant la commande §6/§e2fa " +
+                    "auth <code>§f.", CC.STAFF_PREFIX));
             SitUtil.sit(player, true);
         }
     }
@@ -88,7 +92,7 @@ public class AccessListener implements Listener {
         if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)
                 && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(CC.error("Vous devez vous authentifier avant d'utiliser cette commande."));
+            player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
         }
     }
 }

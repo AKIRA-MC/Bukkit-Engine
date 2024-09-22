@@ -27,7 +27,7 @@ public class MaterialType implements PType<Material> {
             material = Bukkit.getUnsafe().getMaterialFromInternalName(string);
         }
 
-        if (material == null || material == Material.AIR) {
+        if (material == null) {
             sender.sendMessage(CC.prefix("§cL'item §4" + string + "§c n'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }

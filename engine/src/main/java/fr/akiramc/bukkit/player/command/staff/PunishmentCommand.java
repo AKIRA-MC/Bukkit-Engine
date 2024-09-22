@@ -22,7 +22,7 @@ public class PunishmentCommand {
     public void managerUser(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.prefix("§cVous n'avez pas la permission d'éxécuter cette commande.", CC.STAFF_PREFIX));
+            sender.sendMessage(CC.prefix("§cTu n'as pas la permission d'éxécuter cette commande.", CC.STAFF_PREFIX));
             return;
         }
 
@@ -33,7 +33,7 @@ public class PunishmentCommand {
         }
 
         if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
+            sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7) §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -46,18 +46,18 @@ public class PunishmentCommand {
     public void checkUser(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.error("Vous n'avez pas la permission d'éxécuter cette commande."));
+            sender.sendMessage(CC.prefix("§cTu n'as pas la permission d'éxécuter cette commande.", CC.AKIRA_PREFIX));
             return;
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + playerName + "§c n'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
+            sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7) §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -68,18 +68,18 @@ public class PunishmentCommand {
     public void ssPlayer(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.error("Vous n'avez pas la permission d'éxécuter cette commande."));
+            sender.sendMessage(CC.prefix("§cTu n'as pas la permission d'éxécuter cette commande.", CC.AKIRA_PREFIX));
             return;
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + playerName + "§c n'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
+            sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
             return;
         }
 

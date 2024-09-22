@@ -111,7 +111,7 @@ public class ServerSelectorMenu extends GlassMenu {
         public void clicked(Player player, ClickType clickType) {
             ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
             if (serverData instanceof PracticeServerData) {
-                player.sendMessage(CC.error("Vous êtes déjà connecté à ce serveur."));
+                player.sendMessage(CC.prefix("§cTu es déjà connecté sur ce serveur", CC.AKIRA_PREFIX));
                 return;
             }
 

@@ -50,7 +50,7 @@ public class ChatListener implements Listener {
             }
 
             event.setCancelled(true);
-            player.sendMessage(CC.error("Veuillez patienter avant d'envoyer votre prochain message (" + time + "s)."));
+            player.sendMessage(CC.prefix("§cTu dois patienter entre chaque message (" + time + "s).", CC.AKIRA_PREFIX));
             return;
         }
 

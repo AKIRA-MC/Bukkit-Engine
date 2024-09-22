@@ -90,14 +90,15 @@ public class FriendRequestManageMenu extends GlassMenu {
             profile.getFriends().addFriend(friendRequest);
             API.getProfileHandler().saveProfile(profile);
 
-            player.sendMessage(CC.prefix("Vous êtes désormais ami avec §a" + name + "§f."));
+            // todo redo
+            player.sendMessage(CC.prefix("§fTu es désormais §dami§f avec §a" + name + "§f.", CC.FRIEND_PREFIX));
 
             API.getProfileHandler().loadProfile(friendRequest, profile1 -> {
                 profile1.getFriends().addFriend(player.getUniqueId());
                 API.getProfileHandler().saveProfile(profile1);
 
                 API.getProtocolHandler().sendPacket(new MessageSendPacket(profile1.getUniqueId(),
-                        CC.prefix("Vous êtes désormais ami avec §a" + player.getName() + "§f.")));
+                        CC.prefix("Tu es désormais ami avec §a" + player.getName() + "§f.")));
             });
 
             BukkitAPI.getMenuHandler().openMenu(player, oldMenu);

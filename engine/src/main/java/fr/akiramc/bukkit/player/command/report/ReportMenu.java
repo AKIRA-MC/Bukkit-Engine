@@ -56,11 +56,12 @@ public class ReportMenu extends SmallPaginatedMenu {
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
             if (bukkitPlayer.isReportCooldown()) {
-                player.sendMessage(CC.prefix("§cVous devez attendre avant de pouvoir report un joueur.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.prefix("§cTu dois attendre entre chaque report.", CC.AKIRA_PREFIX));
                 return;
             }
 
-            player.sendMessage(CC.prefix("§fVous avez signalé §c" + target.getName() + " §fpour §6§l" + value.getName() + "§f.", CC.AKIRA_PREFIX));
+            // todo redo
+            player.sendMessage(CC.prefix("§fTu as signalé §c" + target.getName() + " §fpour §6§l" + value.getName() + "§f.", CC.AKIRA_PREFIX));
             bukkitPlayer.setReportCooldown(true);
             Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> bukkitPlayer.setReportCooldown(false), 20 * 60 * 2);
             player.closeInventory();

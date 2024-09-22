@@ -97,7 +97,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             if (!punishment.isValid()) {
-                player.sendMessage(CC.error("Vous ne pouvez pas modifier une sanction qui n'est plus active."));
+                player.sendMessage(CC.prefix("§cImpossible de modifier une sanction qui a expiré.", CC.AKIRA_PREFIX));
                 return;
             }
 

@@ -59,26 +59,26 @@ public class PunishmentDurationMenu extends GlassMenu {
 
             if (minimumDuration != -2L && maximumDuration != -2L) {
                 if ((newDuration == -1L || newDuration == -2L || newDuration == 0L)) {
-                    player1.sendMessage(CC.error("Veuillez rentrer une durée valide"));
+                    player1.sendMessage(CC.prefix("§cLa durée rentrée n'est pas valide.", CC.AKIRA_PREFIX));
                     BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
 
                 if (newDuration < minimumDuration) {
-                    player1.sendMessage(CC.error("La durée doit être supérieure à " + TimeUtil.getDuration(minimumDuration)));
+                    player1.sendMessage(CC.prefix("§cLa durée doit être supérieure à §4" + TimeUtil.getDuration(minimumDuration) + "§c.", CC.AKIRA_PREFIX));
                     BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
 
                 if (newDuration > maximumDuration) {
-                    player1.sendMessage(CC.error("La durée doit être inférieure à " + TimeUtil.getDuration(maximumDuration)));
+                    player1.sendMessage(CC.prefix("§cLa durée doit être inférieure à §4" + TimeUtil.getDuration(maximumDuration) + "§c.", CC.AKIRA_PREFIX));
                     BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
             }
 
             duration = newDuration;
-            player1.sendMessage(CC.prefix("Vous avez choisi une durée de §e" + TimeUtil.getDuration(duration) + "§f."));
+            player1.sendMessage(CC.prefix("Tu as choisi une durée de §6" + TimeUtil.getDuration(duration) + "§f.", CC.AKIRA_PREFIX));
             BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
         }));
         buttons.put(14, new ValidateButton());
@@ -137,17 +137,17 @@ public class PunishmentDurationMenu extends GlassMenu {
 
             if (minimumDuration != -2L && maximumDuration != -2L) {
                 if (duration == -1L || duration == -2L || duration == 0L) {
-                    player.sendMessage(CC.error("Veuillez rentrer une durée valide"));
+                    player.sendMessage(CC.prefix("§cLa durée rentrée n'est pas valide.", CC.AKIRA_PREFIX));
                     return;
                 }
 
                 if (duration < minimumDuration) {
-                    player.sendMessage(CC.error("La durée doit être supérieure à " + TimeUtil.getDuration(minimumDuration)));
+                    player.sendMessage(CC.prefix("§cLa durée doit être supérieure à §4" + TimeUtil.getDuration(minimumDuration) + "§c.", CC.AKIRA_PREFIX));
                     return;
                 }
 
                 if (duration > maximumDuration) {
-                    player.sendMessage(CC.error("La durée doit être inférieure à " + TimeUtil.getDuration(maximumDuration)));
+                    player.sendMessage(CC.prefix("§cLa durée doit être inférieure à §4" + TimeUtil.getDuration(maximumDuration) + "§c.", CC.AKIRA_PREFIX));
                     return;
                 }
             }

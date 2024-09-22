@@ -176,7 +176,7 @@ public class PunishmentListMenu extends PaginatedMenu {
             } else if (clickType == ClickType.DROP) {
                 Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
                 if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
-                    player.sendMessage(CC.error("Vous n'avez pas la permission de supprimer une sanction"));
+                    player.sendMessage(CC.prefix("§cTu n'as pas la permission de supprimer une sanction.", CC.AKIRA_PREFIX));
                     return;
                 }
 

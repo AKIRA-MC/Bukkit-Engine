@@ -38,13 +38,13 @@ public class TwoFactorCommand {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canSetup(player.getUniqueId())) {
-            player.sendMessage(CC.error("Vous êtes déjà enregistré."));
+            player.sendMessage(CC.prefix("§fTa §62FA§f est déjà enregistrée...", CC.AKIRA_PREFIX));
             return;
         }
 
         ServerData currentServer = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getPort());
         if (!(currentServer instanceof LobbyServerData)) {
-            player.sendMessage(CC.error("Vous devez être dans le lobby pour enregistrer votre 2fa."));
+            player.sendMessage(CC.prefix("§cTu dois être sur un Lobby pour éxécuter cette commande.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -53,13 +53,12 @@ public class TwoFactorCommand {
 
         this.getImageFromKey(player, key).whenComplete((image, throwable) -> {
             if (image == null) {
-                player.sendMessage(CC.error("Une erreur est survenue lors de la génération du QR Code."));
+                player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la génération du QR Code.", CC.AKIRA_PREFIX));
                 return;
             }
 
             ItemBuilder item = new ItemBuilder(Material.MAP);
-            item.setName("§aQR Code");
-            item.addLoreLine("§72fa QR Code");
+            item.setName("§6§lQR Code");
 
             MapView view = Bukkit.createMap(player.getWorld());
             view.getRenderers().clear();
@@ -79,7 +78,7 @@ public class TwoFactorCommand {
     private CompletableFuture<BufferedImage> getImageFromKey(Player player, GoogleAuthenticatorKey key) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return ImageIO.read(new URL(AuthUtils.getQrImageURL(player, key.getKey(), "AkiraMC")));
+                return ImageIO.read(new URL(AuthUtils.getQrImageURL(player, key.getKey(), "AKIRA-MC")));
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -93,31 +92,31 @@ public class TwoFactorCommand {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canAuthenticate(player.getUniqueId())) {
-            player.sendMessage(CC.error("Vous n'avez pas de 2fa à authentifier."));
+            player.sendMessage(CC.prefix("§fTu n'as pas encore §aactivé§f ta §62FA§f...", CC.AKIRA_PREFIX));
             return;
         }
 
         boolean success = authenticator.tryAuthentication(player.getAddress().getAddress().getHostAddress(), player.getUniqueId(), code);
         if (success) {
             SitUtil.sit(player, false);
-            player.sendMessage(CC.prefix("§aVous avez bien été authentifié."));
+            player.sendMessage(CC.prefix("§fCode §acorrect§f, tu as bien été §bauthentifié§f.", CC.AKIRA_PREFIX));
             AuthUtils.removeQrMapFromInventory(player);
         } else {
-            player.sendMessage(CC.error("Le code est incorrect."));
+            player.sendMessage(CC.prefix("§cCode incorrect. Impossible de t'authentifier...", CC.AKIRA_PREFIX));
         }
     }
 
     @SubCommand(names = "forcereset", weight = RankWeight.ADMIN, async = true)
-    public void forceReset(Player player, @Param(name = "player") String target) {
+    public void forceReset(Player player, @Param(name = "player", completePlayers = true) String target) {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(target);
 
         if (profile == null) {
-            player.sendMessage(CC.error("Le joueur n'existe pas."));
+            player.sendMessage(CC.prefix("§cLe joueur §4" + target + "§c n'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (!profile.getTwoFactor().isEnabled()) {
-            player.sendMessage(CC.error("Ce joueur n'a pas activé la 2fa."));
+            player.sendMessage(CC.prefix("§cCe joueur n'a pas activé sa 2FA.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -126,7 +125,7 @@ public class TwoFactorCommand {
         profile.getTwoFactor().setEnabled(false);
         bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
-        player.sendMessage(CC.prefix("Vous avez reset le 2fa de " + profile.getName() + "."));
+        player.sendMessage(CC.prefix("La §62FA§f de §b" + profile.getName() + " a bien été §creset§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "reset", async = true, description = "Reset votre 2fa", priority = 3)
@@ -134,7 +133,7 @@ public class TwoFactorCommand {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 
         if (!profile.getTwoFactor().isEnabled()) {
-            player.sendMessage(CC.error("Vous n'avez pas activé la 2fa."));
+            player.sendMessage(CC.prefix("§cTu n'as pas activé de 2FA.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -143,6 +142,6 @@ public class TwoFactorCommand {
         profile.getTwoFactor().setEnabled(false);
         bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
-        player.kickPlayer(CC.prefix("§cVous avez reset votre §42fa§c."));
+        player.kickPlayer(CC.prefix("§fTa §62FA§f a bien été §créset§f avec succès.", CC.AKIRA_PREFIX));
     }
 }

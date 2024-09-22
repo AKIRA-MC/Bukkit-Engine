@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.AnvilButton;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -102,7 +103,7 @@ public class EditPunishmentMenu extends GlassMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             if (reason == null || reason.isEmpty() || reason.equalsIgnoreCase("Aucune Raison")) {
-                player.sendMessage("§cVous devez spécifier une raison.");
+                player.sendMessage(CC.prefix("§cAucune raison spécifiée.", CC.AKIRA_PREFIX));
                 return;
             }
 

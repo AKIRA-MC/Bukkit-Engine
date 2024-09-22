@@ -95,7 +95,7 @@ public class FreezeListener implements Listener {
                 Profile profile = API.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
 
                 if (profile != null && profile.getRanks().isModerator()) {
-                    onlinePlayer.sendMessage(CC.error("§4" + player.getName() + "§c s'est déconnecté alors qu'il était freeze."));
+                    onlinePlayer.sendMessage(CC.prefix("§4" + player.getName() + "§c s'est déconnecté alors qu'il était freeze.", CC.STAFF_PREFIX));
                 }
             }
         }

@@ -86,7 +86,7 @@ public class ProfileMenu extends GlassMenu {
         ).toItemStack(), "Rechercher un joueur", "Joueur", (player1, s) -> {
             API.getProfileHandler().loadProfile(s, profile -> {
                 if (profile == null) {
-                    player1.sendMessage(CC.error("Ce joueur n'existe pas."));
+                    player1.sendMessage(CC.prefix("§cLe joueur §4" + s + "§c n'existe pas", CC.AKIRA_PREFIX));
                     BukkitAPI.getMenuHandler().openMenu(player1, this);
                     return;
                 }
@@ -198,7 +198,6 @@ public class ProfileMenu extends GlassMenu {
         public void clicked(Player player, ClickType clickType) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             if (viewing) {
-                player.sendMessage(CC.error("Vous ne pouvez pas modifier les paramètres de ce joueur."));
                 return;
             }
 

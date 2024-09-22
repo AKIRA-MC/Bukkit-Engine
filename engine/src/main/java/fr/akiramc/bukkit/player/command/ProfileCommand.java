@@ -102,7 +102,7 @@ public class ProfileCommand {
         }
 
         if (target == null) {
-            sender.sendMessage(CC.error("Le joueur §4" + searchName + " §cn'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + searchName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 

@@ -35,6 +35,7 @@ public class BukkitPunishmentHandler {
                 new TextComponent("\n\n§6§l» §eClique pour confirmer la sanction.")
         }));
         player.spigot().sendMessage(textComponent);
+        // todo redo
 
         player.closeInventory();
         player.sendTitle(new Title("§c§lSanction", "§fRegardez votre §4chat §fpour §cconfirmer", 10, 40, 10));

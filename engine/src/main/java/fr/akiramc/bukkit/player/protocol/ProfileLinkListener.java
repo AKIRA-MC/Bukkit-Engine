@@ -9,6 +9,7 @@ import fr.akiramc.shared.protocol.PacketListener;
 import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -24,7 +25,16 @@ public class ProfileLinkListener implements PacketListener {
 
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) {
-            player.sendMessage(CC.prefix("§fVous avez lié votre compte Minecraft avec le compte Discord §6@§e" + discordTag + "§f."));
+            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
+            player.sendMessage();
+            player.sendMessage(" §8» §9§lCompte Discord lié avec succès !");
+            player.sendMessage();
+            player.sendMessage("  §7■ §eCompte: §b@" + discordTag);
+            player.sendMessage(" §f[§a?§f] §aVous pouvez accéder au reste du serveur.");
+            player.sendMessage();
+            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
+
+            player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
 
             SitUtil.sit(player, false);
             Title.sendTitle(player, 0, 10, 0, "", "");

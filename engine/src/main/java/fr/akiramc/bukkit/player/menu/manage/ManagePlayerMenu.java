@@ -110,7 +110,7 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
         public void clicked(Player player, ClickType clickType) {
             Profile viewingProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!viewingProfile.getRanks().hasPermission(RankWeight.RESP)) {
-                player.sendMessage(CC.error("Vous n'avez pas la permission de faire cela."));
+                player.sendMessage(CC.prefix("§cTu n'as pas la permission.", CC.AKIRA_PREFIX));
                 return;
             }
 

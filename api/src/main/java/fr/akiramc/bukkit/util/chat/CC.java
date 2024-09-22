@@ -14,6 +14,7 @@ public class CC {
     public static final String UNICODE_HEART = StringEscapeUtils.unescapeJava("❤");
     public static final String UNICODE_CIRCLE = "●";
     public static final String AKIRA_PREFIX = "§6§lAKIRA";
+    public static final String FRIEND_PREFIX = "§d§lAMIS";
     public static final String STAFF_PREFIX = "§c§lSTAFF";
 
     public static final String PREFIX = StringEscapeUtils.unescapeJava("§8§l┃§f ");
@@ -24,7 +25,7 @@ public class CC {
     }
 
     public static String usage(String base, String params) {
-        return CC.prefix(" §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params);
+        return "§7┃ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params;
     }
 
     public static String prefix(String s) {

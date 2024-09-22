@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -165,7 +166,7 @@ public class FriendsMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.closeInventory();
-            player.sendMessage("§8» §fUtilisez §b/friend add <joueur> §fpour ajouter un ami.");
+            player.sendMessage("§7┃ §7[§e!§7] §fUtilisez §6/§efriend add §7<joueur> §fpour ajouter un §dami§f.");
         }
     }
 }

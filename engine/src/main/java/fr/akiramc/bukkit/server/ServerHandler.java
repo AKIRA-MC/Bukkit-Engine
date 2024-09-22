@@ -142,18 +142,26 @@ public class ServerHandler {
             UHCBlacklist blacklist = uhcServer.getBlacklist().get(player.getUniqueId());
 
             if (blacklist != null) {
-                player.sendMessage("§8§m+------------------------------------+");
-                player.sendMessage(CC.error("Vous êtes actuellement blacklisté de ce serveur."));
-                player.sendMessage(" §8» §7Raison: §c" + blacklist.getReason());
-                player.sendMessage(" §8» §7Date: §c" + TimeUtil.formatDate(blacklist.getExecutedAt()));
-                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Vous êtes §cblacklist§7 de cet host.");
+                player.sendMessage("  §7■ §6Raison: §e" + blacklist.getReason());
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                 return;
             }
 
             if (uhcServer.isPrivateServer() && !uhcServer.isWhitelisted(player.getName())) {
-                player.sendMessage("§8§m+------------------------------------+");
-                player.sendMessage(CC.error("Vous n'êtes pas whitelisté sur ce serveur."));
-                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Vous n'êtes pas whitelist sur le serveur.");
+                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                 return;
             }
 
@@ -185,9 +193,14 @@ public class ServerHandler {
             }
 
             if (!isWhitelisted) {
-                player.sendMessage("§8§m+------------------------------------+");
-                player.sendMessage(CC.error("Vous n'êtes pas whitelisté sur ce serveur."));
-                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Vous n'êtes pas whitelist sur le serveur.");
+                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                 return;
             }
 
@@ -273,7 +286,7 @@ public class ServerHandler {
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
                         .addTimerCanceller(60 * 20, () -> {
-                            player.sendMessage(CC.prefix("§fVotre serveur n'a pas pu être §blancé§f. Veuillez réessayer."));
+                            player.sendMessage(CC.prefix("§fTon serveur n'a pas pu être §blancé§f...", CC.AKIRA_PREFIX));
 
                             try {
                                 serverHandler.deleteServer(serverName);
@@ -282,7 +295,7 @@ public class ServerHandler {
                             }
                         })
                         .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> {
-                            player.sendMessage(CC.prefix("§fVotre serveur a bien été §blancé§f. Téléportation vers celui-ci..."));
+                            player.sendMessage(CC.prefix("§fTon serveur a bien été §blancé§f ! §aTéléportation§f vers celui-ci...", CC.AKIRA_PREFIX));
                             serverHandler.sendPlayer(player.getUniqueId(), serverName);
                         }).asTask(new ActionRunnable() {
                             private int index = 0;
@@ -300,8 +313,8 @@ public class ServerHandler {
             });
             return true;
         } catch (Exception ignored) {
-            player.sendMessage(CC.error("Une erreur est survenue lors de la création de votre serveur. Si le problème persiste, " +
-                    "veuillez contacter un administrateur."));
+            player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la création de votre serveur. Si le problème persiste, " +
+                    "veuillez contacter un administrateur.", CC.AKIRA_PREFIX));
             return false;
         }
     }
