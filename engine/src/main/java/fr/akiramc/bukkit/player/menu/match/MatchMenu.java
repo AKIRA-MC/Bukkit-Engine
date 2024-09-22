@@ -151,7 +151,7 @@ public class MatchMenu extends PaginatedMenu {
                 lore.add("§7Le joueur §b" + profile.getName() + "§7 n'a");
                 lore.add("§7joué aucune partie.");
             } else {
-                lore.add("§7Vous n'avez joué aucune");
+                lore.add("§7Tu n'as joué aucune");
                 lore.add("§7partie.");
             }
 

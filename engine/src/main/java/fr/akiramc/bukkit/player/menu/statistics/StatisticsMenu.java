@@ -101,12 +101,12 @@ public class StatisticsMenu extends SmallPaginatedMenu {
         public ItemStack getItem(Player player) {
             boolean viewing = !player.getUniqueId().equals(playerId);
             List<String> lore = new ArrayList<>();
-            lore.add("§7Vous pouvez voir sur cette");
+            lore.add("§7Tu peux voir sur cette");
             if (viewing) {
                 lore.add("§7page les statistiques de");
                 lore.add("§b" + playerName);
             } else {
-                lore.add("§7page vos statistiques");
+                lore.add("§7page tes statistiques");
             }
             lore.add(" ");
             lore.add("§6§l» §eClique pour rafraîchir");

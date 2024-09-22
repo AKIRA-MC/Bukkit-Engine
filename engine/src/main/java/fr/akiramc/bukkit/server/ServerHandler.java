@@ -146,7 +146,7 @@ public class ServerHandler {
                 player.sendMessage();
                 player.sendMessage(" §8» §c§lAccès au serveur restreint !");
                 player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Vous êtes §cblacklist§7 de cet host.");
+                player.sendMessage("  §7■ §eInfo: §7Tu es §cblacklist§7 de cet host.");
                 player.sendMessage("  §7■ §6Raison: §e" + blacklist.getReason());
                 player.sendMessage();
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
@@ -158,7 +158,7 @@ public class ServerHandler {
                 player.sendMessage();
                 player.sendMessage(" §8» §c§lAccès au serveur restreint !");
                 player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Vous n'êtes pas whitelist sur le serveur.");
+                player.sendMessage("  §7■ §eInfo: §7Tu n'es pas whitelist sur le serveur.");
                 player.sendMessage("  §7■ §6Raison: §eAccès interdit");
                 player.sendMessage();
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
@@ -197,7 +197,7 @@ public class ServerHandler {
                 player.sendMessage();
                 player.sendMessage(" §8» §c§lAccès au serveur restreint !");
                 player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Vous n'êtes pas whitelist sur le serveur.");
+                player.sendMessage("  §7■ §eInfo: §7Tu n'es pas whitelist sur le serveur.");
                 player.sendMessage("  §7■ §6Raison: §eAccès interdit");
                 player.sendMessage();
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
@@ -277,7 +277,7 @@ public class ServerHandler {
         }
         player.sendMessage("  §8■ §eType: §7" + (privateServer ? "§cServeur Privé" : "§aServeur Public"));
         player.sendMessage(" ");
-        player.sendMessage(" §f[§a?§f] §aVous serez téléporté dans quelques instants...");
+        player.sendMessage(" §f[§a?§f] §aTu y sera téléporté dans quelques instants...");
         player.sendMessage(" ");
 
         try {

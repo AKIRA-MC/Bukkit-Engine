@@ -164,7 +164,7 @@ public class ServerSelectorMenu extends GlassMenu {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(RankWeight.VIP + 1)) {
                 // todo redo message
-                player.sendMessage(CC.error("Vous devez être gradé pour pouvoir créer un serveur."));
+                player.sendMessage(CC.error("Tu dois être gradé pour pouvoir créer un serveur."));
                 player.sendMessage(" §8» §fLien vers la §aBoutique: §bhttps://store.akiramc.fr/");
                 playFail(player);
                 return;

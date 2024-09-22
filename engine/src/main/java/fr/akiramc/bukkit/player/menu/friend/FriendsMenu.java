@@ -155,7 +155,7 @@ public class FriendsMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Heads.LIME_PLUS.createItemStack(player)).setName("§a§lAjouter un Ami").setLore(
-                    "§7Vous pouvez ajouter un ami",
+                    "§7Tu peux ajouter un ami",
                     "§7en utilisant la commande",
                     "§b/friend add <joueur>§7.",
                     " ",
@@ -166,7 +166,7 @@ public class FriendsMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.closeInventory();
-            player.sendMessage("§7┃ §7[§e!§7] §fUtilisez §6/§efriend add §7<joueur> §fpour ajouter un §dami§f.");
+            player.sendMessage("§7┃ §7[§e!§7] §fUtilise §6/§efriend add §7<joueur> §fpour ajouter un §dami§f.");
         }
     }
 }

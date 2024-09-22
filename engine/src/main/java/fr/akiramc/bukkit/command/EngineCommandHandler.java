@@ -43,7 +43,7 @@ public class EngineCommandHandler implements CommandHandler {
     private boolean deletedCommands = false;
 
     @Setter
-    private String permissionMessage = CC.prefix("§cVous n'avez pas la permission requise.", CC.AKIRA_PREFIX);
+    private String permissionMessage = CC.prefix("§cTu n'as pas la permission requise.", CC.AKIRA_PREFIX);
 
     public EngineCommandHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;

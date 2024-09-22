@@ -147,7 +147,7 @@ public class PunishmentListMenu extends PaginatedMenu {
                 lore.add("§7Le joueur §b" + username + " §7ne");
                 lore.add("§7possède aucune sanction.");
             } else {
-                lore.add("§7Vous ne possédez aucune");
+                lore.add("§7Tu ne possédes aucune");
                 lore.add("§7sanction.");
             }
 

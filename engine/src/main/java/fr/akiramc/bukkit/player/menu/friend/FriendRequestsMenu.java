@@ -116,7 +116,7 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Requête").setLore(
-                    "§7Vous n'avez §baucune§7 requête",
+                    "§7Tu n'as §baucune§7 requête",
                     "§7d'amis"
             ).toItemStack();
         }

@@ -50,7 +50,7 @@ public class AccessListener implements Listener {
                 return;
             }
 
-            player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
+            player.sendMessage(CC.prefix("§aAuthentifies§f toi en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
             SitUtil.sit(player, true);
             return;
         }
@@ -92,7 +92,7 @@ public class AccessListener implements Listener {
         if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)
                 && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
             event.setCancelled(true);
-            player.sendMessage(CC.prefix("Veuillez vous §eauthentifier§f en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
+            player.sendMessage(CC.prefix("§aAuthentifie§f toi en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
         }
     }
 }

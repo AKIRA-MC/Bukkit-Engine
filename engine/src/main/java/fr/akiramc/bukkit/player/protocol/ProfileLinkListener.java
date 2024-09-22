@@ -30,7 +30,7 @@ public class ProfileLinkListener implements PacketListener {
             player.sendMessage(" §8» §9§lCompte Discord lié avec succès !");
             player.sendMessage();
             player.sendMessage("  §7■ §eCompte: §b@" + discordTag);
-            player.sendMessage(" §f[§a?§f] §aVous pouvez accéder au reste du serveur.");
+            player.sendMessage(" §f[§a?§f] §aTu peux accéder au reste du serveur.");
             player.sendMessage();
             player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
 

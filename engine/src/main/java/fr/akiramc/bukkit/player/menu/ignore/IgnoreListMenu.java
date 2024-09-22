@@ -81,7 +81,7 @@ public class IgnoreListMenu extends PaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(ignoredPlayer)
                     .setName("§6§l" + ignoredPlayer).setLore(
-                            "§7Vous ne recevrez ni §amessage§7",
+                            "§7Tu ne recevra ni §amessage§7",
                             "§7ni demande d'§aami§7 de la part",
                             "§7de §b" + ignoredPlayer + "§7.",
                             " ",

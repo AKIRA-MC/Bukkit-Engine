@@ -86,15 +86,15 @@ public class ModerationCommand {
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
 
         if (!playerProfile.getRanks().hasPermission(targetProfile.getRanks().getActiveGrant().getRank().getWeight())) {
-            sender.sendMessage(CC.prefix("§cVous n'avez pas la permission de freeze ce joueur.", CC.STAFF_PREFIX));
+            sender.sendMessage(CC.prefix("§cTu n'as pas la permission de freeze ce joueur.", CC.STAFF_PREFIX));
             return;
         }
 
         if (frozen) {
             target.removeMetadata("frozen", bukkitEngine);
 
-            sender.sendMessage(CC.prefix("§aVous avez unfreeze le joueur §2" + target.getName() + "§a.", CC.STAFF_PREFIX));
-            target.sendMessage(CC.prefix("§aVous avez été unfreeze par §2" + sender.getName() + "§a.", CC.STAFF_PREFIX));
+            sender.sendMessage(CC.prefix("§aTu as unfreeze le joueur §2" + target.getName() + "§a.", CC.STAFF_PREFIX));
+            target.sendMessage(CC.prefix("§aTu as été unfreeze par §2" + sender.getName() + "§a.", CC.STAFF_PREFIX));
             target.removePotionEffect(PotionEffectType.BLINDNESS);
             SitUtil.sit(target, false);
         } else {
@@ -114,8 +114,8 @@ public class ModerationCommand {
                     .asTimerTask(10 * 20)
                     .asTask(() -> {
                         target.sendMessage("§8§m+-----------------------------------+");
-                        target.sendMessage(CC.error("Vous avez été §4freeze§c par §4" + sender.getName() + "§c."));
-                        target.sendMessage(" §8» §cVous avez §43 §cminutes pour rejoindre un salon vocal sur §4Discord§c.");
+                        target.sendMessage(CC.error("Tu as été §4freeze§c par §4" + sender.getName() + "§c."));
+                        target.sendMessage(" §8» §cTu as §43 §cminutes pour rejoindre un salon vocal sur §4Discord§c.");
                         target.sendMessage(" §8» §cDiscord: §fdiscord.gg/akiramc");
                         target.sendMessage("§8§m+-----------------------------------+");
                     }).run();

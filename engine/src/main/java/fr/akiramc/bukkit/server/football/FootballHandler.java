@@ -177,7 +177,7 @@ public class FootballHandler implements Listener {
                     player.setFootballLeaveTimer(player.getFootballLeaveTimer() - 1);
 
                     if (player.getFootballLeaveTimer() <= 0) {
-                        Title.sendTitle(player.getPlayer(), 0, 30, 0, "§cExpulsion", "§7Vous avez été §cexpulsé§7 du §cterrain");
+                        Title.sendTitle(player.getPlayer(), 0, 30, 0, "§cExpulsion", "§7Tu as été §cexpulsé§7 du §cterrain");
                         this.removePlayingPlayer(player);
                     } else {
                         Title.sendTitle(player.getPlayer(), 0, 30, 0, "§c" + player.getFootballLeaveTimer(), "§7Revenez sur le §cterrain");
@@ -392,7 +392,7 @@ public class FootballHandler implements Listener {
         playerInventory.setLeggings(new ItemBuilder(Material.LEATHER_LEGGINGS).setLeatherArmorColor(team.getColor()).toItemStack());
         playerInventory.setBoots(new ItemBuilder(Material.LEATHER_BOOTS).setLeatherArmorColor(team.getColor()).toItemStack());
 
-        Title.sendTitle(player, 10, 30, 10, "§8» §a§lFootball §8«", "§7Vous avez rejoint l'équipe " + team.getChatColor() + team.getName());
+        Title.sendTitle(player, 10, 30, 10, "§8» §a§lFootball §8«", "§7Tu as rejoint l'équipe " + team.getChatColor() + team.getName());
     }
 
     private FootballTeam getLowestTeam() {
