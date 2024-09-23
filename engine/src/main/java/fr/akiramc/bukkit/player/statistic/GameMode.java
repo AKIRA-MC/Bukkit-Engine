@@ -49,9 +49,9 @@ public enum GameMode {
                 "§8┃ Statistiques:",
                 " §8» §7Temps de jeu: §b" + (playTime == -0L ? "§c0s" : TimeUtil.compactedDuration(playTime))
         ));
-        if (season > 0) {
+        //if (season > 0) {
             lore.add(" §8» §7Dégâts: §c" + getFormat(statistic.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(statistic.getDamageTaken()) + "§4❤");
-        }
+        //}
         lore.add(" ");
         lore.add("§8┃ Kills:");
         int i = 3;
