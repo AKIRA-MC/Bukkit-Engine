@@ -23,11 +23,12 @@ import java.util.function.Predicate;
 @Getter
 @RequiredArgsConstructor
 public enum MatchFilter {
-    ALL("Toutes les parties", null, null, null, MatchData -> true),
-    JJK("Jujutsu Kaisen UHC", GameMode.JJK, MatchASButton.class, MatchASMenu.class, MatchData -> MatchData.getMatch() instanceof MatchJJK),
-    ALL_STARS("All Stars UHC", GameMode.ALL_STARS, MatchJJKButton.class, MatchJJKMenu.class, MatchData -> MatchData.getMatch() instanceof MatchAS);
+    ALL("Toutes les parties", null, null, null, null, MatchData -> true),
+    JJK("Jujutsu Kaisen UHC", "JJK UHC", GameMode.JJK, MatchJJKButton.class, MatchJJKMenu.class, MatchData -> MatchData.getMatch() instanceof MatchJJK),
+    ALL_STARS("All Stars UHC", "AS UHC", GameMode.ALL_STARS, MatchASButton.class, MatchASMenu.class, MatchData -> MatchData.getMatch() instanceof MatchAS);
 
     private final String name;
+    private final String smallName;
     private final GameMode gameMode;
     private final Class<? extends AbstractMatchButton<?>> buttonClass;
     private final Class<? extends AbstractMatchMenu<?>> menuClass;
@@ -38,13 +39,13 @@ public enum MatchFilter {
     }
 
     @SneakyThrows
-    public Button getButton(Menu oldMenu, Menu menu, Profile profile, MatchData<?> MatchData) {
+    public AbstractMatchButton getButton(Menu oldMenu, Menu menu, Profile profile, MatchData<?> MatchData) {
         return buttonClass.getConstructor(Menu.class, Menu.class, Profile.class, MatchData.class, this.getClass())
                 .newInstance(oldMenu, menu, profile, MatchData, this);
     }
 
     @SneakyThrows
-    public Menu getMenu(Menu oldMenu, Profile profile, MatchData<?> MatchData) {
+    public AbstractMatchMenu getMenu(Menu oldMenu, Profile profile, MatchData<?> MatchData) {
         return menuClass.getConstructor(Menu.class, Profile.class, MatchData.class, this.getClass())
                 .newInstance(oldMenu, profile, MatchData, this);
     }

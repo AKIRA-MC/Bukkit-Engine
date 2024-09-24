@@ -4,9 +4,11 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.match.MatchFilter;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.match.data.MatchData;
+import fr.akiramc.shared.match.data.MatchDeathData;
 import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
@@ -32,7 +34,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
     @Override
     public ItemStack getItem(Player player) {
         ItemBuilder builder = new ItemBuilder(matchFilter.getGameMode().getItem(player));
-        builder.setName("§6§lMatch" + matchData.getId().toString().substring(0, 6));
+        builder.setName("§6§lMatch " + matchData.getId().toString().substring(0, 6));
         MatchUHC match = matchData.getMatch();
 
         MatchUHCProfile profile = match.getProfile(this.profile.getUniqueId());
@@ -58,7 +60,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
         Collection<UUID> winners = winData.getWinners();
         if (!winners.isEmpty()) {
             lore.add(" ");
-            lore.add("§8┃ §aGagnants" + (winData instanceof MatchRoleWinData roleWinData ? " (" + roleWinData.getCampName() + ")" : "") + ":");
+            lore.add("§8┃ §aGagnants " + (winData instanceof MatchRoleWinData roleWinData ? " §8(" + roleWinData.getCampName() + "§8)" : "") + "§a:");
             int i = 5;
             for (UUID winner : winners) {
                 if (i == 0) {
@@ -71,13 +73,22 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
                 i--;
             }
         }
-
+        lore.add(" ");
+        lore.add(CC.CLICK_ME);
         builder.setLore(lore);
         return builder.toItemStack();
     }
 
-    private String getFormat(double value) {
+    public static String getFormat(double value) {
         DecimalFormat format = new DecimalFormat("##.#");
         return format.format(value);
+    }
+
+    public static int getRate(int value, int maxValue) {
+        if (maxValue == 0) {
+            return 0;
+        }
+
+        return (int) Math.round((double) value / maxValue * 100.0D);
     }
 }

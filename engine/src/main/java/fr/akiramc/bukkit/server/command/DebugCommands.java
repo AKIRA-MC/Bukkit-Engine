@@ -233,8 +233,8 @@ public class DebugCommands {
         }
 
         AtomicInteger i = new AtomicInteger();
-        int count = profileHandler.getNameToUUIDCache().size();
         List<UUID> uuids = new ArrayList<>(profileHandler.getNameToUUIDCache().values());
+        int count = uuids.size();
 
         new Scheduler.Builder()
                 .addSupplierCanceller(() -> i.get() >= count)
