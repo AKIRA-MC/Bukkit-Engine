@@ -85,7 +85,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
         if (strings[0].equals(mainCommand.helpCommand())) {
             if (!(commandSender instanceof Player)) {
-                commandSender.sendMessage(CC.error("This command can only be executed as a player."));
+                commandSender.sendMessage("This command can only be executed as a player.");
                 return false;
             }
             int page = 1;
@@ -126,14 +126,14 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         List<Object> parameters = new ArrayList<>();
         if (method.getParameterTypes()[0].equals(ConsoleCommandSender.class)) {
             if (!(commandSender instanceof ConsoleCommandSender)) {
-                commandSender.sendMessage(CC.error("This command can only be executed with the console."));
+                commandSender.sendMessage("This command can only be executed with the console.");
                 return false;
             }
         }
 
         if (method.getParameterTypes()[0].equals(Player.class)) {
             if (!(commandSender instanceof Player)) {
-                commandSender.sendMessage(CC.error("This command can only be executed as a player."));
+                commandSender.sendMessage("This command can only be executed as a player.");
                 return false;
             }
 

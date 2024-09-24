@@ -163,9 +163,18 @@ public class ServerSelectorMenu extends GlassMenu {
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(RankWeight.VIP + 1)) {
-                // todo redo message
-                player.sendMessage(CC.error("Tu dois être gradé pour pouvoir créer un serveur."));
-                player.sendMessage(" §8» §fLien vers la §aBoutique: §bhttps://store.akiramc.fr/");
+                player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §6§LImpossible de créer une partie.");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Tu ne peux pas créer une partie.");
+                player.sendMessage("  §7■ §6Raison: §eTu dois posséder un grade.");
+                player.sendMessage();
+                player.sendMessage(" §f[§e⭐§f] §eAchète un grade sur notre boutique");
+                player.sendMessage("     §epour créer une partie personnalisée.");
+                player.sendMessage(" §f[§6☰§f] §6https://store.akiramc.fr");
+                player.sendMessage();
+                player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
                 playFail(player);
                 return;
             }

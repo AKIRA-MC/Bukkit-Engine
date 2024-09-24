@@ -18,6 +18,10 @@ public class SitUtil {
 
     public static void sit(Player player, boolean sit) {
         if (sit) {
+            if (player.getVehicle() != null) {
+                player.getVehicle().eject();
+            }
+
             EntityPlayer ep = ((CraftPlayer) player).getHandle();
             Location loc = player.getLocation();
 

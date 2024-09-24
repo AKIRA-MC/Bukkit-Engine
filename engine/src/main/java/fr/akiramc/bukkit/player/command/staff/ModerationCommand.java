@@ -113,11 +113,15 @@ public class ModerationCommand {
                     .addSupplierCanceller(() -> !target.hasMetadata("frozen"))
                     .asTimerTask(10 * 20)
                     .asTask(() -> {
-                        target.sendMessage("§8§m+-----------------------------------+");
-                        target.sendMessage(CC.error("Tu as été §4freeze§c par §4" + sender.getName() + "§c."));
-                        target.sendMessage(" §8» §cTu as §43 §cminutes pour rejoindre un salon vocal sur §4Discord§c.");
-                        target.sendMessage(" §8» §cDiscord: §fdiscord.gg/akiramc");
-                        target.sendMessage("§8§m+-----------------------------------+");
+                        target.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                        target.sendMessage();
+                        target.sendMessage(" §8» §c§lTu as été freeze par un modérateur");
+                        target.sendMessage();
+                        target.sendMessage("  §7■ §eInfo: §7Tu as §43m §cpour rejoindre un vocal sur §4Discord§c.");
+                        target.sendMessage("  §7■ §6Discord: §fdiscord.gg/akiramc");
+                        target.sendMessage(" §f[§4⚠§f] §cNe pas venir sur Discord peut entraîner un ban.");
+                        target.sendMessage();
+                        target.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                     }).run();
         }
     }

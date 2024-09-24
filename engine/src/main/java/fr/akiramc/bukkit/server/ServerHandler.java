@@ -130,6 +130,7 @@ public class ServerHandler {
     }
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
+        player.closeInventory();
         API.getExecutorService().execute(() -> {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
@@ -170,6 +171,7 @@ public class ServerHandler {
     }
 
     public void attemptGameConnection(GameServerData gameServerData, Player player) {
+        player.closeInventory();
         API.getExecutorService().execute(() -> {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
