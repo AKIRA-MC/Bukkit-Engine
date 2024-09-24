@@ -111,7 +111,7 @@ public class UtilitiesCommand {
         try {
             internalName = MaterialType.getItemInternalName(material);
         } catch (Exception e) {
-            sender.sendMessage(CC.prefix("§cImpossible de trouver cet item."));
+            sender.sendMessage(CC.prefix("§cImpossible de trouver cet item.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -176,7 +176,7 @@ public class UtilitiesCommand {
 
     @Command(names = {"tphere", "s"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void teleportHere(Player sender, @Param(name = "joueur") Player target) {
-        sender.sendMessage(CC.prefix("§fTéléportation de §b" + target.getName() + "§f sur ta position."));
+        sender.sendMessage(CC.prefix("§fTéléportation de §b" + target.getName() + "§f sur ta position.", CC.AKIRA_PREFIX));
 
         target.teleport(sender);
     }

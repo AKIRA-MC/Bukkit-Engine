@@ -33,7 +33,7 @@ public class ModerationCommand {
     @Command(names = "mod", weight = RankWeight.MOD_TEST)
     public void broadcastMod(Player sender, @Param(name = "message", wildcard = true) String message) {
         Bukkit.broadcastMessage(" ");
-        Bukkit.broadcastMessage(CC.prefix("§9§lMOD §9" + sender.getName() + " §8» §b" + message));
+        Bukkit.broadcastMessage("§7┃ §9§lMOD §9" + sender.getName() + " §8» §b" + message);
         Bukkit.broadcastMessage(" ");
     }
 

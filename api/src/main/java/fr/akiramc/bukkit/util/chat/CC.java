@@ -2,22 +2,21 @@ package fr.akiramc.bukkit.util.chat;
 
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.apache.commons.lang.StringEscapeUtils;
 
 public class CC {
-    public static final String UNICODE_VERTICAL_BAR = StringEscapeUtils.unescapeJava("┃");
-    public static final String UNICODE_CAUTION = StringEscapeUtils.unescapeJava("⚠");
-    public static final String UNICODE_ARROW_LEFT = StringEscapeUtils.unescapeJava("◀");
-    public static final String UNICODE_ARROW_RIGHT = StringEscapeUtils.unescapeJava("▶");
-    public static final String UNICODE_ARROWS_LEFT = StringEscapeUtils.unescapeJava("«");
-    public static final String UNICODE_ARROWS_RIGHT = StringEscapeUtils.unescapeJava("»");
-    public static final String UNICODE_HEART = StringEscapeUtils.unescapeJava("❤");
+    public static final String UNICODE_VERTICAL_BAR = "┃";
+    public static final String UNICODE_CAUTION = "⚠";
+    public static final String UNICODE_ARROW_LEFT = "◀";
+    public static final String UNICODE_ARROW_RIGHT = "▶";
+    public static final String UNICODE_ARROWS_LEFT = "«";
+    public static final String UNICODE_ARROWS_RIGHT = "»";
+    public static final String UNICODE_HEART = "❤";
     public static final String UNICODE_CIRCLE = "●";
     public static final String AKIRA_PREFIX = "§6§lAKIRA";
     public static final String FRIEND_PREFIX = "§d§lAMIS";
     public static final String STAFF_PREFIX = "§c§lSTAFF";
 
-    public static final String PREFIX = StringEscapeUtils.unescapeJava("§8§l┃§f ");
+    public static final String PREFIX = "§8§l┃§f ";
     public static final String CLICK_ME = "§6§l» §eClique pour y accéder";
 
     public static String error(String s) {

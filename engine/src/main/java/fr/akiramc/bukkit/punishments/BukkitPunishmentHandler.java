@@ -21,8 +21,7 @@ public class BukkitPunishmentHandler {
 
     public void handlePunishmentConfirmation(Player player, Profile targetProfile, PunishmentTable punishmentTable,
                                              QuickPunishment quickPunishment, long duration) {
-        TextComponent textComponent = new TextComponent(CC.prefix("§aClique §fpour confirmer la sanction envers §c" +
-                targetProfile.getName() + "§f."));
+        TextComponent textComponent = new TextComponent("§eClique pour confirmer la sanction de " + targetProfile.getName() + ".");
         String commandLabel = quickPunishment.getPunishmentType().getCommand();
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + commandLabel + " " + targetProfile.getName() + " " +
                 TimeUtil.formattedDuration(duration) + " " + punishmentTable.getName()));

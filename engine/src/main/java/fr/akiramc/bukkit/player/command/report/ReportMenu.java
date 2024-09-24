@@ -70,9 +70,9 @@ public class ReportMenu extends SmallPaginatedMenu {
 
             StaffBroadcastPacket packet = new StaffBroadcastPacket(
                     RankWeight.MOD_TEST,
-                    CC.prefix("§c" + player.getName() + " §fa report §c" + target.getName() + " §fpour §a" + value.getName() + "§f."),
+                    CC.prefix("§c" + player.getName() + " §fa report §c" + target.getName() + " §fpour §a" + value.getName() + "§f.", CC.STAFF_PREFIX),
                     "/ptp " + target.getName(),
-                    CC.prefix("§aClique pour te téléporter vers le joueur.")
+                    "§eClique pour te téléporter vers le joueur."
             );
 
             API.getProtocolHandler().sendPacket(packet);
