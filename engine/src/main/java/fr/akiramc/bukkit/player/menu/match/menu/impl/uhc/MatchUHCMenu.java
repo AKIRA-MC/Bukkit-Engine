@@ -62,9 +62,23 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Collection<MatchUHCProfile> profiles = matchData.getMatch().getProfiles();
-        for (MatchUHCProfile uhcProfile : profiles) {
-            buttons.put(buttons.size(), new GameProfileButton((P) uhcProfile, usernames.get(uhcProfile.getUniqueId())));
+        List<P> profiles = new ArrayList<P>(matchData.getMatch().getProfiles());
+        profiles.sort((uhcProfile1, uhcProfile2) -> {
+            String username1 = usernames.get(uhcProfile1.getUniqueId());
+            String username2 = usernames.get(uhcProfile2.getUniqueId());
+
+            if (username1 == null || username2 == null) {
+                return 0;
+            }
+
+            if (username1.equalsIgnoreCase(player.getName()) || username2.equalsIgnoreCase(player.getName())) {
+                return -1;
+            }
+
+            return username1.compareTo(username2);
+        });
+        for (P uhcProfile : profiles) {
+            buttons.put(buttons.size(), new GameProfileButton(uhcProfile, usernames.get(uhcProfile.getUniqueId())));
         }
 
         return buttons;
@@ -113,10 +127,10 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
             Profile apiProfile = API.getProfileHandler().getProfile(player.getUniqueId());
 
             Collection<MatchKillData> kills = uhcProfile.getKillData();
-            boolean showKills = (!kills.isEmpty() && !hideKills(player, uhcProfile)) || apiProfile.getRanks().hasPermission(RankWeight.RESP);
+            boolean hideKills = (kills.isEmpty() || hideKills(player, uhcProfile)) && !apiProfile.getRanks().hasPermission(RankWeight.RESP);
 
-            lore.add("§8┃ Victimes: " + (!showKills ? "§c0" : "§c" + uhcProfile.getKills()) + " §8(§e" + uhcProfile.getAssists() + "§8)");
-            if (showKills) {
+            lore.add("§8┃ Victimes: " + (hideKills ? "§c0" : "§c" + uhcProfile.getKills()) + " §8(§e" + uhcProfile.getAssists() + "§8)");
+            if (!hideKills) {
                 for (MatchKillData killData : kills) {
                     String username = usernames.get(killData.getUniqueId());
                     if (username == null) {
