@@ -30,8 +30,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends AbstractMatchMenu<T> {
-    private final Map<UUID, String> usernames = new HashMap<>();
+public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends AbstractMatchMenu<T> {
+    protected final Map<UUID, String> usernames = new HashMap<>();
 
     public MatchUHCMenu(Menu oldMenu, Profile profile, MatchData<T> matchData, MatchFilter matchFilter) {
         super(oldMenu, profile, matchData, matchFilter);
@@ -98,8 +98,11 @@ public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends
                 lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
             }
             lore.add(" §8» §7Pommes: §e" + uhcProfile.getGoldenAppleEaten());
-            lore.add(" §8» §7Dégâts: §c" + MatchUHCButton.getFormat(uhcProfile.getDamageDealt()) + "§4❤ §8┃ §c" + MatchUHCButton.getFormat(uhcProfile.getDamageTaken()) + "§4❤");
-            lore.add(" §8» §7Flèches tirées: §e" + uhcProfile.getArrowShot() + " §8(§e" + MatchUHCButton.getRate(uhcProfile.getArrowHit(), uhcProfile.getArrowShot()) + "%§8)");
+            lore.add(" §8» §7Dégâts: §c" +
+                    MatchUHCButton.getFormat(uhcProfile.getDamageDealt()) + "§4❤ §8┃ §c" +
+                    MatchUHCButton.getFormat(uhcProfile.getDamageTaken()) + "§4❤");
+            lore.add(" §8» §7Flèches tirées: §e" + uhcProfile.getArrowShot() +
+                    " §8(§e" + MatchUHCButton.getRate(uhcProfile.getArrowHit(), uhcProfile.getArrowShot()) + "%§8)");
             lore.add(" ");
 
             lore.add("§8┃ Minage:");
@@ -125,7 +128,10 @@ public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends
                     if (killerProfile instanceof MatchRoleProfile roleProfile) {
                         String roleName = roleProfile.getRoleName();
                         String roleColor = roleName.substring(0, 2);
-                        line.append(roleProfile.getRoleName()).append(" §8(").append(roleColor).append(TimeUtil.niceTime(killData.getTime())).append("§8)");
+                        line.append(roleProfile.getRoleName())
+                                .append(" §8(").append(roleColor)
+                                .append(TimeUtil.niceTime(killData.getTime()))
+                                .append("§8)");
                     } else {
                         line.append(TimeUtil.niceTime(killData.getTime()));
                     }

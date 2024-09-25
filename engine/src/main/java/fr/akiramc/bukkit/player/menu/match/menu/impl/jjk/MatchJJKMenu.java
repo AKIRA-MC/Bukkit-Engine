@@ -8,8 +8,6 @@ import fr.akiramc.shared.match.defaults.MatchJJK;
 import fr.akiramc.shared.match.profile.defaults.MatchJJKProfile;
 import fr.akiramc.shared.profile.Profile;
 
-import java.util.Map;
-
 public class MatchJJKMenu extends MatchUHCMenu<MatchJJK, MatchJJKProfile> {
     public MatchJJKMenu(Menu oldMenu, Profile profile, MatchData<MatchJJK> matchData, MatchFilter filter) {
         super(oldMenu, profile, matchData, filter);
