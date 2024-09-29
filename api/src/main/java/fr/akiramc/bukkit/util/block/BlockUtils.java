@@ -36,6 +36,7 @@ public class BlockUtils {
         }
 
         cs.setType(x & 15, y & 15, z & 15, ibd);
+        nmsChunk.tileEntities.remove(new BlockPosition(x, y, z));
     }
 
     public static WrapperPlayServerMultiBlockChange.EncodedBlock getEncodedBlock(Location location, org.bukkit.Material material, byte data) {
