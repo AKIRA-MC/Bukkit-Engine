@@ -103,7 +103,7 @@ public class NametagBoard {
             double totalHealth = absorption + health;
             int normalHealth = (int) Math.ceil(totalHealth);
 
-            double maxHealth = player.getMaxHealth();
+            double maxHealth = loopPlayer.getMaxHealth();
             double percent = health / maxHealth + (absorption / 20.0);
             int percentValue = (int) Math.ceil(percent * 100);
 
