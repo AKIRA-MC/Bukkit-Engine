@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.command.parameter.defaults.SoundType;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
@@ -203,7 +204,7 @@ public class DebugCommands {
         Profile profile = API.getProfileHandler().loadProfile(name);
 
         if (profile == null) {
-            sender.sendMessage(CC.prefix("Ce profile n'existe pas."));
+            sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -222,12 +223,12 @@ public class DebugCommands {
         if (!name.equals("--all")) {
             Profile profile = profileHandler.loadProfile(name);
             if (profile == null) {
-                sender.sendMessage(CC.prefix("Ce profile n'existe pas."));
+                sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
                 return;
             }
 
             syncMatchStats(sender, profile, true);
-            sender.sendMessage(CC.prefix("Synchronisation des statistiques de " + profile.getName() + "..."));
+            sender.sendMessage(CC.prefix("Synchronisation des statistiques de " + profile.getName() + "...", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -380,13 +381,13 @@ public class DebugCommands {
         API.getExecutorService().execute(() -> {
             Profile profile = profileHandler.loadProfile(name);
             if (profile == null) {
-                sender.sendMessage(CC.prefix("Ce profile n'existe pas."));
+                sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
                 return;
             }
 
             profile.setAsHosts(host);
             profileHandler.saveProfile(profile);
-            sender.sendMessage(CC.prefix("Vous avez mis §a" + host + "§f hosts à §a" + name + "§f."));
+            sender.sendMessage(CC.prefix("Vous avez mis §a" + host + "§f hosts à §a" + name + "§f.", CC.AKIRA_PREFIX));
         });
     }
 }

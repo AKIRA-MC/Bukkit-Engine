@@ -75,7 +75,7 @@ public class StopCommand {
             try {
                 List<String> logs = Files.readAllLines(Path.of(logsPath), StandardCharsets.UTF_8);
                 String url = HasteBin.paste(String.join("\n", logs));
-                sender.sendMessage(CC.prefix("Logs uploadés: §a" + url));
+                sender.sendMessage(CC.prefix("Logs uploadés: §a" + url, CC.AKIRA_PREFIX));
             } catch (Exception e) {
                 sender.sendMessage(CC.prefix("§cErreur lors de l'upload des logs", CC.AKIRA_PREFIX));
                 e.printStackTrace();

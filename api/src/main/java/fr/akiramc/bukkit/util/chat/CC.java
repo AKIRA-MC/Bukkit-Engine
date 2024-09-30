@@ -12,9 +12,13 @@ public class CC {
     public static final String UNICODE_ARROWS_RIGHT = "»";
     public static final String UNICODE_HEART = "❤";
     public static final String UNICODE_CIRCLE = "●";
+
     public static final String AKIRA_PREFIX = "§6§lAKIRA";
     public static final String FRIEND_PREFIX = "§d§lAMIS";
     public static final String STAFF_PREFIX = "§c§lSTAFF";
+    public static final String UHC_PREFIX = "§e§lUHC";
+
+    public static String GAME_PREFIX = "§e§l?";
 
     public static final String PREFIX = "§8§l┃§f ";
     public static final String CLICK_ME = "§6§l» §eClique pour y accéder";

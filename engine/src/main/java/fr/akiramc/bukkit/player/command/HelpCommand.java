@@ -33,25 +33,25 @@ public class HelpCommand {
         TextComponent discordComponent = new TextComponent("[➽ Discord]");
         discordComponent.setColor(ChatColor.DARK_AQUA);
         discordComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                new TextComponent(CC.prefix("§fClique-§aici§f pour rejoindre notre §3Discord §f!"))
+                new TextComponent("§fClique-§aici§f pour rejoindre notre §3Discord §f!")
         }));
         discordComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://discord.gg/akiramc"));
 
         TextComponent twitterComponent = new TextComponent(" [➽ Twitter]");
         twitterComponent.setColor(ChatColor.AQUA);
         twitterComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                new TextComponent(CC.prefix("§fClique-§aici§f pour rejoindre notre §bTwitter §f!"))
+                new TextComponent("§fClique-§aici§f pour rejoindre notre §bTwitter §f!")
         }));
         twitterComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://twitter.com/AkiraServ"));
 
         TextComponent shopComponent = new TextComponent(" [➽ Boutique]");
         shopComponent.setColor(ChatColor.YELLOW);
         shopComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                new TextComponent(CC.prefix("§fClique pour rejoindre notre §eBoutique §f!"))
+                new TextComponent("§fClique pour rejoindre notre §eBoutique §f!")
         }));
         shopComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://store.akiramc.fr/"));
 
-        TextComponent prefixComponent = new TextComponent(CC.prefix(" "));
+        TextComponent prefixComponent = new TextComponent();
         TextComponent click = new TextComponent("§8 (§e« §7Clique§8)");
 
         prefixComponent.addExtra(discordComponent);

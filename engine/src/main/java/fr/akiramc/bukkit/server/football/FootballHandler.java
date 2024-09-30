@@ -73,21 +73,24 @@ public class FootballHandler implements Listener {
             return;
         }
 
-        this.wrapper = null;
-        this.territory = null;
-        this.hologram.remove();
-        this.hologram = null;
-        this.fakeEntity.remove();
-        this.fakeEntity = null;
-        this.playingPlayers.clear();
-        this.ball.remove();
-        this.ball = null;
-        this.lastVelocity = null;
-        this.lastHitter = null;
-        this.lastCollision = -1L;
-        this.startTime = -1L;
-        this.redScore = 0;
-        this.blueScore = 0;
+        wrapper = null;
+        territory = null;
+        hologram.remove();
+        hologram = null;
+        fakeEntity.remove();
+        fakeEntity = null;
+        playingPlayers.clear();
+
+        if (ball != null) {
+            ball.remove();
+            ball = null;
+        }
+        lastVelocity = null;
+        lastHitter = null;
+        lastCollision = -1L;
+        startTime = -1L;
+        redScore = 0;
+        blueScore = 0;
     }
 
     public void setFootballWrapper(FootballerWrapper wrapper) {
@@ -134,6 +137,10 @@ public class FootballHandler implements Listener {
     }
 
     private void spawnSlime() {
+        if (wrapper == null) {
+            return;
+        }
+
         World world = wrapper.getWorld();
 
         wrapper.getCenterLocation().getChunk().load();
@@ -164,8 +171,8 @@ public class FootballHandler implements Listener {
         for (EngineBukkitPlayer player : new ArrayList<>(this.playingPlayers)) {
             FootballTeam team = player.getFootballTeam();
             if (ticks % 20 == 0) {
-                Title.sendActionBar(player.getPlayer(), CC.prefix(team.getChatColor() + "Équipe " + team.getName() +
-                        " §8- §c§l" + redScore + " §8: §9§l" + blueScore));
+                Title.sendActionBar(player.getPlayer(), team.getChatColor() + "Équipe " + team.getName() +
+                        " §8- §c§l" + redScore + " §8: §9§l" + blueScore);
             }
 
             if (this.isInTerritory(player.getPlayer())) {
