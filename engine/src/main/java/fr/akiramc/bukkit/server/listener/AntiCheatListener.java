@@ -21,6 +21,8 @@ import com.lunarclient.apollo.event.packetenrichment.melee.ApolloPlayerAttackEve
 import com.lunarclient.apollo.module.packetenrichment.PlayerInfo;
 import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import net.minecraft.server.v1_8_R3.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -87,11 +89,22 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
                     return;
                 }
 
+
                 bukkitEngine.getExecutorService().schedule(() -> {
                     synchronized (testLunarPacketLock) {
                         long latestVanillaPacket = lastLunarPackets.getOrDefault(player.getUniqueId().toString(), System.currentTimeMillis());
                         if (System.currentTimeMillis() - latestVanillaPacket > 200) {
-                            System.out.println("Detected " + player.getName() + " for using Reach");
+
+                            Bukkit.getScheduler().runTaskLater(bukkitEngine, new Runnable() {
+                                @Override
+                                @SneakyThrows
+                                public void run() {
+                                    MinecraftServer.RollingAverage tps = MinecraftServer.getServer().tps1s;
+
+                                    System.out.println("Detected " + player.getName() + " for using Reach " + tps.getAverage());
+                                }
+                            }, 18);
+
                         }
                     }
                 }, 100, TimeUnit.MILLISECONDS);
