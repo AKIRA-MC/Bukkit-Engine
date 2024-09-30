@@ -30,8 +30,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends AbstractMatchMenu<T> {
-    private final Map<UUID, String> usernames = new HashMap<>();
+public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends AbstractMatchMenu<T> {
+    protected final Map<UUID, String> usernames = new HashMap<>();
 
     public MatchUHCMenu(Menu oldMenu, Profile profile, MatchData<T> matchData, MatchFilter matchFilter) {
         super(oldMenu, profile, matchData, matchFilter);
@@ -62,9 +62,23 @@ public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Collection<MatchUHCProfile> profiles = matchData.getMatch().getProfiles();
-        for (MatchUHCProfile uhcProfile : profiles) {
-            buttons.put(buttons.size(), new GameProfileButton((P) uhcProfile, usernames.get(uhcProfile.getUniqueId())));
+        List<P> profiles = new ArrayList<P>(matchData.getMatch().getProfiles());
+        profiles.sort((uhcProfile1, uhcProfile2) -> {
+            String username1 = usernames.get(uhcProfile1.getUniqueId());
+            String username2 = usernames.get(uhcProfile2.getUniqueId());
+
+            if (username1 == null || username2 == null) {
+                return 0;
+            }
+
+            if (username1.equalsIgnoreCase(player.getName()) || username2.equalsIgnoreCase(player.getName())) {
+                return -1;
+            }
+
+            return username1.compareTo(username2);
+        });
+        for (P uhcProfile : profiles) {
+            buttons.put(buttons.size(), new GameProfileButton(uhcProfile, usernames.get(uhcProfile.getUniqueId())));
         }
 
         return buttons;
@@ -98,8 +112,11 @@ public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends
                 lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
             }
             lore.add(" §8» §7Pommes: §e" + uhcProfile.getGoldenAppleEaten());
-            lore.add(" §8» §7Dégâts: §c" + MatchUHCButton.getFormat(uhcProfile.getDamageDealt()) + "§4❤ §8┃ §c" + MatchUHCButton.getFormat(uhcProfile.getDamageTaken()) + "§4❤");
-            lore.add(" §8» §7Flèches tirées: §e" + uhcProfile.getArrowShot() + " §8(§e" + MatchUHCButton.getRate(uhcProfile.getArrowHit(), uhcProfile.getArrowShot()) + "%§8)");
+            lore.add(" §8» §7Dégâts: §c" +
+                    MatchUHCButton.getFormat(uhcProfile.getDamageDealt()) + "§4❤ §8┃ §c" +
+                    MatchUHCButton.getFormat(uhcProfile.getDamageTaken()) + "§4❤");
+            lore.add(" §8» §7Flèches tirées: §e" + uhcProfile.getArrowShot() +
+                    " §8(§e" + MatchUHCButton.getRate(uhcProfile.getArrowHit(), uhcProfile.getArrowShot()) + "%§8)");
             lore.add(" ");
 
             lore.add("§8┃ Minage:");
@@ -110,10 +127,10 @@ public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends
             Profile apiProfile = API.getProfileHandler().getProfile(player.getUniqueId());
 
             Collection<MatchKillData> kills = uhcProfile.getKillData();
-            boolean showKills = (!kills.isEmpty() && !hideKills(player, uhcProfile)) || apiProfile.getRanks().hasPermission(RankWeight.RESP);
+            boolean hideKills = (kills.isEmpty() || hideKills(player, uhcProfile)) && !apiProfile.getRanks().hasPermission(RankWeight.RESP);
 
-            lore.add("§8┃ Victimes: " + (!showKills ? "§c0" : "§c" + uhcProfile.getKills()) + " §8(§e" + uhcProfile.getAssists() + "§8)");
-            if (showKills) {
+            lore.add("§8┃ Victimes: " + (hideKills ? "§c0" : "§c" + uhcProfile.getKills()) + " §8(§e" + uhcProfile.getAssists() + "§8)");
+            if (!hideKills) {
                 for (MatchKillData killData : kills) {
                     String username = usernames.get(killData.getUniqueId());
                     if (username == null) {
@@ -125,7 +142,10 @@ public class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile> extends
                     if (killerProfile instanceof MatchRoleProfile roleProfile) {
                         String roleName = roleProfile.getRoleName();
                         String roleColor = roleName.substring(0, 2);
-                        line.append(roleProfile.getRoleName()).append(" §8(").append(roleColor).append(TimeUtil.niceTime(killData.getTime())).append("§8)");
+                        line.append(roleProfile.getRoleName())
+                                .append(" §8(").append(roleColor)
+                                .append(TimeUtil.niceTime(killData.getTime()))
+                                .append("§8)");
                     } else {
                         line.append(TimeUtil.niceTime(killData.getTime()));
                     }
