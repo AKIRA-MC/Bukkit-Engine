@@ -166,7 +166,7 @@ public class FriendsMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.closeInventory();
-            player.sendMessage("§7┃ §7[§e!§7] §fUtilise §6/§efriend add §7<joueur> §fpour ajouter un §dami§f.");
+            player.sendMessage("§7▎ §7[§e!§7] §fUtilise §6/§efriend add §7<joueur> §fpour ajouter un §dami§f.");
         }
     }
 }

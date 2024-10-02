@@ -4,7 +4,7 @@ import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 
 public class CC {
-    public static final String UNICODE_VERTICAL_BAR = "┃";
+    public static final String UNICODE_VERTICAL_BAR = "▎";
     public static final String UNICODE_CAUTION = "⚠";
     public static final String UNICODE_ARROW_LEFT = "◀";
     public static final String UNICODE_ARROW_RIGHT = "▶";
@@ -20,19 +20,14 @@ public class CC {
 
     public static String GAME_PREFIX = "§e§l?";
 
-    public static final String PREFIX = "§8§l┃§f ";
     public static final String CLICK_ME = "§6§l» §eClique pour y accéder";
 
     public static String error(String s) {
-        return "§4§l┃§c " + s;
+        return "§4§l▎§c " + s;
     }
 
     public static String usage(String base, String params) {
-        return "§7┃ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params;
-    }
-
-    public static String prefix(String s) {
-        return PREFIX + "§f" + s;
+        return "§7▎ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params;
     }
 
     public static String prefix(String str, String basePrefix) {

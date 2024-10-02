@@ -73,7 +73,7 @@ public class HelpCommand {
             player.sendMessage(message);
         }
 
-        ComponentBuilder componentBuilder = new ComponentBuilder(CC.PREFIX)
+        ComponentBuilder componentBuilder = new ComponentBuilder("§7▎ ")
                 .append("Page ").color(ChatColor.GRAY)
                 .append(String.valueOf(page)).color(ChatColor.GREEN)
                 .append("/").color(ChatColor.GRAY)
