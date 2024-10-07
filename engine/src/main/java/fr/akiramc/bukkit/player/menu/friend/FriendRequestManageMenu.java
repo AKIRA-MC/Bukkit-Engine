@@ -108,7 +108,7 @@ public class FriendRequestManageMenu extends GlassMenu {
                         " ",
                         " §8» §a§lNouvel ami ajouté !",
                         " ",
-                        "  §7■ §eInfo: §b" + profile1.getName() + " §7est désormais votre ami.",
+                        "  §7■ §eInfo: §b" + profile.getName() + " §7est désormais votre ami.",
                         " §f[§a?§f] §aVous êtes désormais tous les deux amis.",
                         " ",
                         "§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"
