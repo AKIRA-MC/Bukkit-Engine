@@ -42,7 +42,7 @@ public enum GameMode {
                 " §8» §7Matches: §b" + statistic.getMatches(),
                 " §8» §7Victoires: §b" + statistic.getWins(),
                 " §8» §7Win Ratio: §b" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
-                        (double) statistic.getWins() / (double) statistic.getLosses())),
+                        (double) statistic.getWins() / (double) statistic.getMatches())),
                 " "
         ));
         lore.addAll(List.of(
