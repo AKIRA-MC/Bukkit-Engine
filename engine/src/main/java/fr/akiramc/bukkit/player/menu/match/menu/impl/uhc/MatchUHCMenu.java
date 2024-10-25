@@ -71,10 +71,6 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
                 return 0;
             }
 
-            if (username1.equalsIgnoreCase(player.getName()) || username2.equalsIgnoreCase(player.getName())) {
-                return -1;
-            }
-
             return username1.compareTo(username2);
         });
         for (P uhcProfile : profiles) {

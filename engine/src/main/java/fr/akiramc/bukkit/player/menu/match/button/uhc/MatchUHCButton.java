@@ -1,7 +1,10 @@
 package fr.akiramc.bukkit.player.menu.match.button.uhc;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.player.menu.match.MatchFilter;
+import fr.akiramc.bukkit.player.menu.match.MatchMenu;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
 import fr.akiramc.bukkit.util.chat.CC;
@@ -11,13 +14,16 @@ import fr.akiramc.shared.match.data.MatchData;
 import fr.akiramc.shared.match.data.MatchDeathData;
 import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.defaults.MatchUHC;
+import fr.akiramc.shared.match.profile.MatchProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.match.win.MatchWinData;
 import fr.akiramc.shared.match.win.defaults.MatchRoleWinData;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.text.DecimalFormat;
@@ -77,9 +83,49 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
             }
         }
         lore.add(" ");
+
+        Profile apiProfile = API.getProfileHandler().getProfile(player.getUniqueId());
+        boolean hasPermission = apiProfile.getRanks().hasPermission(RankWeight.ADMIN);
+
+        if (hasPermission) {
+            lore.add("§6§l» §eTouche-drop: §cSupprimer");
+        }
+
         lore.add(CC.CLICK_ME);
         builder.setLore(lore);
         return builder.toItemStack();
+    }
+
+    @Override
+    public boolean onPreClicked(Player player, ClickType clickType) {
+        Profile apiProfile = API.getProfileHandler().getProfile(player.getUniqueId());
+        boolean hasPermission = apiProfile.getRanks().hasPermission(RankWeight.ADMIN);
+
+        if (!hasPermission || clickType != ClickType.DROP) {
+            return false;
+        }
+
+        BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("§cSuppression du match " + matchData.getId().toString().substring(0, 8), getItem(player), oldMenu, (p) -> {
+            API.getExecutorService().execute(() -> {
+                MatchUHC<MatchUHCProfile, MatchWinData> match = matchData.getMatch();
+
+                for (MatchProfile matchProfile : match.getProfiles()) {
+                    Profile apiMatchProfile = API.getProfileHandler().loadProfile(matchProfile.getUniqueId());
+                    if (apiMatchProfile == null) {
+                        continue;
+                    }
+
+                    apiMatchProfile.getMatch().removeMatchId(matchData.getId());
+                    API.getProfileHandler().saveProfile(apiMatchProfile);
+                }
+
+                API.getMatchHandler().deleteMatch(matchData.getId());
+                BukkitAPI.getMenuHandler().openMenu(p, new MatchMenu(null, apiProfile));
+            });
+        }));
+
+
+        return true;
     }
 
     public static String getFormat(double value) {
