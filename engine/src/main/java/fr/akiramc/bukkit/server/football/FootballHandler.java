@@ -427,9 +427,11 @@ public class FootballHandler implements Listener {
         wrapper.updateInventory(false, player.getPlayer());
 
         if (this.playingPlayers.isEmpty()) {
-            this.ball.remove();
+            if (this.ball != null) {
+                this.ball.remove();
+                this.ball = null;
+            }
 
-            this.ball = null;
             this.lastHitter = null;
             this.lastCollision = -1L;
             this.lastVelocity = null;
