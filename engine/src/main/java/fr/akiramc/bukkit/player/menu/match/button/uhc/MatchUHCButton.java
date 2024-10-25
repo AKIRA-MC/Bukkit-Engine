@@ -46,21 +46,24 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
         lore.add(" §8» §7Name: §b" + match.getGameName());
         lore.add(" §8» §7Durée: §b" + TimeUtil.niceTime(match.getDuration()));
         lore.add(" §8» §7Date: §b" + TimeUtil.formatDate(matchData.getTime()));
-        lore.add(" ");
-        lore.add("§8┃ " + this.profile.getName() + ":");
-        lore.add(" §8» §7Kills: §c" + profile.getKills());
-        lore.add(" §8» §7Mort: §c" + (profile.isDead() ? "§aOui" : "§cNon"));
 
-        if (profile instanceof MatchRoleProfile roleProfile) {
-            lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
+        if (profile != null) {
+            lore.add(" ");
+            lore.add("§8┃ " + this.profile.getName() + ":");
+            lore.add(" §8» §7Kills: §c" + profile.getKills());
+            lore.add(" §8» §7Mort: §c" + (profile.isDead() ? "§aOui" : "§cNon"));
+
+            if (profile instanceof MatchRoleProfile roleProfile) {
+                lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
+            }
+            lore.add(" §8» §7Dégâts: §c" + getFormat(profile.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(profile.getDamageTaken()) + "§4❤");
         }
-        lore.add(" §8» §7Dégâts: §c" + getFormat(profile.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(profile.getDamageTaken()) + "§4❤");
 
         MatchWinData winData = match.getWinData();
         Collection<UUID> winners = winData.getWinners();
         if (!winners.isEmpty()) {
             lore.add(" ");
-            lore.add("§8┃ §aGagnants " + (winData instanceof MatchRoleWinData roleWinData ? " §8(" + roleWinData.getCampName() + "§8)" : "") + "§a:");
+            lore.add("§8┃ §aGagnants" + (winData instanceof MatchRoleWinData roleWinData ? " §8(" + roleWinData.getCampName() + "§8)" : "") + "§a:");
             int i = 5;
             for (UUID winner : winners) {
                 if (i == 0) {
