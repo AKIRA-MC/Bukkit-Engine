@@ -82,6 +82,13 @@ public class AltsListMenu extends SmallPaginatedMenu {
                         AltsListMenu.this, target -> {
                     profile.getAlts().removeAlt(alt.getUniqueId());
                     API.getProfileHandler().saveProfile(profile);
+
+                    API.getProfileHandler().loadProfile(alt.getUniqueId(), profile -> {
+                        profile.getAlts().removeAlt(AltsListMenu.this.profile.getUniqueId());
+                        API.getProfileHandler().saveProfile(profile);
+                    });
+
+                    BukkitAPI.getMenuHandler().openMenu(player, AltsListMenu.this);
                 }));
             }
         }
