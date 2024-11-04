@@ -91,11 +91,11 @@ public class GameServersMenu extends PaginatedMenu {
             lore.add("§8Mode de jeu: §6" + gameServerData.getGameMode().getCustomName());
             lore.add(" ");
             lore.add("§8┃ Informations:");
-            String hostName = gameServerData.getHostName();
+            /*String hostName = gameServerData.getHostName();
             if (hostName == null) {
                 hostName = "§c§lAucun";
             }
-            lore.add(" §8» §7Host: §e§l" + hostName);
+            lore.add(" §8» §7Host: §e§l" + hostName);*/
             lore.add(" §8» §7État: " + priority.getName());
             lore.add(" §8» §7Joueurs: §a§l" + gameServerData.getOnlinePlayers() + "§a/§l" + gameServerData.getMaxPlayers());
             lore.add(" ");

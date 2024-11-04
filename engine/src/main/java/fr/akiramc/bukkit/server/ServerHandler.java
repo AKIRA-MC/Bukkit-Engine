@@ -176,14 +176,14 @@ public class ServerHandler {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
 
-            if (staff.isStaff() || !gameServerData.isHostedGame()) {
+            if (staff.isStaff()) {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), gameServerData.getId());
                 return;
             }
 
             boolean isWhitelisted = false;
 
-            if (gameServerData.getHostUniqueId().equals(player.getUniqueId())) {
+            /*if (gameServerData.getHostUniqueId().equals(player.getUniqueId())) {
                 isWhitelisted = true;
             } else {
                 for (String whitelist : gameServerData.getWhitelist()) {
@@ -192,7 +192,7 @@ public class ServerHandler {
                         break;
                     }
                 }
-            }
+            }*/
 
             if (!isWhitelisted) {
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");

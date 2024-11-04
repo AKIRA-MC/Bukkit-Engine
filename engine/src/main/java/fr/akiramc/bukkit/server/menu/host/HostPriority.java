@@ -57,13 +57,19 @@ public enum HostPriority {
         if (serverData.getGameState() == MiniGameGameState.WAITING) {
             boolean full = serverData.getOnlinePlayers() >= serverData.getMaxPlayers();
 
-            if (serverData.getHostUniqueId() != null) {
+            if (full) {
+                return FULL;
+            } else {
+                return OPENED;
+            }
+
+            /*if (serverData.getHostUniqueId() != null) {
                 return WHITELISTED;
             } else if (full) {
                 return FULL;
             } else {
                 return OPENED;
-            }
+            }*/
         }
 
         if (serverData.getGameState() == MiniGameGameState.STARTING) {

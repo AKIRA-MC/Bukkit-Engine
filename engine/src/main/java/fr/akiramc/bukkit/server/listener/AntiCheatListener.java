@@ -99,9 +99,9 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
                                 @Override
                                 @SneakyThrows
                                 public void run() {
-                                    MinecraftServer.RollingAverage tps = MinecraftServer.getServer().tps1s;
+                                    //MinecraftServer.RollingAverage tps = MinecraftServer.getServer().tps1s;
 
-                                    System.out.println("Detected " + player.getName() + " for using Reach " + tps.getAverage());
+                                    //System.out.println("Detected " + player.getName() + " for using Reach " + tps.getAverage());
                                 }
                             }, 18);
 
