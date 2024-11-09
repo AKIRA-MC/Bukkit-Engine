@@ -273,7 +273,8 @@ public class ServerHandler {
         UHCServerData uhcServerData = serverHandler.getServers().stream()
                 .filter(serverData -> serverData instanceof UHCServerData)
                 .map(serverData -> (UHCServerData) serverData)
-                .filter(serverData -> serverData.getHostUniqueId().equals(player.getUniqueId()) && serverData.getStatus() == UHCStatus.WAITING)
+                .filter(serverData -> serverData.getHostUniqueId().equals(player.getUniqueId()) &&
+                        (serverData.getStatus() == UHCStatus.WAITING || serverData.getStatus() == UHCStatus.STARTING))
                 .findFirst().orElse(null);
         if (gameMode != null && uhcServerData != null && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
             player.sendMessage(CC.error("Tu possèdes déjà un serveur en attente."));
