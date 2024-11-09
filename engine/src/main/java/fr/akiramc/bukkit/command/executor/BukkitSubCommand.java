@@ -9,7 +9,11 @@ import fr.akiramc.bukkit.command.help.HelpCommand;
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.protocol.discord.Channel;
+import fr.akiramc.shared.protocol.discord.DiscordMessagePacket;
+import fr.akiramc.shared.protocol.discord.Field;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
@@ -17,10 +21,12 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 
+import java.awt.*;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.ForkJoinPool;
 
 @Getter
@@ -235,11 +241,29 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 return false;
             }
         }
+
+        ClientAPI clientAPI = handler.getBukkitEngine().getClientAPI();
+        DiscordMessagePacket packet = new DiscordMessagePacket(
+                Channel.LOGS_COMMANDS,
+                "Command executed",
+                "Une nouvelle commande vient d'être exécutée, voici les informations sur la commande",
+                "",
+                Arrays.asList(
+                        new Field("Exécutée par", (commandSender instanceof Player player ? player.getName() : "Console"), true),
+                        new Field("Commande", mainCommand.names()[0], true),
+                        new Field("Sous-commande", subCommand.names()[0], true),
+                        new Field("Arguments", Arrays.toString(args), true),
+                        new Field("Serveur", clientAPI.getServerHandler().getServerId(Bukkit.getPort()), true)
+                ),
+                Color.GRAY
+        );
+
         if (subCommand.async()) {
             Method finalMethod = method;
             ForkJoinPool.commonPool().execute(() -> {
                 try {
                     finalMethod.invoke(instance, parameters.toArray());
+                    //clientAPI.getProtocolHandler().sendPacket(packet);
                 } catch (IllegalAccessException | InvocationTargetException e) {
                     e.printStackTrace();
                 }
@@ -257,10 +281,12 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
                         if (nonFixedObject != null) {
                             method.invoke(nonFixedObject, parameters.toArray());
+                            //clientAPI.getProtocolHandler().sendPacket(packet);
                         }
                     }
                 } else {
                     method.invoke(instance, parameters.toArray());
+                    //clientAPI.getProtocolHandler().sendPacket(packet);
                 }
             } catch (IllegalArgumentException e) {
                 e.printStackTrace();
