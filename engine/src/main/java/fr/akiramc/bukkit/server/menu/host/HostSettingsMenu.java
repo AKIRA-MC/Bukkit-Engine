@@ -29,7 +29,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
     private final UHCGameMode gameMode;
 
     private boolean privateHost;
-    private boolean mumble = true;
+    private boolean mumble = false;
     private boolean vanillaMap = true;
     private boolean devMode = false;
 
@@ -115,8 +115,12 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
-            mumble = !mumble;
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+            if (profile.getRanks().hasPermission(RankWeight.RESP)) {
+                player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+                mumble = !mumble;
+            }
         }
 
         @Override
@@ -199,7 +203,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
             player.closeInventory();
             if (serverHandler.createHost(player, gameMode, gameMode.getServiceName() + (devMode ? "-Dev" : ""), privateHost, mumble, vanillaMap)) {
-                gameMode.getCustomHostCurrency().removeCredit(profile);
+                //gameMode.getCustomHostCurrency().removeCredit(profile);
             }
         }
     }
