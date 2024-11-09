@@ -75,7 +75,11 @@ public class TabListHandler {
             return "§7Serveur §8» §fInconnu";
         }
 
-        int id = Integer.parseInt(serverData.getId().split("-")[1]);
+        String serverDataId = serverData.getId();
+        if (serverDataId.contains("-Dev")) {
+            serverDataId = serverDataId.replace("-Dev", "");
+        }
+        int id = Integer.parseInt(serverDataId.split("-")[1]);
         String serverIdString = "§8(§7" + id + "§8)";
         String serverName = serverData instanceof UHCServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
                 serverData instanceof GameServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
