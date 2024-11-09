@@ -40,10 +40,12 @@ import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCStatus;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Bukkit;
@@ -263,10 +265,20 @@ public class ServerHandler {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         long lastCreatedServerTime = profile.getCreatedHostTime();
-        /*if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
-            player.sendMessage(CC.error("Vous devez attendre 5 minutes entre chaque commande de serveur."));
+        if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
+            player.sendMessage(CC.error("Tu dois attendre 5 minutes entre chaque commande de serveur."));
             return false;
-        }*/
+        }
+
+        UHCServerData uhcServerData = serverHandler.getServers().stream()
+                .filter(serverData -> serverData instanceof UHCServerData)
+                .map(serverData -> (UHCServerData) serverData)
+                .filter(serverData -> serverData.getHostUniqueId().equals(player.getUniqueId()) && serverData.getStatus() == UHCStatus.WAITING)
+                .findFirst().orElse(null);
+        if (gameMode != null && uhcServerData != null && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
+            player.sendMessage(CC.error("Tu possèdes déjà un serveur en attente."));
+            return false;
+        }
 
         profile.setCreatedHostTime(System.currentTimeMillis());
         API.getProfileHandler().saveProfile(profile);
