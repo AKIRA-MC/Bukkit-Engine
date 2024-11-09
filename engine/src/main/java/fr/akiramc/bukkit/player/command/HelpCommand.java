@@ -59,7 +59,8 @@ public class HelpCommand {
         prefixComponent.addExtra(shopComponent);
         prefixComponent.addExtra(click);
 
-        sender.spigot().sendMessage(prefixComponent);
+        //sender.spigot().sendMessage(prefixComponent);
+        sender.spigot().sendMessage(discordComponent, twitterComponent, shopComponent, click);
 
         sender.sendMessage(" ");
     }
