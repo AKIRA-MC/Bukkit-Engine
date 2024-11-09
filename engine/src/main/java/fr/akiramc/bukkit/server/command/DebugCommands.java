@@ -387,7 +387,24 @@ public class DebugCommands {
 
             profile.setAsHosts(host);
             profileHandler.saveProfile(profile);
-            sender.sendMessage(CC.prefix("Vous avez mis §a" + host + "§f hosts à §a" + name + "§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.prefix("Tu as mis §a" + host + "§f hosts à §a" + name + "§f.", CC.AKIRA_PREFIX));
+        });
+    }
+
+    @Command(names = "resethostcooldown", weight = RankWeight.ADMIN)
+    public void resetHostCooldown(Player sender, @Param(name = "pseudo", completePlayers = true) String name) {
+        ProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+
+        API.getExecutorService().execute(() -> {
+            Profile profile = profileHandler.loadProfile(name);
+            if (profile == null) {
+                sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            profile.setCreatedHostTime(-1);
+            profileHandler.saveProfile(profile);
+            sender.sendMessage(CC.prefix("Tu as reset le cooldown de §a" + name + "§f.", CC.AKIRA_PREFIX));
         });
     }
 }
