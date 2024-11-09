@@ -19,7 +19,7 @@ public class MessageSendListener implements PacketListener {
         UUID targetUniqueId = packet.getTargetUniqueId();
         String message = packet.getMessage();
 
-        Player target = Bukkit.getPlayer(targetUniqueId).getPlayer();
+        Player target = Bukkit.getPlayer(targetUniqueId);
         if (target == null) {
             return;
         }
