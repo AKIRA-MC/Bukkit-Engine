@@ -162,7 +162,7 @@ public class ServerSelectorMenu extends GlassMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (!profile.getRanks().hasPermission(RankWeight.VIP + 1)) {
+            if (!profile.getRanks().hasPermission(RankWeight.VIP + 1) && profile.getAsHosts() <= 0) {
                 player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
                 player.sendMessage();
                 player.sendMessage(" §8» §6§LImpossible de créer une partie.");
