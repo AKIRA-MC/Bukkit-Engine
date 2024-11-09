@@ -10,6 +10,7 @@ import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -30,6 +31,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
     private boolean privateHost;
     private boolean mumble = true;
     private boolean vanillaMap = true;
+    private boolean devMode = false;
 
     public HostSettingsMenu(BukkitEngine bukkitEngine, ServerHandler serverHandler, Menu oldMenu, UHCGameMode gameMode) {
         this.bukkitEngine = bukkitEngine;
@@ -51,12 +53,18 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new HostPrivacyButton());
-        buttons.put(1, new MumbleButton());
-        buttons.put(2, new ForestButton());
-        buttons.put(3, new ConfirmButton());
+        buttons.put(buttons.size(), new MumbleButton());
+        buttons.put(buttons.size(), new ForestButton());
+
+        if (profile.getRanks().hasPermission(RankWeight.ADMIN)) {
+            buttons.put(buttons.size(), new DevModeButton());
+        }
+
+        buttons.put(buttons.size(), new ConfirmButton());
 
         return buttons;
     }
@@ -143,6 +151,32 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         }
     }
 
+    private class DevModeButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(devMode ? Material.COMMAND_MINECART : Material.HOPPER_MINECART).setName("§6§lMode Développement").setLore(
+                    "§7Permet d'§aactiver§7 ou de",
+                    "§cdésactiver §7le mode développement",
+                    "§7sur votre §bpartie§f.",
+                    " ",
+                    " §8» §7Mode Développement: " + (devMode ? "§aActivé" : "§cDésactivé"),
+                    " ",
+                    "§6§l» §eClique pour changer"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+            devMode = !devMode;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
     private class ConfirmButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
@@ -164,7 +198,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
             }
 
             player.closeInventory();
-            if (serverHandler.createHost(player, gameMode, privateHost, mumble, vanillaMap)) {
+            if (serverHandler.createHost(player, gameMode, gameMode.getServiceName() + (devMode ? "-Dev" : ""), privateHost, mumble, vanillaMap)) {
                 gameMode.getCustomHostCurrency().removeCredit(profile);
             }
         }
