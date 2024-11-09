@@ -97,7 +97,7 @@ public class EngineCommandMap extends SimpleCommandMap {
                 } catch (CommandException var11) {
                     throw var11;
                 } catch (Throwable var12) {
-                    throw new CommandException("Unhandled exception executing tab-completer for '" + cmdLine + "' in " + target, var12);
+                    return new ArrayList<>();
                 }
             }
         }
