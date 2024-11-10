@@ -119,7 +119,7 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_EQUIPMENT) {
             WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(event);
-            if (player.getEntityId() == packet.getEntityId() || !onlinePlayers.containsKey(packet.getEntityId())) {
+            if ((player == null || player.getEntityId() == packet.getEntityId()) || !onlinePlayers.containsKey(packet.getEntityId())) {
                 return;
             }
 
@@ -141,7 +141,7 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_EFFECT) {
             WrapperPlayServerEntityEffect packet = new WrapperPlayServerEntityEffect(event);
-            if (player.getEntityId() == packet.getEntityID() || !onlinePlayers.containsKey(packet.getEntityID())) {
+            if ((player == null || player.getEntityId() == packet.getEntityID()) || !onlinePlayers.containsKey(packet.getEntityID())) {
                 return;
             }
 
@@ -157,7 +157,7 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
             WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(event);
-            if (player.getEntityId() == packet.getEntityId() || !onlinePlayers.containsKey(packet.getEntityId())) {
+            if ((player == null || player.getEntityId() == packet.getEntityId()) || !onlinePlayers.containsKey(packet.getEntityId())) {
                 return;
             }
 
