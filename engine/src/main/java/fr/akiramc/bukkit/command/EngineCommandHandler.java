@@ -230,14 +230,6 @@ public class EngineCommandHandler implements CommandHandler {
         this.changeCommandMap();
         commandMap.getKnownCommands().clear();
 
-        commandMap.register("addons_commands", new SimpleCommand("friend"));
-        commandMap.register("addons_commands", new SimpleCommand("ignore"));
-        commandMap.register("addons_commands", new SimpleCommand("msg"));
-        commandMap.register("addons_commands", new SimpleCommand("msgoff"));
-        commandMap.register("addons_commands", new SimpleCommand("msgon"));
-        commandMap.register("addons_commands", new SimpleCommand("msgfriends"));
-        commandMap.register("addons_commands", new SimpleCommand("reply"));
-
         Collections.reverse(this.simpleCommands);
         this.simpleCommands.forEach(command -> commandMap.register("", command));
     }
