@@ -30,7 +30,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
     private boolean privateHost;
     private boolean mumble = false;
-    private boolean vanillaMap = true;
+    private boolean vanillaMap = false;
     private boolean devMode = false;
 
     public HostSettingsMenu(BukkitEngine bukkitEngine, ServerHandler serverHandler, Menu oldMenu, UHCGameMode gameMode) {
@@ -58,7 +58,6 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
         buttons.put(0, new HostPrivacyButton());
         buttons.put(buttons.size(), new MumbleButton());
-        buttons.put(buttons.size(), new ForestButton());
 
         if (profile.getRanks().hasPermission(RankWeight.ADMIN)) {
             buttons.put(buttons.size(), new DevModeButton());
@@ -121,32 +120,6 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
                 player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
                 mumble = !mumble;
             }
-        }
-
-        @Override
-        public boolean shouldUpdate(Player player, ClickType clickType) {
-            return true;
-        }
-    }
-
-    private class ForestButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SAPLING).setName("§a§lForêts").setLore(
-                    "§7Permet de changer le type",
-                    "§7de forêts de votre §bpartie§f.",
-                    " ",
-                    " §8» " + (!vanillaMap ? "§7" : "§a") + "Roofed Vanilla",
-                    " §8» " + (!vanillaMap ? "§a" : "§7") + "Roofed Snowtyy",
-                    " ",
-                    "§6§l» §eClique pour changer"
-            ).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, ClickType clickType) {
-            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
-            vanillaMap = !vanillaMap;
         }
 
         @Override
