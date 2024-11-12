@@ -142,6 +142,18 @@ public class ServerHandler {
                 return;
             }
 
+            if (uhcServer.getStatus() == UHCStatus.FINISHED) {
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Le serveur est en cours de suppression.");
+                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                return;
+            }
+
             UHCBlacklist blacklist = uhcServer.getBlacklist().get(player.getUniqueId());
 
             if (blacklist != null) {
