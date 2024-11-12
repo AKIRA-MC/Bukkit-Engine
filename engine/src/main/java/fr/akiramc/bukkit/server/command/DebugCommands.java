@@ -199,22 +199,6 @@ public class DebugCommands {
         });
     }
 
-    @Command(names = "teststats", weight = RankWeight.ADMIN)
-    public void test(Player sender, @Param(name = "pseudo", completePlayers = true) String name) {
-        Profile profile = API.getProfileHandler().loadProfile(name);
-
-        if (profile == null) {
-            sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        StatisticsHandler statisticsHandler = API.getStatisticsHandler();
-        statisticsHandler.loadModel(profile.getUniqueId(), statisticModel -> {
-            statisticModel.getRoleAllStarsData(StatisticModel.SEASON_CURRENT).setWins(1000000);
-            statisticsHandler.updateModel(profile.getUniqueId(), statisticModel);
-        });
-    }
-
     @Command(names = "syncmatchstats", weight = RankWeight.ADMIN)
     public void syncMatchStats(Player sender, @Param(name = "pseudo", baseValue = "--all", completePlayers = true) String name) {
         MongoHandler mongoHandler = ClientAPI.getInstance().getMongoHandler();
