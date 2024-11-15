@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.bossbar;
 
+import java.awt.*;
 import java.util.Set;
 
 /**
@@ -11,11 +12,11 @@ public interface BossBarHandler {
      *
      * @param message  The message to display
      * @param progress The progress of the boss bar
-     * @param barColor The color of the boss bar
+     * @param color The color of the boss bar
      * @param barStyle The style of the boss bar
      * @return The created boss bar
      */
-    BossBar createBossBar(String message, float progress, BarColor barColor, BarStyle barStyle);
+    BossBar createBossBar(String message, float progress, Color color, BarStyle barStyle);
 
     /**
      * Returns the list of all active boss bars.

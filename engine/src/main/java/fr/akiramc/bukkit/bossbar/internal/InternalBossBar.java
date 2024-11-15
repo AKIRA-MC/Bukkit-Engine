@@ -1,13 +1,13 @@
 package fr.akiramc.bukkit.bossbar.internal;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.bossbar.BarColor;
 import fr.akiramc.bukkit.bossbar.BarFlag;
 import fr.akiramc.bukkit.bossbar.BarStyle;
 import fr.akiramc.bukkit.bossbar.BossBar;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 
+import java.awt.*;
 import java.util.Set;
 
 public abstract class InternalBossBar {
@@ -17,13 +17,15 @@ public abstract class InternalBossBar {
 
     protected float progress;
 
-    protected BarColor barColor;
+    protected Color color;
     protected BarStyle barStyle;
 
     protected Set<BarFlag> barFlags;
 
     @Getter
     protected boolean visible;
+
+    protected Color latestColorSent = null;
 
     /*
     Internal
@@ -34,13 +36,13 @@ public abstract class InternalBossBar {
     protected transient BossBar parentBossBar;
 
     public InternalBossBar(BukkitEngine bukkitEngine, BossBar parentBossBar, Player player, String text, float progress,
-                           BarColor barColor, BarStyle barStyle, Set<BarFlag> barFlags, boolean visible) {
+                           Color color, BarStyle barStyle, Set<BarFlag> barFlags, boolean visible) {
         this.bukkitEngine = bukkitEngine;
         this.parentBossBar = parentBossBar;
         this.player = player;
         this.text = text;
         this.progress = progress;
-        this.barColor = barColor;
+        this.color = color;
         this.barStyle = barStyle;
         this.barFlags = barFlags;
         this.visible = visible;
@@ -62,8 +64,8 @@ public abstract class InternalBossBar {
         this.progress = progress;
     }
 
-    public void setColor(BarColor barColor) {
-        this.barColor = barColor;
+    public void setColor(Color color) {
+        this.color = color;
     }
 
     public void setStyle(BarStyle barStyle) {
@@ -88,7 +90,7 @@ public abstract class InternalBossBar {
 
     public void destroy() {
         text = null;
-        barColor = null;
+        color = null;
         barStyle = null;
         barFlags = null;
         player = null;

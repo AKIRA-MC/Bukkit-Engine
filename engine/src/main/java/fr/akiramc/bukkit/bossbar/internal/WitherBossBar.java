@@ -8,6 +8,11 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityTeleport;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnLivingEntity;
+import com.lunarclient.apollo.Apollo;
+import com.lunarclient.apollo.mods.impl.ModBossbar;
+import com.lunarclient.apollo.module.modsetting.ModSettingModule;
+import com.lunarclient.apollo.player.ApolloPlayer;
+import com.lunarclient.apollo.player.ApolloPlayerManager;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.bossbar.BossBar;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
@@ -18,10 +23,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import java.util.*;
 
 public class WitherBossBar extends InternalBossBar {
     private final int entityId;
@@ -32,7 +34,7 @@ public class WitherBossBar extends InternalBossBar {
     private Map<Integer, EntityData> dataWatcher = new HashMap<>();
 
     public WitherBossBar(BukkitEngine bukkitEngine, BossBar parentBossBar, Player player, String text, float progress, boolean visible) {
-        super(bukkitEngine, parentBossBar, player, text, progress, null, null, new HashSet<>(), visible);
+        super(bukkitEngine, parentBossBar, player, text, progress, parentBossBar.getColor(), null, new HashSet<>(), visible);
 
         // Create wither
         entity = NMS.getEntityAccess().createEntityInstance(EntityType.WITHER);
@@ -105,6 +107,22 @@ public class WitherBossBar extends InternalBossBar {
         if (visible) {
             sendMetadataPacket();
             sendTeleportPacket();
+            updateApolloColor();
+        }
+    }
+
+    public void updateApolloColor() {
+        if (latestColorSent == null || latestColorSent != color) {
+            ApolloPlayerManager playerManager = Apollo.getPlayerManager();
+            Optional<ApolloPlayer> apolloPlayerOptional = playerManager.getPlayer(player.getUniqueId());
+
+            if (apolloPlayerOptional.isPresent()) {
+                ApolloPlayer apolloPlayer = apolloPlayerOptional.get();
+                ModSettingModule modSettingModule = Apollo.getModuleManager().getModule(ModSettingModule.class);
+
+                modSettingModule.getOptions().set(apolloPlayer, ModBossbar.BAR_COLOR, color);
+                latestColorSent = color;
+            }
         }
     }
 

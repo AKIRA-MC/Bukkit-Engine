@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.bossbar;
 
 import org.bukkit.entity.Player;
 
+import java.awt.*;
 import java.util.Set;
 import java.util.UUID;
 
@@ -44,15 +45,15 @@ public interface BossBar {
      *
      * @return The color of the boss bar
      */
-    BarColor getBarColor();
+    Color getColor();
 
     /**
      * Sets the color of the boss bar.
      *
-     * @param barColor The color to set
+     * @param color The color to set
      * @return The boss bar
      */
-    BossBar setColor(BarColor barColor);
+    BossBar setColor(Color color);
 
     /**
      * Returns the style of the boss bar.

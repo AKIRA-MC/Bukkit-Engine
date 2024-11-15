@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 
+import java.awt.*;
 import java.util.*;
 
 @Getter
@@ -17,7 +18,7 @@ public class EngineBossBar implements BossBar {
 
     private float progress;
 
-    private BarColor barColor;
+    private Color color;
     private BarStyle barStyle;
 
     private Set<BarFlag> barFlags = new HashSet<>();
@@ -29,11 +30,11 @@ public class EngineBossBar implements BossBar {
      */
     private Map<UUID, InternalBossBar> internalBars = new HashMap<>();
 
-    EngineBossBar(BukkitEngine bukkitEngine, String text, float progress, BarColor barColor, BarStyle barStyle) {
+    EngineBossBar(BukkitEngine bukkitEngine, String text, float progress, Color color, BarStyle barStyle) {
         this.bukkitEngine = bukkitEngine;
         this.text = text;
         this.progress = Math.max(0.01f, Math.min(1, progress));
-        this.barColor = barColor;
+        this.color = color;
         this.barStyle = barStyle;
     }
 
@@ -56,10 +57,10 @@ public class EngineBossBar implements BossBar {
     }
 
     @Override
-    public EngineBossBar setColor(BarColor barColor) {
-        this.barColor = barColor;
+    public EngineBossBar setColor(Color color) {
+        this.color = color;
         for (InternalBossBar bossBar : internalBars.values()) {
-            bossBar.setColor(barColor);
+            bossBar.setColor(color);
         }
         return this;
     }
@@ -172,7 +173,7 @@ public class EngineBossBar implements BossBar {
         }
         internalBars.clear();
         text = null;
-        barColor = null;
+        color = null;
         barStyle = null;
         barFlags = null;
         internalBars = null;

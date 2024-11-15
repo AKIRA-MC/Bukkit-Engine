@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
+import java.awt.*;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,8 +27,8 @@ public class EngineBossBarHandler implements BossBarHandler, Listener {
     }
 
     @Override
-    public BossBar createBossBar(String message, float progress, BarColor barColor, BarStyle barStyle) {
-        BossBar bossBar = new EngineBossBar(bukkitEngine, message, progress, barColor, barStyle);
+    public BossBar createBossBar(String message, float progress, Color color, BarStyle barStyle) {
+        BossBar bossBar = new EngineBossBar(bukkitEngine, message, progress, color, barStyle);
         bossBars.add(bossBar);
         return bossBar;
     }

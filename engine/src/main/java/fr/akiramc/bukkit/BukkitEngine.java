@@ -5,6 +5,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import fr.akiramc.bukkit.bossbar.BossBar;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
@@ -23,12 +24,12 @@ import fr.akiramc.bukkit.server.football.FootballHandler;
 import fr.akiramc.bukkit.server.tablist.TabListHandler;
 import fr.akiramc.bukkit.tablist.TabListAddon;
 import fr.akiramc.bukkit.util.EntityHider;
-import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.util.concurrent.CombinedExecutor;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
@@ -93,7 +94,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
 
         BukkitAPI.setImplementation(this);
 
-        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(this, "Bukkit-Engine"));
+        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(clientAPI, "Bukkit-Engine"));
 
         this.commandHandler = new EngineCommandHandler(this);
         this.effectHandler = new EngineEffectHandler(this);
