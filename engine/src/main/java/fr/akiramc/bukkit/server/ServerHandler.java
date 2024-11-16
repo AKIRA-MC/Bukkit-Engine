@@ -305,7 +305,7 @@ public class ServerHandler {
         }
         player.sendMessage("  §7■ §eType: §7" + (privateServer ? "§cServeur Privé" : "§aServeur Public"));
         player.sendMessage(" ");
-        player.sendMessage(" §f[§a?§f] §aTu y sera téléporté dans quelques instants...");
+        player.sendMessage(" §f[§a?§f] §aTu y seras téléporté dans quelques instants...");
         player.sendMessage(" ");
         player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
 
