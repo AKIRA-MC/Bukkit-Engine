@@ -139,16 +139,24 @@ public class NametagBoard {
             toReturn.add(team.getName());
             this.getBufferedTeams().remove(team.getName());
 
-            String prefix = bufferedNametag.getPrefix() != null ? bufferedNametag.getPrefix() : ChatColor.RESET.toString();
-            String suffix = bufferedNametag.getSuffix() != null ? bufferedNametag.getSuffix() : ChatColor.RESET.toString();
+            String prefix = translate(bufferedNametag.getPrefix() != null ? bufferedNametag.getPrefix() : ChatColor.RESET.toString());
+            String suffix = translate(bufferedNametag.getSuffix() != null ? bufferedNametag.getSuffix() : ChatColor.RESET.toString());
 
-            team.setPrefix(translate(prefix));
-            team.setSuffix(translate(suffix));
+            if (!team.getPrefix().equals(prefix)) {
+                team.setPrefix(translate(prefix));
+            }
+            if (!team.getSuffix().equals(suffix)) {
+                team.setSuffix(translate(suffix));
+            }
 
             if (bufferedNametag.isShowNametag()) {
-                team.setNameTagVisibility(NameTagVisibility.ALWAYS);
+                if (team.getNameTagVisibility() != NameTagVisibility.ALWAYS) {
+                    team.setNameTagVisibility(NameTagVisibility.ALWAYS);
+                }
             } else {
-                team.setNameTagVisibility(NameTagVisibility.NEVER);
+                if (team.getNameTagVisibility() != NameTagVisibility.NEVER) {
+                    team.setNameTagVisibility(NameTagVisibility.NEVER);
+                }
             }
 
             if (bufferedNametag.getPlayerName() != null) {
@@ -164,7 +172,9 @@ public class NametagBoard {
             }
 
             // Friendly Invisibility.
-            team.setCanSeeFriendlyInvisibles(bufferedNametag.isFriendlyInvisible());
+            if (team.canSeeFriendlyInvisibles() != bufferedNametag.isFriendlyInvisible()) {
+                team.setCanSeeFriendlyInvisibles(bufferedNametag.isFriendlyInvisible());
+            }
         }
 
         // Unregister teams that are no longer in use.
