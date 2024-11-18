@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.metadata.Metadatable;
 
@@ -136,46 +137,56 @@ public class PlayerCommand {
     }
 
     @SubCommand(names = "getmetadata", weight = RankWeight.RESP, description = "Récupérer les metadata d'un joueur", priority = 20)
-    public void getMetadata(CommandSender sender, @Param(name = "joueur") Player target) {
-        List<MetadataValue> metadata = target.getMetadata("*");
+    public void getMetadata(CommandSender sender, @Param(name = "key") String key, @Param(name = "joueur", baseValue = "self") Player target) {
+        List<MetadataValue> metadata = target.getMetadata(key);
         for (MetadataValue value : metadata) {
             sender.sendMessage(CC.prefix("Metadata: " + value.getOwningPlugin().getName() + " - " + value.asString(), CC.AKIRA_PREFIX));
         }
     }
 
-    @SubCommand(names = "removemetadata", weight = RankWeight.RESP, description = "Supprimer une metadata d'un joueur", priority = 21)
+    @SubCommand(names = "setmetadata", weight = RankWeight.RESP, description = "Définir une metadata d'un joueur", priority = 21)
+    public void setMetadata(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "metadata") String metadata, @Param(name = "value", wildcard = true) String value) {
+        target.setMetadata(metadata, new FixedMetadataValue(bukkitEngine, value));
+        sender.sendMessage(CC.prefix("Tu as mis la metadata §a" + metadata + "§f à §6" + value + "§f pour §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "removemetadata", weight = RankWeight.RESP, description = "Supprimer une metadata d'un joueur", priority = 22)
     public void removeMetadata(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "metadata") String metadata) {
+        if (!target.hasMetadata(metadata)) {
+            sender.sendMessage(CC.prefix("Le joueur §a" + target.getName() + "§f n'a pas la metadata §6" + metadata + "§f.", CC.AKIRA_PREFIX));
+            return;
+        }
         for (MetadataValue value : target.getMetadata(metadata)) {
             target.removeMetadata(metadata, value.getOwningPlugin());
         }
         sender.sendMessage(CC.prefix("Tu as supprimé la metadata §a" + metadata + "§f de §6" + target.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "chat", weight = RankWeight.RESP, description = "Envoyer un message dans le chat d'un joueur", priority = 22)
+    @SubCommand(names = "chat", weight = RankWeight.RESP, description = "Envoyer un message dans le chat d'un joueur", priority = 23)
     public void chat(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "chat", wildcard = true) String chat) {
         target.chat(chat);
         sender.sendMessage(CC.prefix("Tu as mis le chat de §a" + target.getName() + "§f à §6" + chat + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "dispatchcommand", weight = RankWeight.RESP, description = "Envoyer une commande à un joueur", priority = 23)
+    @SubCommand(names = "dispatchcommand", weight = RankWeight.RESP, description = "Envoyer une commande à un joueur", priority = 24)
     public void dispatchCommand(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "command", wildcard = true) String command) {
         Bukkit.dispatchCommand(target, command);
         sender.sendMessage(CC.prefix("Tu as envoyé la commande §6" + command + "§f à §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "hide", weight = RankWeight.RESP, description = "Cacher un joueur à un autre", priority = 24)
+    @SubCommand(names = "hide", weight = RankWeight.RESP, description = "Cacher un joueur à un autre", priority = 25)
     public void hide(CommandSender sender, @Param(name = "joueur") Player player, @Param(name = "target", baseValue = "self") Player target) {
         player.hidePlayer(target);
         sender.sendMessage(CC.prefix("Tu as caché §a" + target.getName() + "§f à §6" + player.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "show", weight = RankWeight.RESP, description = "Montrer un joueur à un autre", priority = 25)
+    @SubCommand(names = "show", weight = RankWeight.RESP, description = "Montrer un joueur à un autre", priority = 26)
     public void show(CommandSender sender, @Param(name = "joueur") Player player, @Param(name = "target", baseValue = "self") Player target) {
         player.showPlayer(target);
         sender.sendMessage(CC.prefix("Tu as montré §a" + target.getName() + "§f à §6" + player.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setpickupexperience", weight = RankWeight.RESP, description = "Définir si un joueur peut ramasser de l'expérience", priority = 26)
+    @SubCommand(names = "setpickupexperience", weight = RankWeight.RESP, description = "Définir si un joueur peut ramasser de l'expérience", priority = 27)
     public void setpickupExperience(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "pickupExperience") boolean pickupExperience) {
         target.setCanPickupExperience(pickupExperience);
         sender.sendMessage(CC.prefix("Tu as mis le joueur §a" + target.getName() + "§f à §6" + target.isCanPickupExperience() + "§f.", CC.AKIRA_PREFIX));
