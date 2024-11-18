@@ -274,4 +274,10 @@ public class UtilitiesCommand {
             case SPECTATOR -> "Spectateur";
         };
     }
+
+    @Command(names = "setmaxplayers", weight = RankWeight.ADMIN)
+    public void setMaxPlayers(Player player, @Param(name = "nombre") int maxPlayers) {
+        Bukkit.getServer().setMaxPlayers(maxPlayers);
+        player.sendMessage(CC.prefix("§fTu as défini le nombre de joueurs maximum à §b" + maxPlayers + "§f.", CC.AKIRA_PREFIX));
+    }
 }
