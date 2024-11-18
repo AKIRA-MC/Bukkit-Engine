@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.nametag;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.concurrent.TimeUnit;
@@ -22,12 +23,12 @@ public class NametagThread {
     /**
      * Thread Tick Logic.
      */
-    private void tick() {
+    public void tick() {
         if (this.engineNameTagHandler.getAdapter() == null) {
             return;
         }
 
-        for (Player player : this.engineNameTagHandler.getBukkitEngine().getServer().getOnlinePlayers()) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
             NametagBoard board = this.engineNameTagHandler.getBoards().get(player.getUniqueId());
 
             if (board != null) {
