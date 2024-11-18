@@ -120,7 +120,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
                 }
 
                 API.getMatchHandler().deleteMatch(matchData.getId());
-                BukkitAPI.getMenuHandler().openMenu(p, new MatchMenu(null, apiProfile));
+                BukkitAPI.getMenuHandler().openMenu(p, new MatchMenu(oldMenu, apiProfile));
             });
         }));
 
