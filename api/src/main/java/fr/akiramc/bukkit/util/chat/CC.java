@@ -17,6 +17,7 @@ public class CC {
     public static final String FRIEND_PREFIX = "§d§lAMIS";
     public static final String STAFF_PREFIX = "§c§lSTAFF";
     public static final String UHC_PREFIX = "§e§lUHC";
+    public static final String AC_PREFIX = "§3§lAC";
 
     public static String GAME_PREFIX = "§e§l?";
 
