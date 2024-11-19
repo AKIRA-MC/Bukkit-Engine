@@ -18,10 +18,7 @@ import fr.akiramc.bukkit.protocol.HostAnnouncePacket;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
 import fr.akiramc.bukkit.scheduler.ActionRunnable;
 import fr.akiramc.bukkit.scheduler.Scheduler;
-import fr.akiramc.bukkit.server.command.DebugCommands;
-import fr.akiramc.bukkit.server.command.StopCommand;
-import fr.akiramc.bukkit.server.command.TwoFactorCommand;
-import fr.akiramc.bukkit.server.command.UtilitiesCommand;
+import fr.akiramc.bukkit.server.command.*;
 import fr.akiramc.bukkit.server.listener.AccessListener;
 import fr.akiramc.bukkit.server.listener.AntiCheatListener;
 import fr.akiramc.bukkit.server.listener.BukkitDisguiseListener;
@@ -111,6 +108,7 @@ public class ServerHandler {
         CommandHandler commandHandler = bukkitEngine.getCommandHandler();
 
         commandHandler.registerCommands(new DebugCommands(bukkitEngine));
+        commandHandler.registerCommandWithSubCommands(new PlayerCommand(bukkitEngine));
         commandHandler.registerCommands(new StopCommand(bukkitEngine));
         commandHandler.registerCommandWithSubCommands(new TwoFactorCommand(bukkitEngine));
         commandHandler.registerCommands(new UtilitiesCommand(bukkitEngine));
