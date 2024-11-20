@@ -1,16 +1,20 @@
 package fr.akiramc.bukkit.player.listener;
 
+import com.github.retrooper.packetevents.event.PacketListener;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import com.lunarclient.apollo.Apollo;
 import com.lunarclient.apollo.event.Listen;
 import com.lunarclient.apollo.event.player.ApolloRegisterPlayerEvent;
-import com.lunarclient.apollo.mods.impl.ModMemory;
-import com.lunarclient.apollo.module.modsetting.ModSettingModule;
-import com.lunarclient.apollo.module.nametag.NametagModule;
 import com.lunarclient.apollo.module.richpresence.RichPresenceModule;
 import com.lunarclient.apollo.module.richpresence.ServerRichPresence;
 import com.lunarclient.apollo.module.staffmod.StaffModModule;
 import com.lunarclient.apollo.player.ApolloPlayer;
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.server.ServerData;
@@ -20,20 +24,84 @@ import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 
-import java.awt.*;
-import java.util.Optional;
-
 @RequiredArgsConstructor
-public class PlayerListener implements Listener {
+public class PlayerListener implements Listener, PacketListener {
     private final BukkitEngine bukkitEngine;
+
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+            Player player = (Player) event.getPlayer();
+            if (player == null) {
+                return;
+            }
+
+            EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+            long lastBlockPlaced = bukkitPlayer.getLastBlockPlace();
+            if (!bukkitPlayer.isCancelClicksPerSecond() && System.currentTimeMillis() - lastBlockPlaced > 50) {
+                bukkitPlayer.getRecentClicks().add(System.currentTimeMillis());
+
+                if (bukkitPlayer.getClicksPerSecond() >= bukkitPlayer.getMaxClicksPerSecond()) {
+                    bukkitPlayer.setMaxClicksPerSecond(bukkitPlayer.getClicksPerSecond());
+                }
+
+                if (bukkitPlayer.getClicksPerSecond() > bukkitPlayer.getLatestMaxClicksPerSecond()) {
+                    bukkitPlayer.setLatestMaxClicksPerSecond(bukkitPlayer.getClicksPerSecond());
+                    bukkitPlayer.setLatestMaxClicksPerSecondTime(System.currentTimeMillis());
+                }
+            }
+        }
+
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
+            WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
+            Player player = (Player) event.getPlayer();
+            if (player == null || wrapper.getBlockPosition().getY() >= 255) {
+                return;
+            }
+
+            EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+            bukkitPlayer.setLastBlockPlace(System.currentTimeMillis());
+        }
+
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
+            WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);
+            Player player = (Player) event.getPlayer();
+            if (player == null) {
+                return;
+            }
+
+            if (wrapper.getAction() == DiggingAction.START_DIGGING) {
+                EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+                bukkitPlayer.setCancelClicksPerSecond(true);
+            } else if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING || wrapper.getAction() == DiggingAction.CANCELLED_DIGGING) {
+                EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+                bukkitPlayer.setCancelClicksPerSecond(false);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onBreak2(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+        bukkitPlayer.setCancelClicksPerSecond(false);
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+        bukkitPlayer.setCancelClicksPerSecond(false);
+    }
 
     @EventHandler
     public void onKick(PlayerKickEvent event) {

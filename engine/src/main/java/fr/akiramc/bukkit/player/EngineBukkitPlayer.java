@@ -37,6 +37,15 @@ public class EngineBukkitPlayer implements BukkitPlayer {
 
     private long lastHit = -1;
 
+    private final Set<Long> recentClicks = Sets.newConcurrentHashSet();
+    private long lastBlockPlace = System.currentTimeMillis();
+    private boolean cancelClicksPerSecond = false;
+
+    private double maxClicksPerSecond = 0;
+
+    private double latestMaxClicksPerSecond = 0;
+    private long latestMaxClicksPerSecondTime = 0;
+
     public EngineBukkitPlayer(BukkitEngine bukkitEngine, Player player) {
         this.bukkitEngine = bukkitEngine;
         this.uniqueId = player.getUniqueId();
@@ -63,6 +72,22 @@ public class EngineBukkitPlayer implements BukkitPlayer {
         player.setLevel(0);
         player.setTotalExperience(0);
         player.setFallDistance(0F);
+    }
+
+    @Override
+    public double getLatestMaxClicksPerSecond() {
+        if (System.currentTimeMillis() - latestMaxClicksPerSecondTime > 10_000) {
+            latestMaxClicksPerSecond = 0;
+            latestMaxClicksPerSecondTime = System.currentTimeMillis();
+        }
+
+        return latestMaxClicksPerSecond;
+    }
+
+    @Override
+    public double getClicksPerSecond() {
+        recentClicks.removeIf(click -> System.currentTimeMillis() - click > 1000);
+        return recentClicks.size();
     }
 
     @Override

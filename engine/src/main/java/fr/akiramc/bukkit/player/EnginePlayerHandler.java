@@ -1,5 +1,8 @@
 package fr.akiramc.bukkit.player;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.EventManager;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.lunarclient.apollo.event.EventBus;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -32,14 +35,18 @@ public class EnginePlayerHandler implements PlayerHandler {
     private void registerListeners() {
         PluginManager pluginManager = bukkitEngine.getServer().getPluginManager();
 
+        PlayerListener playerListener = new PlayerListener(bukkitEngine);
         pluginManager.registerEvents(new ProfileListener(bukkitEngine), bukkitEngine);
         pluginManager.registerEvents(new ChatListener(bukkitEngine), bukkitEngine);
-        pluginManager.registerEvents(new PlayerListener(bukkitEngine), bukkitEngine);
+        pluginManager.registerEvents(playerListener, bukkitEngine);
         pluginManager.registerEvents(new FreezeListener(bukkitEngine), bukkitEngine);
         pluginManager.registerEvents(new FixPlayerListener(bukkitEngine), bukkitEngine);
 
         EventBus eventBus = EventBus.getBus();
         eventBus.register(new PlayerListener(bukkitEngine));
+
+        EventManager eventManager = PacketEvents.getAPI().getEventManager();
+        eventManager.registerListener(playerListener, PacketListenerPriority.NORMAL);
     }
 
     private void registerCommands() {

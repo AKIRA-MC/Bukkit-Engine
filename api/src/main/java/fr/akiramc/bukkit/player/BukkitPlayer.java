@@ -58,4 +58,10 @@ public interface BukkitPlayer {
      * @return The current locations of the blocks that are only displayed on the client side
      */
     List<Location> getClientSideBlocks();
+
+    double getLatestMaxClicksPerSecond();
+
+    double getClicksPerSecond();
+
+    double getMaxClicksPerSecond();
 }
