@@ -52,6 +52,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 public class ServerHandler {
     public static List<String> LOADING = Arrays.asList(
@@ -308,7 +309,7 @@ public class ServerHandler {
         player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
 
         try {
-            serverHandler.createServer(templateName, privateServer, mumble, vanillaMap, (port, serverName) -> {
+            serverHandler.createServer(templateName, player.getUniqueId(), privateServer, mumble, vanillaMap, (port, serverName) -> {
                 new Scheduler.Builder()
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
