@@ -162,12 +162,6 @@ public class PlayerCommand {
         sender.sendMessage(CC.prefix("Tu as supprimé la metadata §a" + metadata + "§f de §6" + target.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "chat", weight = RankWeight.RESP, description = "Envoyer un message dans le chat d'un joueur", priority = 23)
-    public void chat(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "chat", wildcard = true) String chat) {
-        target.chat(chat);
-        sender.sendMessage(CC.prefix("Tu as mis le chat de §a" + target.getName() + "§f à §6" + chat + "§f.", CC.AKIRA_PREFIX));
-    }
-
     @SubCommand(names = "dispatchcommand", weight = RankWeight.RESP, description = "Envoyer une commande à un joueur", priority = 24)
     public void dispatchCommand(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "command", wildcard = true) String command) {
         Bukkit.dispatchCommand(target, command);
