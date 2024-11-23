@@ -310,7 +310,7 @@ public class DebugCommands {
         profileHandler.saveProfile(clientProfile);
     }
 
-    @Command(names = "clearallstarsMatch", weight = RankWeight.ADMIN)
+    /*@Command(names = "clearallstarsmatch", weight = RankWeight.ADMIN)
     public void clearAllStarsMatch(CommandSender sender) {
         MongoHandler mongoHandler = bukkitEngine.getClientAPI().getMongoHandler();
         MatchCollection MatchCollection = mongoHandler.getMatchCollection();
@@ -356,7 +356,7 @@ public class DebugCommands {
             }
             sender.sendMessage("All Stars Match cleared.");
         }));
-    }
+    }*/
 
     @Command(names = "ashost", weight = RankWeight.ADMIN)
     public void asHost(Player sender, @Param(name = "pseudo", completePlayers = true) String name, @Param(name = "host") int host) {
