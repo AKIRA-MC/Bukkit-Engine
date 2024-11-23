@@ -41,6 +41,8 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private long lastBlockPlace = System.currentTimeMillis();
     private boolean cancelClicksPerSecond = false;
 
+    private long lastBlockBreak = System.currentTimeMillis();
+
     private double maxClicksPerSecond = 0;
 
     private double latestMaxClicksPerSecond = 0;

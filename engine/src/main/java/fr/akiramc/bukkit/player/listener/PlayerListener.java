@@ -47,7 +47,8 @@ public class PlayerListener implements Listener, PacketListener {
 
             EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
             long lastBlockPlaced = bukkitPlayer.getLastBlockPlace();
-            if (!bukkitPlayer.isCancelClicksPerSecond() && System.currentTimeMillis() - lastBlockPlaced > 50) {
+            long lastBlockBreak = bukkitPlayer.getLastBlockBreak();
+            if (!bukkitPlayer.isCancelClicksPerSecond() && System.currentTimeMillis() - lastBlockPlaced > 50 && System.currentTimeMillis() - lastBlockBreak >= 200) {
                 bukkitPlayer.getRecentClicks().add(System.currentTimeMillis());
 
                 if (bukkitPlayer.getClicksPerSecond() >= bukkitPlayer.getMaxClicksPerSecond()) {
@@ -85,6 +86,10 @@ public class PlayerListener implements Listener, PacketListener {
             } else if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING || wrapper.getAction() == DiggingAction.CANCELLED_DIGGING) {
                 EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
                 bukkitPlayer.setCancelClicksPerSecond(false);
+
+                if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING) {
+                    bukkitPlayer.setLastBlockBreak(System.currentTimeMillis());
+                }
             }
         }
     }
