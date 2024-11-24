@@ -5,23 +5,19 @@ import com.google.gson.JsonObject;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
-import fr.akiramc.bukkit.command.parameter.defaults.SoundType;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
-import fr.akiramc.injector.gson.reflect.TypeToken;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.match.ClientMatch;
-import fr.akiramc.shared.match.ClientMatchHandler;
-import fr.akiramc.shared.match.MatchType;
+import fr.akiramc.shared.match.MatchHandler;
 import fr.akiramc.shared.match.data.ClientMatchData;
-import fr.akiramc.shared.match.data.MatchData;
 import fr.akiramc.shared.match.data.MatchKillData;
-import fr.akiramc.shared.match.defaults.MatchAS;
 import fr.akiramc.shared.match.impl.ClientMatchAS;
+import fr.akiramc.shared.match.impl.ClientMatchUHC;
 import fr.akiramc.shared.match.profile.defaults.MatchASProfile;
-import fr.akiramc.shared.match.win.defaults.MatchRoleWinData;
+import fr.akiramc.shared.match.profile.impl.ClientMatchUHCProfile;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.mongo.collections.MatchCollection;
@@ -39,15 +35,12 @@ import fr.akiramc.shared.statistics.model.ClientStatisticModel;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import org.bson.json.JsonWriterSettings;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.lang.reflect.Type;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -236,37 +229,38 @@ public class DebugCommands {
                 .run();
     }
 
-    @Command(names = "createtestmatch", weight = RankWeight.ADMIN)
-    public void createTestMatch(Player sender) {
-        Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
+    @Command(names = "syncmatch", weight = RankWeight.ADMIN, async = true)
+    public void syncMatch(Player sender, @Param(name = "matchId") String matchId) {
+        MatchHandler matchHandler = API.getMatchHandler();
+        ClientMatchData<?> matchData = (ClientMatchData<?>) matchHandler.getMatch(UUID.fromString(matchId));
 
-        MatchData<MatchAS> matchData = API.getMatchHandler().createASMatch();
-        MatchAS<MatchASProfile, MatchRoleWinData> matchAS = matchData.getMatch();
-        MatchASProfile matchASProfile = matchAS.createProfile(sender.getUniqueId());
+        if (matchData == null) {
+            sender.sendMessage(CC.prefix("§cMatch non trouvé.", CC.AKIRA_PREFIX));
+            return;
+        }
 
-        matchAS.setHostUniqueId(sender.getUniqueId());
+        if (!(matchData.getMatch() instanceof ClientMatchUHC<?, ?> matchUHC)) {
+            sender.sendMessage(CC.prefix("§cMatch non UHC.", CC.AKIRA_PREFIX));
+            return;
+        }
 
-        matchAS.getWinData().setCampName("Test");
-        matchAS.getWinData().addAllWinners(new HashSet<>() {{
-            add(sender.getUniqueId());
-        }});
-        matchASProfile.setArrowHit(10);
-        matchASProfile.setArrowShot(10);
-        matchASProfile.setKills(10);
-        matchASProfile.setDamageDealt(10);
-        matchASProfile.setDamageTaken(10);
-        matchASProfile.setAssists(10);
-        matchASProfile.setMinedDiamonds(10);
-        matchASProfile.setMinedGold(10);
-        matchASProfile.setRoleName("Test");
-        matchASProfile.setCampName("Test");
+        Collection<ClientMatchUHCProfile> profiles = (Collection<ClientMatchUHCProfile>) matchUHC.getProfiles();
 
-        matchAS.addProfile(matchASProfile);
-        profile.getMatch().addMatchId(matchData.getId());
-        API.getProfileHandler().saveProfile(profile);
-        API.getMatchHandler().saveMatch(matchData);
+        int i = 0;
+        for (ClientMatchUHCProfile profile : profiles) {
+            Profile bukkitProfile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(profile.getUniqueId());
+            if (bukkitProfile == null) {
+                continue;
+            }
 
-        sender.sendMessage("Match created with id " + matchData.getId() + ".");
+            ProfileMatch profileMatch = bukkitProfile.getMatch();
+            if (!profileMatch.getMatchIds().contains(matchData.getId())) {
+                profileMatch.addMatchId(matchData.getId());
+                bukkitEngine.getClientAPI().getProfileHandler().saveProfile(bukkitProfile);
+                i++;
+            }
+        }
+        sender.sendMessage(CC.prefix("§a" + i + " profiles synchronisés.", CC.AKIRA_PREFIX));
     }
 
     @Command(names = "loadplayertextures", weight = RankWeight.ADMIN)
