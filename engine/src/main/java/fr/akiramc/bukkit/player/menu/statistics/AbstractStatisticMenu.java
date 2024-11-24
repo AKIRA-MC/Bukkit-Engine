@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.player.menu.statistics;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
@@ -8,6 +9,7 @@ import fr.akiramc.bukkit.player.statistic.GameMode;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.AllArgsConstructor;
@@ -79,11 +81,11 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
     public abstract List<Button> getOtherButtons(Player player);
 
     private class PlayerKilledButton extends Button {
-        private static void sortNameMatch(List<String> lore, Map<String, Integer> nameMatches) {
+        private static void sortNameMatch(List<String> lore, Map<UUID, Integer> nameMatches) {
             int i = 0;
-            for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(
+            for (Map.Entry<UUID, Integer> entry : nameMatches.entrySet().stream().sorted(
                     Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
-                String playerName = entry.getKey();
+                String playerName = API.getProfileHandler().getUsername(entry.getKey());
                 int matches = entry.getValue();
 
                 if (i++ >= 10) {
@@ -99,9 +101,9 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
 
-            Map<String, Integer> nameMatches = new HashMap<>();
-            for (String playerName : getStatistic().getPlayerKills()) {
-                nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
+            Map<UUID, Integer> nameMatches = new HashMap<>();
+            for (UUID playerId : getStatistic().getPlayerKills()) {
+                nameMatches.put(playerId, getStatistic().getPlayerKills(playerId));
             }
 
             lore.add(" ");
@@ -117,6 +119,11 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
 
             return new ItemBuilder(Material.DIAMOND_AXE).setName("§6§lJoueurs Tués").hideItemFlags().setLore(lore).toItemStack();
         }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new KillStatisticMenu(playerName, getStatistic(), oldMenu));
+        }
     }
 
     private class PlayerDeathsButton extends Button {
@@ -124,9 +131,9 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
 
-            Map<String, Integer> nameMatches = new HashMap<>();
-            for (String playerName : getStatistic().getPlayerDeaths()) {
-                nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
+            Map<UUID, Integer> nameMatches = new HashMap<>();
+            for (UUID playerId : getStatistic().getPlayerDeaths()) {
+                nameMatches.put(playerId, getStatistic().getPlayerDeaths(playerId));
             }
 
             lore.add(" ");
@@ -141,6 +148,11 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             lore.add(CC.CLICK_ME);
 
             return new ItemBuilder(Material.GOLD_CHESTPLATE).setName("§6§lMorts").setLore(lore).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new DeathStatisticMenu(playerName, getStatistic(), oldMenu));
         }
     }
 

@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.player.menu.statistics.list.JJKStatisticMenu;
 import fr.akiramc.bukkit.player.menu.statistics.list.WanoStatisticMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.statistics.StatisticData;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import fr.akiramc.shared.util.TimeUtil;
@@ -24,7 +25,7 @@ import java.util.*;
 public enum GameMode {
     JJK(Heads.GOJO, JJKStatisticMenu.class),
     WANO(Heads.LUFFY, WanoStatisticMenu.class),
-    ONE_SHOT(Heads.TARGET, null),
+    TARGET(Heads.TARGET, null),
     ALL_STARS(Heads.KILLUA, AllStarsStatisticMenu.class);
 
     private final Heads head;
@@ -56,14 +57,14 @@ public enum GameMode {
         lore.add("§8┃ Kills:");
         int i = 3;
         if (!statistic.getPlayerKills().isEmpty()) {
-            Map<String, Integer> nameMatches = new HashMap<>();
-            for (String playerName : statistic.getPlayerKills()) {
-                nameMatches.put(playerName, nameMatches.getOrDefault(playerName, 0) + 1);
+            Map<UUID, Integer> nameMatches = new HashMap<>();
+            for (UUID playerId : statistic.getPlayerKills()) {
+                nameMatches.put(playerId, statistic.getPlayerKills(playerId));
             }
 
-            for (Map.Entry<String, Integer> entry : nameMatches.entrySet().stream().sorted(
+            for (Map.Entry<UUID, Integer> entry : nameMatches.entrySet().stream().sorted(
                     Map.Entry.comparingByValue(Comparator.reverseOrder())).toList()) {
-                String playerName = entry.getKey();
+                String playerName = API.getProfileHandler().getUsername(entry.getKey());
                 int matches = entry.getValue();
 
                 if (i == 0) {

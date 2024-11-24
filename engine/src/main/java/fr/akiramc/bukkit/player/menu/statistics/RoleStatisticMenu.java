@@ -37,10 +37,9 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
             RoleStatisticData roleStatisticData = (RoleStatisticData) getStatistic();
             Map<String, Integer> rolesMatches = new HashMap<>();
             for (RoleStatisticData.RoleInfo role : roleStatisticData.getRoles()) {
-                String color = role.getCampName().substring(0, 2);
                 String name = role.getRoleName();
 
-                rolesMatches.put(color + name, rolesMatches.getOrDefault(color + name, 0) + 1);
+                rolesMatches.put(name, rolesMatches.getOrDefault(name, 0) + 1);
             }
 
             lore.add(" ");
@@ -60,7 +59,7 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                         break;
                     }
 
-                    lore.add(" §8» " + roleInfo + "§7: §f" + matches);
+                    lore.add(" §8» §7" + roleInfo + "§7: §f" + matches);
                 }
             }
             lore.add(" ");

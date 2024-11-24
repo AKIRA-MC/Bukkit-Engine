@@ -180,11 +180,6 @@ public class PunishmentListMenu extends PaginatedMenu {
                     return;
                 }
 
-                if (punishment.getReason().equals("Blacklist")) {
-                    player.sendMessage(CC.prefix("Pas d'unbl désolé poto", CC.AKIRA_PREFIX));
-                    return;
-                }
-
                 API.getPunishmentHandler().removePunishment(punishment);
                 punishments.remove(punishment);
             }

@@ -12,11 +12,14 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.match.ClientMatch;
 import fr.akiramc.shared.match.MatchHandler;
+import fr.akiramc.shared.match.MatchType;
 import fr.akiramc.shared.match.data.ClientMatchData;
 import fr.akiramc.shared.match.data.MatchKillData;
 import fr.akiramc.shared.match.impl.ClientMatchAS;
+import fr.akiramc.shared.match.impl.ClientMatchJJK;
 import fr.akiramc.shared.match.impl.ClientMatchUHC;
 import fr.akiramc.shared.match.profile.defaults.MatchASProfile;
+import fr.akiramc.shared.match.profile.defaults.MatchJJKProfile;
 import fr.akiramc.shared.match.profile.impl.ClientMatchUHCProfile;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.mongo.MongoHandler;
@@ -31,6 +34,7 @@ import fr.akiramc.shared.statistics.ClientStatisticsHandler;
 import fr.akiramc.shared.statistics.StatisticsHandler;
 import fr.akiramc.shared.statistics.defaults.RoleStatisticData;
 import fr.akiramc.shared.statistics.defaults.list.ClientAllStarsStatisticData;
+import fr.akiramc.shared.statistics.defaults.list.ClientJJKStatisticData;
 import fr.akiramc.shared.statistics.model.ClientStatisticModel;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
@@ -39,10 +43,7 @@ import org.bukkit.entity.Player;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -78,7 +79,128 @@ public class DebugCommands {
         sender.sendMessage("Saved a total of " + i.get() + " profiles.");
     }
 
-    public void syncMatchStats(Player sender, Profile profile, boolean log) {
+    public void syncJJKMatchStats(Player sender, Profile profile) {
+        MongoHandler mongoHandler = ClientAPI.getInstance().getMongoHandler();
+        MatchCollection matchCollection = mongoHandler.getMatchCollection();
+
+        ProfileMatch profileMatch = profile.getMatch();
+
+        int count = profileMatch.getMatchIds().size();
+        if (count == 0) {
+            return;
+        }
+
+        AtomicInteger deaths = new AtomicInteger();
+        AtomicInteger matches = new AtomicInteger();
+        AtomicInteger wins = new AtomicInteger();
+        AtomicInteger highestKills = new AtomicInteger();
+        AtomicLong fastestMatch = new AtomicLong();
+        AtomicLong longestMatch = new AtomicLong();
+        AtomicLong playTime = new AtomicLong();
+
+        AtomicDouble damageDealt = new AtomicDouble();
+        AtomicDouble damageTaken = new AtomicDouble();
+
+        AtomicInteger cursedSpiritsKills = new AtomicInteger();
+        AtomicInteger extensionsReceived = new AtomicInteger();
+        AtomicInteger extensionsGiven = new AtomicInteger();
+        AtomicInteger corpsesReported = new AtomicInteger();
+
+        Map<UUID, Integer> playerDeaths = new HashMap<>();
+        Map<UUID, Integer> playerKills = new HashMap<>();
+        List<RoleStatisticData.RoleInfo> roleInfos = new ArrayList<>();
+
+
+        matchCollection.findMatches(new ArrayList<>(profileMatch.getMatchIds())).doOnError(Throwable::printStackTrace).subscribe(clientMatchData -> {
+            ClientMatch clientMatch = clientMatchData.getMatch();
+            if (!(clientMatch instanceof ClientMatchJJK matchJJK)) {
+                return;
+            }
+
+            MatchJJKProfile matchJJKProfile = matchJJK.getProfile(profile.getUniqueId());
+            if (matchJJKProfile == null) {
+                return;
+            }
+
+            matches.getAndIncrement();
+            if (matchJJKProfile.isDead()) {
+                deaths.getAndIncrement();
+                UUID deathUniqueId = matchJJKProfile.getDeathData().getUniqueId();
+                if (deathUniqueId != null) {
+                    playerDeaths.put(deathUniqueId, playerDeaths.getOrDefault(deathUniqueId, 0) + 1);
+                }
+            }
+
+            if (matchJJK.getWinData().getWinners().contains(profile.getUniqueId())) {
+                wins.getAndIncrement();
+            }
+
+            if (matchJJKProfile.getKills() > highestKills.get()) {
+                highestKills.set(matchJJKProfile.getKills());
+            }
+
+            for (MatchKillData killData : matchJJKProfile.getKillData()) {
+                UUID killUniqueId = killData.getUniqueId();
+                if (killUniqueId == null) {
+                    continue;
+                }
+                playerKills.put(killUniqueId, playerKills.getOrDefault(killUniqueId, 0) + 1);
+            }
+
+            String campName = matchJJKProfile.getCampName();
+            String roleName = matchJJKProfile.getRoleName().substring(2);
+
+            roleInfos.add(new RoleStatisticData.RoleInfo(campName, roleName));
+
+            damageDealt.addAndGet(matchJJKProfile.getDamageDealt());
+            damageTaken.addAndGet(matchJJKProfile.getDamageTaken());
+
+            long duration = matchJJKProfile.isDead() ? matchJJKProfile.getDeathData().getTime() : matchJJK.getDuration();
+
+            if (duration < fastestMatch.get() || fastestMatch.get() == 0) {
+                fastestMatch.set(duration);
+            }
+
+            if (duration > longestMatch.get()) {
+                longestMatch.set(duration);
+            }
+
+            cursedSpiritsKills.addAndGet(matchJJKProfile.getCursedSpiritsKills());
+            extensionsReceived.addAndGet(matchJJKProfile.getExtensionsReceived());
+            extensionsGiven.addAndGet(matchJJKProfile.getExtensionsGiven());
+            corpsesReported.addAndGet(matchJJKProfile.getCorpsesReported());
+
+            playTime.addAndGet(duration);
+        }, Throwable::printStackTrace, () -> {
+
+            StatisticsHandler statisticsHandler = API.getStatisticsHandler();
+
+            ClientStatisticModel model = (ClientStatisticModel) statisticsHandler.loadModelSync(profile.getUniqueId());
+            ClientJJKStatisticData jjkStatisticData = new ClientJJKStatisticData();
+            jjkStatisticData.setDeaths(deaths.get());
+            jjkStatisticData.setMatches(matches.get());
+            jjkStatisticData.setWins(wins.get());
+            jjkStatisticData.setHighestKills(highestKills.get());
+            jjkStatisticData.setFastestMatch(fastestMatch.get());
+            jjkStatisticData.setLongestMatch(longestMatch.get());
+            jjkStatisticData.setPlayTime(playTime.get());
+            jjkStatisticData.setPlayerDeaths(playerDeaths);
+            jjkStatisticData.setPlayerKills(playerKills);
+            jjkStatisticData.getRolesList().addAll(roleInfos);
+            jjkStatisticData.setDamageDealt(damageDealt.get());
+            jjkStatisticData.setDamageTaken(damageTaken.get());
+
+            jjkStatisticData.setCorpsesReported(corpsesReported.get());
+            jjkStatisticData.setCursedSpiritsKills(cursedSpiritsKills.get());
+            jjkStatisticData.setExtensionsGiven(extensionsGiven.get());
+            jjkStatisticData.setExtensionsReceived(extensionsReceived.get());
+
+            model.setRoleJJKData(jjkStatisticData);
+            statisticsHandler.updateModel(profile.getUniqueId(), model);
+        });
+    }
+
+    public void syncASMatchStats(Player sender, Profile profile) {
         MongoHandler mongoHandler = ClientAPI.getInstance().getMongoHandler();
         MatchCollection matchCollection = mongoHandler.getMatchCollection();
 
@@ -101,8 +223,8 @@ public class DebugCommands {
             AtomicDouble damageDealt = new AtomicDouble();
             AtomicDouble damageTaken = new AtomicDouble();
 
-            List<String> playerDeaths = new ArrayList<>();
-            List<String> playerKills = new ArrayList<>();
+            Map<UUID, Integer> playerDeaths = new HashMap<>();
+            Map<UUID, Integer> playerKills = new HashMap<>();
             List<RoleStatisticData.RoleInfo> roleInfos = new ArrayList<>();
 
             matchCollection.findMatches(new ArrayList<>(profileMatch.getMatchIds())).doOnError(Throwable::printStackTrace).subscribe(clientMatchData -> {
@@ -116,10 +238,14 @@ public class DebugCommands {
                     return;
                 }
 
+
                 matches.getAndIncrement();
                 if (matchASProfile.isDead()) {
                     deaths.getAndIncrement();
-                    playerDeaths.add(API.getProfileHandler().getUsername(matchASProfile.getDeathData().getUniqueId()));
+                    UUID deathUniqueId = matchASProfile.getDeathData().getUniqueId();
+                    if (deathUniqueId != null) {
+                        playerDeaths.put(deathUniqueId, playerDeaths.getOrDefault(deathUniqueId, 0) + 1);
+                    }
                 }
 
                 if (matchAS.getWinData().getWinners().contains(profile.getUniqueId())) {
@@ -131,14 +257,17 @@ public class DebugCommands {
                 }
 
                 for (MatchKillData killData : matchASProfile.getKillData()) {
-                    playerKills.add(API.getProfileHandler().getUsername(killData.getUniqueId()));
+                    UUID killUniqueId = killData.getUniqueId();
+                    if (killUniqueId == null) {
+                        continue;
+                    }
+                    playerKills.put(killUniqueId, playerKills.getOrDefault(killUniqueId, 0) + 1);
                 }
 
                 String campName = matchASProfile.getCampName();
                 String roleName = matchASProfile.getRoleName().substring(2);
 
-                RoleStatisticData.RoleInfo roleInfo = new RoleStatisticData.RoleInfo(campName, roleName);
-                roleInfos.add(roleInfo);
+                roleInfos.add(new RoleStatisticData.RoleInfo(campName, roleName));
 
                 damageDealt.addAndGet(matchASProfile.getDamageDealt());
                 damageTaken.addAndGet(matchASProfile.getDamageTaken());
@@ -153,22 +282,9 @@ public class DebugCommands {
                     longestMatch.set(duration);
                 }
 
-
                 playTime.addAndGet(duration);
             }, Throwable::printStackTrace, () -> {
 
-                if (log) {
-                    sender.sendMessage("Deaths: " + deaths.get());
-                    sender.sendMessage("Matches: " + matches.get());
-                    sender.sendMessage("Wins: " + wins.get());
-                    sender.sendMessage("Highest Kills: " + highestKills.get());
-                    sender.sendMessage("Fastest Match: " + fastestMatch.get());
-                    sender.sendMessage("Longest Match: " + longestMatch.get());
-                    sender.sendMessage("Play Time: " + playTime.get());
-                    sender.sendMessage("Damage Dealt: " + damageDealt.get());
-                    sender.sendMessage("Damage Taken: " + damageTaken.get());
-
-                }
 
                 StatisticsHandler statisticsHandler = API.getStatisticsHandler();
 
@@ -184,16 +300,16 @@ public class DebugCommands {
                 allStarsStatisticData.setPlayerDeaths(playerDeaths);
                 allStarsStatisticData.setPlayerKills(playerKills);
                 allStarsStatisticData.getRolesList().addAll(roleInfos);
-                allStarsStatisticData.setDamageDealt((float) damageDealt.get());
-                allStarsStatisticData.setDamageTaken((float) damageTaken.get());
+                allStarsStatisticData.setDamageDealt(damageDealt.get());
+                allStarsStatisticData.setDamageTaken(damageTaken.get());
                 model.getRoleAllStarsSeasonData().put(StatisticModel.SEASON_CURRENT, allStarsStatisticData);
                 statisticsHandler.updateModel(profile.getUniqueId(), model);
             });
         });
     }
 
-    @Command(names = "syncmatchstats", weight = RankWeight.ADMIN)
-    public void syncMatchStats(Player sender, @Param(name = "pseudo", baseValue = "--all", completePlayers = true) String name) {
+    @Command(names = "syncmatchstats", weight = RankWeight.ADMIN, async = true)
+    public void syncMatchStats(Player sender, @Param(name = "mode", tabCompleteFlags = {"JJK", "ALL_STARS"}) String mode, @Param(name = "pseudo", completePlayers = true) String name) {
         MongoHandler mongoHandler = ClientAPI.getInstance().getMongoHandler();
         ClientProfileHandler profileHandler = ClientAPI.getInstance().getProfileHandler();
 
@@ -204,7 +320,17 @@ public class DebugCommands {
                 return;
             }
 
-            syncMatchStats(sender, profile, true);
+            MatchType matchType = MatchType.valueOf(mode);
+            if (matchType == null) {
+                sender.sendMessage(CC.prefix("§cMode non trouvé.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            if (matchType == MatchType.JJK) {
+                syncJJKMatchStats(sender, profile);
+            } else if (matchType == MatchType.ALL_STARS) {
+                syncASMatchStats(sender, profile);
+            }
             sender.sendMessage(CC.prefix("Synchronisation des statistiques de " + profile.getName() + "...", CC.AKIRA_PREFIX));
             return;
         }
@@ -219,14 +345,13 @@ public class DebugCommands {
                 .asTask(() -> {
                     UUID uuid = uuids.get(i.get());
                     mongoHandler.getProfileCollection().loadProfile(uuid).subscribe(clientProfile -> {
-                        syncMatchStats(sender, clientProfile, false);
+                        syncASMatchStats(sender, clientProfile);
                         i.getAndIncrement();
                         if (sender != null) {
                             Title.sendActionBar(sender, "Synced " + i + "/" + count + " - " + clientProfile.getName());
                         }
                     });
-                })
-                .run();
+                }).run();
     }
 
     @Command(names = "syncmatch", weight = RankWeight.ADMIN, async = true)
