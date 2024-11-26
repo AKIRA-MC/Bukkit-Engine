@@ -1,5 +1,11 @@
 package fr.akiramc.bukkit.server.command;
 
+import com.lunarclient.apollo.Apollo;
+import com.lunarclient.apollo.module.transfer.TransferModule;
+import com.lunarclient.apollo.module.transfer.TransferRequest;
+import com.lunarclient.apollo.module.transfer.TransferResponse;
+import com.lunarclient.apollo.player.ApolloPlayer;
+import com.lunarclient.apollo.player.ApolloPlayerManager;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
@@ -15,6 +21,7 @@ import org.bukkit.metadata.MetadataValue;
 import org.bukkit.metadata.Metadatable;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @MainCommand(names = "player", displayName = "Gestion du Joueur", helpCommand = "help", weight = RankWeight.RESP)
@@ -184,5 +191,29 @@ public class PlayerCommand {
     public void setpickupExperience(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "pickupExperience") boolean pickupExperience) {
         target.setCanPickupExperience(pickupExperience);
         sender.sendMessage(CC.prefix("Tu as mis le joueur §a" + target.getName() + "§f à §6" + target.isCanPickupExperience() + "§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "transfer", weight = RankWeight.RESP, description = "Transférer un joueur sur un autre serveur", priority = 28)
+    public void transfer(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "serveur") String server) {
+        ApolloPlayerManager playerManager = Apollo.getPlayerManager();
+
+        Optional<ApolloPlayer> optionalPlayer = playerManager.getPlayer(target.getUniqueId());
+
+        if (optionalPlayer.isEmpty()) {
+            sender.sendMessage(CC.prefix("§c§l" + target.getName() + " §cn'est pas sur LunarClient.", CC.AKIRA_PREFIX));
+            return;
+        }
+
+        TransferModule transferModule = Apollo.getModuleManager().getModule(TransferModule.class);
+        transferModule.transfer(optionalPlayer.get(), server)
+                .onSuccess(success -> {
+                    TransferResponse.Status status = success.getStatus();
+
+                    if (status == TransferResponse.Status.ACCEPTED) {
+                        sender.sendMessage(CC.prefix("§b" + target.getName() + " §fa §aaccepté §fle transfère vers le serveur §6" + server + "§f.", CC.AKIRA_PREFIX));
+                    } else {
+                        sender.sendMessage(CC.prefix("§c§l" + target.getName() + " §ca refusé §fle transfère vers le serveur §c§l" + server + "§c.", CC.AKIRA_PREFIX));
+                    }
+                });
     }
 }
