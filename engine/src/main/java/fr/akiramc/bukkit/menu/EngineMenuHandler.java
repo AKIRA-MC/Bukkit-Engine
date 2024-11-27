@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.menu;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.bukkit.MenuListener;
 import fr.akiramc.bukkit.menu.bukkit.MenuUpdateTask;
-import fr.akiramc.bukkit.player.menu.MenuI18n;
 import fr.akiramc.shared.API;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -30,7 +29,6 @@ public class EngineMenuHandler implements MenuHandler {
 
         bukkitEngine.getServer().getPluginManager().registerEvents(new MenuListener(this), bukkitEngine);
         bukkitEngine.getServer().getScheduler().runTaskTimer(bukkitEngine, new MenuUpdateTask(this), 5L, 5L);
-        API.getTranslationHandler().registerTranslation(new MenuI18n());
     }
 
     /**

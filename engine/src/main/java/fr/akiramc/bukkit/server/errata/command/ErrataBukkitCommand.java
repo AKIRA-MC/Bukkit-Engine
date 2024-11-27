@@ -27,7 +27,7 @@ public class ErrataBukkitCommand {
     private final ErrataBukkitHandler bukkitHandler;
 
     @SubCommand(names = "cps", description = "Récupérer les CPS", async = true)
-    public void getCPS(Player player, @Param(name = "joueur") Player target) {
+    public void getCPS(Player player, @Param(name = "player") Player target) {
         BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(target);
         player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
         player.sendMessage();
@@ -41,7 +41,7 @@ public class ErrataBukkitCommand {
     }
 
     @SubCommand(names = "logs", description = "Voir les logs", async = true)
-    public void getLogs(Player player, @Param(name = "joueur") String targetName, @Param(name = "page", baseValue = "1") int page) {
+    public void getLogs(Player player, @Param(name = "player") String targetName, @Param(name = "page", baseValue = "1") int page) {
         UUID targetUUID = bukkitEngine.getClientAPI().getProfileHandler().getUniqueId(targetName);
         if (targetUUID == null) {
             player.sendMessage(CC.prefix("§cCe joueur n'existe pas.", CC.AKIRA_PREFIX));

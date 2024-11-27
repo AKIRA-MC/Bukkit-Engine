@@ -47,7 +47,9 @@ public class EnchantType implements PType<org.bukkit.enchantments.Enchantment> {
     public org.bukkit.enchantments.Enchantment transform(CommandSender sender, String string) {
         Enchantment enchantment = Enchantment.getByName(string);
         if (enchantment == null) {
-            sender.sendMessage(CC.prefix("§cCet enchantement n'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_enchant"));
+            }
             return null;
         }
         return CraftEnchantment.getById(enchantment.id);

@@ -14,7 +14,9 @@ public class WorldType implements PType<World> {
     public World transform(CommandSender sender, String string) {
         World world = sender.getServer().getWorld(string);
         if (world == null) {
-            sender.sendMessage(CC.prefix("§cLe monde §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_world", string));
+            }
             return null;
         }
 

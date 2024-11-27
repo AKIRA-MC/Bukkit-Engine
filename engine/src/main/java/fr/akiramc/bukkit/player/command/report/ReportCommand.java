@@ -14,18 +14,18 @@ public class ReportCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = {"report"})
-    public void reportPlayer(Player player, @Param(name = "joueur") Player target) {
+    public void reportPlayer(Player player, @Param(name = "player") Player target) {
         if (target.equals(player)) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas te report.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "report_cooldown"));
             return;
         }
 
         BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
         if (bukkitPlayer.isReportCooldown()) {
-            player.sendMessage(CC.prefix("§cTu dois attendre avant entre chaque report.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "report_cooldown"));
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(player, new ReportMenu(bukkitEngine, target));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "functionality_not_available"));
     }
 }

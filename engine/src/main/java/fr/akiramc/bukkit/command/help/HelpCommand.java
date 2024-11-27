@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.command.help;
 
-import com.google.common.base.Strings;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
@@ -45,6 +44,12 @@ public class HelpCommand {
             return;
         }
 
+        int maxPage = getTotalPages(profile);
+        if (page < 1 || page > maxPage) {
+            page = 1;
+        }
+
+
         List<SubCommand> validCommands = this.subCommands.keySet().stream()
                 .filter(subCommand -> profile.getRanks().hasPermission(subCommand.weight()))
                 .filter(subCommand -> !subCommand.disableHelp())
@@ -61,66 +66,68 @@ public class HelpCommand {
 
         EngineCommandHandler commandHandler = BukkitEngine.getInstance().getCommandHandler();
         String nonFixedCommand = commandHandler.getNonFixedMainCommand().get(mainCommand.names()[0]);
-        player.sendMessage(getLineWithText(nonFixedCommand == null ? mainCommand.displayName() : nonFixedCommand));
+
+        String displayName = nonFixedCommand == null ? mainCommand.displayName() : nonFixedCommand;
+        player.sendMessage(CC.translate(player, "help_header", mainCommand.lightColor().toString(), mainCommand.normalColor().toString(),
+                mainCommand.darkColor().toString(), displayName));
 
         for (SubCommand subCommand : subCommands) {
+            if (subCommand.description().isEmpty()) {
+                continue;
+            }
+
             Method method = this.subCommands.get(subCommand);
 
-            String message = " §8» §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method);
-            if (!subCommand.description().isEmpty()) {
-                message += " §8- §f" + subCommand.description();
-            }
-            player.sendMessage(message);
+            ChatColor paramColor = mainCommand.lightColor().asBungee() == ChatColor.YELLOW ? ChatColor.AQUA : ChatColor.YELLOW;
+            String message = mainCommand.normalColor() + "/§f" + command + " " + mainCommand.lightColor() + subCommand.names()[0] + paramColor + getParameters(method);
+            player.sendMessage(CC.translate(player, "help_format", message, CC.translate(player, subCommand.description())));
         }
 
-        ComponentBuilder componentBuilder = new ComponentBuilder("§7▎ ")
-                .append("Page ").color(ChatColor.GRAY)
-                .append(String.valueOf(page)).color(ChatColor.GREEN)
-                .append("/").color(ChatColor.GRAY)
-                .append(String.valueOf(getTotalPages(profile))).color(ChatColor.GREEN)
-                .append(" -").color(ChatColor.GRAY);
+        String footer = CC.translate(player, "help_footer_1", mainCommand.lightColor().toString(), String.valueOf(page), String.valueOf(maxPage));
+
+        ComponentBuilder componentBuilder = new ComponentBuilder(footer);
 
         if (page == 1) {
             componentBuilder
-                    .append(" [").color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
-                    .append("«").color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
-                    .append("«").color(ChatColor.GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
-                    .append("]").color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null);
+                    .append(" [").reset().color(ChatColor.DARK_GRAY).bold(false).event((ClickEvent) null).event((HoverEvent) null)
+                    .append("«").reset().color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
+                    .append("«").reset().color(ChatColor.GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
+                    .append("]").reset().color(ChatColor.DARK_GRAY).bold(false).event((ClickEvent) null).event((HoverEvent) null);
         } else {
             HoverEvent previous = new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                    new TextComponent("§6§l«§e§l«")
+                    new TextComponent("§fPage " + mainCommand.normalColor() + (page - 1))
             });
             ClickEvent clickEvent = new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page - 1));
 
             componentBuilder
-                    .append(" [").color(ChatColor.DARK_GRAY).bold(true).event(previous).event(clickEvent)
-                    .append("«").color(ChatColor.GOLD).bold(true).event(previous).event(clickEvent)
-                    .append("«").color(ChatColor.YELLOW).bold(true).event(previous).event(clickEvent)
-                    .append("]").color(ChatColor.DARK_GRAY).bold(true).event(previous).event(clickEvent);
+                    .append(" [").reset().color(ChatColor.DARK_GRAY).bold(false).event(previous).event(clickEvent)
+                    .append("«").reset().color(mainCommand.normalColor().asBungee()).bold(true).event(previous).event(clickEvent)
+                    .append("«").reset().color(mainCommand.lightColor().asBungee()).bold(true).event(previous).event(clickEvent)
+                    .append("]").reset().color(ChatColor.DARK_GRAY).bold(false).event(previous).event(clickEvent);
         }
 
         if (page == getTotalPages(profile)) {
             componentBuilder
-                    .append(" [").color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
-                    .append("»").color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
-                    .append("»").color(ChatColor.GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
-                    .append("]").color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null);
+                    .append(" [").reset().color(ChatColor.DARK_GRAY).bold(false).event((ClickEvent) null).event((HoverEvent) null)
+                    .append("»").reset().color(ChatColor.DARK_GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
+                    .append("»").reset().color(ChatColor.GRAY).bold(true).event((ClickEvent) null).event((HoverEvent) null)
+                    .append("]").reset().color(ChatColor.DARK_GRAY).bold(false).event((ClickEvent) null).event((HoverEvent) null);
         } else {
             HoverEvent next = new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
-                    new TextComponent("§6§l»§e§l»")
+                    new TextComponent("§fPage " + mainCommand.normalColor() + (page + 1))
             });
             ClickEvent clickEvent = new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page + 1));
 
             componentBuilder
-                    .append(" [").color(ChatColor.DARK_GRAY).bold(true).event(next).event(clickEvent)
-                    .append("»").color(ChatColor.GOLD).bold(true).event(next).event(clickEvent)
-                    .append("»").color(ChatColor.YELLOW).bold(true).event(next).event(clickEvent)
-                    .append("]").color(ChatColor.DARK_GRAY).bold(true).event(next).event(clickEvent);
+                    .append(" [").reset().color(ChatColor.DARK_GRAY).bold(false).event(next).event(clickEvent)
+                    .append("»").reset().color(mainCommand.normalColor().asBungee()).bold(true).event(next).event(clickEvent)
+                    .append("»").reset().color(mainCommand.lightColor().asBungee()).bold(true).event(next).event(clickEvent)
+                    .append("]").reset().color(ChatColor.DARK_GRAY).bold(false).event(next).event(clickEvent);
         }
 
-        player.sendMessage(" ");
+        String footer2 = CC.translate(player, "help_footer_2", mainCommand.lightColor().toString(), mainCommand.normalColor().toString(), command);
         player.spigot().sendMessage(componentBuilder.create());
-        player.sendMessage(getEmptyLine());
+        player.sendMessage(footer2);
     }
 
     public String getParameters(Method method) {
@@ -132,76 +139,11 @@ public class HelpCommand {
 
             Param param = parameter.getAnnotation(Param.class);
             if (param.baseValue().isEmpty()) {
-                stringBuilder.append(" <").append(param.name()).append(">");
+                stringBuilder.append(" [").append(param.name()).append("]");
             } else {
                 stringBuilder.append(" [").append(param.name()).append("]");
             }
         }
         return stringBuilder.toString();
-    }
-
-    public static String getEmptyLine() {
-        String start = Strings.repeat("-", 43 / 2);
-        String end = Strings.repeat("-", 43 / 2);
-
-        StringBuilder startBuilder = new StringBuilder("§f§m");
-        for (int i = 0; i < start.length(); i++) {
-            startBuilder.append(start.charAt(i));
-            if (i == start.length() / 3) {
-                startBuilder.append("§6§m");
-            } else if (i == start.length() / 3 * 2) {
-                startBuilder.append("§8§m");
-            }
-        }
-
-        StringBuilder endBuilder = new StringBuilder("§8§m");
-        for (int i = 0; i < end.length(); i++) {
-            endBuilder.append(end.charAt(i));
-            if (i == end.length() / 3) {
-                endBuilder.append("§6§m");
-            } else if (i == end.length() / 3 * 2) {
-                endBuilder.append("§f§m");
-            }
-        }
-
-        return startBuilder.toString() + endBuilder;
-    }
-
-    public static String getLineWithText(String text) {
-        StringBuilder start = new StringBuilder("-+");
-        StringBuilder end = new StringBuilder("+-");
-
-        int textLength = text.length();
-
-        for (int i = 0; i < 18 - (textLength / 2); i++) {
-            start.append("-");
-            end.insert(0, "-");
-        }
-
-        if (textLength % 2 == 0) {
-            end.insert(0, "-");
-        }
-
-        StringBuilder startBuilder = new StringBuilder("§f§m");
-        for (int i = 0; i < start.length(); i++) {
-            startBuilder.append(start.charAt(i));
-            if (i == start.length() / 3) {
-                startBuilder.append("§6§m");
-            } else if (i == start.length() / 3 * 2) {
-                startBuilder.append("§8§m");
-            }
-        }
-
-        StringBuilder endBuilder = new StringBuilder("§8§m");
-        for (int i = 0; i < end.length(); i++) {
-            endBuilder.append(end.charAt(i));
-            if (i == end.length() / 3) {
-                endBuilder.append("§6§m");
-            } else if (i == end.length() / 3 * 2) {
-                endBuilder.append("§f§m");
-            }
-        }
-
-        return startBuilder + "§8( §e" + text + " §8)" + endBuilder;
     }
 }

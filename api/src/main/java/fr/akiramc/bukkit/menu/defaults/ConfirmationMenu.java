@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import org.bukkit.entity.Player;
@@ -69,7 +70,7 @@ public class ConfirmationMenu extends Menu {
     private class ValidateButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName("§8[§a✔§8] §a§lValider").toItemStack();
+            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName(CC.translate(player, "validate")).toItemStack();
         }
 
         @Override
@@ -82,7 +83,7 @@ public class ConfirmationMenu extends Menu {
     private class CancelButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.RED_FORWARD.createItemStack(player)).setName("§8[§c✗§8] §c§lAnnuler").toItemStack();
+            return new ItemBuilder(Heads.RED_FORWARD.createItemStack(player)).setName(CC.translate(player, "cancel")).toItemStack();
         }
 
         @Override

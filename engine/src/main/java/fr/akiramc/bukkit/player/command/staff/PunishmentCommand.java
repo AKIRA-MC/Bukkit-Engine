@@ -19,45 +19,44 @@ public class PunishmentCommand {
     private final BukkitEngine bukkitEngine;
 
     @Command(names = {"manage", "info"}, weight = RankWeight.MOD_TEST, async = true)
-    public void managerUser(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
+    public void managerUser(Player sender, @Param(name = "player", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas la permission d'éxécuter cette commande.", CC.STAFF_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
             return;
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            sender.sendMessage(CC.prefix("§cCe joueur n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", playerName));
             return;
         }
 
         if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7) §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_is_disguise", profile.getName()));
             return;
         }
 
-        API.getGuildHandler().loadGuildFromPlayer(profile.getUniqueId(), guild -> {
-            bukkitEngine.getMenuHandler().openMenu(sender, new ManagePlayerMenu(bukkitEngine, profile, guild));
-        });
+        API.getGuildHandler().loadGuildFromPlayer(profile.getUniqueId(), guild ->
+                bukkitEngine.getMenuHandler().openMenu(sender, new ManagePlayerMenu(bukkitEngine, profile, guild)));
     }
 
     @Command(names = {"casier", "c", "check"}, weight = RankWeight.MOD_TEST, async = true)
-    public void checkUser(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
+    public void checkUser(Player sender, @Param(name = "player", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas la permission d'éxécuter cette commande.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
             return;
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + playerName + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", playerName));
             return;
         }
 
         if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7) §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_is_disguise", profile.getName()));
             return;
         }
 
@@ -65,21 +64,21 @@ public class PunishmentCommand {
     }
 
     @Command(names = "ss", weight = RankWeight.MOD_TEST, async = true)
-    public void ssPlayer(Player sender, @Param(name = "joueur", completePlayers = true) String playerName) {
+    public void ssPlayer(Player sender, @Param(name = "player", completePlayers = true) String playerName) {
         Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas la permission d'éxécuter cette commande.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
             return;
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + playerName + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", playerName));
             return;
         }
 
         if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_is_disguise", profile.getName()));
             return;
         }
 

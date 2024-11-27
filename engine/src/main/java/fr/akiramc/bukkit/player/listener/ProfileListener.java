@@ -62,7 +62,7 @@ public class ProfileListener implements Listener {
         boolean profileLoaded = profileHandler.getOnlineProfilesMap().containsKey(player.getUniqueId());
 
         if (!profileLoaded) {
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "§cUne erreur est survenue lors du chargement de votre profile...");
+            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, "§cAn internal error occurred while loading your profile. Please try again.");
             return;
         }
 

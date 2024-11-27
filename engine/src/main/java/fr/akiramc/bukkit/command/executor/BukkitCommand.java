@@ -37,7 +37,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
     public BukkitCommand(EngineCommandHandler engineCommandHandler, Method method, Object instance, Command command,
                          String usage, List<String> aliases) {
-        super(command.names()[0], command.description(), usage, aliases);
+        super(command.names()[0], command.  description(), usage, aliases);
 
         this.handler = engineCommandHandler;
         this.command = command;
@@ -73,7 +73,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
             boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
                     && command.privateUnlock() && overrider != null && overrider.hasPermission(player);
             if (!profile.getRanks().hasPermission(command.weight()) && !privateServerPermission) {
-                player.sendMessage(handler.getPermissionMessage());
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return false;
             }
         }
@@ -167,33 +167,16 @@ public class BukkitCommand extends org.bukkit.command.Command {
             }
         }
 
-        ClientAPI clientAPI = handler.getBukkitEngine().getClientAPI();
-        DiscordMessagePacket packet = new DiscordMessagePacket(
-                Channel.LOGS_COMMANDS,
-                "Command executed",
-                "Une nouvelle commande vient d'être exécutée, voici les informations sur la commande",
-                "",
-                Arrays.asList(
-                        new Field("Exécutée par", (commandSender instanceof Player player ? player.getName() : "Console"), true),
-                        new Field("Commande", command.names()[0], true),
-                        new Field("Arguments", Arrays.toString(args), true),
-                        new Field("Serveur", clientAPI.getServerHandler().getServerId(Bukkit.getPort()), true)
-                ),
-                Color.GRAY
-                );
-
         if (command.async()) {
             ForkJoinPool.commonPool().execute(() -> {
                 try {
                     method.invoke(instance, parameters.toArray());
-                    //clientAPI.getProtocolHandler().sendPacket(packet);
                 } catch (IllegalAccessException | InvocationTargetException e) {
                     e.printStackTrace();
                 }
             });
         } else {
             method.invoke(instance, parameters.toArray());
-            //clientAPI.getProtocolHandler().sendPacket(packet);
         }
         return false;
     }

@@ -28,7 +28,9 @@ public class MaterialType implements PType<Material> {
         }
 
         if (material == null) {
-            sender.sendMessage(CC.prefix("§cL'item §4" + string + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_material", string));
+            }
             return null;
         }
 

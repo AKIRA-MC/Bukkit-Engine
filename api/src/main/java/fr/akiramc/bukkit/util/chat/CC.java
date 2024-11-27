@@ -1,7 +1,13 @@
 package fr.akiramc.bukkit.util.chat;
 
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.entity.LightningStrike;
+import org.bukkit.entity.Player;
+
+import java.util.List;
 
 public class CC {
     public static final String UNICODE_VERTICAL_BAR = "▎";
@@ -37,5 +43,20 @@ public class CC {
 
     public static HoverEvent hover(String s) {
         return new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(s)});
+    }
+
+    public static String translate(Player player, String key, String... placeholders) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return API.getTranslationHandler().getTranslation(profile, key, placeholders);
+    }
+
+    public static List<String> translateList(Player player, String key, String... placeholders) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return API.getTranslationHandler().getTranslations(profile, key, placeholders);
+    }
+
+    public static String translate(String prefix, Player player, String key, String... placeholders) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return prefix(API.getTranslationHandler().getTranslation(profile, key, placeholders), prefix);
     }
 }

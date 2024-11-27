@@ -17,7 +17,9 @@ public class SoundType implements PType<Sound> {
         try {
             sound = Sound.valueOf(string.toUpperCase());
         } catch (IllegalArgumentException e) {
-            sender.sendMessage(CC.prefix("§cLe son §4" + string + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_sound", string));
+            }
         }
         return sound;
     }

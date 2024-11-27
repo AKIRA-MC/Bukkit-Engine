@@ -140,29 +140,28 @@ public class PlayerListener implements Listener, PacketListener {
         }
 
         ServerRichPresence.ServerRichPresenceBuilder richPresence = ServerRichPresence.builder()
-                .playerState("Joue")
-                .gameName("sur AKIRA ㊚　　　　　　　　　　　　　　　　　　　　　　       　　　　　");
+                .playerState("Playing").gameName("AKIRA ㊚");
         if (serverData instanceof LobbyServerData lobbyData) {
             String lobbyId = lobbyData.getId().split("-")[1];
-            richPresence.gameVariantName("Sur le Lobby #" + lobbyId);
+            richPresence.gameVariantName("Sur le Lobby " + lobbyId);
         } else if (serverData instanceof UHCServerData uhcData) {
             String status = switch (uhcData.getStatus()) {
-                case WAITING -> "Attente: ";
-                case STARTING -> "Lancement: ";
-                case PLAYING, FINISHED -> "En Jeu: ";
+                case WAITING -> "Waiting: ";
+                case STARTING -> "Starting: ";
+                case PLAYING, FINISHED -> "In game: ";
             };
             String gameMode = uhcData.getGameMode().getCustomName();
             richPresence.gameVariantName(status + gameMode);
         } else if (serverData instanceof GameServerData gameData) {
             String status = switch (gameData.getGameState()) {
-                case WAITING -> "Attente: ";
-                case STARTING -> "Lancement: ";
-                case PLAYING, FINISHED -> "En Jeu: ";
+                case WAITING -> "Waiting: ";
+                case STARTING -> "Starting: ";
+                case PLAYING, FINISHED -> "In game: ";
             };
             String gameMode = gameData.getGameMode().getCustomName();
             richPresence.gameVariantName(status + gameMode);
         } else if (serverData instanceof PracticeServerData) {
-            richPresence.gameVariantName("Connecté sur le Practice");
+            richPresence.gameVariantName("Connected on Practice");
         }
 
         richPresenceModule.overrideServerRichPresence(apolloPlayer, richPresence.build());

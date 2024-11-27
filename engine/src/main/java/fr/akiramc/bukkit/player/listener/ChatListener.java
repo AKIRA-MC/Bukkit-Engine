@@ -50,7 +50,7 @@ public class ChatListener implements Listener {
             }
 
             event.setCancelled(true);
-            player.sendMessage(CC.prefix("§cTu dois patienter entre chaque message (" + time + "s).", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "chat_cooldown", String.valueOf(time)));
             return;
         }
 

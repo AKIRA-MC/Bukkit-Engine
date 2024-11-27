@@ -25,8 +25,8 @@ import java.awt.*;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.*;
 import java.util.List;
+import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 
 @Getter
@@ -84,7 +84,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
             if (!profile.getRanks().hasPermission(mainCommand.weight())) {
-                player.sendMessage(handler.getPermissionMessage());
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return false;
             }
         }
@@ -98,9 +98,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             if (strings.length > 1) {
                 try {
                     page = Integer.parseInt(strings[1]);
-                } catch (NumberFormatException e) {
-                    commandSender.sendMessage(CC.prefix("§cLa page doit être un nombre.", CC.AKIRA_PREFIX));
-                    return false;
+                } catch (NumberFormatException ignored) {
                 }
             }
             helpCommand.display((Player) commandSender, alias, page);
@@ -123,7 +121,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                 SubCommandOverrider overrider = handler.getSubCommandOverrider();
 
                 if (overrider == null || !overrider.overrideSubCommand(player, mainCommand, commandName, args)) {
-                    commandSender.sendMessage(CC.prefix("§cImpossible de trouver la commande §4" + commandName + "§c.", CC.AKIRA_PREFIX));
+                    commandSender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "command_not_found", commandName));
                 }
             }
             return false;
@@ -151,7 +149,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(subCommand.weight())) {
-                commandSender.sendMessage(CC.prefix("§cImpossible de trouver la commande §4" + commandName + "§c.", CC.AKIRA_PREFIX));
+                commandSender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "command_not_found", commandName));
                 return false;
             }
         }
@@ -242,35 +240,17 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             }
         }
 
-        ClientAPI clientAPI = handler.getBukkitEngine().getClientAPI();
-        DiscordMessagePacket packet = new DiscordMessagePacket(
-                Channel.LOGS_COMMANDS,
-                "Command executed",
-                "Une nouvelle commande vient d'être exécutée, voici les informations sur la commande",
-                "",
-                Arrays.asList(
-                        new Field("Exécutée par", (commandSender instanceof Player player ? player.getName() : "Console"), true),
-                        new Field("Commande", mainCommand.names()[0], true),
-                        new Field("Sous-commande", subCommand.names()[0], true),
-                        new Field("Arguments", Arrays.toString(args), true),
-                        new Field("Serveur", clientAPI.getServerHandler().getServerId(Bukkit.getPort()), true)
-                ),
-                Color.GRAY
-        );
-
         if (subCommand.async()) {
             Method finalMethod = method;
             ForkJoinPool.commonPool().execute(() -> {
                 try {
                     finalMethod.invoke(instance, parameters.toArray());
-                    //clientAPI.getProtocolHandler().sendPacket(packet);
                 } catch (IllegalAccessException | InvocationTargetException e) {
                     e.printStackTrace();
                 }
             });
         } else {
             try {
-                // if the instance doesn't have the method, than return
                 if (!instance.getClass().isAssignableFrom(method.getDeclaringClass())) {
                     String originalCommand = handler.getNonFixedCommands().entrySet().stream()
                             .filter(stringStringEntry -> stringStringEntry.getValue().equals(this.getName()))
@@ -281,12 +261,10 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
                         if (nonFixedObject != null) {
                             method.invoke(nonFixedObject, parameters.toArray());
-                            //clientAPI.getProtocolHandler().sendPacket(packet);
                         }
                     }
                 } else {
                     method.invoke(instance, parameters.toArray());
-                    //clientAPI.getProtocolHandler().sendPacket(packet);
                 }
             } catch (IllegalArgumentException e) {
                 e.printStackTrace();
@@ -426,7 +404,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         if (sendMessage && !profile.getRanks().hasPermission(mainCommand.weight())) {
-            player.sendMessage(handler.getPermissionMessage());
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
             return false;
         }
 

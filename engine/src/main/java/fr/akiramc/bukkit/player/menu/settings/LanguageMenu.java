@@ -3,83 +3,140 @@ package fr.akiramc.bukkit.player.menu.settings;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.defaults.GlassMenu;
-import fr.akiramc.bukkit.player.menu.MenuI18n;
-import fr.akiramc.bukkit.player.menu.ProfileMenu;
+import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.guild.Guild;
-import fr.akiramc.shared.i18n.TranslatableLang;
+import fr.akiramc.shared.i18n.TranslationLang;
 import fr.akiramc.shared.profile.Profile;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.ChatColor;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.text.DecimalFormat;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-public class LanguageMenu extends GlassMenu {
+public class LanguageMenu extends SmallPaginatedMenu {
+    public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.#");
+
     private final BukkitEngine bukkitEngine;
 
-    private final Profile targetProfile;
-    private final Guild guild;
-
     private final Menu oldMenu;
-    private final MenuI18n locale;
 
-    public LanguageMenu(BukkitEngine bukkitEngine, Profile targetProfile, Guild guild, Menu oldMenu) {
+    public LanguageMenu(BukkitEngine bukkitEngine, Menu oldMenu) {
         this.bukkitEngine = bukkitEngine;
-        this.targetProfile = targetProfile;
-        this.guild = guild;
         this.oldMenu = oldMenu;
-        this.locale = API.translation(MenuI18n.class, targetProfile);
     }
 
     @Override
-    public String getTitle(Player player) {
-        return locale.getLanguageMenuTitle();
+    public String getPrePaginatedTitle(Player player) {
+        return CC.translate(player, "lang_menu_title");
     }
 
     @Override
-    public Map<Integer, Button> getAllButtons(Player player) {
-        return Map.of(
-                12, new Button() {
-                    @Override
-                    public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Heads.FRANCE.createItemStack(player))
-                                .setName("§6§lFrançais")
-                                .setLore("§7Clique pour passer en §bfrançais")
-                                .toItemStack();
-                    }
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
 
-                    @Override
-                    public void clicked(Player player, ClickType clickType) {
-                        targetProfile.setLang(TranslatableLang.FR);
-                        API.getProfileHandler().saveProfile(targetProfile);
-                        bukkitEngine.getMenuHandler().openMenu(new ProfileMenu(bukkitEngine, targetProfile, guild, oldMenu), player);
-                    }
-                },
-                14, new Button() {
-                    @Override
-                    public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Heads.USA.createItemStack(player))
-                                .setName("§6§lEnglish")
-                                .setLore("§7Click to switch to §benglish")
-                                .toItemStack();
-                    }
+        for (TranslationLang lang : TranslationLang.values()) {
+            buttons.put(buttons.size(), new LangButton(lang));
+        }
 
-                    @Override
-                    public void clicked(Player player, ClickType clickType) {
-                        targetProfile.setLang(TranslatableLang.EN);
-                        API.getProfileHandler().saveProfile(targetProfile);
-                        bukkitEngine.getMenuHandler().openMenu(new ProfileMenu(bukkitEngine, targetProfile, guild, oldMenu), player);
-                    }
-                }
-        );
+        return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
     }
 
     @Override
     public int getSize() {
         return 27;
+    }
+
+    @RequiredArgsConstructor
+    public static class LangButton extends Button {
+        private final TranslationLang lang;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            return new ItemBuilder(getHead().createItemStack(player)).setName(getName(profile)).setLore(getLore(profile)).toItemStack();
+        }
+
+        private String getName(Profile profile) {
+            boolean using = profile.getLang() == lang;
+            return (using ? "§a§l" : "§6§l") + switch (lang) {
+                case FR -> "Français";
+                case EN -> "English";
+                case DE -> "Deutsch";
+            };
+        }
+
+        private Heads getHead() {
+            return switch (lang) {
+                case FR -> Heads.FRANCE;
+                case EN -> Heads.USA;
+                case DE -> Heads.GERMANY;
+            };
+        }
+
+        private List<String> getLore(Profile profile) {
+            double translated = lang.translated();
+            String format = DECIMAL_FORMAT.format(translated * 100);
+            ChatColor chatColor = translated >= 0.9 ? ChatColor.GREEN : translated >= 0.5 ? ChatColor.YELLOW : ChatColor.RED;
+            boolean using = profile.getLang() == lang;
+            return switch (lang) {
+                case FR -> List.of(
+                        "§7Permet de passer sa langue",
+                        "§7d'affichage en §bfrançais",
+                        " ",
+                        " §8» §7Traductions: " + chatColor + format + "%",
+                        " ",
+                        using ? "§4§l» §cLangue déjà utilisée" : "§6§l» §eClique pour changer"
+                );
+                case EN -> List.of(
+                        "§7Allows you to switch your",
+                        "§7display language to §benglish",
+                        " ",
+                        " §8» §7Translations: " + chatColor + format + "%",
+                        " ",
+                        using ? "§4§l» §cLanguage already used" : "§6§l» §eClick to change"
+                );
+                case DE -> List.of(
+                        "§7Ermöglicht es, die Anzeigesprache",
+                        "§7auf §bdeutsch §7zu ändern",
+                        " ",
+                        " §8» §7Übersetzungen: " + chatColor + format + "%",
+                        " ",
+                        using ? "§4§l» §cSprache bereits verwendet" : "§6§l» §eKlicken zum Ändern"
+                );
+            };
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (lang == profile.getLang()) {
+                return;
+            }
+
+            profile.setLang(lang);
+            API.getProfileHandler().saveProfile(profile);
+
+            player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "lang_selected_success", getName(profile)));
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
     }
 }

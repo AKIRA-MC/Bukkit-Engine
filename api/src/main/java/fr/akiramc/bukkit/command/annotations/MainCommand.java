@@ -1,5 +1,7 @@
 package fr.akiramc.bukkit.command.annotations;
 
+import org.bukkit.ChatColor;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -65,4 +67,10 @@ public @interface MainCommand {
      * @return The usage of the command
      */
     String usage() default "none";
+
+    ChatColor darkColor() default ChatColor.GOLD;
+
+    ChatColor normalColor() default ChatColor.GOLD;
+
+    ChatColor lightColor() default ChatColor.YELLOW;
 }

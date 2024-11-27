@@ -70,7 +70,7 @@ public class UtilitiesCommand {
     }
 
     @Command(names = "tp", weight = RankWeight.MOD_TEST, privateUnlock = true)
-    public void teleport(Player sender, @Param(name = "joueur") Player target,
+    public void teleport(Player sender, @Param(name = "player") Player target,
                          @Param(name = "joueur2", baseValue = " ", completePlayers = true) String target2Name) {
         if (target2Name.isBlank()) {
             sender.sendMessage(CC.prefix("§fTéléportation sur §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
@@ -175,7 +175,7 @@ public class UtilitiesCommand {
     }
 
     @Command(names = {"tphere", "s"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
-    public void teleportHere(Player sender, @Param(name = "joueur") Player target) {
+    public void teleportHere(Player sender, @Param(name = "player") Player target) {
         sender.sendMessage(CC.prefix("§fTéléportation de §b" + target.getName() + "§f sur ta position.", CC.AKIRA_PREFIX));
 
         target.teleport(sender);
@@ -203,7 +203,7 @@ public class UtilitiesCommand {
     }
 
     @Command(names = {"effect"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
-    public void effect(Player sender, @Param(name = "joueur") Player target, @Param(name = "effect") PotionEffectType effectType,
+    public void effect(Player sender, @Param(name = "player") Player target, @Param(name = "effect") PotionEffectType effectType,
                        @Param(name = "secondes") int seconds, @Param(name = "niveau", baseValue = "0") int level,
                        @Param(name = "particules", baseValue = "true") boolean particles) {
         target.removePotionEffect(effectType);
@@ -214,7 +214,7 @@ public class UtilitiesCommand {
     }
 
     @Command(names = {"clear"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
-    public void clear(Player sender, @Param(name = "joueur") Player target, @Param(name = "item", baseValue = "minecraft:air") Material material) {
+    public void clear(Player sender, @Param(name = "player") Player target, @Param(name = "item", baseValue = "minecraft:air") Material material) {
         if (material == Material.AIR) {
             target.getInventory().clear();
             target.getInventory().setArmorContents(null);
@@ -231,7 +231,7 @@ public class UtilitiesCommand {
     }
 
     @Command(names = {"enchant"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
-    public void enchant(Player sender, @Param(name = "joueur") Player target, @Param(name = "enchantement") Enchantment enchantment,
+    public void enchant(Player sender, @Param(name = "player") Player target, @Param(name = "enchantement") Enchantment enchantment,
                         @Param(name = "niveau", baseValue = "1") int level) {
         if (target.getItemInHand() == null) {
             sender.sendMessage(CC.prefix("§cLe joueur n'a pas d'item en main.", CC.AKIRA_PREFIX));

@@ -19,7 +19,9 @@ public class PotionType implements PType<PotionEffectType> {
     public PotionEffectType transform(CommandSender sender, String string) {
         MobEffectList type = MobEffectList.b(string);
         if (type == null) {
-            sender.sendMessage(CC.prefix("§cL'effet de potion §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_potion_effect", string));
+            }
             return null;
         }
 

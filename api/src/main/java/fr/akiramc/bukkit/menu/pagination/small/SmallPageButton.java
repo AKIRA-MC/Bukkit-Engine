@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.menu.pagination.small;
 
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.InventoryUpdate;
@@ -27,7 +28,7 @@ public class SmallPageButton extends Button {
         ItemBuilder item = (this.mod > 0) ? new ItemBuilder(Heads.NEXT_PAGE.createItemStack(player)) :
                 new ItemBuilder(Heads.PREVIOUS_PAGE.createItemStack(player));
         if (this.hasNext(player)) {
-            item.setName((this.mod > 0) ? "§6§l» §ePage Suivante" : "§6§l« §ePage Précédente");
+            item.setName((this.mod > 0) ? CC.translate(player, "next_page") : CC.translate(player, "previous_page"));
         } else {
             item = new ItemBuilder(Material.AIR);
         }

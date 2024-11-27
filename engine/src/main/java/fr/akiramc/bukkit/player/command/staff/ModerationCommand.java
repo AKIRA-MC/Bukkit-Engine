@@ -1,5 +1,7 @@
 package fr.akiramc.bukkit.player.command.staff;
 
+import ac.errata.api.ErrataAPI;
+import ac.errata.api.ErrataUser;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
@@ -11,6 +13,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.MinecraftServer;
 import org.apache.commons.lang.time.DurationFormatUtils;
@@ -25,6 +28,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.management.ManagementFactory;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 public class ModerationCommand {
@@ -38,44 +42,55 @@ public class ModerationCommand {
     }
 
     @Command(names = {"softkick", "sotfkick"}, weight = RankWeight.MOD_TEST)
-    public void softKick(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "reason", wildcard = true) String reason) {
-        target.kickPlayer("Kick: §c" + reason);
+    public void softKick(CommandSender sender, @Param(name = "player") Player target, @Param(name = "reason", wildcard = true) String reason) {
+        target.kickPlayer(reason);
     }
 
     @Command(names = "invsee", weight = RankWeight.MOD_TEST)
-    public void invsee(Player player, @Param(name = "joueur") Player target) {
+    public void invsee(Player player, @Param(name = "player") Player target) {
         BukkitAPI.getMenuHandler().openMenu(player, new ViewInventoryMenu(target, null));
     }
 
-    @Command(names = {"lag", "tps"}, weight = RankWeight.MOD_TEST)
-    public void execute(Player sender) {
-        StringBuilder sb = new StringBuilder(" ");
-        for (double tps : MinecraftServer.getServer().recentTps) {
-            sb.append(format(tps));
-            sb.append(", ");
-        }
-
+    @Command(names = {"info", "ping", "ms", "lag", "tps"})
+    public void execute(Player sender, @Param(name = "custom", baseValue = "default") String custom) {
         long serverTime = ManagementFactory.getRuntimeMXBean().getStartTime();
         String uptime = DurationFormatUtils.formatDurationWords(System.currentTimeMillis() - serverTime, true, true);
+        Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
 
-        String tps = sb.substring(0, sb.length() - 2);
+        if (custom.equals("admin") && profile.getRanks().hasPermission(RankWeight.RESP)) {
+            StringBuilder sb = new StringBuilder(" ");
+            for (double tps : MinecraftServer.getServer().recentTps) {
+                sb.append(format(tps));
+                sb.append("§8, §a");
+            }
 
-        // todo redo and remove permission
-        sender.sendMessage(" ");
-        sender.sendMessage("§6§lServer Info§7:");
-        sender.sendMessage(" §7» §eTPS§7: §6" + tps);
-        sender.sendMessage(" §7» §eUptime§7: §6" + uptime);
-        sender.sendMessage(" §7» §eMemoire Max§7: §6" + Runtime.getRuntime().maxMemory() / 1024 / 1024 + " §eMB");
-        sender.sendMessage(" §7» §eMemoire Alloué§7: §6" + Runtime.getRuntime().totalMemory() / 1024 / 1024 + " §eMB");
-        sender.sendMessage(" §7» §eMemoire Libre§7: §6" + Runtime.getRuntime().freeMemory() / 1024 / 1024 + " §eMB");
-        sender.sendMessage("");
-        sender.sendMessage("§e§lMondes§7:");
+            String tps = sb.substring(0, sb.length() - 2);
 
-        for (World world : Bukkit.getWorlds()) {
-            sender.sendMessage(" §7» §6" + world.getName() + "§7: §eChunks Load§7: §6" + world.getLoadedChunks().length +
-                    "§7, §eEntités§7: §6" + world.getEntities().size());
+            sender.sendMessage(" ");
+            sender.sendMessage("§6§lServer Info§7:");
+            sender.sendMessage(" §7» §eTPS§7: §6" + tps);
+            sender.sendMessage(" §7» §eUptime§7: §6" + uptime);
+            sender.sendMessage(" §7» §eMemoire Max§7: §6" + Runtime.getRuntime().maxMemory() / 1024 / 1024 + " §eMB");
+            sender.sendMessage(" §7» §eMemoire Alloué§7: §6" + Runtime.getRuntime().totalMemory() / 1024 / 1024 + " §eMB");
+            sender.sendMessage(" §7» §eMemoire Libre§7: §6" + Runtime.getRuntime().freeMemory() / 1024 / 1024 + " §eMB");
+            sender.sendMessage("");
+            sender.sendMessage("§e§lMondes§7:");
+
+            for (World world : Bukkit.getWorlds()) {
+                sender.sendMessage(" §7» §6" + world.getName() + "§7: §eChunks Load§7: §6" + world.getLoadedChunks().length +
+                        "§7, §eEntités§7: §6" + world.getEntities().size());
+            }
+            sender.sendMessage(" ");
+        } else {
+            double[] tps = MinecraftServer.getServer().recentTps;
+            ErrataAPI errataAPI = Bukkit.getServicesManager().getRegistration(ErrataAPI.class).getProvider();
+            ErrataUser user = errataAPI.getErrataUser(sender.getUniqueId()).get();
+
+            sender.sendMessage(CC.translate(sender, "tps_message", format(tps[0]), format(tps[1]), format(tps[2]),
+                    String.valueOf(user.getPing()), String.valueOf(user.getAveragePing()), TimeUtil.formatDate(System.currentTimeMillis()),
+                    String.valueOf(Bukkit.getOnlinePlayers().size()), String.valueOf(API.getServerHandler().getNetworkPlayers().size()),
+                    uptime, API.getServerHandler().getServerId(Bukkit.getPort())));
         }
-        sender.sendMessage(" ");
     }
 
     @Command(names = "freeze", weight = RankWeight.MOD_TEST)
@@ -86,15 +101,15 @@ public class ModerationCommand {
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
 
         if (!playerProfile.getRanks().hasPermission(targetProfile.getRanks().getActiveGrant().getRank().getWeight())) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas la permission de freeze ce joueur.", CC.STAFF_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
             return;
         }
 
         if (frozen) {
             target.removeMetadata("frozen", bukkitEngine);
 
-            sender.sendMessage(CC.prefix("§aTu as unfreeze le joueur §2" + target.getName() + "§a.", CC.STAFF_PREFIX));
-            target.sendMessage(CC.prefix("§aTu as été unfreeze par §2" + sender.getName() + "§a.", CC.STAFF_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unfreeze_player", target.getName()));
+            target.sendMessage(CC.translate(CC.AKIRA_PREFIX, target, "unfreeze_player_target", sender.getName()));
             target.removePotionEffect(PotionEffectType.BLINDNESS);
             SitUtil.sit(target, false);
         } else {
@@ -104,7 +119,9 @@ public class ModerationCommand {
 
             SitUtil.sit(target, true);
 
-            Bukkit.broadcastMessage(CC.prefix("§cLe joueur §4" + target.getName() + "§c s'est fait freeze par un modérateur.", CC.STAFF_PREFIX));
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                onlinePlayer.sendMessage(CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "freeze_broadcast", target.getName()));
+            }
 
             target.closeInventory();
 
@@ -112,17 +129,7 @@ public class ModerationCommand {
                     .addSupplierCanceller(() -> !target.isOnline())
                     .addSupplierCanceller(() -> !target.hasMetadata("frozen"))
                     .asTimerTask(10 * 20)
-                    .asTask(() -> {
-                        target.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                        target.sendMessage();
-                        target.sendMessage(" §8» §c§lTu as été freeze par un modérateur");
-                        target.sendMessage();
-                        target.sendMessage("  §7■ §eInfo: §7Tu as §43m §cpour rejoindre un vocal sur §4Discord§c.");
-                        target.sendMessage("  §7■ §6Discord: §fdiscord.gg/akiramc");
-                        target.sendMessage(" §f[§4⚠§f] §cNe pas venir sur Discord peut entraîner un ban.");
-                        target.sendMessage();
-                        target.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                    }).run();
+                    .asTask(() -> target.sendMessage(CC.translate(target, "freeze_alert"))).run();
         }
     }
 
@@ -137,7 +144,7 @@ public class ModerationCommand {
                 }
             }
         }
-        sender.sendMessage(CC.prefix("§c" + count + "§f entités ont été supprimées.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.prefix("§c" + count + "§f killed entities.", CC.AKIRA_PREFIX));
     }
 
     private String format(double tps) {
