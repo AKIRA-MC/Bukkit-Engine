@@ -31,7 +31,7 @@ public class FriendsMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Liste d'Amis";
+        return CC.translate(player, "friend_menu_title");
     }
 
     @Override
@@ -90,13 +90,10 @@ public class FriendsMenu extends PaginatedMenu {
             String dateFormat = TimeUtil.formatDate(friend.getFriendSince());
             dateFormat = dateFormat.substring(0, dateFormat.length() - 6);
 
-            List<String> lore = new ArrayList<>();
-            lore.add(" ");
-            lore.add(" §8» §7Ami depuis: §e" + dateFormat);
-            lore.add(" §8» §7Status : " + (online ? "§aEn ligne" : "§cHors ligne"));
-            lore.add(" ");
-            if (!viewing) {
-                lore.add("§6§l» §eTouche-drop: §cSupprimer");
+            List<String> lore = CC.translateList(player, "friend_menu_lore", dateFormat, online ?
+                    "§a" + CC.translate(player, "online") : "§c" + CC.translate(player, "offline"));
+            if (viewing) {
+                lore = lore.subList(0, lore.size() - 1);
             }
 
             return new ItemBuilder(Material.SKULL_ITEM).setAmount(online ? 1 : 0).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
@@ -132,16 +129,8 @@ public class FriendsMenu extends PaginatedMenu {
     private class ToggleRequestsButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName("§6§lParamètre").setLore(
-                    "§7Permet de afficher les",
-                    "§7demandes d'ami ou les amis",
-                    "§7depuis le menu.",
-                    " ",
-                    " §8» §7Demandes d'amis",
-                    " §8» §aListe d'amis",
-                    " ",
-                    "§6§l» §eClique pour changer"
-            ).toItemStack();
+            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName(CC.translate(player, "friend_requests_manage_settings"))
+                    .setLore(CC.translateList(player, "friend_requests_settings_lore", "§7", "§a")).toItemStack();
         }
 
         @Override
@@ -154,19 +143,14 @@ public class FriendsMenu extends PaginatedMenu {
     private static class AddButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.LIME_PLUS.createItemStack(player)).setName("§a§lAjouter un Ami").setLore(
-                    "§7Tu peux ajouter un ami",
-                    "§7en utilisant la commande",
-                    "§b/friend add <joueur>§7.",
-                    " ",
-                    "§6§l» §eClique pour ajouter"
-            ).toItemStack();
+            return new ItemBuilder(Heads.LIME_PLUS.createItemStack(player)).setName("§a§lAjouter un Ami")
+                    .setLore(CC.translateList(player, "friend_menu_add_friend_lore")).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.closeInventory();
-            player.sendMessage("§7▎ §7[§e!§7] §fUtilise §6/§efriend add §7<joueur> §fpour ajouter un §dami§f.");
+            player.sendMessage(CC.translate(player, "add_friend_message"));
         }
     }
 }

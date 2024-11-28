@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.protocol.MessageSendPacket;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -35,7 +36,7 @@ public class FriendRequestManageMenu extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "Demande d'ami de " + name;
+        return CC.translate(player, "friend_request_manage_title", name);
     }
 
     @Override
@@ -58,11 +59,8 @@ public class FriendRequestManageMenu extends GlassMenu {
     private class DenyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setName("§c§lRefuser").setDurability(1).setLore(
-                    "§7Refuser la demande d'ami de §c" + name,
-                    " ",
-                    "§4§l» §cClique pour refuser"
-            ).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setName(CC.translate(player, "friend_request_manage_deny")).setDurability(1)
+                    .setLore(CC.translateList(player, "friend_request_manage_deny_lore", name)).toItemStack();
         }
 
         @Override
@@ -70,6 +68,7 @@ public class FriendRequestManageMenu extends GlassMenu {
             profile.getFriends().removeFriendRequest(friendRequest);
             API.getProfileHandler().saveProfile(profile);
 
+            player.sendMessage(CC.translate(player, "friend_deny_message", name));
             BukkitAPI.getMenuHandler().openMenu(player, oldMenu);
         }
     }
@@ -77,11 +76,8 @@ public class FriendRequestManageMenu extends GlassMenu {
     private class AcceptButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setName("§a§lAccepter").setDurability(10).setLore(
-                    "§7Accepter la demande d'ami de §a" + name,
-                    " ",
-                    "§2§l» §aClique pour refuser"
-            ).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setName(CC.translate(player, "friend_request_manage_accept")).setDurability(10)
+                    .setLore(CC.translateList(player, "friend_request_manage_accept_lore", name)).toItemStack();
         }
 
         @Override
@@ -90,30 +86,13 @@ public class FriendRequestManageMenu extends GlassMenu {
             profile.getFriends().addFriend(friendRequest);
             API.getProfileHandler().saveProfile(profile);
 
-            player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
-            player.sendMessage();
-            player.sendMessage(" §8» §a§lNouvel ami ajouté !");
-            player.sendMessage();
-            player.sendMessage("  §7■ §eInfo: §b" + name + " §7est désormais votre ami.");
-            player.sendMessage(" §f[§a?§f] §aVous êtes désormais tous les deux amis.");
-            player.sendMessage();
-            player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
+            player.sendMessage(CC.translate(player, "friend_add_message", name));
 
             API.getProfileHandler().loadProfile(friendRequest, profile1 -> {
                 profile1.getFriends().addFriend(player.getUniqueId());
                 API.getProfileHandler().saveProfile(profile1);
 
-                String message = String.join("\n", List.of(
-                        "§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+",
-                        " ",
-                        " §8» §a§lNouvel ami ajouté !",
-                        " ",
-                        "  §7■ §eInfo: §b" + profile.getName() + " §7est désormais votre ami.",
-                        " §f[§a?§f] §aVous êtes désormais tous les deux amis.",
-                        " ",
-                        "§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"
-                ).toArray(new String[0]));
-
+                String message = API.getTranslationHandler().getTranslation(profile1, "friend_add_message", profile.getName());
                 API.getProtocolHandler().sendPacket(new MessageSendPacket(profile1.getUniqueId(), message));
             });
 

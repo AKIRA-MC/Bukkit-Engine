@@ -1,9 +1,12 @@
 package fr.akiramc.bukkit.player.menu.match.menu.impl.uhc;
 
+import com.google.common.base.Strings;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
+import fr.akiramc.bukkit.player.menu.match.button.uhc.MatchUHCButton;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.match.data.MatchData;
@@ -32,7 +35,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "Matchs " + usernames.get(matchUHCProfile.getUniqueId());
+        return "Match " + usernames.get(matchUHCProfile.getUniqueId());
     }
 
     @Override
@@ -70,30 +73,27 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             builder.setSkullOwner(name);
             builder.setName("§6§l" + name);
 
-            List<String> lore = new ArrayList<>(List.of(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Date: §a" + TimeUtil.formatDate(matchData.getTime())
-            ));
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "matchhistory_profile_info", TimeUtil.formatDate(matchData.getTime())));
 
             if (matchUHCProfile instanceof MatchRoleProfile roleProfile) {
-                lore.add(" §8» §7Rôle: §a" + roleProfile.getRoleName());
+                lore.add(CC.translate(player, "matchhistory_menu_profile_information_role", roleProfile.getRoleName()));
             }
 
             if (matchUHCProfile.isDead()) {
                 lore.add(" ");
-                lore.add("§8┃ Status:");
                 UUID killer = matchUHCProfile.getDeathData().getUniqueId();
+                String killerName;
                 if (!killer.equals(new UUID(0, 0))) {
-                    lore.add(" §8» §7Tueur: §c" + usernames.get(killer));
+                    killerName = usernames.get(killer);
                 } else {
-                    lore.add(" §8» §7Tueur: §cInconnu");
+                    killerName = CC.translate(player, "matchhistory_profile_death_unknown");
                 }
-                lore.add(" §8» §7Survie: §c" + TimeUtil.niceTime(matchUHCProfile.getDeathData().getTime()));
+                lore.addAll(CC.translateList(player, "matchhistory_profile_death", killerName, TimeUtil.niceTime(matchUHCProfile.getDeathData().getTime())));
             }
 
             lore.add(" ");
-            lore.add("§4§l» §c§mClique pour y accéder");
             builder.setLore(lore);
             return builder.toItemStack();
         }
@@ -106,24 +106,22 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
             builder.setDurability(SkullType.PLAYER.ordinal());
             builder.setTexture(Heads.TROPHY.getBase());
-            builder.setName("§6§lGagnants");
+            builder.setName(CC.translate(player, "matchhistory_profile_winners"));
             builder.hideItemFlags();
 
             MatchWinData winData = matchData.getMatch().getWinData();
             List<String> lore;
 
             if (winData instanceof MatchRoleWinData roleWinData) {
-                lore = new ArrayList<>(List.of(
-                        " ",
-                        "§8┃ Informations:",
-                        " §8» §7Gagnants: §a" + roleWinData.getCampName(),
-                        " "
-                ));
+                lore = new ArrayList<>();
+                lore.add(" ");
+                lore.addAll(CC.translateList(player, "matchhistory_profile_winners_lore", roleWinData.getCampName()));
+                lore.add(" ");
             } else {
                 lore = new ArrayList<>();
             }
 
-            lore.add(" §8» §7Joueurs:");
+            lore.add(CC.translate(player, "matchhistory_profile_winners_players"));
             for (UUID winner : matchData.getMatch().getWinData().getWinners()) {
                 MatchUHCProfile winnerProfile = matchData.getMatch().getProfile(winner);
                 MatchRoleProfile roleProfile = winnerProfile instanceof MatchRoleProfile ? (MatchRoleProfile) winnerProfile : null;
@@ -132,7 +130,6 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             }
 
             lore.add(" ");
-            lore.add("§4§l» §c§mClique pour y accéder");
 
             builder.setLore(lore);
             return builder.toItemStack();
@@ -149,20 +146,13 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             builder.setName("§6§lUHC");
             builder.hideItemFlags();
 
-            List<String> lore = List.of(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Flêches touchées: §a" + matchUHCProfile.getArrowHit(),
-                    " §8» §7Flêches tirées: §a" + matchUHCProfile.getArrowShot(),
-                    " §8» §7Dégâts infligés: §c" + getFormat(matchUHCProfile.getDamageDealt()) + " ❤",
-                    " §8» §7Dégâts reçus: §c" + getFormat(matchUHCProfile.getDamageTaken()) + " ❤",
-                    " §8» §7Pommes d'or mangées: §e" + matchUHCProfile.getGoldenAppleEaten(),
-                    " ",
-                    "§8┃ Pourcentage:",
-                    " §8» §7Flêches touchées: §a" + getRate(matchUHCProfile.getArrowHit(), matchUHCProfile.getArrowShot()) + "%",
-                    " ",
-                    "§4§l» §c§mClique pour y accéder"
-            );
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "matchhistory_profile_uhc_lore", String.valueOf(matchUHCProfile.getArrowHit()),
+                    String.valueOf(matchUHCProfile.getArrowShot()), getFormat(matchUHCProfile.getDamageDealt()),
+                    getFormat(matchUHCProfile.getDamageTaken()), String.valueOf(matchUHCProfile.getGoldenAppleEaten()),
+                    String.valueOf(getRate(matchUHCProfile.getArrowHit(), matchUHCProfile.getArrowShot()))));
+            lore.add(" ");
 
             builder.setLore(lore);
             return builder.toItemStack();
@@ -174,11 +164,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
         }
 
         private int getRate(int value, int maxValue) {
-            if (maxValue == 0) {
-                return 0;
-            }
-
-            return (int) Math.round((double) value / maxValue * 100.0D);
+            return MatchUHCButton.getRate(value, maxValue);
         }
     }
 
@@ -186,17 +172,14 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             ItemBuilder builder = new ItemBuilder(Material.DIAMOND_PICKAXE);
-            builder.setName("§6§lMinage");
+            builder.setName(CC.translate(player, "matchhistory_profile_caves"));
             builder.hideItemFlags();
 
-            List<String> lore = List.of(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Diamonds minés: §a" + matchUHCProfile.getMinedDiamonds(),
-                    " §8» §7Gold minés: §a" + matchUHCProfile.getMinedGold(),
-                    " ",
-                    "§4§l» §c§mClique pour y accéder"
-            );
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "matchhistory_profile_caves_lore", String.valueOf(matchUHCProfile.getMinedDiamonds()),
+                    String.valueOf(matchUHCProfile.getMinedGold())));
+            lore.add(" ");
 
             builder.setLore(lore);
             return builder.toItemStack();
@@ -207,21 +190,19 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             ItemBuilder builder = new ItemBuilder(Material.DIAMOND_SWORD);
-            builder.setName("§6§lTués");
+            builder.setName(CC.translate(player, "matchhistory_profile_kills"));
             builder.hideItemFlags();
 
-            List<String> lore = new ArrayList<>(List.of(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Tués: §a" + matchUHCProfile.getKills(),
-                    " §8» §7Assists: §a" + matchUHCProfile.getAssists(),
-                    " "
-            ));
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "matchhistory_profile_kills_lore", String.valueOf(matchUHCProfile.getKills()),
+                    String.valueOf(matchUHCProfile.getAssists())));
+            lore.add(" ");
 
             if (matchUHCProfile.getKillData().isEmpty()) {
-                lore.add(" §8» §7Joueurs: §cAucun");
+                lore.add(CC.translate(player, "matchhistory_profile_kills_players", "§cAucun"));
             } else {
-                lore.add(" §8» §7Joueurs:");
+                lore.add(CC.translate(player, "matchhistory_profile_kills_players", ""));
                 if (matchUHCProfile instanceof MatchRoleProfile matchRoleProfile && matchRoleProfile.getRoleName().equals("§6Eren")) {
                     lore.add("  §8» §7§kzaufgjazejfgiza");
                 } else {
@@ -239,7 +220,6 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             }
 
             lore.add(" ");
-            lore.add("§4§l» §c§mClique pour y accéder");
 
             builder.setLore(lore);
             return builder.toItemStack();

@@ -21,6 +21,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RequiredArgsConstructor
@@ -30,7 +31,7 @@ public class AltsListMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Comptes liés";
+        return CC.translate(player, "grid_accounts_menu_title");
     }
 
     @Override
@@ -58,27 +59,22 @@ public class AltsListMenu extends SmallPaginatedMenu {
             String name = API.getProfileHandler().getUsername(alt.getUniqueId());
             boolean banned = API.getPunishmentHandler().getActivePunishment(alt.getUniqueId(), PunishmentType.BAN) != null;
 
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
-                    "§7Le joueur §c" + name + " §7est",
-                    "§7lié à §b" + profile.getName() + "§7.",
-                    " ",
-                    " §8» §7Banni: " + (banned ? "§cOui" : "§aNon"),
-                    " §8» §7Date: §b" + TimeUtil.formatDate(alt.getMatchedTime()),
-                    " ",
-                    "§6§l» §eTouche-drop: §cSupprimer"
-            ).setName((banned ? "§c" : "§6") + "§l" + name).toItemStack();
+            List<String> lore = CC.translateList(player, "gris_accounts_menu_lore", name, profile.getName(),
+                    banned ? "§c" + CC.translate(player, "yes") : "§a" + CC.translate(player, "no"), TimeUtil.formatDate(alt.getMatchedTime()));
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(lore)
+                    .setName((banned ? "§c" : "§6") + "§l" + name).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             Profile viewingProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!viewingProfile.getRanks().hasPermission(RankWeight.RESP)) {
-                player.sendMessage(CC.prefix("§cTu n'as pas la permission.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return;
             }
 
             if (clickType == ClickType.DROP) {
-                BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("Délier le compte", this.getItem(player),
+                BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "grid_accounts_menu_remove_grid"), this.getItem(player),
                         AltsListMenu.this, target -> {
                     profile.getAlts().removeAlt(alt.getUniqueId());
                     API.getProfileHandler().saveProfile(profile);

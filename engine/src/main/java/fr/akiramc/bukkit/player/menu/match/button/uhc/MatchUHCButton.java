@@ -6,13 +6,10 @@ import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.player.menu.match.MatchFilter;
 import fr.akiramc.bukkit.player.menu.match.MatchMenu;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
-import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.match.data.MatchData;
-import fr.akiramc.shared.match.data.MatchDeathData;
-import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.profile.MatchProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
@@ -47,29 +44,27 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
         List<String> lore = new ArrayList<>();
 
         lore.add(" ");
-        lore.add("§8┃ Informations:");
-        lore.add(" §8» §7Host: §b" + API.getProfileHandler().getUsername(match.getHostUniqueId()));
-        lore.add(" §8» §7Name: §b" + match.getGameName());
-        lore.add(" §8» §7Durée: §b" + TimeUtil.niceTime(match.getDuration()));
-        lore.add(" §8» §7Date: §b" + TimeUtil.formatDate(matchData.getTime()));
+        lore.addAll(CC.translateList(player, "matchhistory_menu_game_information", API.getProfileHandler().getUsername(match.getHostUniqueId()),
+                match.getGameName(), TimeUtil.niceTime(match.getDuration()), TimeUtil.formatDate(matchData.getTime())));
 
         if (profile != null) {
             lore.add(" ");
-            lore.add("§8┃ " + this.profile.getName() + ":");
-            lore.add(" §8» §7Kills: §c" + profile.getKills());
-            lore.add(" §8» §7Mort: §c" + (profile.isDead() ? "§aOui" : "§cNon"));
+            lore.addAll(CC.translateList(player, "matchhistory_menu_profile_information", this.profile.getName(), String.valueOf(profile.getKills()),
+                    (profile.isDead() ? "§a" + CC.translate(player, "yes") : "§c" + CC.translate(player, "no"))));
 
             if (profile instanceof MatchRoleProfile roleProfile) {
-                lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
+                lore.add(CC.translate(player, "matchhistory_menu_profile_information_role", roleProfile.getRoleName()));
             }
-            lore.add(" §8» §7Dégâts: §c" + getFormat(profile.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(profile.getDamageTaken()) + "§4❤");
+            lore.add(CC.translate(player, "matchhistory_menu_profile_information_damages",
+                    getFormat(profile.getDamageDealt()), getFormat(profile.getDamageTaken())));
         }
 
         MatchWinData winData = match.getWinData();
         Collection<UUID> winners = winData.getWinners();
         if (!winners.isEmpty()) {
             lore.add(" ");
-            lore.add("§8┃ §aGagnants" + (winData instanceof MatchRoleWinData roleWinData ? " §8(" + roleWinData.getCampName() + "§8)" : "") + "§a:");
+            lore.add(CC.translate(player, "matchhistory_menu_winner_title",
+                    (winData instanceof MatchRoleWinData roleWinData ? " §8(" + roleWinData.getCampName() + "§8)" : "")));
             int i = 5;
             for (UUID winner : winners) {
                 if (i == 0) {
@@ -78,7 +73,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
                 }
                 MatchUHCProfile uhcProfile = match.getProfile(winner);
                 String name = API.getProfileHandler().getUsername(uhcProfile.getUniqueId());
-                lore.add(" §8» §7" + name + " §8[§c" + uhcProfile.getKills() + "§8]");
+                lore.add(CC.translate(player, "matchhistory_menu_other", name, String.valueOf(uhcProfile.getKills())));
                 i--;
             }
         }
@@ -88,7 +83,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
         boolean hasPermission = apiProfile.getRanks().hasPermission(RankWeight.ADMIN);
 
         if (hasPermission) {
-            lore.add("§6§l» §eTouche-drop: §cSupprimer");
+            lore.add(CC.translate(player, "matchhistory_menu_delete"));
         }
 
         lore.add(CC.CLICK_ME);
@@ -105,24 +100,23 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
             return false;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("§cSuppression du match " + matchData.getId().toString().substring(0, 8), getItem(player), oldMenu, (p) -> {
-            API.getExecutorService().execute(() -> {
-                MatchUHC<MatchUHCProfile, MatchWinData> match = matchData.getMatch();
+        BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "matchhistory_menu_delete_title",
+                matchData.getId().toString().substring(0, 8)), getItem(player), oldMenu, (p) -> API.getExecutorService().execute(() -> {
+            MatchUHC<MatchUHCProfile, MatchWinData> match = matchData.getMatch();
 
-                for (MatchProfile matchProfile : match.getProfiles()) {
-                    Profile apiMatchProfile = API.getProfileHandler().loadProfile(matchProfile.getUniqueId());
-                    if (apiMatchProfile == null) {
-                        continue;
-                    }
-
-                    apiMatchProfile.getMatch().removeMatchId(matchData.getId());
-                    API.getProfileHandler().saveProfile(apiMatchProfile);
+            for (MatchProfile matchProfile : match.getProfiles()) {
+                Profile apiMatchProfile = API.getProfileHandler().loadProfile(matchProfile.getUniqueId());
+                if (apiMatchProfile == null) {
+                    continue;
                 }
 
-                API.getMatchHandler().deleteMatch(matchData.getId());
-                BukkitAPI.getMenuHandler().openMenu(p, new MatchMenu(oldMenu, apiProfile));
-            });
-        }));
+                apiMatchProfile.getMatch().removeMatchId(matchData.getId());
+                API.getProfileHandler().saveProfile(apiMatchProfile);
+            }
+
+            API.getMatchHandler().deleteMatch(matchData.getId());
+            BukkitAPI.getMenuHandler().openMenu(p, new MatchMenu(oldMenu, apiProfile));
+        })));
 
 
         return true;

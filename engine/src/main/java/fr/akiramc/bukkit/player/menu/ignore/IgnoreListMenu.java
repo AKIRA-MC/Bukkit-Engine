@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.player.menu.ignore;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
@@ -22,7 +23,7 @@ public class IgnoreListMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Joueurs ignorés";
+        return CC.translate(player, "ignore_menu_title");
     }
 
     @Override
@@ -61,10 +62,8 @@ public class IgnoreListMenu extends PaginatedMenu {
     private static class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Joueur").setLore(
-                    "§7Il n'y a aucun joueur",
-                    "§7à afficher"
-            ).toItemStack();
+            return new ItemBuilder(Material.BARRIER).setName(CC.translate(player, "ignore_menu_empty"))
+                    .setLore(CC.translateList(player, "ignore_menu_empty_lore")).toItemStack();
         }
     }
 
@@ -80,13 +79,7 @@ public class IgnoreListMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(ignoredPlayer)
-                    .setName("§6§l" + ignoredPlayer).setLore(
-                            "§7Tu ne recevra ni §amessage§7",
-                            "§7ni demande d'§aami§7 de la part",
-                            "§7de §b" + ignoredPlayer + "§7.",
-                            " ",
-                            "§6§l» §eClique pour débloquer ce joueur"
-                    ).toItemStack();
+                    .setName("§6§l" + ignoredPlayer).setLore(CC.translateList(player, "ignore_menu_lore", ignoredPlayer)).toItemStack();
         }
 
         @Override

@@ -95,37 +95,29 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
             ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
             builder.setDurability(SkullType.PLAYER.ordinal());
             builder.setSkullOwner(username);
-            builder.setName("§6§l" + (username == null ? "§c§lChargement..." : username));
+            builder.setName("§6§l" + (username == null ? "§c" + CC.translate(player, "loading") + "..." : username));
 
             T match = matchData.getMatch();
 
 
             List<String> lore = new ArrayList<>();
             lore.add(" ");
-            lore.add("§8┃ Informations:");
+            lore.add(CC.translate(player, "matchhistory_preview_information"));
 
             if (uhcProfile instanceof MatchRoleProfile roleProfile) {
-                lore.add(" §8» §7Rôle: §c" + roleProfile.getRoleName());
+                lore.add(CC.translate(player, "matchhistory_menu_profile_information_role", roleProfile.getRoleName()));
             }
-            lore.add(" §8» §7Pommes: §e" + uhcProfile.getGoldenAppleEaten());
-            lore.add(" §8» §7Dégâts: §c" +
-                    MatchUHCButton.getFormat(uhcProfile.getDamageDealt()) + "§4❤ §8┃ §c" +
-                    MatchUHCButton.getFormat(uhcProfile.getDamageTaken()) + "§4❤");
-            lore.add(" §8» §7Flèches tirées: §e" + uhcProfile.getArrowShot() +
-                    " §8(§e" + MatchUHCButton.getRate(uhcProfile.getArrowHit(), uhcProfile.getArrowShot()) + "%§8)");
-            lore.add(" ");
-
-            lore.add("§8┃ Minage:");
-            lore.add(" §8» §7Diamants: §b" + uhcProfile.getMinedDiamonds());
-            lore.add(" §8» §7Or: §e" + uhcProfile.getMinedGold());
-            lore.add(" ");
 
             Profile apiProfile = API.getProfileHandler().getProfile(player.getUniqueId());
-
             Collection<MatchKillData> kills = uhcProfile.getKillData();
             boolean hideKills = (kills.isEmpty() || hideKills(player, uhcProfile)) && !apiProfile.getRanks().hasPermission(RankWeight.RESP);
 
-            lore.add("§8┃ Victimes: " + (hideKills ? "§c0" : "§c" + uhcProfile.getKills()) + " §8(§e" + uhcProfile.getAssists() + "§8)");
+            lore.addAll(CC.translateList(player, "matchhistory_preview_lore", String.valueOf(uhcProfile.getGoldenAppleEaten()),
+                    MatchUHCButton.getFormat(uhcProfile.getDamageDealt()), MatchUHCButton.getFormat(uhcProfile.getDamageTaken()),
+                    String.valueOf(uhcProfile.getArrowShot()), String.valueOf(MatchUHCButton.getRate(uhcProfile.getArrowHit(), uhcProfile.getArrowShot())),
+                    String.valueOf(uhcProfile.getMinedDiamonds()), String.valueOf(uhcProfile.getMinedGold()),
+                    (hideKills ? "§c0" : "§c" + uhcProfile.getKills()), String.valueOf(uhcProfile.getAssists())));
+
             if (!hideKills) {
                 for (MatchKillData killData : kills) {
                     String username = usernames.get(killData.getUniqueId());
@@ -155,16 +147,16 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
 
             if (uhcProfile.isDead()) {
                 lore.add(" ");
-                lore.add("§8┃ Mort:");
+                lore.add(CC.translate(player, "matchhistory_preview_no_victim"));
 
                 MatchDeathData deathData = uhcProfile.getDeathData();
 
                 String killerColor = deathData.getUniqueId().equals(new UUID(0, 0)) ?
                         "§c" : match.getProfile(deathData.getUniqueId()) instanceof MatchRoleProfile roleProfile ? roleProfile.getRoleName().substring(0, 2) : "§c";
                 String killerName = !deathData.getUniqueId().equals(new UUID(0, 0)) ?
-                        usernames.get(deathData.getUniqueId()) : "§c§lInconnu";
+                        usernames.get(deathData.getUniqueId()) : CC.translate(player, "matchhistory_profile_death_unknown");
                 String deathTime = TimeUtil.niceTime(deathData.getTime());
-                String line = " §8» §7Tueur: §c" + killerName;
+                String line = CC.translate(player, "matchhistory_preview_killer", killerName == null ? "" : killerName);
 
                 MatchUHCProfile killerProfile = match.getProfile(deathData.getUniqueId());
                 if (killerProfile instanceof MatchRoleProfile roleProfile) {
@@ -172,7 +164,7 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
                 }
 
                 lore.add(line);
-                lore.add(" §8» §7Temps: " + killerColor + deathTime);
+                lore.add(CC.translate(player, "matchhistory_preview_death_time", killerColor + deathTime));
             }
 
             Map<String, String> subVariables = getSubValues(uhcProfile);

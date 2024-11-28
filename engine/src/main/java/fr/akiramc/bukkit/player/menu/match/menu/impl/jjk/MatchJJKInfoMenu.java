@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.player.menu.match.menu.impl.jjk;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.match.menu.impl.uhc.MatchUHCInfoMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.match.data.MatchData;
@@ -14,6 +15,7 @@ import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,16 +45,11 @@ public class MatchJJKInfoMenu extends MatchUHCInfoMenu<MatchJJK> {
 
             MatchJJKProfile jjkProfile = (MatchJJKProfile) matchData.getMatch().getProfile(player.getUniqueId());
 
-            List<String> lore = List.of(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Extensions données: §a" + jjkProfile.getExtensionsGiven(),
-                    " §8» §7Extensions reçues: §a" + jjkProfile.getExtensionsReceived(),
-                    " §8» §7Corps signalés: §a" + jjkProfile.getCorpsesReported(),
-                    " §8» §7Fléaux Maudits tués: §a" + jjkProfile.getCursedSpiritsKills(),
-                    " ",
-                    "§4§l» §c§mClique pour y accéder"
-            );
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "matchhistory_jjk_info", String.valueOf(jjkProfile.getExtensionsGiven()),
+                    String.valueOf(jjkProfile.getExtensionsReceived()), String.valueOf(jjkProfile.getCorpsesReported()),
+                    String.valueOf(jjkProfile.getCursedSpiritsKills())));
 
             builder.setLore(lore);
             return builder.toItemStack();

@@ -4,9 +4,11 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.i18n.TranslationLang;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -28,7 +30,7 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Requêtes d'amis";
+        return CC.translate(player, "friend_requests_menu_title");
     }
 
     @Override
@@ -76,12 +78,8 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(
-                    "§7Permet de gérer la demande d'ami",
-                    "§7de §b" + name + "§7.",
-                    " ",
-                    "§6§l» §eClique pour le gérer"
-            ).setName("§e§l" + name).toItemStack();
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name)
+                    .setLore(CC.translateList(player, "friend_requests_manage_lore", name)).setName("§e§l" + name).toItemStack();
         }
 
         @Override
@@ -93,16 +91,8 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
     private class ToggletrueButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName("§6§lParamètre").setLore(
-                    "§7Permet de afficher les",
-                    "§7demandes d'ami ou les amis",
-                    "§7depuis le menu.",
-                    " ",
-                    " §8» §aDemandes d'amis",
-                    " §8» §7Liste d'amis",
-                    " ",
-                    "§6§l» §eClique pour changer"
-            ).toItemStack();
+            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName(CC.translate(player, "friend_requests_manage_settings"))
+                    .setLore(CC.translateList(player, "friend_requests_settings_lore", "§a", "§7")).toItemStack();
         }
 
         @Override
@@ -115,10 +105,8 @@ public class FriendRequestsMenu extends SmallPaginatedMenu {
     private static class EmptyButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Requête").setLore(
-                    "§7Tu n'as §baucune§7 requête",
-                    "§7d'amis"
-            ).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "friend_requests_no_request"))
+                    .setLore(CC.translateList(player, "friend_requests_no_request_lore")).toItemStack();
         }
     }
 }

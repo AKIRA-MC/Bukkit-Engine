@@ -93,27 +93,22 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
     private class DiscordLinkButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.NAME_TAG).setName("§6§lDiscord Link").setLore(
-                    "§7Permet de voir et de changer",
-                    "§7le compte Discord lié à ce",
-                    "§7joueur.",
-                    " ",
-                    " §8» §7Compte: " + (discordName == null ? "§4Non lié" : discordName.isEmpty() ? "§cChargement..." : "§6" + discordName),
-                    " ",
-                    "§6§l» §eTouche-drop: §cSupprimer le lien"
-            ).toItemStack();
+            String status = discordName == null ? CC.translate(player, "manage_menu_link_1") :
+                    discordName.isEmpty() ? CC.translate(player, "manage_menu_link_2") : "§6" + discordName;
+            return new ItemBuilder(Material.NAME_TAG).setName(CC.translate(player, "manage_menu_link"))
+                    .setLore(CC.translateList(player, "manage_menu_link_lore", status)).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             Profile viewingProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!viewingProfile.getRanks().hasPermission(RankWeight.RESP)) {
-                player.sendMessage(CC.prefix("§cTu n'as pas la permission.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(player, "no_permission"));
                 return;
             }
 
             if (clickType == ClickType.DROP) {
-                BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("Délier le compte", this.getItem(player),
+                BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "manage_menu_unlink_account"), this.getItem(player),
                         ManagePlayerMenu.this, target -> {
                     profile.setDiscordId(null);
                     API.getProfileHandler().saveProfile(profile);
@@ -126,10 +121,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
     private class CheckPunishmentsButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.COMPASS).setName("§c§lSanctions").setLore(
-                    "§7Permet de voir les sanctions",
-                    "§7reçues par ce joueur."
-            ).toItemStack();
+            return new ItemBuilder(Material.COMPASS).setName(CC.translate(player, "manage_menu_punishments"))
+                    .setLore(CC.translateList(player, "manage_menu_punishments_lore")).toItemStack();
         }
 
         @Override
@@ -142,11 +135,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
     private class PunishPlayerButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lSanctionner").setLore(
-                    "§7Permet de sanctionner ce joueur",
-                    "§7avec la liste des sanctions",
-                    "§7prédéfinies."
-            ).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "manage_menu_punish"))
+                    .setLore(CC.translate(player, "manage_menu_punish_lore")).toItemStack();
         }
 
         @Override
@@ -159,10 +149,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
     private class ManageAltsButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.WATCH).setName("§6§lAlts").setLore(
-                    "§7Permet de voir les alts",
-                    "§7de ce joueur."
-            ).toItemStack();
+            return new ItemBuilder(Material.WATCH).setName(CC.translate(player, "manage_menu_alts"))
+                    .setLore(CC.translateList(player, "manage_menu_alts_lore")).toItemStack();
         }
 
         @Override

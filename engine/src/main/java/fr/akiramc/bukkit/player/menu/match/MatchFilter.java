@@ -23,11 +23,12 @@ import java.util.function.Predicate;
 @Getter
 @RequiredArgsConstructor
 public enum MatchFilter {
-    ALL("Toutes les parties", null, null, null, null, MatchData -> true),
-    JJK("Jujutsu Kaisen UHC", "JJK UHC", GameMode.JJK, MatchJJKButton.class, MatchJJKMenu.class, MatchData -> MatchData.getMatch() instanceof MatchJJK),
-    ALL_STARS("All Stars UHC", "AS UHC", GameMode.ALL_STARS, MatchASButton.class, MatchASMenu.class, MatchData -> MatchData.getMatch() instanceof MatchAS);
+    ALL("matchhistory_filter_all", true,null, null, null, null, MatchData -> true),
+    JJK("Jujutsu Kaisen UHC", false, "JJK UHC", GameMode.JJK, MatchJJKButton.class, MatchJJKMenu.class, MatchData -> MatchData.getMatch() instanceof MatchJJK),
+    ALL_STARS("All Stars UHC", false, "AS UHC", GameMode.ALL_STARS, MatchASButton.class, MatchASMenu.class, MatchData -> MatchData.getMatch() instanceof MatchAS);
 
     private final String name;
+    private final boolean key;
     private final String smallName;
     private final GameMode gameMode;
     private final Class<? extends AbstractMatchButton<?>> buttonClass;

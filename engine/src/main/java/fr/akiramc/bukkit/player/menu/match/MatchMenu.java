@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -71,7 +72,7 @@ public class MatchMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Historique des Parties";
+        return CC.translate(player, "matchhistory_title");
     }
 
     @Override
@@ -148,14 +149,12 @@ public class MatchMenu extends PaginatedMenu {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.add("§7Le joueur §b" + profile.getName() + "§7 n'a");
-                lore.add("§7joué aucune partie.");
+                lore.addAll(CC.translateList(player, "matchhistory_other_nogame", profile.getName()));
             } else {
-                lore.add("§7Tu n'as joué aucune");
-                lore.add("§7partie.");
+                lore.addAll(CC.translateList(player, "matchhistory_self_nogame"));
             }
 
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Partie").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "matchhistory_title_nogame")).setLore(lore).toItemStack();
         }
     }
 
@@ -166,19 +165,16 @@ public class MatchMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            List<String> lore = new ArrayList<>(Arrays.asList(
-                    "§7Permet de changer le paramètre",
-                    "§7d'affichage des parties.",
-                    " "
-            ));
+            List<String> lore = new ArrayList<>(CC.translateList(player, "matchhistory_filter_lore"));
+            lore.add(" ");
 
             for (MatchFilter value : MatchFilter.values()) {
-                lore.add(" §8» " + ((matchFilter == value ? "§a" : "§7")) + value.getName());
+                lore.add(" §8» " + ((matchFilter == value ? "§a" : "§7")) + (value.isKey() ? CC.translate(player, value.getName()) : value.getName()));
             }
             lore.add(" ");
-            lore.add("§6§l» §eClique pour changer");
+            lore.add(CC.translate(player, "matchhistory_filter_clickme"));
 
-            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName("§6§lParamètre").setLore(lore).toItemStack();
+            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName(CC.translate(player, "matchhistory_filter_item_title")).setLore(lore).toItemStack();
         }
 
         @Override
