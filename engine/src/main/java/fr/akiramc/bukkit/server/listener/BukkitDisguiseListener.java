@@ -65,11 +65,13 @@ public class BukkitDisguiseListener extends DefaultPlayerDisguiseListener {
                 target.showPlayer(player);
             }
 
-            List<TextureProperty> properties = List.of(new TextureProperty("textures", disguise.getTextureValue(), disguise.getTextureSignature()));
-            UserProfile userProfile = new UserProfile(disguise.getUniqueId(), disguise.getName(), properties);
-            PlayerData addData = new PlayerData(null, userProfile, GameMode.SURVIVAL, 10);
-            WrapperPlayServerPlayerInfo addPacket = new WrapperPlayServerPlayerInfo(Action.ADD_PLAYER, addData);
-            playerManager.sendPacket(player, addPacket);
+            if (!packet.isDisconnect()) {
+                List<TextureProperty> properties = List.of(new TextureProperty("textures", disguise.getTextureValue(), disguise.getTextureSignature()));
+                UserProfile userProfile = new UserProfile(disguise.getUniqueId(), disguise.getName(), properties);
+                PlayerData addData = new PlayerData(null, userProfile, GameMode.SURVIVAL, 10);
+                WrapperPlayServerPlayerInfo addPacket = new WrapperPlayServerPlayerInfo(Action.ADD_PLAYER, addData);
+                playerManager.sendPacket(player, addPacket);
+            }
         }, 1L);
     }
 }
