@@ -477,7 +477,7 @@ public class DebugCommands {
         }));
     }*/
 
-    @Command(names = "ashost", weight = RankWeight.ADMIN)
+    @Command(names = "ashost", weight = 1000)
     public void asHost(Player sender, @Param(name = "pseudo", completePlayers = true) String name, @Param(name = "host") int host) {
         ProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
