@@ -1,10 +1,15 @@
 package fr.akiramc.bukkit;
 
+import ac.errata.api.ErrataUser;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMove;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.api.ViaAPI;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import fr.akiramc.bukkit.bossbar.BossBar;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
@@ -38,6 +43,7 @@ import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -167,7 +173,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
 
     @Override
     public ItemStack getSafeHead(Heads heads, Player player) {
-        if (player == null || PacketEvents.getAPI().getPlayerManager().getClientVersion(player).equals(ClientVersion.V_1_8)) {
+        if (player == null || Via.getAPI().getPlayerProtocolVersion(player).newerThanOrEqualTo(ProtocolVersion.v1_8)) {
             return new ItemBuilder(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal()).setTexture(heads.getBase()).toItemStack();
         }
         return heads.getFallback().clone();
