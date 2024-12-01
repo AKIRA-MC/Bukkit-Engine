@@ -25,14 +25,7 @@ public class ProfileLinkListener implements PacketListener {
 
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) {
-            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
-            player.sendMessage();
-            player.sendMessage(" §8» §9§lCompte Discord lié avec succès !");
-            player.sendMessage();
-            player.sendMessage("  §7■ §eCompte: §b@" + discordTag);
-            player.sendMessage(" §f[§a?§f] §aTu peux accéder au reste du serveur.");
-            player.sendMessage();
-            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
+            player.sendMessage(CC.translate(player, "linked_discord_account_message", discordTag));
 
             player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
 

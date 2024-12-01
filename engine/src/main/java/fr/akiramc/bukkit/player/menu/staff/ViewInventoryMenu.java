@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.EffectUtils;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.util.TimeUtil;
@@ -26,7 +27,7 @@ public class ViewInventoryMenu extends Menu {
 
     @Override
     public String getTitle(Player player) {
-        return "Inventaire de " + target.getName();
+        return CC.translate(player, "invsee_menu_title", target.getName());
     }
 
     @Override
@@ -44,20 +45,20 @@ public class ViewInventoryMenu extends Menu {
         buttons.put(2, new DisplayButton(inv.getLeggings()));
         buttons.put(3, new DisplayButton(inv.getBoots()));
 
-        buttons.put(5, new DisplayButton(new ItemBuilder(Material.COOKED_BEEF).setName("§8» §7Saturation: §c" + (int) target.getSaturation())
-                .setLore("§8» §7Nourriture: §c" + target.getFoodLevel()).toItemStack()));
+        buttons.put(5, new DisplayButton(new ItemBuilder(Material.COOKED_BEEF).setName(CC.translate(player, "invsee_menu_saturation") + (int) target.getSaturation())
+                .setLore(CC.translate(player, "invsee_menu_food") + target.getFoodLevel()).toItemStack()));
         buttons.put(6, new DisplayButton(new ItemBuilder(Material.GOLDEN_APPLE)
-                .setName("§8» §7Vie: §c" + (int) target.getHealth() + "§r§c ❤").toItemStack()));
+                .setName(CC.translate(player, "invsee_menu_health") + (int) target.getHealth() + "§r§c ❤").toItemStack()));
 
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
-                "§8┃ Effets:"
+                CC.translate(player, "invsee_menu_effects")
         ));
 
         HumanEntity holder = inv.getHolder();
 
         if (holder.getActivePotionEffects().isEmpty()) {
-            lore.add(" §8» §cAucun effet de potion");
+            lore.add(CC.translate(player, "invsee_menu_effects_empty"));
         } else {
             for (PotionEffect potionEffect : holder.getActivePotionEffects()) {
                 String duration = potionEffect.getDuration() > 99999 * 20L
@@ -71,7 +72,7 @@ public class ViewInventoryMenu extends Menu {
 
         lore.add(" ");
         buttons.put(7, new DisplayButton(new ItemBuilder(Material.BREWING_STAND_ITEM)
-                .setName("§6§lEffets de potions").hideItemFlags().setLore(lore).toItemStack()));
+                .setName(CC.translate(player, "invsee_menu_effects_item_name")).hideItemFlags().setLore(lore).toItemStack()));
 
         ItemStack displayItem = getOptionalItemStack();
         if (displayItem != null) {
@@ -81,7 +82,7 @@ public class ViewInventoryMenu extends Menu {
         int i = 18;
         for (ItemStack content : inv.getContents()) {
             if (!isValid(content)) {
-                buttons.put(i, new DisplayButton(new ItemBuilder(Heads.SOON.createItemStack(player)).setName("§8» §c§lItem Caché §8«").toItemStack()));
+                buttons.put(i, new DisplayButton(new ItemBuilder(Heads.SOON.createItemStack(player)).setName(CC.translate(player, "invsee_menu_hidden")).toItemStack()));
                 continue;
             }
 

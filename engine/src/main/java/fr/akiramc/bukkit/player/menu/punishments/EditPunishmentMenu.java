@@ -33,12 +33,12 @@ public class EditPunishmentMenu extends GlassMenu {
         this.punishment = punishment;
 
         this.duration = punishment.getDuration();
-        this.reason = "Aucune Raison";
+        this.reason = "None";
     }
 
     @Override
     public String getTitle(Player player) {
-        return "Nouvelle Modification";
+        return CC.translate(player, "edit_punishment");
     }
 
     @Override
@@ -50,29 +50,20 @@ public class EditPunishmentMenu extends GlassMenu {
     public Map<Integer, Button> getAllButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(12, new AnvilButton(new ItemBuilder(Material.WATCH).setName("§e§lNouvelle Durée").setLore(
-                "§7Permet de §amodifier§7 la durée de",
-                "§7la sanction",
-                " ",
-                " §8» §7Durée: §a" + TimeUtil.compactedDuration(duration),
-                " ",
-                "§6§l» §eClique pour modifier"
-        ).toItemStack(), "Nouvelle Durée", TimeUtil.compactedDurationEnglish(duration), (player1, durationStr) -> {
-            long duration = TimeUtil.getDuration(durationStr);
+        buttons.put(12, new AnvilButton(new ItemBuilder(Material.WATCH).setName(CC.translate(player, "edit_punishment_new_duration"))
+                .setLore(CC.translateList(player, "edit_punishment_new_duration_lore", TimeUtil.compactedDuration(duration)))
+                .toItemStack(), CC.translate(player, "edit_punishment_new_duration_title"), TimeUtil.compactedDurationEnglish(duration),
+                (player1, durationStr) -> {
+                    long duration = TimeUtil.getDuration(durationStr);
 
-            if (duration != 0) {
-                this.duration = duration;
-                BukkitAPI.getMenuHandler().openMenu(player1, this);
-            }
-        }));
-        buttons.put(13, new AnvilButton(new ItemBuilder(Material.SIGN).setName("§e§lRaison").setLore(
-                "§7Permet de §amodifier§7 la raison de",
-                "§7votre modification",
-                " ",
-                " §8» §7Raison: §a" + reason,
-                " ",
-                "§6§l» §eClique pour modifier"
-        ).toItemStack(), "Raison", reason, (player1, reason) -> {
+                    if (duration != 0) {
+                        this.duration = duration;
+                        BukkitAPI.getMenuHandler().openMenu(player1, this);
+                    }
+                }));
+        buttons.put(13, new AnvilButton(new ItemBuilder(Material.SIGN).setName(CC.translate(player, "edit_punishment_reason"))
+                .setLore(CC.translateList(player, "edit_punishment_reason_lore", reason)).toItemStack(),
+                CC.translate(player, "edit_punishment_reason_title"), reason, (player1, reason) -> {
             this.reason = reason;
 
             BukkitAPI.getMenuHandler().openMenu(player1, this);
@@ -89,21 +80,14 @@ public class EditPunishmentMenu extends GlassMenu {
     private class ValidateButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName("§a§lValider").setLore(
-                    "§7Permet de valider la §amodification§7 de",
-                    "§7la sanction",
-                    " ",
-                    " §8» §7Durée: §a" + TimeUtil.compactedDuration(duration),
-                    " §8» §7Raison: §a" + reason,
-                    " ",
-                    "§6§l» §eClique pour valider"
-            ).toItemStack();
+            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName(CC.translate(player, "edit_punishment_validate"))
+                    .setLore(CC.translateList(player, "edit_punishment_validate_lore", TimeUtil.compactedDuration(duration), reason)).toItemStack();
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            if (reason == null || reason.isEmpty() || reason.equalsIgnoreCase("Aucune Raison")) {
-                player.sendMessage(CC.prefix("§cAucune raison spécifiée.", CC.AKIRA_PREFIX));
+            if (reason == null || reason.isEmpty() || reason.equalsIgnoreCase("None")) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "punish_empty"));
                 return;
             }
 

@@ -73,4 +73,6 @@ public @interface MainCommand {
     ChatColor normalColor() default ChatColor.GOLD;
 
     ChatColor lightColor() default ChatColor.YELLOW;
+
+    boolean keyDescription() default false;
 }

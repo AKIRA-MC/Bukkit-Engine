@@ -16,6 +16,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
+import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.NumberUtils;
 import fr.akiramc.shared.util.TimeUtil;
@@ -52,7 +53,7 @@ public class ProfileMenu extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "Mon Profil";
+        return CC.translate(player, "profile_title");
     }
 
     @Override
@@ -74,22 +75,17 @@ public class ProfileMenu extends GlassMenu {
         buttons.put(31, new PrestigeButton());
         buttons.put(32, new MatchButton());
 
-        buttons.put(26, new AnvilButton(new ItemBuilder(Material.SIGN).setName("§6§lRechercher un joueur").setLore(
-                "§7Permet de rechercher le profil",
-                "§7de n'importe quel §ejoueur§7.",
-                " ",
-                CC.CLICK_ME
-        ).toItemStack(), "Rechercher un joueur", "Joueur", (player1, s) -> {
-            API.getProfileHandler().loadProfile(s, profile -> {
-                if (profile == null) {
-                    player1.sendMessage(CC.prefix("§cLe joueur §4" + s + "§c n'existe pas", CC.AKIRA_PREFIX));
-                    BukkitAPI.getMenuHandler().openMenu(player1, this);
-                    return;
-                }
+        buttons.put(26, new AnvilButton(new ItemBuilder(Material.SIGN).setName(CC.translate(player, "profile_search"))
+                .setLore(CC.translateList(player, "profile_search_lore")).toItemStack(), CC.translate(player, "profile_search_title"), "Name",
+                (player1, s) -> API.getProfileHandler().loadProfile(s, profile -> {
+                    if (profile == null) {
+                        player1.sendMessage(CC.prefix("§cLe joueur §4" + s + "§c n'existe pas", CC.AKIRA_PREFIX));
+                        BukkitAPI.getMenuHandler().openMenu(player1, this);
+                        return;
+                    }
 
-                BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(bukkitEngine, profile, guild, oldMenu));
-            });
-        }));
+                    BukkitAPI.getMenuHandler().openMenu(player1, new ProfileMenu(bukkitEngine, profile, guild, oldMenu));
+                })));
 
         if (oldMenu != null) {
             buttons.put(0, new BackButton(oldMenu));
@@ -147,15 +143,14 @@ public class ProfileMenu extends GlassMenu {
         public ItemStack getItem(Player player) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
-            lore.add("§7Permet d'accéder à la liste");
             if (viewing) {
-                lore.add("§7des amis de §b" + targetProfile.getName() + "§7.");
+                lore.addAll(CC.translateList(player, "profile_friends_other", targetProfile.getName()));
             } else {
-                lore.add("§7de vos amis.");
+                lore.addAll(CC.translateList(player, "profile_friends_self"));
             }
             lore.add(" ");
-            lore.add("§6§l» §eClique pour y accéder");
-            return new ItemBuilder(Material.NAME_TAG).setName("§6§lFriends").setLore(lore).toItemStack();
+            lore.add(CC.translate(player, "click_me"));
+            return new ItemBuilder(Material.NAME_TAG).setName(CC.translate(player, "profile_friends")).setLore(lore).toItemStack();
         }
 
         @Override
@@ -170,20 +165,19 @@ public class ProfileMenu extends GlassMenu {
         public ItemStack getItem(Player player) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
-            lore.add("§7Permet d'accéder à tous " + (viewing ? "les" : "vos"));
             if (viewing) {
-                lore.add("§7paramètres de §b" + targetProfile.getName() + "§7.");
+                lore.addAll(CC.translateList(player, "profile_settings_lore_other", targetProfile.getName()));
             } else {
-                lore.add("§7vos paramètres.");
+                lore.addAll(CC.translateList(player, "profile_settings_lore_self"));
             }
             lore.add(" ");
             if (viewing) {
-                lore.add("§4§l» §c§mClique pour y accéder");
+                lore.add(CC.translate(player, "click_me_disabled"));
             } else {
-                lore.add(CC.CLICK_ME);
+                lore.add(CC.translate(player, "click_me"));
             }
 
-            return new ItemBuilder(Material.REDSTONE_COMPARATOR).setName("§6§lParamètres").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.REDSTONE_COMPARATOR).setName(CC.translate(player, "profile_settings_title")).setLore(lore).toItemStack();
         }
 
         @Override
@@ -204,12 +198,56 @@ public class ProfileMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
-            return new ItemBuilder(Material.WATCH).setName("§6§lGrades").setLore(
-                    "§7Permet d'accéder à tous " + (viewing ? "les" : "vos"),
-                    "§7grades" + (viewing ? " de §b" + targetProfile.getName() + "§7." : "."),
-                    " ",
-                    CC.CLICK_ME
-            ).toItemStack();
+            List<String> lore = new ArrayList<>();
+            if (viewing) {
+                lore.addAll(CC.translateList(player, "profile_ranks_lore_other", targetProfile.getName()));
+            } else {
+                lore.addAll(CC.translateList(player, "profile_ranks_lore_self"));
+            }
+
+            if (!targetProfile.getRanks().getActiveGrants().isEmpty()) {
+                lore.add(" ");
+
+                List<ProfileGrant> orderedGrants = targetProfile.getRanks().getActiveGrants().stream()
+                        .sorted((o1, o2) -> Integer.compare(o2.getRank().getWeight(), o1.getRank().getWeight()))
+                        .toList();
+                for (ProfileGrant activeGrant : orderedGrants) {
+                    Rank rank = activeGrant.getRank();
+                    String time = formatTime(activeGrant.getExpiration() - System.currentTimeMillis());
+                    boolean duration = activeGrant.getExpiration() > 0;
+                    lore.add(" §8» " + rank.getName() + (duration ? " §7(§c" + time + "§7)" : ""));
+                }
+            }
+            lore.add(" ");
+            lore.add(CC.translate(player, "click_me"));
+
+            return new ItemBuilder(Material.WATCH).setName(CC.translate(player, "profile_ranks_title")).setLore(lore).toItemStack();
+        }
+
+        private String formatTime(long time) {
+            long seconds = time / 1000;
+            long minutes = seconds / 60;
+            long hours = minutes / 60;
+            long days = hours / 24;
+            long weeks = days / 7;
+            long months = weeks / 4;
+            long years = months / 12;
+
+            if (years > 0) {
+                return years + "y";
+            } else if (months > 0) {
+                return months + "mo";
+            } else if (weeks > 0) {
+                return weeks + "w";
+            } else if (days > 0) {
+                return days + "d";
+            } else if (hours > 0) {
+                return hours + "h";
+            } else if (minutes > 0) {
+                return minutes + "m";
+            } else {
+                return seconds + "s";
+            }
         }
 
         @Override
@@ -223,12 +261,14 @@ public class ProfileMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
-            return new ItemBuilder(Material.ITEM_FRAME).setName("§6§lStatistiques").setLore(
-                    "§7Permet d'accéder à toutes " + (viewing ? "les" : "vos"),
-                    "§7statistiques" + (viewing ? " de §b" + targetProfile.getName() + "§7." : "."),
-                    " ",
-                    CC.CLICK_ME
-            ).toItemStack();
+            List<String> lore = new ArrayList<>();
+            if (viewing) {
+                lore.addAll(CC.translateList(player, "profile_stats_lore_other", targetProfile.getName()));
+            } else {
+                lore.addAll(CC.translateList(player, "profile_stats_lore_self"));
+            }
+
+            return new ItemBuilder(Material.ITEM_FRAME).setName(CC.translate(player, "profile_stats_title")).setLore(lore).toItemStack();
         }
 
         @Override
@@ -247,18 +287,14 @@ public class ProfileMenu extends GlassMenu {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.add("§7Permet d'accéder à l'avancement");
-                lore.add("§7du niveau de prestige de");
-                lore.add("§b" + targetProfile.getName() + "§7.");
+                lore.addAll(CC.translateList(player, "profile_prestige_lore_other", targetProfile.getName()));
             } else {
-                lore.add("§7Permet d'accéder à votre");
-                lore.add("§7avancement du niveau de");
-                lore.add("§7prestige.");
+                lore.addAll(CC.translateList(player, "profile_prestige_lore_self"));
             }
             lore.add(" ");
-            lore.add(CC.CLICK_ME);
+            lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.NETHER_STAR).setName("§6§lPrestige §8(§cBientôt§8)").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.NETHER_STAR).setName(CC.translate(player, "profile_prestige_title")).setLore(lore).toItemStack();
         }
     }
 
@@ -269,16 +305,14 @@ public class ProfileMenu extends GlassMenu {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.add("§7Permet d'accéder à la liste de");
-                lore.add("§7sanctions de §b" + targetProfile.getName() + "§7.");
+                lore.addAll(CC.translateList(player, "profile_punishments_lore_other", targetProfile.getName()));
             } else {
-                lore.add("§7Permet d'accéder à votre liste");
-                lore.add("§7de sanctions.");
+                lore.addAll(CC.translateList(player, "profile_punishments_lore_self"));
             }
             lore.add(" ");
-            lore.add(CC.CLICK_ME);
+            lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.COMPASS).setName("§6§lSanctions").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.COMPASS).setName(CC.translate(player, "profile_punishments_title")).setLore(lore).toItemStack();
         }
 
         @Override
@@ -295,16 +329,14 @@ public class ProfileMenu extends GlassMenu {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.add("§7Permet d'accéder à l'historique de");
-                lore.add("§7parties de §b" + targetProfile.getName() + "§7.");
+                lore.addAll(CC.translateList(player, "profile_matchhistory_lore_other", targetProfile.getName()));
             } else {
-                lore.add("§7Permet d'accéder à votre");
-                lore.add("§7historique de parties.");
+                lore.addAll(CC.translateList(player, "profile_matchhistory_lore_self"));
             }
             lore.add(" ");
-            lore.add(CC.CLICK_ME);
+            lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.BOOK).setName("§6§lHistorique de Parties").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BOOK).setName(CC.translate(player, "profile_matchhistory_title")).setLore(lore).toItemStack();
         }
 
         @Override

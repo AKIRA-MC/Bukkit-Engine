@@ -28,7 +28,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Modifications " + punishment.getId().toString().substring(0, 6);
+        return CC.translate(player, "punishments_edits_title", punishment.getId().toString().substring(0, 6));
     }
 
     @Override
@@ -40,7 +40,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (!viewing) {
+        if (!viewing && punishment.isValid()) {
             buttons.put(0, new AddModificationButton());
         }
 
@@ -62,7 +62,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false, viewing)));
+        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false, viewing, player)));
     }
 
     @RequiredArgsConstructor
@@ -71,36 +71,26 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.WATCH).setName("§e§lModification " + modification.getId().toString().substring(0, 6)).setLore(
-                    "§8┃ Information",
-                    " §8» §7Raison: §a" + modification.getReason(),
-                    " §8» §7Éxécuteur: §a" + API.getProfileHandler().getUsername(modification.getModifier()),
-                    " §8» §7Date: §a" + TimeUtil.formatDate(modification.getCreationTime()),
-                    " §8» §7Durée: §a" + TimeUtil.compactedDuration(modification.getLastDuration()) + " §7> §a" +
-                            TimeUtil.compactedDuration(modification.getNewDuration())
-            ).toItemStack();
+            String title = CC.translate(player, "punishments_edits_title", modification.getId().toString().substring(0, 6));
+            return new ItemBuilder(Material.WATCH).setName("§6§l" + title).setLore(CC.translateList(player, "punishments_edits_lore",
+                    modification.getReason(),
+                    API.getProfileHandler().getUsername(modification.getModifier()),
+                    TimeUtil.formatDate(modification.getCreationTime()),
+                    TimeUtil.compactedDuration(modification.getLastDuration()),
+                    TimeUtil.compactedDuration(modification.getNewDuration())
+            )).toItemStack();
         }
     }
 
     private class AddModificationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.LIME_PLUS.createItemStack(player)).setName("§a§lModifier la Sanction").setLore(
-                    "§7Tu peux §emodifier§f la sanction",
-                    "§7pour §aajouter§7 ou §cretirer§7 du temps",
-                    "§7de sanction",
-                    " ",
-                    "§6§l» §eClique pour modifier la sanction"
-            ).toItemStack();
+            return new ItemBuilder(Heads.LIME_PLUS.createItemStack(player)).setName(CC.translate(player, "punishments_edits_edit"))
+                    .setLore(CC.translateList(player, "punishments_edits_edit_lore")).toItemStack();
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            if (!punishment.isValid()) {
-                player.sendMessage(CC.prefix("§cImpossible de modifier une sanction qui a expiré.", CC.AKIRA_PREFIX));
-                return;
-            }
-
             BukkitAPI.getMenuHandler().openMenu(player, new EditPunishmentMenu(ViewPunishmentModificationsMenu.this, punishment));
         }
     }

@@ -59,7 +59,7 @@ public class AltsListMenu extends SmallPaginatedMenu {
             String name = API.getProfileHandler().getUsername(alt.getUniqueId());
             boolean banned = API.getPunishmentHandler().getActivePunishment(alt.getUniqueId(), PunishmentType.BAN) != null;
 
-            List<String> lore = CC.translateList(player, "gris_accounts_menu_lore", name, profile.getName(),
+            List<String> lore = CC.translateList(player, "grid_accounts_menu_lore", name, profile.getName(),
                     banned ? "§c" + CC.translate(player, "yes") : "§a" + CC.translate(player, "no"), TimeUtil.formatDate(alt.getMatchedTime()));
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(lore)
                     .setName((banned ? "§c" : "§6") + "§l" + name).toItemStack();

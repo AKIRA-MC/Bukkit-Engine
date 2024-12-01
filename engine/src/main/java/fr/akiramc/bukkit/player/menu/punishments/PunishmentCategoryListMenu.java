@@ -22,10 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class PunishmentCategoryListMenu extends PaginatedMenu {
@@ -70,10 +67,8 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
             buttons.put(7, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
-                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Sanction").setLore(
-                            "§7Il n'y a aucune sanction",
-                            "§7à afficher"
-                    ).toItemStack();
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "punish_empty"))
+                            .setLore(CC.translateList(player, "punish_empty_lore")).toItemStack();
                 }
             });
             return buttons;
@@ -97,18 +92,20 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
                     .filter(punishmentTable -> punishmentTable.getCategory().equals(value))
                     .count();
 
-            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setAmount(size).setLore(
-                    "§7Permet de voir la liste des §csanctions",
-                    "§7liées à la catégorie §e" + value.getName() + "§7.",
-                    " ",
-                    CC.CLICK_ME
-            ).setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : ""));
+            ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setAmount(size)
+                    .setLore(CC.translateList(player, "punish_category_lore", value.getName()))
+                    .setName("§e§l" + value.getName() + (value.equals(category) ? " " + CC.translate(player, "punish_already_selected") : ""));
+            itemBuilder.addLoreLine(" ");
+
             if (value.equals(category)) {
+                itemBuilder.addLoreLine(CC.translate(player, "click_me_disabled"));
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1).hideItemFlags();
             } else {
+                itemBuilder.addLoreLine(CC.translate(player, "click_me"));
                 itemBuilder.removeEnchantment(Enchantment.DURABILITY);
             }
-            return itemBuilder.setName("§e§l" + value.getName() + (value.equals(category) ? " §a§l✔" : "")).toItemStack();
+
+            return itemBuilder.toItemStack();
         }
 
         @Override
@@ -123,13 +120,9 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(punishmentTable.getDisplayItem()).setName("§e§l" + punishmentTable.getName()).setLore(
-                    "§7Permet de sanctionner le joueur",
-                    "§c" + targetProfile.getName() + " §7avec la",
-                    "§7sanction §e" + punishmentTable.getName() + "§7.",
-                    "",
-                    CC.CLICK_ME
-            ).toItemStack();
+            return new ItemBuilder(punishmentTable.getDisplayItem()).setName("§6§l" + punishmentTable.getName())
+                    .setLore(CC.translateList(player, "punish_lore", targetProfile.getName(), punishmentTable.getName()))
+                    .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me")).toItemStack();
         }
 
         @Override

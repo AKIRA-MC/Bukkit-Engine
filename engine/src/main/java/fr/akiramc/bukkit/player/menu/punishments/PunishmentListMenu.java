@@ -36,7 +36,7 @@ public class PunishmentListMenu extends PaginatedMenu {
         this.viewing = viewing;
     }
 
-    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing) {
+    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing, Player player) {
         PunishmentType type = punishment.getType();
         Material material = switch (type) {
             case BAN -> Material.IRON_FENCE;
@@ -46,42 +46,33 @@ public class PunishmentListMenu extends PaginatedMenu {
         };
 
         String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
-        List<String> lore = new ArrayList<>(List.of(
-                " ",
-                "§8┃ Informations:",
-                " §8» §7Type: §b" + type.getName(),
-                " §8» §7Éxécuteur: §b" + executorName,
-                " §8» §7Date: §b" + TimeUtil.formatDate(punishment.getCreationTime()),
-                " §8» §7Raison: §b" + punishment.getReason(),
-                " §8» §7Modifications: §b" + punishment.getModifications().size()
-        ));
+        List<String> lore = new ArrayList<>();
+        lore.add(" ");
+        lore.addAll(CC.translateList(player, "punishments_lore", type.getName(), executorName, TimeUtil.formatDate(punishment.getCreationTime()),
+                punishment.getReason(), String.valueOf(punishment.getModifications().size())));
         if (punishment.getType().isDuration()) {
-            lore.add(" §8» §7Durée: §b" + TimeUtil.compactedDuration(punishment.getDuration()));
+            lore.add(CC.translate(player, "punishments_lore_duration", TimeUtil.compactedDuration(punishment.getDuration())));
             if (punishment.getDuration() != -1) {
-                lore.add(" §8» §7Expiration: §b" + TimeUtil.formatDate(punishment.getExpirationDate()));
+                lore.add(CC.translate(player, "punishments_lore_expiration", TimeUtil.formatDate(punishment.getExpirationDate())));
             }
         }
 
         if (!punishment.getModifications().isEmpty()) {
             PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
             lore.add(" ");
-            lore.add("§8┃ Dernière Modification:");
-            lore.add(" §8» §7Raison: §b" + lastModification.getReason());
-            lore.add(" §8» §7Éxécuteur: §b" + API.getProfileHandler().getUsername(lastModification.getModifier()));
-            lore.add(" §8» §7Date: §b" + TimeUtil.formatDate(lastModification.getCreationTime()));
-            lore.add(" §8» §7Durée: §b" + TimeUtil.compactedDuration(lastModification.getLastDuration()) + " §7> §a" +
-                    TimeUtil.compactedDuration(lastModification.getNewDuration()));
+            lore.addAll(CC.translateList(player, "punishments_lore_modification", lastModification.getReason(),
+                    API.getProfileHandler().getUsername(lastModification.getModifier()), TimeUtil.formatDate(lastModification.getCreationTime()),
+                    TimeUtil.compactedDuration(lastModification.getLastDuration()), TimeUtil.compactedDuration(lastModification.getNewDuration())));
         }
+        lore.add(" ");
         if (viewing) {
-            lore.add(" ");
-            lore.add("§6§l» §eAccéder aux modifications");
+            lore.addAll(CC.translateList(player, "punishments_lore_viewing"));
         } else if (showLore) {
-            lore.add(" ");
-            lore.add("§6§l» §eClic-droit: §aModifier");
-            lore.add("§6§l» §eTouche-drop: §cSupprimer");
+            lore.addAll(CC.translateList(player, "punishments_lore_editing"));
         }
 
-        return new ItemBuilder(material).setName("§6§lSanction " + punishment.getId().toString().substring(0, 4)).setLore(lore).toItemStack();
+        return new ItemBuilder(material).setName(CC.translate(player, "punishments_item_title", punishment.getId().toString().substring(0, 4)))
+                .setLore(lore).toItemStack();
     }
 
     @Override
@@ -115,7 +106,7 @@ public class PunishmentListMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Sanctions";
+        return CC.translate(player, "punishments_title");
     }
 
     @Override
@@ -144,14 +135,12 @@ public class PunishmentListMenu extends PaginatedMenu {
             boolean viewing = !player.getUniqueId().equals(uniqueId);
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.add("§7Le joueur §b" + username + " §7ne");
-                lore.add("§7possède aucune sanction.");
+                lore.addAll(CC.translateList(player, "punishments_empty_other", username));
             } else {
-                lore.add("§7Tu ne possédes aucune");
-                lore.add("§7sanction.");
+                lore.addAll(CC.translateList(player, "punishments_empty_self"));
             }
 
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Sanction").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "punishments_empty")).setLore(lore).toItemStack();
         }
     }
 
@@ -161,7 +150,7 @@ public class PunishmentListMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return getPunishmentItem(punishment, true, viewing);
+            return getPunishmentItem(punishment, true, viewing, player);
         }
 
         @Override
@@ -176,7 +165,7 @@ public class PunishmentListMenu extends PaginatedMenu {
             } else if (clickType == ClickType.DROP) {
                 Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
                 if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
-                    player.sendMessage(CC.prefix("§cTu n'as pas la permission de supprimer une sanction.", CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                     return;
                 }
 

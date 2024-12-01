@@ -77,10 +77,11 @@ public class HelpCommand {
             }
 
             Method method = this.subCommands.get(subCommand);
+            String description = mainCommand.keyDescription() ? CC.translate(player, subCommand.description()) : subCommand.description();
 
             ChatColor paramColor = mainCommand.lightColor().asBungee() == ChatColor.YELLOW ? ChatColor.AQUA : ChatColor.YELLOW;
             String message = mainCommand.normalColor() + "/§f" + command + " " + mainCommand.lightColor() + subCommand.names()[0] + paramColor + getParameters(method);
-            player.sendMessage(CC.translate(player, "help_format", message, CC.translate(player, subCommand.description())));
+            player.sendMessage(CC.translate(player, "help_format", message, description));
         }
 
         String footer = CC.translate(player, "help_footer_1", mainCommand.lightColor().toString(), String.valueOf(page), String.valueOf(maxPage));

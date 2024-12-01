@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.player.menu.ranks;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -23,7 +24,7 @@ public class RanksMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Grades";
+        return CC.translate(player, "ranks_menu_title");
     }
 
     @Override
@@ -53,11 +54,12 @@ public class RanksMenu extends SmallPaginatedMenu {
             boolean viewing = !profile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.add("§7Le joueur §b" + profile.getName() + " §7n'a");
-                lore.add("§7aucun grade sur le serveur.");
+                lore.addAll(CC.translateList(player, "ranks_menu_no_rank_lore_other", profile.getName()));
+            } else {
+                lore.addAll(CC.translateList(player, "ranks_menu_no_rank_lore_self"));
             }
 
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Grade").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "ranks_menu_no_rank")).setLore(lore).toItemStack();
         }
     }
 
@@ -78,27 +80,19 @@ public class RanksMenu extends SmallPaginatedMenu {
             long timeRemaining = grant.getExpiration() - System.currentTimeMillis();
 
             String status = (active ? "§aActif" : "§cExpiré");
-            List<String> lore = new ArrayList<>(Arrays.asList(
-                    " ",
-                    "§8┃ Informations:",
-                    " §8» §7Grade: " + grant.getRank().getName(),
-                    " §8» §7Date: §a" + TimeUtil.formatDate(grant.getExecutedAt()),
-                    " §8» §7Durée: §a" + TimeUtil.compactedDuration(grant.getDuration()),
-                    " §8» §7Status: " + status,
-                    " ",
-                    "§8┃ Auteur:",
-                    " §8» §7Pseudo: §b" + API.getProfileHandler().getUsername(grant.getIssuer()),
-                    " §8» §7Raison: §b" + grant.getReason()));
+            List<String> lore = new ArrayList<>();
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "ranks_menu_grant_lore", grant.getRank().getName(), TimeUtil.formatDate(grant.getExecutedAt()),
+                    TimeUtil.compactedDuration(grant.getDuration()), status, API.getProfileHandler().getUsername(grant.getIssuer()), grant.getReason()));
+
             if (active && grant.getDuration() != -1) {
                 lore.add(" ");
-                lore.add("§8┃ Temps:");
-                lore.add(" §8» §7Expiration: §b" + TimeUtil.formatDate(grant.getExpiration()));
-                lore.add(" §8» §7Temps restant: §b" + TimeUtil.compactedDuration(timeRemaining));
+                lore.addAll(CC.translateList(player, "ranks_menu_grant_duration", TimeUtil.formatDate(grant.getExpiration()), TimeUtil.compactedDuration(timeRemaining)));
             }
             lore.add(" ");
 
             return new ItemBuilder((active ? (isInOneWeek ? Heads.ORANGE_DYE : Heads.LIME_DYE) : Heads.RED_DYE).createItemStack(player))
-                    .setName("§6§lGrade " + grant.getId().toString().substring(0, 6)).setLore(lore).toItemStack();
+                    .setName(CC.translate(player, "ranks_menu_grant_title", grant.getId().toString().substring(0, 6))).setLore(lore).toItemStack();
         }
     }
 }

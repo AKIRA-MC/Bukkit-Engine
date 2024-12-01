@@ -51,7 +51,7 @@ public class PunishmentDurationMenu extends GlassMenu {
 
         buttons.put(12, new HelpButton());
 
-        buttons.put(13, new AnvilButton(getAnvilItem(), "Choisir une durée",
+        buttons.put(13, new AnvilButton(getAnvilItem(player), CC.translate(player, "punish_duration_title"),
                 TimeUtil.compactedDurationEnglish(punishment.getDuration()), (player1, s) -> {
             long newDuration = TimeUtil.getDuration(s);
             long minimumDuration = punishment.getDuration();
@@ -59,26 +59,26 @@ public class PunishmentDurationMenu extends GlassMenu {
 
             if (minimumDuration != -2L && maximumDuration != -2L) {
                 if ((newDuration == -1L || newDuration == -2L || newDuration == 0L)) {
-                    player1.sendMessage(CC.prefix("§cLa durée rentrée n'est pas valide.", CC.AKIRA_PREFIX));
+                    player1.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "punish_duration_invalid"));
                     BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
 
                 if (newDuration < minimumDuration) {
-                    player1.sendMessage(CC.prefix("§cLa durée doit être supérieure à §4" + TimeUtil.getDuration(minimumDuration) + "§c.", CC.AKIRA_PREFIX));
+                    player1.sendMessage(CC.translate(CC.AKIRA_PREFIX, player1, "punish_duration_low", TimeUtil.getDuration(minimumDuration)));
                     BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
 
                 if (newDuration > maximumDuration) {
-                    player1.sendMessage(CC.prefix("§cLa durée doit être inférieure à §4" + TimeUtil.getDuration(maximumDuration) + "§c.", CC.AKIRA_PREFIX));
+                    player1.sendMessage(CC.translate(CC.AKIRA_PREFIX, player1, "punish_duration_high", TimeUtil.getDuration(maximumDuration)));
                     BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
                     return;
                 }
             }
 
             duration = newDuration;
-            player1.sendMessage(CC.prefix("Tu as choisi une durée de §6" + TimeUtil.getDuration(duration) + "§f.", CC.AKIRA_PREFIX));
+            player1.setDisplayName(CC.translate(CC.AKIRA_PREFIX, player1, "punish_duration_confirmation", TimeUtil.getDuration(duration)));
             BukkitAPI.getMenuHandler().openMenu(player1, PunishmentDurationMenu.this);
         }));
         buttons.put(14, new ValidateButton());
@@ -90,44 +90,25 @@ public class PunishmentDurationMenu extends GlassMenu {
         return buttons;
     }
 
-    private ItemStack getAnvilItem() {
-        return new ItemBuilder(Material.COMPASS).setName("§6§lDurée").setLore(
-                "§8┃ Informations:",
-                " §8» §7Minimum: §e" + TimeUtil.getDuration(punishment.getDuration()),
-                " §8» §7Maximum: §e" + TimeUtil.getDuration(punishment.getExtension()),
-                " §8» §7Durée: §e" + TimeUtil.getDuration(duration),
-                " ",
-                "§6§l» §eClique pour changer la durée"
-        ).toItemStack();
+    private ItemStack getAnvilItem(Player player) {
+        return new ItemBuilder(Material.COMPASS).setName(CC.translate(player, "punish_duration_duration"))
+                .setLore(CC.translateList(player, "punish_duration_duration_lore", TimeUtil.getDuration(punishment.getDuration()),
+                                TimeUtil.getDuration(punishment.getExtension()), TimeUtil.getDuration(duration))).toItemStack();
     }
 
     private static class HelpButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName("§6§lInformations").setLore(
-                    "§8┃ Durées:",
-                    " §8» §7Permanent: §cPerm",
-                    " §8» §71 an: §e1Y",
-                    " §8» §71 mois: §e1M",
-                    " §8» §71 jour: §e1d",
-                    " §8» §71 heure: §e1h",
-                    " §8» §71 minute: §e1m",
-                    " §8» §71 seconde: §e1s",
-                    " ",
-                    "§6§l» §eTout autre format sera refusé"
-            ).toItemStack();
+            return new ItemBuilder(Heads.INFO.createItemStack(player)).setName(CC.translate(player, "punish_duration_information"))
+                    .setLore(CC.translateList(player, "punish_duration_information_lore")).toItemStack();
         }
     }
 
     private class ValidateButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName("§a§lValider").setLore(
-                    "§7Permet de valider la §esanction§7 sur",
-                    "§7le joueur §a" + profile.getName() + "§7.",
-                    " ",
-                    "§6§l» §eClique pour valider la sanction"
-            ).toItemStack();
+            return new ItemBuilder(Heads.VALIDATE.createItemStack(player)).setName(CC.translate(player, "punish_duration_validate"))
+                    .setLore(CC.translateList(player, "punish_duration_validate_lore", profile.getName())).toItemStack();
         }
 
         @Override
@@ -137,17 +118,17 @@ public class PunishmentDurationMenu extends GlassMenu {
 
             if (minimumDuration != -2L && maximumDuration != -2L) {
                 if (duration == -1L || duration == -2L || duration == 0L) {
-                    player.sendMessage(CC.prefix("§cLa durée rentrée n'est pas valide.", CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "punish_duration_invalid"));
                     return;
                 }
 
                 if (duration < minimumDuration) {
-                    player.sendMessage(CC.prefix("§cLa durée doit être supérieure à §4" + TimeUtil.getDuration(minimumDuration) + "§c.", CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "punish_duration_low", TimeUtil.getDuration(minimumDuration)));
                     return;
                 }
 
                 if (duration > maximumDuration) {
-                    player.sendMessage(CC.prefix("§cLa durée doit être inférieure à §4" + TimeUtil.getDuration(maximumDuration) + "§c.", CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "punish_duration_high", TimeUtil.getDuration(maximumDuration)));
                     return;
                 }
             }

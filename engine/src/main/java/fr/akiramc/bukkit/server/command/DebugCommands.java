@@ -110,7 +110,6 @@ public class DebugCommands {
         Map<UUID, Integer> playerKills = new HashMap<>();
         List<RoleStatisticData.RoleInfo> roleInfos = new ArrayList<>();
 
-
         matchCollection.findMatches(new ArrayList<>(profileMatch.getMatchIds())).doOnError(Throwable::printStackTrace).subscribe(clientMatchData -> {
             ClientMatch clientMatch = clientMatchData.getMatch();
             if (!(clientMatch instanceof ClientMatchJJK matchJJK)) {
