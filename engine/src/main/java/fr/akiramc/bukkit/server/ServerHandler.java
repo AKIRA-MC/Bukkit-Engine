@@ -143,7 +143,7 @@ public class ServerHandler {
             ProfileStaff staff = profile.getStaff();
 
             UHCMode mode = uhcServer.getGameMode();
-            if (staff.isStaff() || mode.hasPermission(player.getUniqueId())) {
+            if (staff.isStaff() || (mode.hasPermission(player.getUniqueId()) || profile.getRanks().hasPermission(RankWeight.ADMIN))) {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
                 return;
             }
