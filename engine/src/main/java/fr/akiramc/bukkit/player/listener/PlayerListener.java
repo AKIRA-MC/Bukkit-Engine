@@ -18,10 +18,10 @@ import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.server.ServerData;
-import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.lobby.LobbyServerData;
 import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -150,15 +150,15 @@ public class PlayerListener implements Listener, PacketListener {
                 case STARTING -> "Starting: ";
                 case PLAYING, FINISHED -> "In game: ";
             };
-            String gameMode = uhcData.getGameMode().getCustomName();
+            String gameMode = uhcData.getGameMode().getName();
             richPresence.gameVariantName(status + gameMode);
         } else if (serverData instanceof GameServerData gameData) {
-            String status = switch (gameData.getGameState()) {
+            String status = switch (gameData.getStatus()) {
                 case WAITING -> "Waiting: ";
                 case STARTING -> "Starting: ";
                 case PLAYING, FINISHED -> "In game: ";
             };
-            String gameMode = gameData.getGameMode().getCustomName();
+            String gameMode = gameData.getGameMode().getName();
             richPresence.gameVariantName(status + gameMode);
         } else if (serverData instanceof PracticeServerData) {
             richPresence.gameVariantName("Connected on Practice");

@@ -6,12 +6,16 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.mode.Mode;
+import fr.akiramc.shared.mode.ModeHandler;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
+import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -35,9 +39,17 @@ public class HostCreationMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(0, new GameModeButton(UHCGameMode.JJK, Heads.GOJO.createItemStack(player)));
-        buttons.put(1, new GameModeButton(UHCGameMode.WANO, Heads.LUFFY.createItemStack(player)));
-        buttons.put(2, new GameModeButton(UHCGameMode.ALL_STARS, Heads.MUZAN.createItemStack(player)));
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        ModeHandler modeHandler = API.getModeHandler();
+
+        for (Mode mode : modeHandler.getModes()) {
+            boolean invisible = mode.isInvisible() && !profile.getRanks().hasPermission(RankWeight.ADMIN);
+            if (!mode.isHostable() || invisible) {
+                continue;
+            }
+
+            buttons.put(buttons.size(), new GameModeButton(mode));
+        }
 
         return buttons;
     }
@@ -49,23 +61,54 @@ public class HostCreationMenu extends SmallPaginatedMenu {
 
     @RequiredArgsConstructor
     private class GameModeButton extends Button {
-        private final UHCGameMode gameMode;
-        private final ItemStack item;
+        private final Mode gameMode;
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(item).setName("§6§l" + gameMode.getCustomName()).setLore(
-                    "§7Permet de créer un serveur §aUHC",
-                    "§7avec le mode §b" + gameMode.getCustomName(),
+            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + gameMode.getName()).setLore(
+                    "§7Permet de créer un serveur §a" + gameMode.getType().getName(),
+                    "§7avec le mode §b" + gameMode.getName(),
                     " ",
                     "§6§l» §eClique pour créer un serveur"
             ).toItemStack();
         }
 
+        private ItemStack getDisplayItem(Player player) {
+            String displayItem = gameMode.getDisplayItem();
+
+            Heads head = Heads.fromName(displayItem);
+            if (head != null) {
+                return head.createItemStack(player);
+            }
+
+            Material material = Material.matchMaterial(displayItem);
+            if (material != null) {
+                return new ItemStack(material);
+            }
+
+            return new ItemStack(Material.BARRIER);
+        }
+
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            String enoughCredit = gameMode.getCustomHostCurrency().hasEnoughCredit(profile);
+
+            if (!gameMode.isEnable() && !gameMode.hasPermission(player.getUniqueId()) && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
+                player.sendMessage(CC.prefix("§cLe mode de jeu §l" + gameMode.getName() + "§c n'est pas disponible.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            if (!profile.getRanks().hasPermission(gameMode.getWeight()) && !gameMode.hasPermission(player.getUniqueId())) {
+                player.sendMessage(CC.prefix("§cTu n'as pas la permission de créer un serveur avec le mode de jeu §e" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            if (gameMode.isBlacklist(player.getUniqueId())) {
+                player.sendMessage(CC.prefix("§cTu ne peux pas créer de serveur avec le mode de jeu §e" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            String enoughCredit = gameMode.getPrice().getType().hasEnoughCredit(profile, gameMode);
             if (enoughCredit != null) {
                 player.sendMessage(enoughCredit);
                 return;

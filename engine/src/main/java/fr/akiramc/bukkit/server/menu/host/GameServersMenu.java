@@ -9,7 +9,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
-import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -88,7 +88,7 @@ public class GameServersMenu extends PaginatedMenu {
             HostPriority priority = HostPriority.getPriority(gameServerData);
 
             List<String> lore = new ArrayList<>();
-            lore.add("§8Mode de jeu: §6" + gameServerData.getGameMode().getCustomName());
+            lore.add("§8Mode de jeu: §6" + gameServerData.getGameMode().getName());
             lore.add(" ");
             lore.add("§8┃ Informations:");
             /*String hostName = gameServerData.getHostName();

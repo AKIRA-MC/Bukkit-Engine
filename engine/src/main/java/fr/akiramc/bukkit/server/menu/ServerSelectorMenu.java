@@ -6,19 +6,21 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.server.menu.host.GameServersMenu;
 import fr.akiramc.bukkit.server.menu.host.HostCreationMenu;
-import fr.akiramc.bukkit.server.menu.host.UHCServersMenu;
+import fr.akiramc.bukkit.server.menu.host.ModeServersMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.mode.Mode;
+import fr.akiramc.shared.mode.impl.MiniGameMode;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
 import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -26,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -33,6 +36,8 @@ import java.util.Map;
 public class ServerSelectorMenu extends GlassMenu {
     private final BukkitEngine bukkitEngine;
     private final ServerHandler serverHandler;
+
+    private static final int[] MODE_SLOTS = new int[] {13, 21, 22, 14, 23};
 
     @Override
     public String getTitle(Player player) {
@@ -43,13 +48,20 @@ public class ServerSelectorMenu extends GlassMenu {
     public Map<Integer, Button> getAllButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(12, new JJKButton());
-        buttons.put(13, new PracticeButton());
-        buttons.put(21, new AllStarsButton());
-        buttons.put(22, new WanoButton());
+        buttons.put(12, new PracticeButton());
 
-        buttons.put(14, new SoonButton());
-        buttons.put(23, new SoonButton());
+        int i = 0;
+        for (Mode mode : API.getModeHandler().getModes().stream()
+                .sorted(Comparator.comparing(Mode::getPriority)).toList()) {
+            if (!mode.isInvisible()) {
+                buttons.put(MODE_SLOTS[i], new ModeButton(mode));
+                i++;
+            }
+        }
+
+        for (int j = i; j < MODE_SLOTS.length; j++) {
+            buttons.put(MODE_SLOTS[j], new SoonButton());
+        }
 
         buttons.put(18, new HostCreationButton());
 
@@ -140,7 +152,7 @@ public class ServerSelectorMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new UHCServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
+            BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
                     uhcServerData -> true, "Serveurs Publics"));
         }
     }
@@ -162,7 +174,16 @@ public class ServerSelectorMenu extends GlassMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (!profile.getRanks().hasPermission(RankWeight.VIP + 1) && profile.getAsHosts() <= 0) {
+            boolean hasPermission = false;
+
+            for (Mode mode : API.getModeHandler().getModes()) {
+                if (mode.isHostable() && !mode.isInvisible() && profile.getRanks().hasPermission(mode.getWeight())) {
+                    hasPermission = true;
+                    break;
+                }
+            }
+
+            if (!hasPermission) {
                 player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
                 player.sendMessage();
                 player.sendMessage(" §8» §6§LImpossible de créer une partie.");
@@ -183,107 +204,49 @@ public class ServerSelectorMenu extends GlassMenu {
         }
     }
 
-    private class JJKButton extends Button {
+    @RequiredArgsConstructor
+    private class ModeButton extends Button {
+        private final Mode mode;
+
         @Override
         public ItemStack getItem(Player player) {
             int playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
-                    .filter(serverData -> serverData instanceof UHCServerData)
-                    .map(serverData -> (UHCServerData) serverData)
-                    .filter(uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.JJK)
+                    .filter(serverData -> serverData instanceof ModeServerData)
+                    .map(serverData -> (ModeServerData) serverData)
+                    .filter(modeServerData -> modeServerData.getGameMode().equals(mode))
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.GOJO.createItemStack(player)).setName("§6§lJujutsu Kaisen UHC").setLore(
-                    "§7Permet de §bvisualiser§7 tous les",
-                    "§eserveurs§7 liés à ce mode de jeu.",
-                    " ",
-                    "§8§m┃ §8§mNouvelle version: §7§m2.0",
-                    " §8§m» §7§mRefonte des rôles",
-                    " §8§m» §7§mNovelles particularités",
-                    " §8§m» §7§mNouvelles mécaniques",
-                    " §8§m» §7§met bien plus...",
-                    " ",
-                    " §8» §7Version §a1.5§7...",
-                    " ",
-                    "§7Développé par §cRhodless",
-                    " ",
-                    " §8» §a" + playerCount + " §7joueurs en jeu",
-                    " ",
-                    CC.CLICK_ME
-            ).toItemStack();
+            String translateKey = "main_menu_mode_" + mode.getId().toLowerCase() + "_lore";
+            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + mode.getDisplayName() + (mode.isOnlyPrivate() ? " §8(§cPrivé§8)" : ""))
+                    .setLore(CC.translateList(player, translateKey, mode.getName(), String.valueOf(playerCount), mode.getVersion())).toItemStack();
+        }
+
+        private ItemStack getDisplayItem(Player player) {
+            String displayItem = mode.getDisplayItem();
+
+            Heads head = Heads.fromName(displayItem);
+            if (head != null) {
+                return head.createItemStack(player);
+            }
+
+            Material material = Material.matchMaterial(displayItem);
+            if (material != null) {
+                return new ItemStack(material);
+            }
+
+            return new ItemStack(Material.BARRIER);
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new UHCServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
-                    uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.JJK, "Jujutsu Kaisen UHC"));
-        }
-    }
+            if (mode.isQueue() && mode instanceof MiniGameMode miniGameMode) {
+                API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), miniGameMode);
+                return;
+            }
 
-    private class WanoButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            int playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
-                    .filter(serverData -> serverData instanceof UHCServerData)
-                    .map(serverData -> (UHCServerData) serverData)
-                    .filter(uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.WANO)
-                    .mapToInt(ServerData::getOnlinePlayers)
-                    .sum();
-
-            return new ItemBuilder(Heads.LUFFY.createItemStack(player)).setName("§6§lWano").setLore(
-                    "§7Permet de §bvisualiser§7 tous les",
-                    "§eserveurs§7 liés à ce mode de jeu.",
-                    " ",
-                    "§8┃ §8Ouverture du mode: §fWano",
-                    " §8» §731 rôles et 5 empereurs",
-                    " §8» §7Map custom et inédite",
-                    " §8» §7Team de 5 joueurs",
-                    " ",
-                    "§7Développé par §cKrimKujo",
-                    " ",
-                    " §8» §a" + playerCount + " §7joueurs en jeu",
-                    " ",
-                    CC.CLICK_ME
-            ).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new UHCServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
-                    uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.WANO, "Wano"));
-        }
-    }
-
-    private class AllStarsButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            int playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
-                    .filter(serverData -> serverData instanceof UHCServerData)
-                    .map(serverData -> (UHCServerData) serverData)
-                    .filter(uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.ALL_STARS)
-                    .mapToInt(ServerData::getOnlinePlayers)
-                    .sum();
-
-            return new ItemBuilder(Heads.KILLUA.createItemStack(player)).setName("§6§lAllStars §8(§cPrivé§8)").setLore(
-                    "§7Permet de §bvisualiser§7 tous les",
-                    "§eserveurs§7 liés à ce mode de jeu.",
-                    " ",
-                    "§8┃ §8Mode de Jeu privé: §fAllStars",
-                    " §8» §7Des rôles d'univers différents",
-                    " §8» §7Des mécaniques inédites",
-                    " ",
-                    "§7Développé par §cRhodless",
-                    " ",
-                    " §8» §a" + playerCount + " §7joueurs en jeu",
-                    " ",
-                    CC.CLICK_ME
-            ).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            BukkitAPI.getMenuHandler().openMenu(player, new UHCServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
-                    uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.ALL_STARS, "AllStars UHC"));
+            BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
+                    modeServerData -> modeServerData.getGameMode().equals(mode), mode.getName()));
         }
     }
 }

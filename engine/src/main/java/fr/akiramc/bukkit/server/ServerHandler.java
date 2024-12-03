@@ -19,15 +19,17 @@ import fr.akiramc.bukkit.protocol.MessageSendPacket;
 import fr.akiramc.bukkit.scheduler.ActionRunnable;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.server.command.*;
-import fr.akiramc.bukkit.server.listener.AccessListener;
-import fr.akiramc.bukkit.server.listener.AntiCheatListener;
-import fr.akiramc.bukkit.server.listener.BukkitDisguiseListener;
-import fr.akiramc.bukkit.server.listener.DisguiseListener;
+import fr.akiramc.bukkit.server.listener.*;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.mode.Mode;
+import fr.akiramc.shared.mode.impl.MiniGameMode;
+import fr.akiramc.shared.mode.impl.UHCMode;
+import fr.akiramc.shared.mode.protocol.ModeRemovePacket;
+import fr.akiramc.shared.mode.protocol.ModeUpdatePacket;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.protocol.ProtocolHandler;
@@ -38,21 +40,21 @@ import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
 import fr.akiramc.shared.rank.RankWeight;
-import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCBlacklist;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
-import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
+import java.util.Map;
 
 public class ServerHandler {
     public static List<String> LOADING = Arrays.asList(
@@ -128,6 +130,10 @@ public class ServerHandler {
         protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
         protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
         protocolHandler.registerAdapter(PlayerDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine, clientAPI.getProfileHandler()));
+
+        BukkitModeListener bukkitModeListener = new BukkitModeListener(clientAPI.getModeHandler());
+        protocolHandler.registerAdapter(ModeUpdatePacket.class, bukkitModeListener);
+        protocolHandler.registerAdapter(ModeRemovePacket.class, bukkitModeListener);
     }
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
@@ -136,18 +142,30 @@ public class ServerHandler {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
 
-            if (staff.isStaff()) {
+            UHCMode mode = uhcServer.getGameMode();
+            if (staff.isStaff() || mode.hasPermission(player.getUniqueId())) {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
                 return;
             }
 
-            if (uhcServer.getStatus() == UHCStatus.FINISHED) {
+            if (uhcServer.getStatus() == ModeStatus.FINISHED) {
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                 player.sendMessage();
                 player.sendMessage(" §8» §c§lAccès au serveur restreint !");
                 player.sendMessage();
                 player.sendMessage("  §7■ §eInfo: §7Le serveur est en cours de suppression.");
                 player.sendMessage("  §7■ §6Raison: §eAccès interdit");
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                return;
+            }
+
+            if (mode.isBlacklist(player.getUniqueId())) {
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Tu es §cblacklist§7 de ce mode de jeu.");
                 player.sendMessage();
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                 return;
@@ -179,35 +197,50 @@ public class ServerHandler {
                 return;
             }
 
-            API.getQueueHandler().addPlayerUHCQueue(player.getUniqueId(), uhcServer.getId());
+            if (mode.isQueue()) {
+                API.getQueueHandler().addPlayerUHCQueue(player.getUniqueId(), uhcServer.getId());
+            } else {
+                API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
+            }
         });
     }
 
-    public void attemptGameConnection(GameServerData gameServerData, Player player) {
+    public void attemptGameConnection(GameServerData gameServer, Player player) {
         player.closeInventory();
         API.getExecutorService().execute(() -> {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
 
-            if (staff.isStaff()) {
-                API.getServerHandler().sendPlayer(player.getUniqueId(), gameServerData.getId());
+            MiniGameMode mode = gameServer.getGameMode();
+            if (staff.isStaff() || mode.hasPermission(player.getUniqueId())) {
+                API.getServerHandler().sendPlayer(player.getUniqueId(), gameServer.getId());
                 return;
             }
 
-            boolean isWhitelisted = false;
+            if (gameServer.getStatus() == ModeStatus.FINISHED) {
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Le serveur est en cours de suppression.");
+                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                return;
+            }
 
-            /*if (gameServerData.getHostUniqueId().equals(player.getUniqueId())) {
-                isWhitelisted = true;
-            } else {
-                for (String whitelist : gameServerData.getWhitelist()) {
-                    if (player.getName().equalsIgnoreCase(whitelist)) {
-                        isWhitelisted = true;
-                        break;
-                    }
-                }
-            }*/
+            if (mode.isBlacklist(player.getUniqueId())) {
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage();
+                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
+                player.sendMessage();
+                player.sendMessage("  §7■ §eInfo: §7Tu es §cblacklist§7 de ce mode de jeu.");
+                player.sendMessage();
+                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                return;
+            }
 
-            if (!isWhitelisted) {
+            if (gameServer.isPrivateServer() && !gameServer.isWhitelisted(player.getName())) {
                 player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
                 player.sendMessage();
                 player.sendMessage(" §8» §c§lAccès au serveur restreint !");
@@ -219,7 +252,11 @@ public class ServerHandler {
                 return;
             }
 
-            API.getServerHandler().sendPlayer(player.getUniqueId(), gameServerData.getId());
+            if (mode.isQueue()) {
+                API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), mode);
+            } else {
+                API.getServerHandler().sendPlayer(player.getUniqueId(), gameServer.getId());
+            }
         });
     }
 
@@ -262,7 +299,7 @@ public class ServerHandler {
         }, 1L, 1L);
     }
 
-    public boolean createHost(Player player, UHCGameMode gameMode, boolean privateServer, boolean mumble, boolean vanillaMap) {
+    public boolean createHost(Player player, Mode gameMode, boolean privateServer, boolean mumble, boolean vanillaMap) {
         return createHost(player, gameMode, gameMode.getServiceName(), privateServer, mumble, vanillaMap);
     }
 
@@ -270,25 +307,25 @@ public class ServerHandler {
         createHost(player, null, "Lobby", false, false, false);
     }
 
-    public boolean createHost(Player player, @Nullable UHCGameMode gameMode, String templateName, boolean privateServer,
+    public boolean createHost(Player player, @Nullable Mode gameMode, String templateName, boolean privateServer,
                               boolean mumble, boolean vanillaMap) {
         fr.akiramc.shared.server.ServerHandler serverHandler = API.getServerHandler();
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-        long lastCreatedServerTime = profile.getCreatedHostTime();
-        if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
-            player.sendMessage(CC.error("Tu dois attendre 5 minutes entre chaque commande de serveur."));
+        boolean isPresent = serverHandler.getServers().stream()
+                .filter(serverData -> serverData instanceof ModeServerData)
+                .map(serverData -> (ModeServerData) serverData)
+                .filter(serverData -> gameMode != null && serverData.getGameMode().equals(gameMode) && gameMode.getPrice().isEnable())
+                .anyMatch(serverData -> serverData.getHostUniqueId() != null && serverData.getHostUniqueId().equals(player.getUniqueId()) &&
+                        (serverData.getStatus() == ModeStatus.WAITING || serverData.getStatus() == ModeStatus.STARTING));
+        if (isPresent && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
+            player.sendMessage(CC.error("Tu possèdes déjà un serveur en attente."));
             return false;
         }
 
-        UHCServerData uhcServerData = serverHandler.getServers().stream()
-                .filter(serverData -> serverData instanceof UHCServerData)
-                .map(serverData -> (UHCServerData) serverData)
-                .filter(serverData -> serverData.getHostUniqueId().equals(player.getUniqueId()) &&
-                        (serverData.getStatus() == UHCStatus.WAITING || serverData.getStatus() == UHCStatus.STARTING))
-                .findFirst().orElse(null);
-        if (gameMode != null && uhcServerData != null && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
-            player.sendMessage(CC.error("Tu possèdes déjà un serveur en attente."));
+        long lastCreatedServerTime = profile.getCreatedHostTime();
+        if (!profile.getRanks().hasPermission(RankWeight.RESP) && System.currentTimeMillis() - lastCreatedServerTime < 1000 * 60 * 5) {
+            player.sendMessage(CC.error("Tu dois attendre 5 minutes entre chaque commande de serveur."));
             return false;
         }
 
@@ -300,7 +337,7 @@ public class ServerHandler {
         player.sendMessage(" §8» §a§lServeur commandé...");
         player.sendMessage("  §7■ §eInfo: §7Votre serveur a bien été commandé");
         if (gameMode != null) {
-            player.sendMessage("  §7■ §eJeu: §c§l" + gameMode.getCustomName());
+            player.sendMessage("  §7■ §eJeu: §c§l" + gameMode.getName());
         }
         player.sendMessage("  §7■ §eType: §7" + (privateServer ? "§cServeur Privé" : "§aServeur Public"));
         player.sendMessage(" ");
@@ -309,7 +346,16 @@ public class ServerHandler {
         player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
 
         try {
-            serverHandler.createServer(templateName, player.getUniqueId(), privateServer, mumble, vanillaMap, (port, serverName) -> {
+            Map<String, String> options = new HashMap<>(Map.of(
+                    "private-server", String.valueOf(privateServer),
+                    "mumble", String.valueOf(mumble),
+                    "vanilla-forests", String.valueOf(vanillaMap)
+            ));
+
+            if (gameMode != null) {
+                options.put("mode-id", gameMode.getId());
+            }
+            serverHandler.createServer(templateName, player.getUniqueId(), options, (port, serverName) -> {
                 new Scheduler.Builder()
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))

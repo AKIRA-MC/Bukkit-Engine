@@ -1,10 +1,10 @@
 package fr.akiramc.bukkit.server.menu.host;
 
 import fr.akiramc.bukkit.util.item.Heads;
-import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
-import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameState;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -29,8 +29,8 @@ public enum HostPriority {
     private final String name;
     private final Heads head;
 
-    public static HostPriority getPriority(UHCServerData serverData) {
-        if (serverData.getStatus() == UHCStatus.WAITING) {
+    public static HostPriority getPriority(ModeServerData serverData) {
+        if (serverData.getStatus() == ModeStatus.WAITING) {
             boolean full = serverData.getOnlinePlayers() >= serverData.getMaxPlayers();
 
             if (serverData.isWhitelisted()) {
@@ -42,56 +42,27 @@ public enum HostPriority {
             }
         }
 
-        if (serverData.getStatus() == UHCStatus.STARTING) {
+        if (serverData.getStatus() == ModeStatus.STARTING) {
             return STARTING;
         }
 
-        if (serverData.getStatus() == UHCStatus.PLAYING) {
+        if (serverData.getStatus() == ModeStatus.PLAYING) {
             return PLAYING;
         }
 
         return FINISHED;
     }
 
-    public static HostPriority getPriority(GameServerData serverData) {
-        if (serverData.getGameState() == MiniGameGameState.WAITING) {
-            boolean full = serverData.getOnlinePlayers() >= serverData.getMaxPlayers();
-
-            if (full) {
-                return FULL;
-            } else {
-                return OPENED;
-            }
-
-            /*if (serverData.getHostUniqueId() != null) {
-                return WHITELISTED;
-            } else if (full) {
-                return FULL;
-            } else {
-                return OPENED;
-            }*/
-        }
-
-        if (serverData.getGameState() == MiniGameGameState.STARTING) {
-            return STARTING;
-        }
-
-        if (serverData.getGameState() == MiniGameGameState.PLAYING) {
-            return PLAYING;
-        }
-
-        return FINISHED;
-    }
-
-    public static List<UHCServerData> getOrderedServers(List<UHCServerData> servers) {
+    public static List<ModeServerData> getOrderedServers(List<ModeServerData> servers) {
         servers = new ArrayList<>(servers);
 
-        Map<HostPriority, List<UHCServerData>> semiOrderedServers = new HashMap<>();
+        Map<HostPriority, List<ModeServerData>> semiOrderedServers = new HashMap<>();
         for (HostPriority priority : values()) {
             semiOrderedServers.put(priority, new ArrayList<>());
         }
 
-        for (UHCServerData serverData : servers) {
+
+        for (ModeServerData serverData : servers) {
             HostPriority priority = getPriority(serverData);
             semiOrderedServers.get(priority).add(serverData);
         }
@@ -110,7 +81,7 @@ public enum HostPriority {
             });
         }
 
-        List<UHCServerData> orderedServers = new ArrayList<>();
+        List<ModeServerData> orderedServers = new ArrayList<>();
         for (HostPriority priority : values()) {
             orderedServers.addAll(semiOrderedServers.get(priority));
         }

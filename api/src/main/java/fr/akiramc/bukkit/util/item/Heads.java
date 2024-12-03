@@ -213,4 +213,13 @@ public enum Heads {
     public ItemStack createItemStack(@Nullable Player player) {
         return BukkitAPI.getSafeHead(this, player);
     }
+
+    public static Heads fromName(String name) {
+        for (Heads head : values()) {
+            if (head.name().replace("_", " ").equalsIgnoreCase(name)) {
+                return head;
+            }
+        }
+        return null;
+    }
 }

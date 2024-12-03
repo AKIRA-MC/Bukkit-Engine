@@ -9,14 +9,18 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,12 +28,12 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 @RequiredArgsConstructor
-public class UHCServersMenu extends PaginatedMenu {
+public class ModeServersMenu extends PaginatedMenu {
     private final BukkitEngine bukkitEngine;
     private final ServerHandler serverHandler;
 
     private final Menu oldMenu;
-    private final Predicate<UHCServerData> filter;
+    private final Predicate<ModeServerData> filter;
     private final String name;
 
     @Override
@@ -37,25 +41,26 @@ public class UHCServersMenu extends PaginatedMenu {
         return name;
     }
 
+    @SneakyThrows
     @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        List<UHCServerData> list = new ArrayList<>();
+        List<ModeServerData> list = new ArrayList<>();
         for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
-            if (serverData instanceof UHCServerData uhcServerData) {
-                if (uhcServerData.getHostUniqueId() == null) {
+            if (serverData instanceof ModeServerData modeServerData) {
+                if (modeServerData.getHostUniqueId() == null) {
                     continue;
                 }
 
-                if (filter.test(uhcServerData)) {
-                    list.add(uhcServerData);
+                if (filter.test(modeServerData)) {
+                    list.add(modeServerData);
                 }
             }
         }
 
-        List<UHCServerData> uhcServers = HostPriority.getOrderedServers(list);
-        if (uhcServers.isEmpty()) {
+        List<ModeServerData> modeServerData = HostPriority.getOrderedServers(list);
+        if (modeServerData.isEmpty()) {
             buttons.put(10, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
@@ -66,8 +71,12 @@ public class UHCServersMenu extends PaginatedMenu {
                 }
             });
         } else {
-            for (UHCServerData uhcServer : uhcServers) {
-                buttons.put(buttons.size(), new GameServerButton(uhcServer));
+            for (ModeServerData modeServer : modeServerData) {
+                if (modeServer instanceof GameServerData gameServer) {
+                    buttons.put(buttons.size(), new GameServerButton(gameServer));
+                } else if (modeServer instanceof UHCServerData uhcServer) {
+                    buttons.put(buttons.size(), new UHCServerButton(uhcServer));
+                }
             }
         }
 
@@ -84,9 +93,44 @@ public class UHCServersMenu extends PaginatedMenu {
         return true;
     }
 
-    @RequiredArgsConstructor
     private class GameServerButton extends Button {
+        private final GameServerData gameServer;
+
+        public GameServerButton(GameServerData gameServer) {
+            this.gameServer = gameServer;
+        }
+
+        @Override
+        public ItemStack getItem(Player player) {
+            HostPriority priority = HostPriority.getPriority(gameServer);
+
+            List<String> lore = new ArrayList<>();
+            lore.add("§8Ce serveur est " + (gameServer.isPrivateServer() ? "§cPrivé" : "§aPublic"));
+            lore.add("§8Mode de jeu: §6" + gameServer.getGameMode().getName());
+            lore.add(" ");
+            lore.add("§8┃ Informations:");
+            lore.add(" §8» §7Host: §e§l" + gameServer.getHostName());
+            lore.add(" §8» §7État: " + priority.getName());
+            lore.add(" §8» §7Joueurs: §a§l" + gameServer.getOnlinePlayers() + "§a/§l" + gameServer.getMaxPlayers());
+            lore.add(" ");
+            lore.add("§6§l» §eClique pour rejoindre");
+
+            return new ItemBuilder(priority.getItem(player)).setName("§6§lHOST-" + gameServer.getServerId().substring(0, 6))
+                    .setAmount(gameServer.getOnlinePlayers()).setLore(lore).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            serverHandler.attemptGameConnection(gameServer, player);
+        }
+    }
+
+    private class UHCServerButton extends Button {
         private final UHCServerData uhcServer;
+
+        public UHCServerButton(UHCServerData uhcServer) {
+            this.uhcServer = uhcServer;
+        }
 
         @Override
         public ItemStack getItem(Player player) {
@@ -94,7 +138,7 @@ public class UHCServersMenu extends PaginatedMenu {
 
             List<String> lore = new ArrayList<>();
             lore.add("§8Ce serveur est " + (uhcServer.isPrivateServer() ? "§cPrivé" : "§aPublic"));
-            lore.add("§8Mode de jeu: §6" + uhcServer.getGameMode().getCustomName());
+            lore.add("§8Mode de jeu: §6" + uhcServer.getGameMode().getName());
             lore.add(" ");
             lore.add("§8┃ Informations:");
             lore.add(" §8» §7Host: §e§l" + uhcServer.getHostName());

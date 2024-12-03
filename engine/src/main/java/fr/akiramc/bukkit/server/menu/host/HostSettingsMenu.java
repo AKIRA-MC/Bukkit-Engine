@@ -9,9 +9,11 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.mode.Mode;
+import fr.akiramc.shared.mode.impl.UHCMode;
+import fr.akiramc.shared.mode.price.ModePrice;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCGameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -26,14 +28,14 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
     private final ServerHandler serverHandler;
 
     private final Menu oldMenu;
-    private final UHCGameMode gameMode;
+    private final Mode gameMode;
 
     private boolean privateHost;
     private boolean mumble = false;
     private boolean vanillaMap = false;
     private boolean devMode = false;
 
-    public HostSettingsMenu(BukkitEngine bukkitEngine, ServerHandler serverHandler, Menu oldMenu, UHCGameMode gameMode) {
+    public HostSettingsMenu(BukkitEngine bukkitEngine, ServerHandler serverHandler, Menu oldMenu, Mode gameMode) {
         this.bukkitEngine = bukkitEngine;
         this.serverHandler = serverHandler;
         this.oldMenu = oldMenu;
@@ -48,7 +50,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Host » " + gameMode.getCustomName();
+        return "Host » " + gameMode.getName();
     }
 
     @Override
@@ -57,9 +59,11 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new HostPrivacyButton());
-        buttons.put(buttons.size(), new MumbleButton());
+        if (gameMode instanceof UHCMode) {
+            buttons.put(buttons.size(), new MumbleButton());
+        }
 
-        if (profile.getRanks().hasPermission(RankWeight.ADMIN)) {
+        if (profile.getRanks().hasPermission(RankWeight.ADMIN) && gameMode.isDevMode()) {
             buttons.put(buttons.size(), new DevModeButton());
         }
 
@@ -69,13 +73,18 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
     }
 
     private class HostPrivacyButton extends Button {
+
         @Override
         public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+            boolean onlyPrivate = gameMode.isOnlyPrivate() && !profile.getRanks().hasPermission(RankWeight.ADMIN);
+
             return new ItemBuilder(Material.INK_SACK).setDurability(privateHost ? 1 : 10).setName("§6§lAccessibilité").setLore(
                     "§7Permet de rendre le serveur",
                     "§cprivé §7ou §apublic",
                     " ",
-                    " §8» " + (gameMode.isOnlyPrivate() ? "§c§m" : privateHost ? "§7" : "§a") + "Serveur Public",
+                    " §8» " + (onlyPrivate ? "§c§m" : privateHost ? "§7" : "§a") + "Serveur Public",
                     " §8» " + (privateHost ? "§a" : "§7") + "Serveur Privé",
                     " ",
                     "§6§l» §eClique pour changer"
@@ -84,7 +93,10 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            if (gameMode.isOnlyPrivate()) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            boolean onlyPrivate = gameMode.isOnlyPrivate() && !profile.getRanks().hasPermission(RankWeight.ADMIN);
+
+            if (onlyPrivate) {
                 return;
             }
 
@@ -168,8 +180,10 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            String enoughCredit = gameMode.getCustomHostCurrency().hasEnoughCredit(profile);
-            if (enoughCredit != null) {
+
+            ModePrice modePrice = gameMode.getPrice();
+            String enoughCredit = modePrice.getType().hasEnoughCredit(profile, gameMode);
+            if (enoughCredit != null && modePrice.isEnable()) {
                 player.sendMessage(enoughCredit);
                 return;
             }

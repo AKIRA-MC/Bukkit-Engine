@@ -4,10 +4,9 @@ import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.tablist.TabListAddon;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.server.ServerData;
-import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
 import fr.akiramc.shared.server.bukkit.impl.lobby.LobbyServerData;
 import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import lombok.Setter;
 import net.minecraft.server.v1_8_R3.IChatBaseComponent;
 import net.minecraft.server.v1_8_R3.MinecraftServer;
@@ -81,8 +80,7 @@ public class TabListHandler {
         }
         int id = Integer.parseInt(serverDataId.split("-")[1]);
         String serverIdString = "§8(§7" + id + "§8)";
-        String serverName = serverData instanceof UHCServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
-                serverData instanceof GameServerData tempServerData ? tempServerData.getGameMode().getCustomName() :
+        String serverName = serverData instanceof ModeServerData tempServerData ? tempServerData.getGameMode().getServiceName() :
                         serverData instanceof PracticeServerData ? "Practice" : null;
 
         return serverData instanceof LobbyServerData ? "§7Serveur §8» §fLobby " + serverIdString :
