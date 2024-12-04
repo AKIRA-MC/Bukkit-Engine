@@ -241,8 +241,10 @@ public class ServerSelectorMenu extends GlassMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             if (mode.isQueue() && mode instanceof MiniGameMode miniGameMode) {
-                API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), miniGameMode);
-                return;
+                if (clickType.equals(ClickType.LEFT)) {
+                    API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), miniGameMode);
+                    return;
+                }
             }
 
             BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,

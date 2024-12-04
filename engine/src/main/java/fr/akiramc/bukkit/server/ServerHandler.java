@@ -253,7 +253,7 @@ public class ServerHandler {
             }
 
             if (mode.isQueue()) {
-                API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), mode);
+                API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), gameServer.getId());
             } else {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), gameServer.getId());
             }
