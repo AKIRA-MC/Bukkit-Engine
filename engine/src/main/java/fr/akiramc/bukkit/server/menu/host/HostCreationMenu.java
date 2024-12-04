@@ -99,12 +99,12 @@ public class HostCreationMenu extends SmallPaginatedMenu {
             }
 
             if (!profile.getRanks().hasPermission(gameMode.getWeight()) && !gameMode.hasPermission(player.getUniqueId())) {
-                player.sendMessage(CC.prefix("§cTu n'as pas la permission de créer un serveur avec le mode de jeu §e" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.prefix("§cTu n'as pas la permission de créer un serveur avec le mode de jeu §l" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
                 return;
             }
 
             if (gameMode.isBlacklist(player.getUniqueId())) {
-                player.sendMessage(CC.prefix("§cTu ne peux pas créer de serveur avec le mode de jeu §e" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.prefix("§cTu ne peux pas créer de serveur avec le mode de jeu §l" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
                 return;
             }
 
