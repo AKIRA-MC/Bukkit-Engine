@@ -141,13 +141,12 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
                     lore.add(line.toString());
                 }
             } else {
-                lore.add(" §8» §cAucune victime");
+                lore.add(CC.translate(player, "matchhistory_preview_no_victim"));
             }
 
 
             if (uhcProfile.isDead()) {
                 lore.add(" ");
-                lore.add(CC.translate(player, "matchhistory_preview_no_victim"));
 
                 MatchDeathData deathData = uhcProfile.getDeathData();
 
