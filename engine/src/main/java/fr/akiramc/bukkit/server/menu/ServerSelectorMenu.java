@@ -6,7 +6,6 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.server.ServerHandler;
-import fr.akiramc.bukkit.server.menu.host.GameServersMenu;
 import fr.akiramc.bukkit.server.menu.host.HostCreationMenu;
 import fr.akiramc.bukkit.server.menu.host.ModeServersMenu;
 import fr.akiramc.bukkit.util.chat.CC;

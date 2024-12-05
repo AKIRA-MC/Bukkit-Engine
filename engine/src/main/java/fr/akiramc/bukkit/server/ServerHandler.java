@@ -198,7 +198,7 @@ public class ServerHandler {
             }
 
             if (mode.isQueue()) {
-                API.getQueueHandler().addPlayerUHCQueue(player.getUniqueId(), uhcServer.getId());
+                API.getQueueHandler().addPlayerHostQueue(player.getUniqueId(), uhcServer.getId());
             } else {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
             }
@@ -253,7 +253,7 @@ public class ServerHandler {
             }
 
             if (mode.isQueue()) {
-                API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), gameServer.getId());
+                API.getQueueHandler().addPlayerHostQueue(player.getUniqueId(), gameServer.getId());
             } else {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), gameServer.getId());
             }

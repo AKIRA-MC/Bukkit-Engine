@@ -15,6 +15,6 @@ public class QueueProtocolListener implements PacketListener {
         queueHandler.getQueueMap().clear();
 
         packet.getGameServerQueues().forEach(queue -> queueHandler.getQueueMap().put(queue.getId(), queue));
-        packet.getUhcServerQueues().forEach(queue -> queueHandler.getQueueMap().put(queue.getId(), queue));
+        packet.getHostServerQueues().forEach(queue -> queueHandler.getQueueMap().put(queue.getId(), queue));
     }
 }
