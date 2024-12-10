@@ -9,8 +9,10 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentModification;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -66,19 +68,51 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
     }
 
     @RequiredArgsConstructor
-    private static class PunishmentModificationButton extends Button {
+    private class PunishmentModificationButton extends Button {
         private final PunishmentModification modification;
 
         @Override
         public ItemStack getItem(Player player) {
             String title = CC.translate(player, "punishments_edits_title", modification.getId().toString().substring(0, 6));
-            return new ItemBuilder(Material.WATCH).setName("§6§l" + title).setLore(CC.translateList(player, "punishments_edits_lore",
+            ItemBuilder itemBuilder = new ItemBuilder(Material.WATCH).setName("§6§l" + title).setLore(CC.translateList(player, "punishments_edits_lore",
                     modification.getReason(),
-                    API.getProfileHandler().getUsername(modification.getModifier()),
                     TimeUtil.formatDate(modification.getCreationTime()),
                     TimeUtil.compactedDuration(modification.getLastDuration()),
                     TimeUtil.compactedDuration(modification.getNewDuration())
-            )).toItemStack();
+            ));
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile.getRanks().isModerator()) {
+                itemBuilder.addLoreLine(CC.translate(player, "punishments_executor", API.getProfileHandler().getUsername(modification.getModifier())));
+            }
+            boolean lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1)
+                    .equals(modification);
+            if (lastModification && !viewing && profile.getRanks().hasPermission(RankWeight.RESP)) {
+                itemBuilder.addLoreLine(" ");
+                itemBuilder.addLoreLine(CC.translate(player, "punishments_edits_delete"));
+            }
+
+            return itemBuilder.toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            boolean lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1)
+                    .equals(modification);
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (viewing || !profile.getRanks().hasPermission(RankWeight.RESP)) {
+                return;
+            }
+
+            if (lastModification) {
+                punishment.removeModification(modification.getId());
+                punishment.setDuration(modification.getLastDuration());
+                API.getPunishmentHandler().updatePunishment(punishment);
+            }
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
         }
     }
 
@@ -91,6 +125,12 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (viewing || !profile.getRanks().hasPermission(RankWeight.RESP)) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
+                return;
+            }
+
             BukkitAPI.getMenuHandler().openMenu(player, new EditPunishmentMenu(ViewPunishmentModificationsMenu.this, punishment));
         }
     }

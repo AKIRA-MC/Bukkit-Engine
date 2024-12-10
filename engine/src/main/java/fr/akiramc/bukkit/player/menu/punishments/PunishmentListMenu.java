@@ -39,7 +39,7 @@ public class PunishmentListMenu extends PaginatedMenu {
     public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing, Player player) {
         PunishmentType type = punishment.getType();
         Material material = switch (type) {
-            case BAN -> Material.IRON_FENCE;
+            case BAN -> Material.COMPASS;
             case MUTE -> Material.BOOK_AND_QUILL;
             case KICK -> Material.ARROW;
             default -> Material.NAME_TAG;
@@ -48,8 +48,13 @@ public class PunishmentListMenu extends PaginatedMenu {
         String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
         List<String> lore = new ArrayList<>();
         lore.add(" ");
-        lore.addAll(CC.translateList(player, "punishments_lore", type.getName(), executorName, TimeUtil.formatDate(punishment.getCreationTime()),
-                punishment.getReason(), String.valueOf(punishment.getModifications().size())));
+        lore.addAll(CC.translateList(player, "punishments_lore", type.getName(), TimeUtil.formatDate(punishment.getCreationTime()),
+                punishment.getReason()));
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile.getRanks().isModerator()) {
+            lore.add(CC.translate(player, "punishments_executor", executorName));
+        }
+
         if (punishment.getType().isDuration()) {
             lore.add(CC.translate(player, "punishments_lore_duration", TimeUtil.compactedDuration(punishment.getDuration())));
             if (punishment.getDuration() != -1) {
@@ -61,8 +66,8 @@ public class PunishmentListMenu extends PaginatedMenu {
             PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
             lore.add(" ");
             lore.addAll(CC.translateList(player, "punishments_lore_modification", lastModification.getReason(),
-                    API.getProfileHandler().getUsername(lastModification.getModifier()), TimeUtil.formatDate(lastModification.getCreationTime()),
-                    TimeUtil.compactedDuration(lastModification.getLastDuration()), TimeUtil.compactedDuration(lastModification.getNewDuration())));
+                    TimeUtil.formatDate(lastModification.getCreationTime()), TimeUtil.compactedDuration(lastModification.getLastDuration()),
+                    TimeUtil.compactedDuration(lastModification.getNewDuration())));
         }
         lore.add(" ");
         if (viewing) {
@@ -71,8 +76,14 @@ public class PunishmentListMenu extends PaginatedMenu {
             lore.addAll(CC.translateList(player, "punishments_lore_editing"));
         }
 
-        return new ItemBuilder(material).setName(CC.translate(player, "punishments_item_title", punishment.getId().toString().substring(0, 4)))
-                .setLore(lore).toItemStack();
+        if (punishment.isInvalid()) {
+            lore.add(" ");
+            lore.add("§cINVALID PUNISHMENT");
+        }
+
+        return new ItemBuilder(material).setAmount(punishment.isInvalid() ? 0 : 1).setLore(lore)
+                .setName(CC.translate(player, "punishments_item_title", punishment.getId().toString().substring(0, 4)))
+                .toItemStack();
     }
 
     @Override
@@ -122,6 +133,10 @@ public class PunishmentListMenu extends PaginatedMenu {
             List<Punishment> orderedPunishments = new ArrayList<>(punishments);
             orderedPunishments.sort(Comparator.comparingLong(Punishment::getCreationTime).reversed());
             for (Punishment punishment : orderedPunishments) {
+                if (viewing && punishment.isInvalid()) {
+                    continue;
+                }
+
                 buttons.put(buttons.size(), new PunishmentButton(punishment));
             }
         }
@@ -169,8 +184,8 @@ public class PunishmentListMenu extends PaginatedMenu {
                     return;
                 }
 
-                API.getPunishmentHandler().removePunishment(punishment);
-                punishments.remove(punishment);
+                punishment.setValid(false);
+                API.getPunishmentHandler().updatePunishment(punishment);
             }
         }
 
