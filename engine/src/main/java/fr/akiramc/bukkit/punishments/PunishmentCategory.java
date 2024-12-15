@@ -9,9 +9,9 @@ import org.bukkit.inventory.ItemStack;
 @Getter
 @RequiredArgsConstructor
 public enum PunishmentCategory {
-    GAME("En Jeu", new ItemStack(Material.BOAT), RankWeight.MOD),
-    WRITTEN_CHAT("Ecrit", new ItemStack(Material.BOOK_AND_QUILL), RankWeight.MOD_TEST),
-    VOICE("Vocal", new ItemStack(Material.RECORD_3), RankWeight.MOD);
+    GAME("ss_ingame", new ItemStack(Material.BOAT), RankWeight.MOD),
+    WRITTEN_CHAT("ss_chat", new ItemStack(Material.BOOK_AND_QUILL), RankWeight.MOD_TEST),
+    VOICE("ss_voicechat", new ItemStack(Material.RECORD_3), RankWeight.MOD);
 
     private final String name;
     private final ItemStack displayItem;
