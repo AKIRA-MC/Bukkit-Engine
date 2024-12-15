@@ -93,8 +93,8 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
                     .count();
 
             ItemBuilder itemBuilder = new ItemBuilder(value.getDisplayItem()).setAmount(size)
-                    .setLore(CC.translateList(player, "punish_category_lore", value.getName()))
-                    .setName("§e§l" + value.getName() + (value.equals(category) ? " " + CC.translate(player, "punish_already_selected") : ""));
+                    .setLore(CC.translateList(player, "punish_category_lore", CC.translate(player, value.getName())))
+                    .setName("§e§l" + CC.translate(player, value.getName()) + (value.equals(category) ? " " + CC.translate(player, "punish_already_selected") : ""));
             itemBuilder.addLoreLine(" ");
 
             if (value.equals(category)) {
@@ -120,8 +120,8 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(punishmentTable.getDisplayItem()).setName("§6§l" + punishmentTable.getName())
-                    .setLore(CC.translateList(player, "punish_lore", targetProfile.getName(), punishmentTable.getName()))
+            return new ItemBuilder(punishmentTable.getDisplayItem()).setName("§6§l" + CC.translate(player, punishmentTable.getName()))
+                    .setLore(CC.translateList(player, "punish_lore", targetProfile.getName(), CC.translate(player, punishmentTable.getName())))
                     .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me")).toItemStack();
         }
 
