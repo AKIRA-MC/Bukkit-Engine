@@ -89,7 +89,7 @@ public enum Heads {
             new ItemStack(Material.DIAMOND_ORE)),
     VALIDATE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDk5ODBjM" +
             "WQyMTE4MDlhOWI2NTY1MDg4ZjU2YTM4ZjJlZjQ5MTE1YzEwNTRmYTY2MjQ1MTIyZTllZWVkZWNjMiJ9fX0=",
-            new ItemStack(Material.STAINED_GLASS_PANE, 1, (short) 5)),
+            new ItemStack(Material.INK_SACK, 1, (short) 10)),
     STONE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjIwMjVjMjdiZ" +
             "DFlNTdmMzI1ZGQwNDFmMDM3OGFkYWZiNDIzNGIzZWI4OTlkZWNiYWFkM2MyOTYzOWE1NzllOCJ9fX0=",
             new ItemStack(Material.STONE)),
