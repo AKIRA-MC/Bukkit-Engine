@@ -17,7 +17,10 @@ import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ComponentBuilder;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -35,6 +38,7 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
     public static final Random RANDOM = new Random();
 
     private final static String NPC_NAME_PREFIX = ChatColor.DARK_GRAY + "NPC ";
+    private final static String REPLAY_NAME_PREFIX = ChatColor.DARK_GRAY + "Replay ┃";
 
     private final UUID uniqueId;
 
@@ -43,10 +47,13 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
     private final Set<HumanEntityState> activeStates = EnumSet.noneOf(HumanEntityState.class);
     private boolean bodyAlignment = true;
     private UserProfile gameProfile;
+    private String teamPrefix;
     private boolean fetchingSkin = false;
     private Location sleepingBedLocation = null;
-
-    private BukkitFakeEntity hideEntity;
+    private boolean hideNameTag = true;
+    private boolean showHealth = false;
+    private double health = 20.0D;
+    private boolean keepOnTab = false;
 
     public EngineHumanFakeEntity(int entityId, Location location) {
         super(entityId, location);
@@ -84,6 +91,74 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
         if (bodyAlignment) {
             playAnimation(EntityAnimationType.SWING_MAIN_ARM);
         }
+    }
+
+    @Override
+    public void setHideNameTag(boolean hideNameTag) {
+        this.hideNameTag = hideNameTag;
+    }
+
+    @Override
+    public boolean isHideNameTag() {
+        return hideNameTag;
+    }
+
+    @Override
+    public void setGameProfile(UserProfile gameProfile) {
+        this.gameProfile = gameProfile;
+    }
+
+    @Override
+    public UserProfile getGameProfile() {
+        return gameProfile;
+    }
+
+    @Override
+    public boolean isShowHealth() {
+        return showHealth;
+    }
+
+    @Override
+    public void setShowHealth(boolean showHealth) {
+        this.showHealth = showHealth;
+    }
+
+    @Override
+    public double getHealth() {
+        return health;
+    }
+
+    @Override
+    public void setHealth(double health) {
+        this.health = health;
+
+        if (showHealth) {
+            WrapperPlayServerUpdateScore updateScorePacket = new WrapperPlayServerUpdateScore(gameProfile.getName(),
+                    WrapperPlayServerUpdateScore.Action.CREATE_OR_UPDATE_ITEM, "showhealth", Optional.of((int) health));
+            for (Player viewer : getViewers()) {
+                NMS.getPlayerAccess().sendPacket(viewer, updateScorePacket);
+            }
+        }
+    }
+
+    @Override
+    public String getTeamPrefix() {
+        return teamPrefix;
+    }
+
+    @Override
+    public void setTeamPrefix(String teamPrefix) {
+        this.teamPrefix = teamPrefix;
+    }
+
+    @Override
+    public boolean isKeepOnTab() {
+        return keepOnTab;
+    }
+
+    @Override
+    public void setKeepOnTab(boolean keepOnTab) {
+        this.keepOnTab = keepOnTab;
     }
 
     @Override
@@ -126,8 +201,9 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
             WrapperPlayServerDestroyEntities destroyPacket = getDestroyPacket();
 
             // Add player info packet
+            String content = keepOnTab ? REPLAY_NAME_PREFIX + gameProfile.getName() : NPC_NAME_PREFIX + name;
             WrapperPlayServerPlayerInfo addPacket = getAddPlayerInfoPacket(new PlayerData(Component.text(
-                    NPC_NAME_PREFIX + name), newGameProfile, GameMode.SURVIVAL, 0));
+                    content), newGameProfile, GameMode.SURVIVAL, 0));
 
             // Named entity spawn packet
             WrapperPlayServerSpawnPlayer entitySpawnPacket = getNamedEntitySpawnPacket();
@@ -283,10 +359,12 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
                 Arrays.asList(entityStateData, entitySkinData));
     }
 
-    private WrapperPlayServerEntityMetadata getMetadataPacket() {
+    @Override
+    public WrapperPlayServerEntityMetadata getMetadataPacket() {
         EntityData entityStateData = new EntityData(0, EntityDataTypes.BYTE, HumanEntityState.getMasked(activeStates));
         EntityData entitySkinData = new EntityData(10, EntityDataTypes.BYTE, (byte) 127); // Skin flags
-        return new WrapperPlayServerEntityMetadata(getEntityId(), List.of(entityStateData, entitySkinData));
+        EntityData healthData = new EntityData(6, EntityDataTypes.FLOAT, (float) health);
+        return new WrapperPlayServerEntityMetadata(getEntityId(), new ArrayList<>(List.of(entityStateData, entitySkinData, healthData)));
     }
 
     private WrapperPlayServerEntityEquipment getEquipmentPacket(EquipmentSlot slot, ItemStack itemStack) {
@@ -296,10 +374,6 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
 
     private WrapperPlayServerEntityHeadLook getHeadRotationPacket() {
         return new WrapperPlayServerEntityHeadLook(getEntityId(), getRealLocation().getYaw());
-    }
-
-    private WrapperPlayServerAttachEntity getAttachEntityPacket() {
-        return new WrapperPlayServerAttachEntity(hideEntity.getEntityId(), getEntityId(), false);
     }
 
     private WrapperPlayServerEntityAnimation getAnimationPacket(EntityAnimationType animationType) {
@@ -315,8 +389,8 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
         if (register) {
             return new WrapperPlayServerTeams(teamName, WrapperPlayServerTeams.TeamMode.CREATE,
                     new WrapperPlayServerTeams.ScoreBoardTeamInfo(Component.text(name), null, null,
-                            WrapperPlayServerTeams.NameTagVisibility.NEVER, WrapperPlayServerTeams.CollisionRule.NEVER,
-                            NamedTextColor.DARK_GRAY, WrapperPlayServerTeams.OptionData.FRIENDLY_FIRE), name);
+                            hideNameTag ? WrapperPlayServerTeams.NameTagVisibility.NEVER : WrapperPlayServerTeams.NameTagVisibility.ALWAYS,
+                            WrapperPlayServerTeams.CollisionRule.NEVER, NamedTextColor.DARK_GRAY, WrapperPlayServerTeams.OptionData.FRIENDLY_FIRE), name);
         } else {
             return new WrapperPlayServerTeams(teamName, WrapperPlayServerTeams.TeamMode.REMOVE,
                     (WrapperPlayServerTeams.ScoreBoardTeamInfo) null);
@@ -334,8 +408,8 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
             }
 
             WrapperPlayServerTeams scoreboardPacket = getScoreboardTeamPacket(true);
-            PlayerData playerData = new PlayerData(Component.text(
-                    NPC_NAME_PREFIX + name), gameProfile, GameMode.SURVIVAL, 0);
+            String content = keepOnTab ? REPLAY_NAME_PREFIX + gameProfile.getName() : NPC_NAME_PREFIX + name;
+            PlayerData playerData = new PlayerData(Component.text(content), gameProfile, GameMode.SURVIVAL, 0);
             WrapperPlayServerPlayerInfo addPacket = getAddPlayerInfoPacket(playerData);
             WrapperPlayServerSpawnPlayer entitySpawnPacket = getNamedEntitySpawnPacket();
             WrapperPlayServerEntityHeadLook headRotationPacket = getHeadRotationPacket();
@@ -345,6 +419,24 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
                 NMS.getPlayerAccess().sendPacket(viewer, addPacket);
                 NMS.getPlayerAccess().sendPacket(viewer, entitySpawnPacket);
                 NMS.getPlayerAccess().sendPacket(viewer, headRotationPacket);
+            }
+
+            if (showHealth) {
+                WrapperPlayServerScoreboardObjective deleteObjectivePacket = new WrapperPlayServerScoreboardObjective(
+                        "showhealth", WrapperPlayServerScoreboardObjective.ObjectiveMode.REMOVE, null, null);
+
+                WrapperPlayServerScoreboardObjective objectivePacket = new WrapperPlayServerScoreboardObjective(
+                        "showhealth", WrapperPlayServerScoreboardObjective.ObjectiveMode.CREATE,
+                        LegacyComponentSerializer.legacySection().deserialize("§4❤"), WrapperPlayServerScoreboardObjective.RenderType.HEARTS);
+                WrapperPlayServerDisplayScoreboard displayPacket = new WrapperPlayServerDisplayScoreboard(2, "showhealth");
+
+                for (Player viewer : viewers) {
+                    NMS.getPlayerAccess().sendPacket(viewer, deleteObjectivePacket);
+                    BukkitAPI.getExecutorService().schedule(() -> {
+                        NMS.getPlayerAccess().sendPacket(viewer, objectivePacket);
+                        NMS.getPlayerAccess().sendPacket(viewer, displayPacket);
+                    }, 1, TimeUnit.SECONDS);
+                }
             }
 
             for (EquipmentSlot slot : equipment.keySet()) {
@@ -371,12 +463,15 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
                 sendSleepPackets();
             }
 
-            BukkitAPI.getExecutorService().schedule(() -> {
-                WrapperPlayServerPlayerInfo removePacket = getRemovePlayerInfoPacket(playerData);
-                for (Player viewer : getViewers()) {
-                    NMS.getPlayerAccess().sendPacket(viewer, removePacket);
-                }
-            }, 2L, TimeUnit.SECONDS);
+
+            if (!keepOnTab) {
+                BukkitAPI.getExecutorService().schedule(() -> {
+                    WrapperPlayServerPlayerInfo removePacket = getRemovePlayerInfoPacket(playerData);
+                    for (Player viewer : getViewers()) {
+                        NMS.getPlayerAccess().sendPacket(viewer, removePacket);
+                    }
+                }, 2L, TimeUnit.SECONDS);
+            }
         }
 
         @Override

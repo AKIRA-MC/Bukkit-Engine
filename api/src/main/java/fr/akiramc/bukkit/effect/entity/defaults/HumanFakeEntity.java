@@ -1,7 +1,9 @@
 package fr.akiramc.bukkit.effect.entity.defaults;
 
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
+import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityAnimation.EntityAnimationType;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityState;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityStatus;
@@ -34,6 +36,30 @@ public interface HumanFakeEntity extends FakeEntity {
      * @param bodyAlignment The body alignment to set.
      */
     void setBodyAlignment(boolean bodyAlignment);
+
+    void setHideNameTag(boolean hideNameTag);
+
+    boolean isHideNameTag();
+
+    void setGameProfile(UserProfile gameProfile);
+
+    UserProfile getGameProfile();
+
+    boolean isShowHealth();
+
+    void setShowHealth(boolean showHealth);
+
+    double getHealth();
+
+    void setHealth(double health);
+
+    String getTeamPrefix();
+
+    void setTeamPrefix(String teamPrefix);
+
+    boolean isKeepOnTab();
+
+    void setKeepOnTab(boolean keepOnTab);
 
     /**
      * Returns the name of the fake entity.
@@ -105,4 +131,6 @@ public interface HumanFakeEntity extends FakeEntity {
      * Sends the death animation for the fake entity.
      */
     void sendDeathAnimation();
+
+    WrapperPlayServerEntityMetadata getMetadataPacket();
 }
