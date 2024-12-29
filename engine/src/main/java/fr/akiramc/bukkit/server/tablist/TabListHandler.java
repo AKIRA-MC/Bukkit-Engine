@@ -36,34 +36,47 @@ public class TabListHandler {
     }
 
     public void send(Player player) {
-        int ping = ((CraftPlayer) player).getHandle().ping;
-        int players = API.getServerHandler().getNetworkPlayers().size();
-
-        double tpsValue = MinecraftServer.getServer().recentTps[0];
-        ChatColor tpsColor = tpsValue > 18.0 ? ChatColor.GREEN : tpsValue > 16.0 ? ChatColor.YELLOW : ChatColor.RED;
-        String tpsFormat = tpsValue > 20 ? "*20" : TPS_FORMAT.format(tpsValue);
-
         ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
-        String server = getServerDataString(serverData);
-        String header = " " + "\n" +
-                "§8» §6§lAKIRA §8«" + "\n" +
-                "     " + "\n" +
-                server + "\n" +
-                "§f     §7Ping: §a" + ping + "ms §8| §7Joueurs: §b" + players + " §8| §7TPS: §a" + tpsColor + tpsFormat + "§f     \n";
+        boolean practiceServer = serverData instanceof PracticeServerData;
+        String footer, header;
+        if (practiceServer) {
+            header = """
+               §e
+               §8» §6§lAKIRA §7▎ §6Practice §8«
+               """;
+            footer = """
+               §e
+               §8» §7Boutique: §3store.akiramc.fr §8«
+               """;
+        } else {
+            int ping = ((CraftPlayer) player).getHandle().ping;
+            int players = API.getServerHandler().getNetworkPlayers().size();
 
-        String footer;
-        String endFooter = """
+            double tpsValue = MinecraftServer.getServer().recentTps[0];
+            ChatColor tpsColor = tpsValue > 18.0 ? ChatColor.GREEN : tpsValue > 16.0 ? ChatColor.YELLOW : ChatColor.RED;
+            String tpsFormat = tpsValue > 20 ? "*20" : TPS_FORMAT.format(tpsValue);
+
+            String server = getServerDataString(serverData);
+            header = " " + "\n" +
+                    "§8» §6§lAKIRA §8«" + "\n" +
+                    "     " + "\n" +
+                    server + "\n" +
+                    "§f     §7Ping: §a" + ping + "ms §8| §7Joueurs: §b" + players + " §8| §7TPS: §a" + tpsColor + tpsFormat + "§f     \n";
+
+            String endFooter = """
                 §e
                 §8» §7Discord: §9discord.gg/akiramc §8«
                 §8» §7Boutique: §6store.akiramc.fr §8«
                 """;
-        String playerFooter = tabListOverrider == null ? null : tabListOverrider.getFooter(player);
-        if (playerFooter != null) {
-            footer = tabListOverrider.getFooter(player);
-            footer += endFooter;
-        } else {
-            footer = endFooter;
+            String playerFooter = tabListOverrider == null ? null : tabListOverrider.getFooter(player);
+            if (playerFooter != null) {
+                footer = tabListOverrider.getFooter(player);
+                footer += endFooter;
+            } else {
+                footer = endFooter;
+            }
         }
+
 
         sendTabListPacket(player, header, footer);
     }
