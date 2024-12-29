@@ -96,6 +96,7 @@ public class PunishmentCategoryListMenu extends PaginatedMenu {
                     .setLore(CC.translateList(player, "punish_category_lore", CC.translate(player, value.getName())))
                     .setName("§e§l" + CC.translate(player, value.getName()) + (value.equals(category) ? " " + CC.translate(player, "punish_already_selected") : ""));
             itemBuilder.addLoreLine(" ");
+            itemBuilder.hideItemFlags();
 
             if (value.equals(category)) {
                 itemBuilder.addLoreLine(CC.translate(player, "click_me_disabled"));

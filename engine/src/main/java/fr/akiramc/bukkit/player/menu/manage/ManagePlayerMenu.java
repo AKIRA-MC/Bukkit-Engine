@@ -122,7 +122,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.COMPASS).setName(CC.translate(player, "manage_menu_punishments"))
-                    .setLore(CC.translateList(player, "manage_menu_punishments_lore")).toItemStack();
+                    .setLore(CC.translateList(player, "manage_menu_punishments_lore")).addLoreLine(" ")
+                    .addLoreLine(CC.translate(player, "click_me")).toItemStack();
         }
 
         @Override
@@ -136,7 +137,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.INK_SACK).setDurability(1).setName(CC.translate(player, "manage_menu_punish"))
-                    .setLore(CC.translate(player, "manage_menu_punish_lore")).toItemStack();
+                    .setLore(CC.translateList(player, "manage_menu_punish_lore"))
+                    .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me")).toItemStack();
         }
 
         @Override
@@ -150,7 +152,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.WATCH).setName(CC.translate(player, "manage_menu_alts"))
-                    .setLore(CC.translateList(player, "manage_menu_alts_lore")).toItemStack();
+                    .setLore(CC.translateList(player, "manage_menu_alts_lore"))
+                    .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me")).toItemStack();
         }
 
         @Override

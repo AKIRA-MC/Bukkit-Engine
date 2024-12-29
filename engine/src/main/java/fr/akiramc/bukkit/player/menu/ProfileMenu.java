@@ -267,6 +267,8 @@ public class ProfileMenu extends GlassMenu {
             } else {
                 lore.addAll(CC.translateList(player, "profile_stats_lore_self"));
             }
+            lore.add(" ");
+            lore.add(CC.translate(player, "click_me"));
 
             return new ItemBuilder(Material.ITEM_FRAME).setName(CC.translate(player, "profile_stats_title")).setLore(lore).toItemStack();
         }
