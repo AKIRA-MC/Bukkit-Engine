@@ -1,12 +1,16 @@
 package fr.akiramc.bukkit.server.errata.listener;
 
 import ac.errata.api.ErrataUser;
+import ac.errata.api.check.CheckType;
 import ac.errata.api.check.ErrataCheck;
 import ac.errata.api.event.DetectionEvent;
+import ac.errata.api.event.MitigationEvent;
+import ac.errata.api.event.PunishEvent;
 import com.github.retrooper.packetevents.util.Vector3d;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.server.errata.ErrataBukkitHandler;
+import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.shared.errata.ErrataHandler;
 import fr.akiramc.shared.errata.ErrataProfile;
 import fr.akiramc.shared.errata.alert.WrapperErrataAlert;
@@ -18,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 import java.util.Map;
@@ -28,7 +33,35 @@ public class ErrataBukkitListener implements Listener {
     private final BukkitEngine bukkitEngine;
     private final ErrataBukkitHandler bukkitHandler;
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onStunAlert(DetectionEvent event) {
+        ErrataUser errataUser = event.getPlayer();
+        Player player = errataUser.getBukkitPlayer();
+
+        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onStunMitigation(MitigationEvent event) {
+        ErrataUser errataUser = event.getPlayer();
+        Player player = errataUser.getBukkitPlayer();
+        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPunish(PunishEvent event) {
+        ErrataUser errataUser = event.getPlayer();
+        Player player = errataUser.getBukkitPlayer();
+        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onAlert(DetectionEvent event) {
         ErrataUser errataUser = event.getPlayer();
         ErrataCheck errataCheck = event.getCheck();
