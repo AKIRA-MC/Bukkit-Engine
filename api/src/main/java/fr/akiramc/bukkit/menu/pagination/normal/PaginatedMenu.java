@@ -36,7 +36,7 @@ public abstract class PaginatedMenu extends Menu {
         BukkitAPI.getMenuHandler().openMenu(player, this);
     }
 
-    public final int getPages(final Player player) {
+    public int getPages(final Player player) {
         final int buttonAmount = this.getAllPagesButtons(player).size();
         if (buttonAmount == 0) {
             return 1;

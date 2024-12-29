@@ -41,7 +41,7 @@ public class PageButton extends Button {
         if (this.hasNext(player) && menu.onChangePage(player, this.menu.getPage() + this.mod)) {
             this.menu.modPage(player, this.mod);
             InventoryUpdate.updateInventory(player, menu.getTitle(player));
-            menu.onPostChangePage(player, this.menu.getPage() + this.mod);
+            menu.onPostChangePage(player, this.menu.getPage());
         }
     }
 
