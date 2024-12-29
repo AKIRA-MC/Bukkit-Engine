@@ -49,4 +49,6 @@ public @interface Param {
      * @return If the command should complete the online players
      */
     boolean completePlayers() default false;
+
+    Class<?> tabCompleteClass() default Object.class;
 }

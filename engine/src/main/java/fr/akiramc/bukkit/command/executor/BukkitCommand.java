@@ -104,8 +104,8 @@ public class BukkitCommand extends org.bukkit.command.Command {
                                 if (param.baseValue().equalsIgnoreCase("")) {
                                     bool = true;
                                 } else {
-                                    parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i])
-                                            .transform(commandSender, param.baseValue()));
+                                    Class<?> paramClass = method.getParameterTypes()[i];
+                                    parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, param.baseValue()));
                                 }
                             }
                         }
@@ -146,12 +146,12 @@ public class BukkitCommand extends org.bukkit.command.Command {
                         }
 
                         if (param.wildcard()) {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
-                                    .transform(commandSender, param.baseValue()));
+                            Class<?> paramClass = method.getParameterTypes()[index];
+                            parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, param.baseValue()));
                             break;
                         } else {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
-                                    .transform(commandSender, param.baseValue()));
+                            Class<?> paramClass = method.getParameterTypes()[index];
+                            parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, param.baseValue()));
                         }
                     } else {
                         if (handleCommand(commandSender, args, parameters, index, param, handler, method)) {
@@ -194,10 +194,12 @@ public class BukkitCommand extends org.bukkit.command.Command {
                 sb.append(args[arg]);
             }
 
-            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, sb.toString()));
+            Class<?> paramClass = method.getParameterTypes()[index];
+            parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, sb.toString()));
             return true;
         } else {
-            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSender, args[index - 1]));
+            Class<?> paramClass = method.getParameterTypes()[index];
+            parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, args[index - 1]));
         }
         return false;
     }
@@ -245,7 +247,11 @@ public class BukkitCommand extends org.bukkit.command.Command {
             return onlinePlayers;
         }
 
-        PType<?> pType = handler.getTypesMap().get(method.getParameterTypes()[args.length]);
+        Class<?> paramClass = method.getParameterTypes()[args.length];
+        if (param.tabCompleteClass() != Object.class) {
+            paramClass = param.tabCompleteClass();
+        }
+        PType<?> pType = handler.getTypesMap().get(paramClass);
         if (pType == null) {
             return new ArrayList<>();
         }

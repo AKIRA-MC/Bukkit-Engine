@@ -176,8 +176,8 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                                 if (param.baseValue().equalsIgnoreCase("")) {
                                     bool = true;
                                 } else {
-                                    parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i])
-                                            .transform(commandSender, param.baseValue()));
+                                    Class<?> paramClass = method.getParameterTypes()[i];
+                                    parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, param.baseValue()));
                                 }
                             }
                         }
@@ -221,12 +221,12 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                             return false;
                         }
                         if (param.wildcard()) {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
-                                    .transform(commandSender, param.baseValue()));
+                            Class<?> paramClass = method.getParameterTypes()[index];
+                            parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, param.baseValue()));
                             break;
                         } else {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
-                                    .transform(commandSender, param.baseValue()));
+                            Class<?> paramClass = method.getParameterTypes()[index];
+                            parameters.add(handler.getTypesMap().get(paramClass).transform(commandSender, param.baseValue()));
                         }
                     } else if (BukkitCommand.handleCommand(commandSender, args, parameters, index, param, handler, method)) {
                         break;
@@ -376,7 +376,11 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             return Arrays.asList(param.tabCompleteFlags());
         }
 
-        PType<?> pType = handler.getTypesMap().get(method.getParameterTypes()[args.length]);
+        Class<?> paramClass = method.getParameterTypes()[args.length];
+        if (param.tabCompleteClass() != Object.class) {
+            paramClass = param.tabCompleteClass();
+        }
+        PType<?> pType = handler.getTypesMap().get(paramClass);
         if (pType == null) {
             return new ArrayList<>();
         }
