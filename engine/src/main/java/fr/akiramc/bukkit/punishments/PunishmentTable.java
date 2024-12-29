@@ -11,49 +11,33 @@ import java.util.Collections;
 import java.util.List;
 
 @Getter
-public enum  PunishmentTable {
+public enum PunishmentTable {
 
     /**
      * In game punishments
      *
      * @see PunishmentCategory#GAME
      */
-    KILL_CAVE(PunishmentCategory.GAME, "kill_cave", Material.DIAMOND_SWORD,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
-    ),
     PERMISSIONS_ABUSE(PunishmentCategory.GAME, "permissions_abuse", Material.EXPLOSIVE_MINECART,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
     ),
-    RELAIS(PunishmentCategory.GAME, "relais", Material.LEASH,
+    USE_BUG(PunishmentCategory.GAME, "use_bug", Material.REDSTONE_COMPARATOR,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
     ),
-    GROUP_RESPECT(PunishmentCategory.GAME, "group_respect", Material.DIAMOND_CHESTPLATE,
-            new QuickPunishment(PunishmentType.WARN),
-            new QuickPunishment(PunishmentType.WARN),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d"))
-    ),
     X_RAY(PunishmentCategory.GAME, "x_ray", Material.DIAMOND_ORE,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("90d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("180d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("120d")),
             new QuickPunishment(PunishmentType.BAN, -1)
     ),
     TRICHE(PunishmentCategory.GAME, "triche", Material.DIAMOND_SWORD,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("90d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("180d")),
             new QuickPunishment(PunishmentType.BAN, -1)
-    ),
-    RESPECT_RULES(PunishmentCategory.GAME, "respect_rules", Material.COMPASS,
-            new QuickPunishment(PunishmentType.WARN),
-            new QuickPunishment(PunishmentType.WARN),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
     ),
     GHOST_KILL(PunishmentCategory.GAME, "ghost_kill", Material.HOPPER,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
@@ -79,24 +63,42 @@ public enum  PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
+    KILL_CAVE(PunishmentCategory.GAME, "kill_cave", Material.DIAMOND_SWORD,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
+    ),
     DISCONNECT(PunishmentCategory.GAME, "disconnect", Material.REDSTONE_COMPARATOR,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("2d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
     ),
-    INAPPROPRIATE_PSEUDO(PunishmentCategory.GAME, "inappropriate_pseudo", Material.NAME_TAG,
-            new QuickPunishment(PunishmentType.BAN, -1)
-    ),
-    INAPPROPRIATE_SKIN(PunishmentCategory.GAME, "inappropriate_skin", Material.LEATHER_CHESTPLATE,
-            new QuickPunishment(PunishmentType.BAN, -1)
+    COMBAT_LOG(PunishmentCategory.GAME, "combat_log", Material.WATCH,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
     SPEC_HELP(PunishmentCategory.GAME, "spec_help", Material.BOOK,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
-    COMBAT_LOG(PunishmentCategory.GAME, "combat_log", Material.WATCH,
+    RESPECT_RULES(PunishmentCategory.GAME, "respect_rules", Material.COMPASS,
+            new QuickPunishment(PunishmentType.WARN),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14"))
+    ),
+    GROUP_RESPECT(PunishmentCategory.GAME, "group_respect", Material.DIAMOND_CHESTPLATE,
+            new QuickPunishment(PunishmentType.WARN),
+            new QuickPunishment(PunishmentType.WARN),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d"))
+    ),
+    RELAIS(PunishmentCategory.GAME, "relais", Material.LEASH,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
@@ -108,65 +110,58 @@ public enum  PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
+    INAPPROPRIATE_PSEUDO(PunishmentCategory.GAME, "inappropriate_pseudo", Material.NAME_TAG,
+            new QuickPunishment(PunishmentType.BAN, -1)
+    ),
+    INAPPROPRIATE_SKIN(PunishmentCategory.GAME, "inappropriate_skin", Material.LEATHER_CHESTPLATE,
+            new QuickPunishment(PunishmentType.BAN, -1)
+    ),
 
     /**
      * Chat punishments
      *
      * @see PunishmentCategory#WRITTEN_CHAT
      */
-    HARASSMENT_CHAT(PunishmentCategory.WRITTEN_CHAT, "harassment", Material.PAPER,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3h")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
+    ODD_BEHAVIOR_CHAT(PunishmentCategory.WRITTEN_CHAT, "odd_behavior_chat", Material.BOOK_AND_QUILL,
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("24h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h"))
     ),
-    FLOOD_CHAT(PunishmentCategory.WRITTEN_CHAT, "flood", Material.BUCKET,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("6h")),
+    INSULTS_CHAT(PunishmentCategory.WRITTEN_CHAT, "insults_chat", Material.FLINT_AND_STEEL,
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("12h")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3d")),
-            new QuickPunishment(PunishmentType.MUTE, -1)
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("24h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h"))
     ),
-    ADVERTISING_CHAT(PunishmentCategory.WRITTEN_CHAT, "advertising", Material.SIGN,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("7h")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("14h")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("14d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
-    ),
-    LINKS_CHAT(PunishmentCategory.WRITTEN_CHAT, "links", Material.FENCE,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3h")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("7h")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("14h")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("30d"))
-    ),
-    PROVOCATION_CHAT(PunishmentCategory.WRITTEN_CHAT, "provocation", Material.FLINT,
-            new QuickPunishment(PunishmentType.WARN),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("1d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("2d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3d"))
-    ),
-    DISCRIMINATION_CHAT(PunishmentCategory.WRITTEN_CHAT, "discrimination", Material.FEATHER,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("30d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("30d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("90d")),
-            new QuickPunishment(PunishmentType.BAN, -1)
-    ),
-    INSULTS_CHAT(PunishmentCategory.WRITTEN_CHAT, "insults", Material.BOOK,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("1d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("14d"))
-    ),
-    STAFF_INSULTS_CHAT(PunishmentCategory.WRITTEN_CHAT, "staff_insults", Material.ENCHANTED_BOOK,
-            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("3d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
-    ),
-    SUICIDE_INCITEMENT_CHAT(PunishmentCategory.WRITTEN_CHAT, "suicide_incitement", Material.TNT,
+    SUICIDE_ENCOURAGEMENTS_CHAT(PunishmentCategory.WRITTEN_CHAT, "suicide_encouragements_chat", Material.REDSTONE,
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d")),
             new QuickPunishment(PunishmentType.BAN, -1)
     ),
-    DOXING_CHAT(PunishmentCategory.WRITTEN_CHAT, "doxing", Material.MAP,
+    STAFF_INSULTS_CHAT(PunishmentCategory.WRITTEN_CHAT, "staff_insults_chat", Material.BOOK,
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
+    ),
+    PROVOCATION_CHAT(PunishmentCategory.WRITTEN_CHAT, "provocation_chat", Material.PAPER,
+            new QuickPunishment(PunishmentType.WARN, 0),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("24h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h"))
+    ),
+    SPAM_CHAT(PunishmentCategory.WRITTEN_CHAT, "spam_chat", Material.WATER_BUCKET,
+            new QuickPunishment(PunishmentType.WARN, 0),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("24h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
+            new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h"))
+    ),
+    DISCRIMINATION_CHAT(PunishmentCategory.WRITTEN_CHAT, "discrimination_chat", Material.OBSIDIAN,
+            new QuickPunishment(PunishmentType.BAN, -1)
+    ),
+    RACISM_CHAT(PunishmentCategory.WRITTEN_CHAT, "racism_chat", Material.BEDROCK,
+            new QuickPunishment(PunishmentType.BAN, -1)
+    ),
+    DOX_CHAT(PunishmentCategory.WRITTEN_CHAT, "dox_chat", Material.NETHER_BRICK_ITEM,
             new QuickPunishment(PunishmentType.BAN, -1)
     ),
 
@@ -175,42 +170,46 @@ public enum  PunishmentTable {
      *
      * @see PunishmentCategory#VOICE
      */
-    HARASSMENT(PunishmentCategory.VOICE, "harassment", Material.PAPER,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3h")),
+    INSULTS(PunishmentCategory.VOICE, "insults", Material.FLINT_AND_STEEL,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
+    ),
+    SUICIDE_ENCOURAGEMENTS(PunishmentCategory.VOICE, "suicide_encouragements", Material.REDSTONE,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d")),
+            new QuickPunishment(PunishmentType.BAN, -1)
+    ),
+    STAFF_INSULTS(PunishmentCategory.VOICE, "staff_insults", Material.BOOK,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("5d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("10d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
     FLOOD(PunishmentCategory.VOICE, "flood", Material.WATER_BUCKET,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("12h")),
+            new QuickPunishment(PunishmentType.WARN, 0),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
+    ),
+    ABUSIVE_DELINK(PunishmentCategory.VOICE, "abusive_delink", Material.STRING,
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("5d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
     ),
-    DISCRIMINATION(PunishmentCategory.VOICE, "discrimination", Material.FEATHER,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("90d")),
+    PROVOCATION(PunishmentCategory.VOICE, "provocation", Material.PAPER,
+            new QuickPunishment(PunishmentType.WARN, 0),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
+            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
+    ),
+    DISCRIMINATION(PunishmentCategory.VOICE, "discrimination", Material.OBSIDIAN,
             new QuickPunishment(PunishmentType.BAN, -1)
     ),
-    RACISM(PunishmentCategory.VOICE, "racism", Material.COAL,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("60d")),
+    RACISM(PunishmentCategory.VOICE, "racism", Material.BEDROCK,
             new QuickPunishment(PunishmentType.BAN, -1)
-    ),
-    ABUSIVE_BEHAVIOR(PunishmentCategory.VOICE, "abusive_behavior", Material.REDSTONE,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3h")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
-    ),
-    PROVOCATION(PunishmentCategory.VOICE, "provocation", Material.FLINT,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3h")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
-    ),
-    STAFF_INSULTS(PunishmentCategory.VOICE, "staff_insults", Material.ENCHANTED_BOOK,
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d")),
-            new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
-    )
-    ;
+    );
 
     private final PunishmentCategory category;
     private final String name;
@@ -223,13 +222,5 @@ public enum  PunishmentTable {
         this.name = name;
         this.displayItem = new ItemStack(material);
         this.quickPunishments = Arrays.asList(quickPunishments);
-    }
-
-    PunishmentTable(PunishmentCategory category, String name, Material material, boolean disabled) {
-        this.category = category;
-        this.name = name;
-        this.displayItem = new ItemStack(material);
-        this.quickPunishments = Collections.emptyList();
-        this.disabled = disabled;
     }
 }

@@ -40,7 +40,7 @@ public class PlayerListener implements Listener, PacketListener {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
-            Player player = (Player) event.getPlayer();
+            Player player = event.getPlayer();
             if (player == null) {
                 return;
             }
