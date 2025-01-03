@@ -107,10 +107,17 @@ public class NametagBoard {
             double percent = health / maxHealth + (absorption / 20.0);
             int percentValue = (int) Math.ceil(percent * 100);
 
+            int score = objective.getScore(loopPlayer.getName()).getScore();
             if (healthView == HealthView.PERCENT) {
+                if (score == percentValue) {
+                    continue;
+                }
                 objective.getScore(loopPlayer.getName()).setScore(percentValue);
                 objective.setDisplayName(ChatColor.DARK_RED + "%");
             } else {
+                if (score == normalHealth) {
+                    continue;
+                }
                 objective.getScore(loopPlayer.getName()).setScore(normalHealth);
                 objective.setDisplayName(ChatColor.DARK_RED + "❤");
             }
