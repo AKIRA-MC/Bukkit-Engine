@@ -218,7 +218,9 @@ public class ServerSelectorMenu extends GlassMenu {
 
             String translateKey = "main_menu_mode_" + mode.getId().toLowerCase() + "_lore";
             return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + mode.getDisplayName() + (mode.isOnlyPrivate() ? " §8(§cPrivé§8)" : ""))
-                    .setLore(CC.translateList(player, translateKey, mode.getName(), String.valueOf(playerCount), mode.getVersion())).toItemStack();
+                    .setLore(CC.translateList(player, translateKey, mode.getName(), String.valueOf(playerCount), mode.getVersion()))
+                    .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me"))
+                    .toItemStack();
         }
 
         private ItemStack getDisplayItem(Player player) {
