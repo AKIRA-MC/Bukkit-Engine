@@ -12,6 +12,7 @@ import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.util.BukkitDataWatcherConverter;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
@@ -21,6 +22,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
+@Getter
 public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFakeEntity {
     protected final EntityType entityType;
     protected final Entity bukkitEntity;
