@@ -46,7 +46,7 @@ public class AccessListener implements Listener {
         }
 
         if (profile.getTwoFactor().isEnabled()) {
-            if (profile.getTwoFactor().getAllowedIp().equals(HashUtils.hash(player.getAddress().getAddress().getHostAddress()))) {
+            if (api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), player.getAddress().getAddress().getHostAddress())) {
                 return;
             }
 
