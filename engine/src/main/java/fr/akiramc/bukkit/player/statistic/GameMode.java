@@ -3,8 +3,8 @@ package fr.akiramc.bukkit.player.statistic;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.statistics.AbstractStatisticMenu;
 import fr.akiramc.bukkit.player.menu.statistics.list.AllStarsStatisticMenu;
+import fr.akiramc.bukkit.player.menu.statistics.list.ClassicStatisticMenu;
 import fr.akiramc.bukkit.player.menu.statistics.list.JJKStatisticMenu;
-import fr.akiramc.bukkit.player.menu.statistics.list.WanoStatisticMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.shared.API;
@@ -24,8 +24,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public enum GameMode {
     JJK(Heads.GOJO, JJKStatisticMenu.class),
-    WANO(Heads.LUFFY, WanoStatisticMenu.class),
-    TARGET(Heads.TARGET, null),
+    UHC(Heads.UHC, ClassicStatisticMenu.class),
     ALL_STARS(Heads.KILLUA, AllStarsStatisticMenu.class);
 
     private final Heads head;
