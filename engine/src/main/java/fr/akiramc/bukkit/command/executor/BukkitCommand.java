@@ -168,7 +168,7 @@ public class BukkitCommand extends org.bukkit.command.Command {
         }
 
         if (command.async()) {
-            ForkJoinPool.commonPool().execute(() -> {
+            handler.getBukkitEngine().getExecutorService().execute(() -> {
                 try {
                     method.invoke(instance, parameters.toArray());
                 } catch (IllegalAccessException | InvocationTargetException e) {
