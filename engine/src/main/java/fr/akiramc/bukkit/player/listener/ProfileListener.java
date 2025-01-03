@@ -26,6 +26,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.Collection;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -67,7 +68,12 @@ public class ProfileListener implements Listener {
         }
 
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
-        Property property = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures").iterator().next();
+        Collection<Property> properties = ((CraftPlayer) player).getHandle().getProfile().getProperties().get("textures");
+        if (properties == null || properties.isEmpty()) {
+            return;
+        }
+
+        Property property = properties.iterator().next();
         String value = property.getValue();
         String signature = property.getSignature();
         if (profile.getTextureSignature() == null || profile.getTextureValue() == null ||
