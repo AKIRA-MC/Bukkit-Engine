@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.player.menu.match.menu.impl.uhc;
 
-import com.google.common.base.Strings;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
@@ -15,7 +14,6 @@ import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.match.win.MatchWinData;
-import fr.akiramc.shared.match.win.defaults.MatchRoleWinData;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -112,10 +110,10 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             MatchWinData winData = matchData.getMatch().getWinData();
             List<String> lore;
 
-            if (winData instanceof MatchRoleWinData roleWinData) {
+            if (winData.hasTeam()) {
                 lore = new ArrayList<>();
                 lore.add(" ");
-                lore.addAll(CC.translateList(player, "matchhistory_profile_winners_lore", roleWinData.getCampName()));
+                lore.addAll(CC.translateList(player, "matchhistory_profile_winners_lore", winData.getTeamName()));
                 lore.add(" ");
             } else {
                 lore = new ArrayList<>();

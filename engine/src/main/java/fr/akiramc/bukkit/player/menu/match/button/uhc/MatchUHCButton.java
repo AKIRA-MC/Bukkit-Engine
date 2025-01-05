@@ -15,7 +15,6 @@ import fr.akiramc.shared.match.profile.MatchProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.match.win.MatchWinData;
-import fr.akiramc.shared.match.win.defaults.MatchRoleWinData;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
@@ -64,7 +63,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
         if (!winners.isEmpty()) {
             lore.add(" ");
             lore.add(CC.translate(player, "matchhistory_menu_winner_title",
-                    (winData instanceof MatchRoleWinData roleWinData ? " §8(" + roleWinData.getCampName() + "§8)" : "")));
+                    (winData.hasTeam() ? " §8(" + winData.getTeamName() + "§8)" : "")));
             int i = 5;
             for (UUID winner : winners) {
                 if (i == 0) {

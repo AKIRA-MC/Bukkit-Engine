@@ -1,17 +1,19 @@
 package fr.akiramc.bukkit.player.menu.match;
 
-import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
 import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchASButton;
+import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchClassicButton;
 import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchJJKButton;
 import fr.akiramc.bukkit.player.menu.match.menu.AbstractMatchMenu;
 import fr.akiramc.bukkit.player.menu.match.menu.impl.allstars.MatchASMenu;
+import fr.akiramc.bukkit.player.menu.match.menu.impl.classic.MatchClassicMenu;
 import fr.akiramc.bukkit.player.menu.match.menu.impl.jjk.MatchJJKMenu;
 import fr.akiramc.bukkit.player.statistic.GameMode;
 import fr.akiramc.shared.match.Match;
 import fr.akiramc.shared.match.data.MatchData;
 import fr.akiramc.shared.match.defaults.MatchAS;
+import fr.akiramc.shared.match.defaults.MatchClassic;
 import fr.akiramc.shared.match.defaults.MatchJJK;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
@@ -23,7 +25,8 @@ import java.util.function.Predicate;
 @Getter
 @RequiredArgsConstructor
 public enum MatchFilter {
-    ALL("matchhistory_filter_all", true,null, null, null, null, MatchData -> true),
+    ALL("matchhistory_filter_all", true, null, null, null, null, MatchData -> true),
+    CLASSIC("UHC", false, "UHC", GameMode.UHC, MatchClassicButton.class, MatchClassicMenu.class, MatchData -> MatchData.getMatch() instanceof MatchClassic),
     JJK("Jujutsu Kaisen UHC", false, "JJK UHC", GameMode.JJK, MatchJJKButton.class, MatchJJKMenu.class, MatchData -> MatchData.getMatch() instanceof MatchJJK),
     ALL_STARS("All Stars UHC", false, "AS UHC", GameMode.ALL_STARS, MatchASButton.class, MatchASMenu.class, MatchData -> MatchData.getMatch() instanceof MatchAS);
 
