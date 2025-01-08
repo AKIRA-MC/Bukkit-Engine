@@ -47,6 +47,10 @@ public class BufferedNametag {
      * @return The name of the group
      */
     public String getGroupName() {
+        if (groupName.length() > 16) {
+            return groupName.substring(0, 16);
+        }
+
         return groupName;
     }
 
