@@ -146,7 +146,7 @@ public class DebugCommands {
                 playerKills.put(killUniqueId, playerKills.getOrDefault(killUniqueId, 0) + 1);
             }
 
-            String campName = matchJJKProfile.getCampName();
+            String campName = matchJJKProfile.getTeamName();
             String roleName = matchJJKProfile.getRoleName().substring(2);
 
             roleInfos.add(new RoleStatisticData.RoleInfo(campName, roleName));
@@ -263,7 +263,7 @@ public class DebugCommands {
                     playerKills.put(killUniqueId, playerKills.getOrDefault(killUniqueId, 0) + 1);
                 }
 
-                String campName = matchASProfile.getCampName();
+                String campName = matchASProfile.getTeamName();
                 String roleName = matchASProfile.getRoleName().substring(2);
 
                 roleInfos.add(new RoleStatisticData.RoleInfo(campName, roleName));
