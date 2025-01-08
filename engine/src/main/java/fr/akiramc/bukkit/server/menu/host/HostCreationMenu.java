@@ -65,9 +65,9 @@ public class HostCreationMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + gameMode.getName()).setLore(
+            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + gameMode.getDisplayName()).setLore(
                     "§7Permet de créer un serveur §a" + gameMode.getType().getName(),
-                    "§7avec le mode §b" + gameMode.getName(),
+                    "§7avec le mode §b" + gameMode.getDisplayName(),
                     " ",
                     "§6§l» §eClique pour créer un serveur"
             ).toItemStack();
