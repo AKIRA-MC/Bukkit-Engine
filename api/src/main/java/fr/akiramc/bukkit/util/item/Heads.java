@@ -209,7 +209,10 @@ public enum Heads {
     FIRE_CHARGE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWMyZTlkODM5NWNhY2Q5OTIyOD" +
             "Y5YzE1MzczY2Y3Y2IxNmRhMGE1Y2U1ZjNjNjMyYjE5Y2ViMzkyOWM5YTExIn19fQ==", new ItemStack(Material.FIREBALL)),
     MUZAN("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTU3YmJlMjczODNhMzNjMmZmM2IzYjAw" +
-            "ZjQ2MzQ2ZmNjZWM4Zjg0YmE2NDExNGZjN2E3ODAyNTUzN2Q3OGNlMSJ9fX0=", new ItemStack(Material.DIAMOND_SWORD));
+            "ZjQ2MzQ2ZmNjZWM4Zjg0YmE2NDExNGZjN2E3ODAyNTUzN2Q3OGNlMSJ9fX0=", new ItemStack(Material.DIAMOND_SWORD)),
+
+    MOLE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjhkMmYwYjQyNzMxMjk5ZWU4OTEwMWIz" +
+            "ZGFiNzQzOGJiNzBmNGU5MWUwZDg4N2EzMDMzYjNiMDg5YjU4Zjc4NSJ9fX0=", new ItemStack(Material.COAL, 1, (byte) 1));
 
     private final String base;
     private final ItemStack fallback;
