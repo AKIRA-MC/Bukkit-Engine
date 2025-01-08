@@ -30,13 +30,14 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 public class ServerSelectorMenu extends GlassMenu {
     private final BukkitEngine bukkitEngine;
     private final ServerHandler serverHandler;
 
-    private static final int[] MODE_SLOTS = new int[] {13, 21, 22, 14, 23};
+    private static final int[] MODE_SLOTS = new int[]{13, 21, 22, 14, 23};
 
     @Override
     public String getTitle(Player player) {
@@ -139,9 +140,10 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.SPECIAL_CHEST.createItemStack(player)).setName("§6§lServeurs Publics").setLore(
-                    "§7Permet de visualiser la liste",
-                    "§7des serveurs publics.",
+            return new ItemBuilder(Heads.SPECIAL_CHEST.createItemStack(player)).setName("§9§lServeurs Publics").setLore(
+                    "§7Permet de voir tous les",
+                    "§7serveurs organisés par la",
+                    "§7communauté.",
                     " ",
                     " §8» §a" + playerCount + " §7joueurs en jeu",
                     " ",
@@ -209,12 +211,21 @@ public class ServerSelectorMenu extends GlassMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            int playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
-                    .filter(serverData -> serverData instanceof ModeServerData)
-                    .map(serverData -> (ModeServerData) serverData)
-                    .filter(modeServerData -> modeServerData.getGameMode().equals(mode))
-                    .mapToInt(ServerData::getOnlinePlayers)
-                    .sum();
+
+            int playerCount;
+            if (mode.getId().equals("classic")) {
+                playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
+                        .filter(serverData -> serverData instanceof UHCServerData)
+                        .mapToInt(ServerData::getOnlinePlayers)
+                        .sum();
+            } else {
+                playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
+                        .filter(serverData -> serverData instanceof ModeServerData)
+                        .map(serverData -> (ModeServerData) serverData)
+                        .filter(modeServerData -> modeServerData.getGameMode().equals(mode))
+                        .mapToInt(ServerData::getOnlinePlayers)
+                        .sum();
+            }
 
             String translateKey = "main_menu_mode_" + mode.getId().toLowerCase() + "_lore";
             return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + mode.getDisplayName() + (mode.isOnlyPrivate() ? " §8(§cPrivé§8)" : ""))
@@ -232,11 +243,8 @@ public class ServerSelectorMenu extends GlassMenu {
             }
 
             Material material = Material.matchMaterial(displayItem);
-            if (material != null) {
-                return new ItemStack(material);
-            }
+            return new ItemStack(Objects.requireNonNullElse(material, Material.BARRIER));
 
-            return new ItemStack(Material.BARRIER);
         }
 
         @Override
@@ -249,7 +257,12 @@ public class ServerSelectorMenu extends GlassMenu {
             }
 
             BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
-                    modeServerData -> modeServerData.getGameMode().equals(mode), mode.getName()));
+                    modeServerData -> {
+                        if (mode.getId().equals("classic") && modeServerData instanceof UHCServerData) {
+                            return true;
+                        }
+                        return modeServerData.getGameMode().equals(mode);
+                    }, mode.getName()));
         }
     }
 }
