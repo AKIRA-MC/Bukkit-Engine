@@ -9,7 +9,9 @@ import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.parameter.defaults.EnchantType;
 import fr.akiramc.bukkit.command.parameter.defaults.MaterialType;
+import fr.akiramc.bukkit.util.Cuboid;
 import fr.akiramc.bukkit.util.EffectUtils;
+import fr.akiramc.bukkit.util.block.BlockLocation;
 import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -21,6 +23,7 @@ import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
 import org.bukkit.*;
+import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.enchantments.Enchantment;
@@ -245,6 +248,30 @@ public class UtilitiesCommand {
 
         sender.sendMessage(CC.prefix("§fTu as ajouté l'enchantement §6" + EnchantType.TYPE_TO_NAME.get(enchantment) +
                 "§f à l'item de §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+    }
+
+    @Command(names = "removenear", weight = RankWeight.ADMIN)
+    public void removeNear(Player sender, @Param(name = "radius", baseValue = "5") int radius) {
+        Cuboid cuboid = new Cuboid(sender.getLocation().add(-radius, -radius, -radius), sender.getLocation().add(radius, radius, radius));
+        for (BlockLocation blockLocation : cuboid.getBlockList()) {
+            if (blockLocation.getY() > 255 || blockLocation.getY() < 0) {
+                continue;
+            }
+            Block block = blockLocation.getBlock();
+            block.setType(Material.AIR);
+        }
+        sender.sendMessage(CC.prefix("§fTu as §cretiré§f les blocs dans un rayon de §6" + radius + "§f.", CC.AKIRA_PREFIX));
+    }
+
+    @Command(names = {"setbiome"}, weight = RankWeight.ADMIN)
+    public void setBiome(Player sender, @Param(name = "biome") String biomeName, @Param(name = "radius", baseValue = "0") int radius) {
+        Biome biome = Biome.valueOf(biomeName);
+        Cuboid cuboid = new Cuboid(sender.getLocation().add(-radius, 0, -radius), sender.getLocation().add(radius, 0, radius));
+        for (BlockLocation blockLocation : cuboid.getBlockList()) {
+            Block block = blockLocation.getBlock();
+            block.setBiome(biome);
+        }
+        sender.sendMessage(CC.prefix("§fTu as défini le biome du rayon en §6" + biome.name() + "§f.", CC.AKIRA_PREFIX));
     }
 
     @Command(names = {"paste"}, weight = RankWeight.ADMIN)
