@@ -21,22 +21,26 @@ public class BlockUtils {
     }
 
     public static void setBlockInNativeDataPalette(org.bukkit.World world, int x, int y, int z, int blockId, byte data) {
-        WorldServer nmsWorld = ((CraftWorld) world).getHandle();
-        Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
-        IBlockData ibd = Block.getByCombinedId(blockId + (data << 12));
+        try {
+            WorldServer nmsWorld = ((CraftWorld) world).getHandle();
+            Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
+            IBlockData ibd = Block.getByCombinedId(blockId + (data << 12));
 
-        if (y < 0 || y > 255) {
-            return;
+            if (y < 0 || y > 255) {
+                return;
+            }
+
+            ChunkSection cs = nmsChunk.getSections()[y >> 4];
+            if (cs == null) {
+                cs = new ChunkSection(y >> 4 << 4, !nmsWorld.worldProvider.o());
+                nmsChunk.getSections()[y >> 4] = cs;
+            }
+
+            cs.setType(x & 15, y & 15, z & 15, ibd);
+            nmsChunk.tileEntities.remove(new BlockPosition(x, y, z));
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-
-        ChunkSection cs = nmsChunk.getSections()[y >> 4];
-        if (cs == null) {
-            cs = new ChunkSection(y >> 4 << 4, !nmsWorld.worldProvider.o());
-            nmsChunk.getSections()[y >> 4] = cs;
-        }
-
-        cs.setType(x & 15, y & 15, z & 15, ibd);
-        nmsChunk.tileEntities.remove(new BlockPosition(x, y, z));
     }
 
     public static WrapperPlayServerMultiBlockChange.EncodedBlock getEncodedBlock(Location location, org.bukkit.Material material, byte data) {
