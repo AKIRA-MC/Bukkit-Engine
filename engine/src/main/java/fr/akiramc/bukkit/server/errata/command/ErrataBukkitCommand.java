@@ -244,6 +244,7 @@ public class ErrataBukkitCommand {
     public void toggleAlerts(Player player) {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         profile.getStaff().setAlerts(!profile.getStaff().isAlerts());
+        bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         player.sendMessage(CC.prefix("§fTu as " + (profile.getStaff().isAlerts() ? "§aactivé" : "§cdésactivé") + "§f les alertes d'Anti-Cheat.", CC.AKIRA_PREFIX));
     }

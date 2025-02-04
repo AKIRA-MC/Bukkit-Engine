@@ -15,6 +15,7 @@ import java.util.UUID;
  */
 public class SitUtil {
     public static final Map<UUID, Integer> ENTITY_IDS = new HashMap<>();
+    public static final Map<UUID, Long> LAST_SIT = new HashMap<>();
 
     public static void sit(Player player, boolean sit) {
         if (sit) {
@@ -39,8 +40,9 @@ public class SitUtil {
         } else {
             if (ENTITY_IDS.containsKey(player.getUniqueId())) {
                 ((CraftPlayer) player).getHandle().playerConnection.sendPacket(new PacketPlayOutEntityDestroy(ENTITY_IDS.get(player.getUniqueId())));
+                ENTITY_IDS.remove(player.getUniqueId());
+                LAST_SIT.put(player.getUniqueId(), System.currentTimeMillis());
             }
-            ENTITY_IDS.remove(player.getUniqueId());
         }
     }
 }

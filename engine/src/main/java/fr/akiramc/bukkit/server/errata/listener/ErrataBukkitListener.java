@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -37,8 +38,8 @@ public class ErrataBukkitListener implements Listener {
     public void onStunAlert(DetectionEvent event) {
         ErrataUser errataUser = event.getPlayer();
         Player player = errataUser.getBukkitPlayer();
-
-        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId())) {
+        long lastSit = SitUtil.LAST_SIT.getOrDefault(player.getUniqueId(), 0L);
+        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId()) || System.currentTimeMillis() - lastSit < 2_000) {
             event.setCancelled(true);
         }
     }
@@ -47,7 +48,8 @@ public class ErrataBukkitListener implements Listener {
     public void onStunMitigation(MitigationEvent event) {
         ErrataUser errataUser = event.getPlayer();
         Player player = errataUser.getBukkitPlayer();
-        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId())) {
+        long lastSit = SitUtil.LAST_SIT.getOrDefault(player.getUniqueId(), 0L);
+        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId()) || System.currentTimeMillis() - lastSit < 2_000) {
             event.setCancelled(true);
         }
     }
@@ -56,7 +58,8 @@ public class ErrataBukkitListener implements Listener {
     public void onPunish(PunishEvent event) {
         ErrataUser errataUser = event.getPlayer();
         Player player = errataUser.getBukkitPlayer();
-        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId())) {
+        long lastSit = SitUtil.LAST_SIT.getOrDefault(player.getUniqueId(), 0L);
+        if (SitUtil.ENTITY_IDS.containsKey(player.getUniqueId()) || System.currentTimeMillis() - lastSit < 2_000) {
             event.setCancelled(true);
         }
     }
@@ -85,11 +88,18 @@ public class ErrataBukkitListener implements Listener {
 
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 Profile profile1 = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
-                if (profile1.getRanks().hasPermission(RankWeight.RESP)) {
+                if (profile1.getRanks().hasPermission(RankWeight.RESP) && profile1.getStaff().isAlerts()) {
                     onlinePlayer.spigot().sendMessage(bukkitHandler.getCheckComponent(null, errataAlert, wrapperErrataCheck, wrapperErrataUser, player.getName()));
                 }
             }
         });
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        SitUtil.ENTITY_IDS.remove(player.getUniqueId());
+        SitUtil.LAST_SIT.remove(player.getUniqueId());
     }
 
     private WrapperErrataUser getWrappedUser(ErrataUser errataUser) {
