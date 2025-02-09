@@ -43,7 +43,7 @@ public class HostCreationMenu extends SmallPaginatedMenu {
         ModeHandler modeHandler = API.getModeHandler();
 
         for (Mode mode : modeHandler.getModes()) {
-            boolean invisible = mode.isInvisible() && !profile.getRanks().hasPermission(RankWeight.ADMIN);
+            boolean invisible = mode.isInvisible() && !profile.getRanks().hasPermission(RankWeight.ADMIN) && !mode.hasPermission(player.getUniqueId());
             if (!mode.isHostable() || invisible) {
                 continue;
             }

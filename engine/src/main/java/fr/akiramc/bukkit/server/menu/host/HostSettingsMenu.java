@@ -63,7 +63,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
             buttons.put(buttons.size(), new MumbleButton());
         }
 
-        if (profile.getRanks().hasPermission(RankWeight.ADMIN) && gameMode.isDevMode()) {
+        if ((profile.getRanks().hasPermission(RankWeight.ADMIN) || gameMode.hasPermission(player.getUniqueId())) && gameMode.isDevMode()) {
             buttons.put(buttons.size(), new DevModeButton());
         }
 
@@ -78,7 +78,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         public ItemStack getItem(Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-            boolean onlyPrivate = gameMode.isOnlyPrivate() && !profile.getRanks().hasPermission(RankWeight.ADMIN);
+            boolean onlyPrivate = gameMode.isOnlyPrivate() && !profile.getRanks().hasPermission(RankWeight.ADMIN) && !gameMode.hasPermission(player.getUniqueId());
 
             return new ItemBuilder(Material.INK_SACK).setDurability(privateHost ? 1 : 10).setName("§6§lAccessibilité").setLore(
                     "§7Permet de rendre le serveur",
@@ -94,7 +94,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            boolean onlyPrivate = gameMode.isOnlyPrivate() && !profile.getRanks().hasPermission(RankWeight.ADMIN);
+            boolean onlyPrivate = gameMode.isOnlyPrivate() && !profile.getRanks().hasPermission(RankWeight.ADMIN) && !gameMode.hasPermission(player.getUniqueId());
 
             if (onlyPrivate) {
                 return;

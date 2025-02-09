@@ -11,16 +11,22 @@ import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.match.ClientMatch;
+import fr.akiramc.shared.match.Match;
 import fr.akiramc.shared.match.MatchHandler;
 import fr.akiramc.shared.match.MatchType;
 import fr.akiramc.shared.match.data.ClientMatchData;
+import fr.akiramc.shared.match.data.MatchData;
 import fr.akiramc.shared.match.data.MatchKillData;
+import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.impl.ClientMatchAS;
 import fr.akiramc.shared.match.impl.ClientMatchJJK;
 import fr.akiramc.shared.match.impl.ClientMatchUHC;
 import fr.akiramc.shared.match.profile.defaults.MatchASProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchJJKProfile;
+import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
+import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.match.profile.impl.ClientMatchUHCProfile;
+import fr.akiramc.shared.match.win.MatchWinData;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.mongo.collections.MatchCollection;
@@ -39,6 +45,7 @@ import fr.akiramc.shared.statistics.model.ClientStatisticModel;
 import fr.akiramc.shared.statistics.model.StatisticModel;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.net.HttpURLConnection;
@@ -507,6 +514,85 @@ public class DebugCommands {
             profile.setCreatedHostTime(-1);
             profileHandler.saveProfile(profile);
             sender.sendMessage(CC.prefix("Tu as reset le cooldown de §a" + name + "§f.", CC.AKIRA_PREFIX));
+        });
+    }
+
+    @Command(names = "createtestmatch", weight = RankWeight.ADMIN)
+    public void createMatch(Player sender, @Param(name = "mode") String mode) {
+        MatchHandler matchHandler = API.getMatchHandler();
+
+        MatchType matchType = MatchType.fromName(mode);
+        if (matchType == null) {
+            sender.sendMessage(CC.prefix("§cMode non trouvé.", CC.AKIRA_PREFIX));
+            return;
+        }
+
+        MatchData<? extends Match> matchData = matchHandler.createMatch(matchType.getMatchClass());
+
+        if (matchData == null) {
+            sender.sendMessage(CC.prefix("§cErreur lors de la création du match.", CC.AKIRA_PREFIX));
+            return;
+        }
+
+        sender.sendMessage(CC.prefix("§aMatch créé.", CC.AKIRA_PREFIX));
+
+        MatchUHC<MatchUHCProfile, MatchWinData> matchUHC = (MatchUHC<MatchUHCProfile, MatchWinData>) matchData.getMatch();
+
+        matchUHC.setGameName("Test");
+        matchUHC.setStartTime(System.currentTimeMillis());
+        matchUHC.setEndTime(System.currentTimeMillis() + 1000 * 60 * 60);
+        matchUHC.setHostUniqueId(sender.getUniqueId());
+
+        Random random = new Random();
+
+        matchUHC.getWinData().addWinner(sender.getUniqueId());
+
+        MatchUHCProfile uhcProfile = matchUHC.createProfile(sender.getUniqueId());
+        if (random.nextBoolean()) {
+            uhcProfile.setTeamName("§cTEST");
+            matchUHC.getWinData().setTeamName("§cTEST");
+        }
+
+        if (uhcProfile instanceof MatchRoleProfile roleProfile && random.nextBoolean()) {
+            roleProfile.setRoleName("§cTEST");
+        }
+
+        matchUHC.addProfile(uhcProfile);
+        matchHandler.saveMatch(matchData);
+
+        Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
+        if (profile != null) {
+            profile.getMatch().addMatchId(matchData.getId());
+            API.getProfileHandler().saveProfile(profile);
+        }
+    }
+
+    @Command(names = "forcelink", weight = RankWeight.ADMIN)
+    public void forcelink(CommandSender sender, @Param(name = "joueur") String pseudo, @Param(name = "discord") String discord) {
+        ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
+
+        API.getExecutorService().execute(() -> {
+            if (profileHandler.getDiscordToUUIDCache().containsKey(discord)) {
+                sender.sendMessage(CC.prefix("§cCe discord est déjà lié à un joueur.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            Profile profile = profileHandler.loadProfile(pseudo);
+            if (profile == null) {
+                sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            if (profile.getDiscordId() != null) {
+                sender.sendMessage(CC.prefix("§cCe joueur a déjà un discord lié.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            profile.setDiscordId(discord);
+
+            profileHandler.getDiscordToUUIDCache().putAsync(discord, profile.getUniqueId());
+            profileHandler.saveProfile(profile);
+            sender.sendMessage(CC.prefix("Tu as lié §a" + pseudo + "§f à §a" + discord + "§f.", CC.AKIRA_PREFIX));
         });
     }
 }

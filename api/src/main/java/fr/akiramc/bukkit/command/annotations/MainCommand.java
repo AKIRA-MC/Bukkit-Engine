@@ -75,4 +75,6 @@ public @interface MainCommand {
     ChatColor lightColor() default ChatColor.YELLOW;
 
     boolean keyDescription() default false;
+
+    boolean privateUnlock() default false;
 }

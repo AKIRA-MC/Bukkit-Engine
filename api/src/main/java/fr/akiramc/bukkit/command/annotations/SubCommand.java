@@ -53,4 +53,11 @@ public @interface SubCommand {
      * @return The priority of the sub command
      */
     int priority() default 0;
+
+    /**
+     * Returns if the sub command should be used in private.
+     *
+     * @return If the sub command should be used in private
+     */
+    boolean privateUnlock() default false;
 }

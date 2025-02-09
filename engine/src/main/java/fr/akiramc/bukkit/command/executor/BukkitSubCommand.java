@@ -7,16 +7,25 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.command.help.HelpCommand;
 import fr.akiramc.bukkit.command.parameter.PType;
+import fr.akiramc.bukkit.overrider.PrivateOverrider;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.discord.Channel;
 import fr.akiramc.shared.protocol.discord.DiscordMessagePacket;
 import fr.akiramc.shared.protocol.discord.Field;
+import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
+import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
+import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -83,7 +92,11 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-            if (!profile.getRanks().hasPermission(mainCommand.weight())) {
+            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+            PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
+            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
+                    && mainCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
+            if (!profile.getRanks().hasPermission(mainCommand.weight()) && !privateServerPermission) {
                 player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return false;
             }
@@ -148,7 +161,12 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (!profile.getRanks().hasPermission(subCommand.weight())) {
+
+            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+            PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
+            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
+                    && subCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
+            if (!profile.getRanks().hasPermission(subCommand.weight()) && !privateServerPermission) {
                 commandSender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "command_not_found", commandName));
                 return false;
             }
@@ -245,6 +263,18 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             ForkJoinPool.commonPool().execute(() -> {
                 try {
                     finalMethod.invoke(instance, parameters.toArray());
+
+                    if (commandSender instanceof Player player) {
+                        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+                        PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
+                        boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
+                                && subCommand.privateUnlock() && uhcServerData.getPlayers().contains(player.getUniqueId()) && uhcServerData.getStatus() == ModeStatus.PLAYING && overrider != null && overrider.hasPermission(player);
+
+                        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                        if (!profile.getRanks().hasPermission(RankWeight.MOD_TEST) && privateServerPermission) {
+                            handleAlert(player, profile, subCommand, (args.length == 1 ? "" : String.join(" ", Arrays.copyOfRange(args, 1, args.length))), currentServer);
+                        }
+                    }
                 } catch (IllegalAccessException | InvocationTargetException e) {
                     e.printStackTrace();
                 }
@@ -261,10 +291,34 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
                         if (nonFixedObject != null) {
                             method.invoke(nonFixedObject, parameters.toArray());
+
+                            if (commandSender instanceof Player player) {
+                                ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+                                PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
+                                boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
+                                        && subCommand.privateUnlock() && uhcServerData.getPlayers().contains(player.getUniqueId()) && uhcServerData.getStatus() == ModeStatus.PLAYING && overrider != null && overrider.hasPermission(player);
+
+                                Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                                if (!profile.getRanks().hasPermission(RankWeight.MOD_TEST) && privateServerPermission) {
+                                    handleAlert(player, profile, subCommand, (args.length == 1 ? "" : String.join(" ", Arrays.copyOfRange(args, 1, args.length))), currentServer);
+                                }
+                            }
                         }
                     }
                 } else {
                     method.invoke(instance, parameters.toArray());
+
+                    if (commandSender instanceof Player player) {
+                        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+                        PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
+                        boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
+                                && subCommand.privateUnlock() && uhcServerData.getPlayers().contains(player.getUniqueId()) && uhcServerData.getStatus() == ModeStatus.PLAYING && overrider != null && overrider.hasPermission(player);
+
+                        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                        if (!profile.getRanks().hasPermission(RankWeight.MOD_TEST) && privateServerPermission) {
+                            handleAlert(player, profile, subCommand, (args.length == 1 ? "" : String.join(" ", Arrays.copyOfRange(args, 1, args.length))), currentServer);
+                        }
+                    }
                 }
             } catch (IllegalArgumentException e) {
                 e.printStackTrace();
@@ -272,6 +326,24 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         }
 
         return false;
+    }
+
+    private void handleAlert(Player player, Profile profile, SubCommand subCommand, String arg, ServerData currentServer) {
+        boolean announce = currentServer instanceof UHCServerData uhcServerData && !(uhcServerData.getGameMode().isUnlimitedHost(uhcServerData.getHostUniqueId()) || uhcServerData.getGameMode().isUnlimitedHost(player.getUniqueId()));
+
+        if (announce) {
+            arg = "/" + mainCommand.names()[0] + " " + subCommand.names()[0] + " " + arg;
+            String colored = ChatColor.GRAY + "" + ChatColor.ITALIC + "[" + player.getName() + ": A utilisé " + arg + ChatColor.GRAY + ChatColor.ITALIC + "]";
+            Bukkit.broadcastMessage(colored);
+
+            long discordCurrentTime = System.currentTimeMillis();
+            DiscordMessagePacket packet = new DiscordMessagePacket(Channel.PERMISSIONS_ABUSE,
+                    " <t:" + (discordCurrentTime / 1000) + ":F> `" + player.getName() + "` (<@" + profile.getDiscordId() + ">) a utilisé la commande (`" + arg + "`) " + " sur le serveur " + currentServer.getId() + (currentServer instanceof UHCServerData uhcServerData ? " à `" + TimeUtil.niceTime(uhcServerData.getGameDuration()) + "`" : "") + ".");
+
+            ProtocolHandler protocolHandler = handler.getBukkitEngine().getClientAPI().getProtocolHandler();
+            protocolHandler.sendPacket(packet);
+            protocolHandler.sendPacket(new StaffBroadcastPacket(RankWeight.MOD_TEST, CC.prefix("§c" + player.getName() + "§f a utilisé la commande §8(§c" + arg + "§8)" + " sur le serveur §c" + currentServer.getId() + (currentServer instanceof UHCServerData uhcServerData ? " §8(§c" + TimeUtil.niceTime(uhcServerData.getGameDuration()) + "§8)" : "") + "§f.", CC.STAFF_PREFIX)));
+        }
     }
 
     @Override

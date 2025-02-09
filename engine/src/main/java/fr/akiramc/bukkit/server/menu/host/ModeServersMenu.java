@@ -109,7 +109,9 @@ public class ModeServersMenu extends PaginatedMenu {
             lore.add("§8Mode de jeu: §6" + gameServer.getGameMode().getName());
             lore.add(" ");
             lore.add("§8┃ Informations:");
-            lore.add(" §8» §7Host: §e§l" + gameServer.getHostName());
+            if (gameServer.getHostUniqueId() != null) {
+                lore.add(" §8» §7Host: §e§l" + gameServer.getHostName());
+            }
             lore.add(" §8» §7État: " + priority.getName());
             lore.add(" §8» §7Joueurs: §a§l" + gameServer.getOnlinePlayers() + "§a/§l" + gameServer.getMaxPlayers());
             lore.add(" ");

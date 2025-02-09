@@ -122,7 +122,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new KillStatisticMenu(playerName, getStatistic(), oldMenu));
         }
     }
 
@@ -152,7 +151,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new DeathStatisticMenu(playerName, getStatistic(), oldMenu));
         }
     }
 

@@ -136,7 +136,7 @@ public class ServerSelectorMenu extends GlassMenu {
         @Override
         public ItemStack getItem(Player player) {
             int playerCount = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
-                    .filter(serverData -> serverData instanceof UHCServerData)
+                    .filter(serverData -> serverData instanceof ModeServerData modeServerData && !modeServerData.isPrivateServer())
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
@@ -154,7 +154,7 @@ public class ServerSelectorMenu extends GlassMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
-                    uhcServerData -> true, "Serveurs Publics"));
+                    modeServerData -> true, "Serveurs Publics"));
         }
     }
 
@@ -258,10 +258,7 @@ public class ServerSelectorMenu extends GlassMenu {
 
             BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
                     modeServerData -> {
-                        if (mode.getId().equals("classic") && modeServerData instanceof UHCServerData) {
-                            return true;
-                        }
-                        return modeServerData.getGameMode().equals(mode);
+                        return modeServerData.getGameMode().equals(mode) || (mode.getId().equals("classic") && modeServerData instanceof UHCServerData);
                     }, mode.getName()));
         }
     }

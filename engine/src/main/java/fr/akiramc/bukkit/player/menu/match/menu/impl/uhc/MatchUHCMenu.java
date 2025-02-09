@@ -147,7 +147,7 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
 
             if (uhcProfile.isDead()) {
                 lore.add(" ");
-
+                lore.add(CC.translate(player, "matchhistory_preview_death_title"));
                 MatchDeathData deathData = uhcProfile.getDeathData();
 
                 String killerColor = deathData.getUniqueId().equals(new UUID(0, 0)) ?

@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.bukkit.util.nms.InventoryUpdate;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.match.data.ClientMatchData;
 import fr.akiramc.shared.match.data.MatchData;
@@ -180,6 +181,12 @@ public class MatchMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             MatchMenu.this.setMatchFilter(matchFilter.next());
+            MatchMenu.this.setPage(1);
+            MatchMenu.this.getButtons().clear();
+
+            BukkitAPI.getMenuHandler().openMenu(player, MatchMenu.this);
+            InventoryUpdate.updateInventory(player, MatchMenu.this.getTitle(player));
+            MatchMenu.this.onPostChangePage(player, MatchMenu.this.getPage());
         }
 
         @Override
