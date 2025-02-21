@@ -20,6 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,7 +43,7 @@ public class HostCreationMenu extends SmallPaginatedMenu {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         ModeHandler modeHandler = API.getModeHandler();
 
-        for (Mode mode : modeHandler.getModes()) {
+        for (Mode mode : modeHandler.getModes().stream().sorted(Comparator.comparingInt(Mode::getPriority)).toList()) {
             boolean invisible = mode.isInvisible() && !profile.getRanks().hasPermission(RankWeight.ADMIN) && !mode.hasPermission(player.getUniqueId());
             if (!mode.isHostable() || invisible) {
                 continue;
