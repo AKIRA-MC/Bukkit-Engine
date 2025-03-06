@@ -23,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 public class HostCreationMenu extends SmallPaginatedMenu {
@@ -83,11 +84,8 @@ public class HostCreationMenu extends SmallPaginatedMenu {
             }
 
             Material material = Material.matchMaterial(displayItem);
-            if (material != null) {
-                return new ItemStack(material);
-            }
+            return new ItemStack(Objects.requireNonNullElse(material, Material.BARRIER));
 
-            return new ItemStack(Material.BARRIER);
         }
 
         @Override

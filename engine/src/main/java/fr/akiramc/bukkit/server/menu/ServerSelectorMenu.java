@@ -3,8 +3,10 @@ package fr.akiramc.bukkit.server.menu;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
+import fr.akiramc.bukkit.player.menu.ProfileMenu;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.server.menu.host.HostCreationMenu;
 import fr.akiramc.bukkit.server.menu.host.ModeServersMenu;
@@ -23,6 +25,8 @@ import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.SkullType;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -37,7 +41,7 @@ public class ServerSelectorMenu extends GlassMenu {
     private final BukkitEngine bukkitEngine;
     private final ServerHandler serverHandler;
 
-    private static final int[] MODE_SLOTS = new int[]{13, 21, 22, 14, 23};
+    private static final int[] MODE_SLOTS = new int[]{14, 22, 23, 15, 24};
 
     @Override
     public String getTitle(Player player) {
@@ -48,7 +52,11 @@ public class ServerSelectorMenu extends GlassMenu {
     public Map<Integer, Button> getAllButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.put(12, new PracticeButton());
+        buttons.put(13, new PracticeButton());
+
+        for (int i : new int[]{2, 3, 5, 6, 10, 16, 28, 34, 38, 42}) {
+            buttons.put(i, new GlassButton());
+        }
 
         int i = 0;
         for (Mode mode : API.getModeHandler().getModes().stream()
@@ -63,21 +71,23 @@ public class ServerSelectorMenu extends GlassMenu {
             buttons.put(MODE_SLOTS[j], new SoonButton());
         }
 
-        buttons.put(18, new HostCreationButton());
+        buttons.put(20, new HostCreationButton());
 
         ServerSelectorOverrider overrider = bukkitEngine.getServerSelectorOverrider();
 
         Button teleportToSpawnButton = overrider == null ? null : overrider.getTeleportToSpawnButton();
         if (teleportToSpawnButton != null) {
-            buttons.put(39, teleportToSpawnButton);
+            buttons.put(11, teleportToSpawnButton);
         }
 
         Button parkourButton = overrider == null ? null : overrider.getParkourButton();
         if (parkourButton != null) {
-            buttons.put(41, parkourButton);
+            //buttons.put(41, parkourButton);
         }
 
-        buttons.put(40, new GameServersButton());
+        buttons.put(39, new ProfileButton());
+        buttons.put(40, new StoreButton());
+        buttons.put(41, new GameServersButton());
 
         return buttons;
     }
@@ -95,25 +105,18 @@ public class ServerSelectorMenu extends GlassMenu {
     private static class PracticeButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            int serversSize = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
+            int onlinePlayers = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
                     .filter(serverData -> serverData instanceof PracticeServerData)
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Material.BOW).setName("§c§lPractice").setLore(
-                    "§7Permet de s'entraîner contre",
-                    "§7d'autres §ejoueurs§7 dans des",
-                    "§7combats §bPvP§7.",
+            return new ItemBuilder(Material.DIAMOND_SWORD).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags().setName("§c§lPractice").setLore(
+                    "§7Affronte d'autres joueurs",
+                    "§7en §cranked§7, participe aux",
+                    "§7 différents §etournois §7ou",
+                    "§7joue avec tes §damis§7.",
                     " ",
-                    "§8┃ §8Practice: §fSaison 1",
-                    " §8» §7Kit Légendes (Rôles)",
-                    " §8» §7Des dizaines de kits",
-                    " §8» §7Des parties classés",
-                    " §8» §7et bien plus...",
-                    " ",
-                    "§7Développé par §cRhodless",
-                    " ",
-                    " §8» §a" + serversSize + " §7joueurs en jeu",
+                    " §a▪ §fIl y a §a§l" + onlinePlayers + "§f joueurs en jeu",
                     " ",
                     "§6§l» §eClique pour y accéder"
             ).toItemStack();
@@ -161,12 +164,12 @@ public class ServerSelectorMenu extends GlassMenu {
     private class HostCreationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.COMMAND_MINECART).setName("§6§lCréer un Serveur").setLore(
+            return new ItemBuilder(Heads.COMMAND_BLOCK.createItemStack(player)).setName("§6§lCréer un Serveur").setLore(
                     "§8[§c?§8] §8Demande un grade §3Kyoto",
                     " ",
                     "§7Permet de créer un serveur §ahost",
                     "§7que vous tu peux §bpersonnaliser",
-                    "§7de A à Z.",
+                    "§7entièrement.",
                     " ",
                     CC.CLICK_ME
             ).toItemStack();
@@ -228,7 +231,7 @@ public class ServerSelectorMenu extends GlassMenu {
             }
 
             String translateKey = "main_menu_mode_" + mode.getId().toLowerCase() + "_lore";
-            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + mode.getDisplayName() + (mode.isOnlyPrivate() ? " §8(§cPrivé§8)" : ""))
+            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + mode.getDisplayName())
                     .setLore(CC.translateList(player, translateKey, mode.getName(), String.valueOf(playerCount), mode.getVersion()))
                     .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me"))
                     .toItemStack();
@@ -260,6 +263,44 @@ public class ServerSelectorMenu extends GlassMenu {
                     modeServerData -> {
                         return modeServerData.getGameMode().equals(mode) || (mode.getId().equals("classic") && modeServerData instanceof UHCServerData);
                     }, mode.getName()));
+        }
+    }
+
+    private class StoreButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.GOLD_CHEST.createItemStack(player)).setName("§6§lBoutique").setLore(
+                    "§7Permet de voir tous les",
+                    "§7informations sur les §bGrades§7,",
+                    "§7les §dLootboxs§7, les §cCosmétiques§7,",
+                    "§7et les §eCoins§7.",
+                    " ",
+                    "§6§l» §eClique pour y accéder"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            player.sendMessage(CC.prefix("§cLa boutique est actuellement en maintenance.", CC.AKIRA_PREFIX));
+        }
+    }
+
+    private class ProfileButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setName("§6§lMon Profil").setLore(
+                    "§7Permet de voir toutes les",
+                    "§7informations liés à ton",
+                    "§6Profil.",
+                    " ",
+                    "§6§l» §eClique pour y accéder"
+            ).setSkullOwner(player.getName()).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(bukkitEngine, profile, null, ServerSelectorMenu.this));
         }
     }
 }

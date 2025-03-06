@@ -151,8 +151,15 @@ public enum Heads {
             "TViMGVjYzUzYTYzYWNiYzcyNTE5OWJkYzRkZTkzMzM4YTIyNDI0OWZmYzBmYzIyNCJ9fX0=",
             new ItemStack(Material.DIAMOND_SWORD)),
 
+    GOLD_CHEST("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODQ0NDk4YTBmZTI3O" +
+            "Dk1NmUzZDA0MTM1ZWY0YjEzNDNkMDU0OGE3ZTIwOGM2MWIxZmI2ZjNiNGRiYzI0MGRhOCJ9fX0=",
+            new ItemStack(Material.GOLD_INGOT)),
+
     GOJO("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDNiZmRiNjI0ZDYwMWQwYmZhN" +
             "DZiNDQyZDAzNjkzNGY4NDM3NDRmYmZkZjg1NjNhNzE3MTY1Zjc0ODc1Y2JlMiJ9fX0=",
+            new ItemStack(Material.WATCH)),
+    SUKUNA("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmUyYWIzZmM5Mjc4NTQ4MTc" +
+            "4NTUxOWVlYjJkYmViZDI3OGRhNmYxNzVmNGQyYzg4NWUyZDRhNWNkZWRiNDkwMyJ9fX0=",
             new ItemStack(Material.WATCH)),
     INFO("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDAxYWZlOTczYzU0ODJmZGM3M" +
             "WU2YWExMDY5ODgzM2M3OWM0MzdmMjEzMDhlYTlhMWEwOTU3NDZlYzI3NGEwZiJ9fX0=",
@@ -186,6 +193,8 @@ public enum Heads {
             new ItemStack(Material.ITEM_FRAME)),
     KILLUA("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDMwZjQzNWVjYzA5ZDZhNTkwZT" +
             "UyNjFhMzQ0NzZiNGVmNzAyZDlhZGU4NzRmZDViYjNlNDE1Mzc1YzhiMWYyMyJ9fX0=", new ItemStack(Material.ITEM_FRAME)),
+    SHANKS("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWM3NTU1N2RjMzUwYjE4NjkxMjI" +
+            "xMDZlMDk2NmZmYTg3MmFhM2I1MWIzZWYzMTU4MjRiNzNhNjZiYmFlNzFjNiJ9fX0=", new ItemStack(Material.ITEM_FRAME)),
     TARGET("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODZmY2FlZmExOTY2OWQ4YmUwMmN" +
             "mNWJhOWE3ZjJjZjZkMjdlNjM2NDEwNDk2ZmZjZmE2MmIwM2RjZWI5ZDM3OCJ9fX0=",
             new ItemStack(Material.NAME_TAG)),
@@ -195,6 +204,9 @@ public enum Heads {
     WORLD_2("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzY5MTk2YjMzMGM2Yjg5NjJmMj" +
             "NhZDU2MjdmYjZlY2NlNDcyZWFmNWM5ZDQ0Zjc5MWY2NzA5YzdkMGY0ZGVjZSJ9fX0=",
             new ItemStack(Material.SLIME_BALL)),
+
+    HOUSE_TOY("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2Y3Y2RlZWZjNmQzN2ZlY2Fi" +
+            "Njc2YzU4NGJmNjIwODMyYWFhYzg1Mzc1ZTlmY2JmZjI3MzcyNDkyZDY5ZiJ9fX0=", new ItemStack(Material.INK_SACK, 1, (short) 6)),
 
     FRANCE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjkwMzM0OWZhNDViZGQ4NzEyNmQ5" +
             "Y2QzYzZjMGFiYmE3ZGJkNmY1NmZiOGQ3ODcwMTg3M2ExZTdjOGVlMzNjZiJ9fX0=",

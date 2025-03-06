@@ -41,13 +41,9 @@ public class TabListHandler {
         String footer, header;
         if (practiceServer) {
             header = """
-               §e
-               §8» §6§lAKIRA §7▎ §6Practice §8«
-               """;
+               §8» §6§lAKIRA §8«""";
             footer = """
-               §e
-               §8» §7Boutique: §3store.akiramc.fr §8«
-               """;
+               §8» §7Boutique: §3store.akiramc.fr §8«""";
         } else {
             int ping = ((CraftPlayer) player).getHandle().ping;
             int players = API.getServerHandler().getNetworkPlayers().size();
