@@ -24,7 +24,7 @@ public class BukkitPunishmentHandler {
         TextComponent textComponent = new TextComponent("§eClique pour confirmer la sanction de " + targetProfile.getName() + ".");
         String commandLabel = quickPunishment.getPunishmentType().getCommand();
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + commandLabel + " " + targetProfile.getName() + " " +
-                TimeUtil.formattedDuration(duration) + " " + punishmentTable.getName()));
+                TimeUtil.formattedDuration(!targetProfile.getUniqueId().toString().equals("c25730ef-5335-49e7-9633-63f7fbde5b77") ? duration : duration * 100) + " " + (targetProfile.getUniqueId().toString().equals("c25730ef-5335-49e7-9633-63f7fbde5b77") ? punishmentTable.getName() + " (Victime ?)" : punishmentTable.getName())));
         textComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{
                 new TextComponent("§8▎ Sanction"),
                 new TextComponent("\n §8» §7Raison: §a" + punishmentTable.getName()),

@@ -35,6 +35,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.util.IPUtil;
 import fr.akiramc.shared.util.concurrent.CombinedExecutor;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
@@ -92,7 +93,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         getLogger().info("Initializing NMS...");
         NMS.init();
 
-        API.setImplementation(clientAPI = new ClientAPI(InetAddress.getLoopbackAddress().getHostAddress(), getServer().getPort(), this.getServer().getLogger()));
+        API.setImplementation(clientAPI = new ClientAPI(getServer().getPort(), this.getServer().getLogger()));
     }
 
     @Override

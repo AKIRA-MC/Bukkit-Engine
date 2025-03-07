@@ -63,7 +63,8 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
             buttons.put(buttons.size(), new MumbleButton());
         }
 
-        if ((profile.getRanks().hasPermission(RankWeight.ADMIN) || gameMode.hasPermission(player.getUniqueId())) && gameMode.isDevMode()) {
+        boolean devMode = gameMode.isDevMode() && (profile.getRanks().hasPermission(RankWeight.ADMIN) || gameMode.hasPermission(player.getUniqueId()));
+        if (devMode) {
             buttons.put(buttons.size(), new DevModeButton());
         }
 
