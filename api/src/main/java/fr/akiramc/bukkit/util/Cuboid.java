@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.util;
 
 import fr.akiramc.bukkit.util.block.BlockLocation;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
@@ -85,6 +86,22 @@ public class Cuboid {
             }
         }
         return blocks;
+    }
+
+    public BlockLocation getHighestBlockAt(int x, int z) {
+        if (x < minX || x > maxX || z < minZ || z > maxZ) {
+            return null;
+        }
+
+        World world = getWorld();
+        for (int y = maxY; y >= minY; y--) {
+            Block block = world.getBlockAt(x, y, z);
+            if (!block.isEmpty() || block.getType() != Material.AIR) {
+                return new BlockLocation(world, x, y, z);
+            }
+        }
+
+        return null;
     }
 
     public List<BlockLocation> getBlockList() {
