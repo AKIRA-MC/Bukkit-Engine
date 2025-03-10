@@ -125,7 +125,7 @@ public class PlayerListener implements Listener, PacketListener {
     @Listen
     public void onApolloRegister(ApolloRegisterPlayerEvent event) {
         ApolloPlayer apolloPlayer = event.getPlayer();
-        ServerData serverData = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getPort());
+        ServerData serverData = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
         RichPresenceModule richPresenceModule = Apollo.getModuleManager().getModule(RichPresenceModule.class);
 
         if (serverData == null) {

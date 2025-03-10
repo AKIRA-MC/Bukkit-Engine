@@ -355,7 +355,7 @@ public class ServerHandler {
             if (gameMode != null) {
                 options.put("mode-id", gameMode.getId());
             }
-            serverHandler.createServer(templateName, player.getUniqueId(), options, (port, serverName) -> {
+            serverHandler.createServer(templateName, player.getUniqueId(), options, (host, port, serverName) -> {
                 new Scheduler.Builder()
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
@@ -368,7 +368,7 @@ public class ServerHandler {
                                 System.out.println("Server " + serverName + " not found");
                             }
                         })
-                        .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> {
+                        .addSupplierCanceller(() -> serverHandler.getServer(host, port) != null, () -> {
                             player.sendMessage(CC.prefix("§fTon serveur a bien été §blancé§f ! §aTéléportation§f vers celui-ci...", CC.AKIRA_PREFIX));
                             serverHandler.sendPlayer(player.getUniqueId(), serverName);
                         }).asTask(new ActionRunnable() {

@@ -89,7 +89,7 @@ public class ModerationCommand {
             sender.sendMessage(CC.translate(sender, "tps_message", format(tps[0]), format(tps[1]), format(tps[2]),
                     String.valueOf(user.getPing()), String.valueOf(user.getAveragePing()), TimeUtil.formatDate(System.currentTimeMillis()),
                     String.valueOf(Bukkit.getOnlinePlayers().size()), String.valueOf(API.getServerHandler().getNetworkPlayers().size()),
-                    uptime, API.getServerHandler().getServerId(Bukkit.getPort())));
+                    uptime, API.getServerHandler().getServerId(Bukkit.getIp(), Bukkit.getPort())));
         }
     }
 

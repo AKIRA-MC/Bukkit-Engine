@@ -92,7 +92,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
             boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
                     && mainCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
@@ -162,7 +162,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
         if (commandSender instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
-            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+            ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
             boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
                     && subCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
@@ -265,7 +265,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                     finalMethod.invoke(instance, parameters.toArray());
 
                     if (commandSender instanceof Player player) {
-                        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+                        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
                         PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
                         boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
                                 && subCommand.privateUnlock() && uhcServerData.getPlayers().contains(player.getUniqueId()) && uhcServerData.getStatus() == ModeStatus.PLAYING && overrider != null && overrider.hasPermission(player);
@@ -293,7 +293,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                             method.invoke(nonFixedObject, parameters.toArray());
 
                             if (commandSender instanceof Player player) {
-                                ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+                                ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
                                 PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
                                 boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
                                         && subCommand.privateUnlock() && uhcServerData.getPlayers().contains(player.getUniqueId()) && uhcServerData.getStatus() == ModeStatus.PLAYING && overrider != null && overrider.hasPermission(player);
@@ -309,7 +309,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
                     method.invoke(instance, parameters.toArray());
 
                     if (commandSender instanceof Player player) {
-                        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getPort());
+                        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
                         PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
                         boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
                                 && subCommand.privateUnlock() && uhcServerData.getPlayers().contains(player.getUniqueId()) && uhcServerData.getStatus() == ModeStatus.PLAYING && overrider != null && overrider.hasPermission(player);

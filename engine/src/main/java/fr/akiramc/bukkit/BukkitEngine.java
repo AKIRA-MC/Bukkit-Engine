@@ -42,6 +42,7 @@ import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder
 import lombok.Getter;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.ComponentLike;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -93,7 +94,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         getLogger().info("Initializing NMS...");
         NMS.init();
 
-        API.setImplementation(clientAPI = new ClientAPI(getServer().getPort(), this.getServer().getLogger()));
+        API.setImplementation(clientAPI = new ClientAPI(Bukkit.getIp(), getServer().getPort(), this.getServer().getLogger()));
     }
 
     @Override

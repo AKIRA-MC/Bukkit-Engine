@@ -42,7 +42,7 @@ public class TwoFactorCommand {
             return;
         }
 
-        ServerData currentServer = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getPort());
+        ServerData currentServer = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
         if (!(currentServer instanceof LobbyServerData)) {
             player.sendMessage(CC.prefix("§cTu dois être sur un Lobby pour éxécuter cette commande.", CC.AKIRA_PREFIX));
             return;

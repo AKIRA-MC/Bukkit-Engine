@@ -28,7 +28,7 @@ public class StopCommand {
     private final BukkitEngine bukkitEngine;
 
     public static void sendDiscordMessage(String logsUrl) {
-        ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
+        ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
         if (serverData == null) {
             return;
         }
@@ -62,7 +62,7 @@ public class StopCommand {
 
         ServerHandler serverHandler = API.getServerHandler();
         serverHandler.setStopped(true);
-        serverHandler.removeServer(Bukkit.getPort());
+        serverHandler.removeServer(Bukkit.getIp(), Bukkit.getPort());
 
         sender.getServer().shutdown();
     }

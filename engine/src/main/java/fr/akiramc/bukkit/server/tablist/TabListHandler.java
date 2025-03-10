@@ -36,7 +36,7 @@ public class TabListHandler {
     }
 
     public void send(Player player) {
-        ServerData serverData = API.getServerHandler().getServer(Bukkit.getPort());
+        ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
         boolean practiceServer = serverData instanceof PracticeServerData;
         String footer, header;
         if (practiceServer) {
