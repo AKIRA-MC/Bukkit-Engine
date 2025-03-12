@@ -143,7 +143,13 @@ public class PunishmentListMenu extends PaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         if (punishments != null) {
-            if (punishments.isEmpty()) {
+            if (punishments.stream().filter(it -> {
+                if (viewing) {
+                    return !it.isInvalid();
+                }
+
+                return true;
+            }).toList().isEmpty()) {
                 buttons.put(10, new EmptyButton());
                 return buttons;
             }

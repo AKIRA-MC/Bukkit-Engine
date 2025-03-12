@@ -11,6 +11,7 @@ import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -95,6 +96,11 @@ public class ViewInventoryMenu extends Menu {
         }
 
         return buttons;
+    }
+
+    @Override
+    public boolean isAutoUpdate() {
+        return Bukkit.getPlayer(target.getName()) != null;
     }
 
     protected boolean isValid(ItemStack itemStack) {
