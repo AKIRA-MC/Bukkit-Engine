@@ -1,16 +1,11 @@
 package fr.akiramc.bukkit;
 
-import ac.errata.api.ErrataUser;
 import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMove;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.viaversion.viaversion.api.Via;
-import com.viaversion.viaversion.api.ViaAPI;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import fr.akiramc.bukkit.bossbar.BossBar;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
@@ -35,7 +30,6 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
-import fr.akiramc.shared.util.IPUtil;
 import fr.akiramc.shared.util.concurrent.CombinedExecutor;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
@@ -49,7 +43,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.net.InetAddress;
 import java.util.concurrent.ScheduledExecutorService;
 
 @Getter
