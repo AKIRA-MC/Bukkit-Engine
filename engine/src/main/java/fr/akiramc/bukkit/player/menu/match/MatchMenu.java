@@ -9,8 +9,8 @@ import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.InventoryUpdate;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.match.data.ClientMatchData;
 import fr.akiramc.shared.match.data.MatchData;
+import fr.akiramc.shared.mode.Mode;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.match.ProfileMatch;
 import lombok.Getter;
@@ -30,8 +30,11 @@ import java.util.function.ToLongFunction;
 public class MatchMenu extends PaginatedMenu {
     private final Profile profile;
     private final Menu oldMenu;
-    private MatchFilter matchFilter = MatchFilter.ALL;
-    private List<MatchData> matches = null;
+
+    private int filter = -1;
+    private final Map<Integer, Mode> modes = new HashMap<>();
+
+    private List<MatchData<?>> matches = null;
 
     public MatchMenu(Menu oldMenu, Profile profile) {
         this.oldMenu = oldMenu;
@@ -45,16 +48,20 @@ public class MatchMenu extends PaginatedMenu {
         }
         alreadyRequested = true;
 
-        Collection<UUID> MatchIds = profile.getMatch().getMatchIds();
-        if (MatchIds.isEmpty()) {
+        API.getModeHandler().getModes().stream().filter(mode -> !mode.isInvisible() && mode.getStatistics().getMatchClass() != null)
+                .sorted(Comparator.comparingInt(Mode::getPriority))
+                .forEach(mode -> modes.put(modes.size(), mode));
+
+        Collection<UUID> matchIds = profile.getMatch().getMatchIds();
+        if (matchIds.isEmpty()) {
             matches = new ArrayList<>();
             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             return;
         }
 
-        for (UUID MatchId : MatchIds) {
-            API.getMatchHandler().loadMatch(MatchId, Match -> {
-                if (Match == null) {
+        for (UUID matchId : matchIds) {
+            API.getMatchHandler().loadMatch(matchId, match -> {
+                if (match == null) {
                     matches = new ArrayList<>();
                     Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
                     return;
@@ -64,7 +71,7 @@ public class MatchMenu extends PaginatedMenu {
                     matches = new ArrayList<>();
                 }
                 synchronized (matches) {
-                    matches.add(Match);
+                    matches.add(match);
                 }
                 Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
             });
@@ -97,29 +104,33 @@ public class MatchMenu extends PaginatedMenu {
             matches.sort(Comparator.comparingLong((ToLongFunction<MatchData>) MatchData::getTime).reversed());
         }
 
-        if (matchFilter == MatchFilter.ALL) {
+        if (filter == -1) {
             synchronized (matches) {
-                for (MatchData matchData : matches) {
-                    for (MatchFilter matchFilter : MatchFilter.values()) {
+                for (MatchData<?> matchData : matches) {
 
-                        if (matchFilter == MatchFilter.ALL) {
-                            continue;
-                        }
-
-                        if (matchFilter.getPredicate().test(matchData)) {
-                            buttons.put(buttons.size(), matchFilter.getButton(this, MatchMenu.this, profile, (ClientMatchData<?>) matchData));
-                        }
+                    MatchFilter matchFilter = MatchFilter.getByPredicate(matchData);
+                    if (matchFilter == null) {
+                        continue;
                     }
+
+                    buttons.put(buttons.size(), matchFilter.getButton(this, MatchMenu.this, profile, matchData));
                 }
             }
+        } else {
+            synchronized (matches) {
+                Mode mode = modes.get(filter);
+                for (MatchData<?> matchData : matches) {
 
-            return buttons;
-        }
+                    if (!matchData.getModeId().equalsIgnoreCase(mode.getId())) {
+                        continue;
+                    }
 
-        synchronized (matches) {
-            for (MatchData matchData : matches) {
-                if (matchFilter.getPredicate().test(matchData)) {
-                    buttons.put(buttons.size(), matchFilter.getButton(this, MatchMenu.this, profile, (ClientMatchData<?>) matchData));
+                    MatchFilter matchFilter = MatchFilter.getByPredicate(matchData);
+                    if (matchFilter == null) {
+                        continue;
+                    }
+
+                    buttons.put(buttons.size(), matchFilter.getButton(this, MatchMenu.this, profile, matchData));
                 }
             }
         }
@@ -138,7 +149,7 @@ public class MatchMenu extends PaginatedMenu {
         if (matches.isEmpty()) {
             buttons.put(22, new EmptyButton());
         } else {
-            buttons.put(4, new FilterButton(matchFilter));
+            buttons.put(4, new FilterButton(filter, modes));
         }
 
         return buttons;
@@ -161,16 +172,18 @@ public class MatchMenu extends PaginatedMenu {
 
     @RequiredArgsConstructor
     private class FilterButton extends Button {
-
-        private final MatchFilter matchFilter;
+        private final int currentFilter;
+        private final Map<Integer, Mode> modes;
 
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(CC.translateList(player, "matchhistory_filter_lore"));
             lore.add(" ");
 
-            for (MatchFilter value : MatchFilter.values()) {
-                lore.add(" §8» " + ((matchFilter == value ? "§a" : "§7")) + (value.isKey() ? CC.translate(player, value.getName()) : value.getName()));
+            lore.add(" §8» " + ((currentFilter == -1 ? "§a" : "§7")) + CC.translate(player, "matchhistory_filter_all"));
+            for (Map.Entry<Integer, Mode> entry : modes.entrySet()) {
+                boolean equals = entry.getKey() == currentFilter;
+                                lore.add(" §8» " + ((equals? "§a" : "§7")) +  entry.getValue().getDisplayName());
             }
             lore.add(" ");
             lore.add(CC.translate(player, "matchhistory_filter_clickme"));
@@ -180,7 +193,13 @@ public class MatchMenu extends PaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            MatchMenu.this.setMatchFilter(matchFilter.next());
+            int newFilter = currentFilter == -1 ? 0 : currentFilter + 1;
+
+            if (newFilter >= modes.size()) {
+                newFilter = -1;
+            }
+
+            MatchMenu.this.setFilter(newFilter);
             MatchMenu.this.setPage(1);
             MatchMenu.this.getButtons().clear();
 

@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.player.menu.match.menu.impl.allstars;
+package fr.akiramc.bukkit.player.menu.match.menu.impl.role;
 
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.match.menu.impl.uhc.MatchUHCInfoMenu;
@@ -9,8 +9,8 @@ import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import java.util.Map;
 import java.util.UUID;
 
-public class MatchASInfoMenu extends MatchUHCInfoMenu {
-    public MatchASInfoMenu(Menu oldMenu, Map<UUID, String> usernames, MatchData<MatchUHC> matchData, MatchUHCProfile matchUHCProfile) {
+public class MatchRoleInfoMenu extends MatchUHCInfoMenu {
+    public MatchRoleInfoMenu(Menu oldMenu, Map<UUID, String> usernames, MatchData<MatchUHC> matchData, MatchUHCProfile matchUHCProfile) {
         super(oldMenu, usernames, matchData, matchUHCProfile);
     }
 }

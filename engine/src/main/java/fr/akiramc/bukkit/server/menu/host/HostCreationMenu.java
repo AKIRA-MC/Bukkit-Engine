@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.util.ModeUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -67,7 +68,7 @@ public class HostCreationMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + gameMode.getDisplayName()).setLore(
+            return new ItemBuilder(ModeUtil.getDisplayItem(player, gameMode)).setName("§6§l" + gameMode.getDisplayName()).setLore(
                     "§7Permet de créer un serveur §a" + gameMode.getType().getName(),
                     "§7avec le mode §b" + gameMode.getDisplayName(),
                     " ",
@@ -75,18 +76,6 @@ public class HostCreationMenu extends SmallPaginatedMenu {
             ).toItemStack();
         }
 
-        private ItemStack getDisplayItem(Player player) {
-            String displayItem = gameMode.getDisplayItem();
-
-            Heads head = Heads.fromName(displayItem);
-            if (head != null) {
-                return head.createItemStack(player);
-            }
-
-            Material material = Material.matchMaterial(displayItem);
-            return new ItemStack(Objects.requireNonNullElse(material, Material.BARRIER));
-
-        }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {

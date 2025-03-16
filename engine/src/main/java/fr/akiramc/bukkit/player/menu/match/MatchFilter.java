@@ -2,19 +2,15 @@ package fr.akiramc.bukkit.player.menu.match;
 
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
-import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchASButton;
 import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchClassicButton;
-import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchJJKButton;
+import fr.akiramc.bukkit.player.menu.match.button.uhc.impl.MatchRoleButton;
 import fr.akiramc.bukkit.player.menu.match.menu.AbstractMatchMenu;
-import fr.akiramc.bukkit.player.menu.match.menu.impl.allstars.MatchASMenu;
+import fr.akiramc.bukkit.player.menu.match.menu.impl.role.MatchRoleMenu;
 import fr.akiramc.bukkit.player.menu.match.menu.impl.classic.MatchClassicMenu;
-import fr.akiramc.bukkit.player.menu.match.menu.impl.jjk.MatchJJKMenu;
-import fr.akiramc.bukkit.player.statistic.GameMode;
 import fr.akiramc.shared.match.Match;
 import fr.akiramc.shared.match.data.MatchData;
-import fr.akiramc.shared.match.defaults.MatchAS;
 import fr.akiramc.shared.match.defaults.MatchClassic;
-import fr.akiramc.shared.match.defaults.MatchJJK;
+import fr.akiramc.shared.match.defaults.MatchRole;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -25,15 +21,9 @@ import java.util.function.Predicate;
 @Getter
 @RequiredArgsConstructor
 public enum MatchFilter {
-    ALL("matchhistory_filter_all", true, null, null, null, null, MatchData -> true),
-    CLASSIC("UHC", false, "UHC", GameMode.UHC, MatchClassicButton.class, MatchClassicMenu.class, MatchData -> MatchData.getMatch() instanceof MatchClassic),
-    JJK("Jujutsu Kaisen UHC", false, "JJK UHC", GameMode.JJK, MatchJJKButton.class, MatchJJKMenu.class, MatchData -> MatchData.getMatch() instanceof MatchJJK),
-    ALL_STARS("All Stars UHC", false, "AS UHC", GameMode.ALL_STARS, MatchASButton.class, MatchASMenu.class, MatchData -> MatchData.getMatch() instanceof MatchAS);
+    CLASSIC( MatchClassicButton.class, MatchClassicMenu.class, matchData -> matchData.getMatch() instanceof MatchClassic),
+    ROLE(MatchRoleButton.class, MatchRoleMenu.class, matchData -> matchData.getMatch() instanceof MatchRole);
 
-    private final String name;
-    private final boolean key;
-    private final String smallName;
-    private final GameMode gameMode;
     private final Class<? extends AbstractMatchButton<?>> buttonClass;
     private final Class<? extends AbstractMatchMenu<?>> menuClass;
     private final Predicate<MatchData<? extends Match>> predicate;
@@ -52,5 +42,14 @@ public enum MatchFilter {
     public AbstractMatchMenu getMenu(Menu oldMenu, Profile profile, MatchData<?> MatchData) {
         return menuClass.getConstructor(Menu.class, Profile.class, MatchData.class, this.getClass())
                 .newInstance(oldMenu, profile, MatchData, this);
+    }
+
+    public static MatchFilter getByPredicate(MatchData<? extends Match> matchData) {
+        for (MatchFilter filter : values()) {
+            if (filter.getPredicate().test(matchData)) {
+                return filter;
+            }
+        }
+        return null;
     }
 }

@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.player.menu.match.MatchFilter;
 import fr.akiramc.bukkit.player.menu.match.MatchMenu;
 import fr.akiramc.bukkit.player.menu.match.button.AbstractMatchButton;
+import fr.akiramc.bukkit.util.ModeUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -15,6 +16,7 @@ import fr.akiramc.shared.match.profile.MatchProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.match.win.MatchWinData;
+import fr.akiramc.shared.mode.Mode;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
@@ -35,7 +37,9 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
 
     @Override
     public ItemStack getItem(Player player) {
-        ItemBuilder builder = new ItemBuilder(matchFilter.getGameMode().getItem(player));
+        Mode mode = API.getModeHandler().getMode(matchData.getModeId());
+
+        ItemBuilder builder = new ItemBuilder(ModeUtil.getDisplayItem(player, mode));
         builder.setName("§6§lMatch " + matchData.getId().toString().substring(0, 6));
         MatchUHC match = matchData.getMatch();
 

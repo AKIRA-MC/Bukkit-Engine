@@ -16,6 +16,7 @@ import fr.akiramc.shared.match.defaults.MatchUHC;
 import fr.akiramc.shared.match.profile.MatchProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchRoleProfile;
 import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
+import fr.akiramc.shared.mode.Mode;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
@@ -97,8 +98,8 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
             builder.setSkullOwner(username);
             builder.setName("§6§l" + (username == null ? "§c" + CC.translate(player, "loading") + "..." : username));
 
+            Mode mode = API.getModeHandler().getMode(matchData.getModeId());
             T match = matchData.getMatch();
-
 
             List<String> lore = new ArrayList<>();
             lore.add(" ");
@@ -168,8 +169,9 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
 
             Map<String, String> subVariables = getSubValues(uhcProfile);
             if (!subVariables.isEmpty()) {
+
                 lore.add(" ");
-                lore.add("§8┃ " + matchFilter.getSmallName() + ":");
+                lore.add("§8┃ " + mode.getDisplayName() + ":");
                 subVariables.forEach((key, value) -> lore.add(" §8» §7" + key + ": §c" + value));
             }
 

@@ -4,7 +4,6 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.player.menu.match.MatchFilter;
 import fr.akiramc.bukkit.player.menu.match.button.uhc.MatchUHCButton;
 import fr.akiramc.shared.match.data.MatchData;
-import fr.akiramc.shared.match.defaults.MatchAS;
 import fr.akiramc.shared.match.defaults.MatchClassic;
 import fr.akiramc.shared.profile.Profile;
 

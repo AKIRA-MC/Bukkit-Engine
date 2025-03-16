@@ -10,6 +10,7 @@ import fr.akiramc.bukkit.player.menu.ProfileMenu;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.server.menu.host.HostCreationMenu;
 import fr.akiramc.bukkit.server.menu.host.ModeServersMenu;
+import fr.akiramc.bukkit.util.ModeUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -231,23 +232,10 @@ public class ServerSelectorMenu extends GlassMenu {
             }
 
             String translateKey = "main_menu_mode_" + mode.getId().toLowerCase() + "_lore";
-            return new ItemBuilder(getDisplayItem(player)).setName("§6§l" + mode.getDisplayName())
+            return new ItemBuilder(ModeUtil.getDisplayItem(player, mode)).setName("§6§l" + mode.getDisplayName())
                     .setLore(CC.translateList(player, translateKey, mode.getName(), String.valueOf(playerCount), mode.getVersion()))
                     .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me"))
                     .toItemStack();
-        }
-
-        private ItemStack getDisplayItem(Player player) {
-            String displayItem = mode.getDisplayItem();
-
-            Heads head = Heads.fromName(displayItem);
-            if (head != null) {
-                return head.createItemStack(player);
-            }
-
-            Material material = Material.matchMaterial(displayItem);
-            return new ItemStack(Objects.requireNonNullElse(material, Material.BARRIER));
-
         }
 
         @Override

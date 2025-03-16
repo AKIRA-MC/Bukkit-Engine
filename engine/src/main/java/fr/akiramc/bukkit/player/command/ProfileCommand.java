@@ -82,9 +82,13 @@ public class ProfileCommand {
                 return;
             }
 
-            Arrays.stream(MatchFilter.values()).filter(matchFilter -> matchFilter != MatchFilter.ALL)
-                    .filter(matchFilter -> matchFilter.getPredicate().test(matchData)).findFirst()
-                    .ifPresent(matchFilter -> bukkitEngine.getMenuHandler().openMenu(sender, matchFilter.getMenu(null, profile, matchData)));
+            MatchFilter matchFilter = MatchFilter.getByPredicate(matchData);
+            if (matchFilter == null) {
+                sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "invalid_match_id"));
+                return;
+            }
+
+            bukkitEngine.getMenuHandler().openMenu(sender, matchFilter.getMenu(null, profile, matchData));
         });
     }
 
