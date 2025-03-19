@@ -62,6 +62,11 @@ public class ServerSelectorMenu extends GlassMenu {
         int i = 0;
         for (Mode mode : API.getModeHandler().getModes().stream()
                 .sorted(Comparator.comparing(Mode::getPriority)).toList()) {
+
+            if (i >= MODE_SLOTS.length) {
+                break;
+            }
+
             if (!mode.isInvisible()) {
                 buttons.put(MODE_SLOTS[i], new ModeButton(mode));
                 i++;
