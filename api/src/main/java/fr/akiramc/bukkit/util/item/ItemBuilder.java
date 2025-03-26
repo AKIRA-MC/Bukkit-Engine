@@ -5,6 +5,7 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import fr.akiramc.shared.API;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
+import net.minecraft.server.v1_8_R3.NBTTagList;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -23,6 +24,8 @@ import java.util.*;
 
 public class ItemBuilder {
     private ItemStack is;
+
+    private boolean hideFlags = false;
 
     public ItemBuilder(Material m) {
         this(m, 1);
@@ -93,7 +96,84 @@ public class ItemBuilder {
             im.addItemFlags(value);
         }
         is.setItemMeta(im);
+        hideFlags = true;
         return this;
+    }
+
+    public ItemBuilder hideEnchantmentsNMS() {
+        if (this.is != null) {
+            try {
+                // Get NMS copy of the item
+                net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(this.is);
+                NBTTagCompound tag = nmsStack.hasTag() ? nmsStack.getTag() : new NBTTagCompound();
+
+                // For 1.7.10 compatibility, we need to use a special technique
+                if (tag.hasKey("ench")) {
+                    // Step 1: Store the real enchantments in a custom tag for later restoration if needed
+                    NBTTagList realEnchants = tag.getList("ench", 10);
+                    tag.set("hidden_enchants", realEnchants.clone());
+
+                    // Step 2: Remove the normal enchantments that show in tooltips
+                    tag.remove("ench");
+
+                    // Step 3: Add a single custom 0-level enchantment to keep the glow effect
+                    // In 1.7.10, level 0 enchantments don't display in tooltips but still cause the glow
+                    NBTTagCompound glowEnch = new NBTTagCompound();
+                    glowEnch.setShort("id", (short)255); // Using a non-existent enchantment ID
+                    glowEnch.setShort("lvl", (short)0);  // Level 0 shouldn't display in 1.7.10
+
+                    NBTTagList glowList = new NBTTagList();
+                    glowList.add(glowEnch);
+
+                    tag.set("ench", glowList);
+                }
+
+                // Update NMS stack and convert back to CraftItemStack
+                nmsStack.setTag(tag);
+                this.is = CraftItemStack.asBukkitCopy(nmsStack);
+            } catch (Exception e) {
+                // Log exception if needed
+                System.err.println("Error hiding enchantments: " + e.getMessage());
+            }
+        }
+        return this;
+    }
+
+    /**
+     * Hides item attributes in 1.7.10
+     *
+     * @return this ItemBuilder instance
+     */
+    public ItemBuilder hideAttributesNMS() {
+        if (is == null) {
+            return this;
+        }
+
+        // Convert to NMS ItemStack
+        net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(is);
+
+        // Get or create NBT tags
+        NBTTagCompound tag = nmsStack.hasTag() ? nmsStack.getTag() : new NBTTagCompound();
+
+        // Create empty attribute modifier list
+        NBTTagList emptyList = new NBTTagList();
+        tag.set("AttributeModifiers", emptyList);
+
+        nmsStack.setTag(tag);
+
+        // Update our ItemBuilder
+        is = CraftItemStack.asBukkitCopy(nmsStack);
+
+        return this;
+    }
+
+    /**
+     * Combined method to hide both enchantments and attributes
+     *
+     * @return this ItemBuilder instance
+     */
+    public ItemBuilder hideAllNMS() {
+        return hideAttributesNMS().hideEnchantmentsNMS();
     }
 
     public ItemBuilder setAmount(int amount) {
@@ -248,6 +328,10 @@ public class ItemBuilder {
     }
 
     public ItemStack toItemStack() {
+        if (hideFlags) {
+            return hideAllNMS().is;
+        }
+
         return is;
     }
 
