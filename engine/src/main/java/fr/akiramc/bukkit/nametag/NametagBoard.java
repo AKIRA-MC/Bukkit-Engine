@@ -156,6 +156,11 @@ public class NametagBoard {
                 team.setSuffix(translate(suffix));
             }
 
+            // Friendly Invisibility.
+            if (team.canSeeFriendlyInvisibles() != bufferedNametag.isFriendlyInvisible()) {
+                team.setCanSeeFriendlyInvisibles(bufferedNametag.isFriendlyInvisible());
+            }
+
             if (bufferedNametag.isShowNametag()) {
                 if (team.getNameTagVisibility() != NameTagVisibility.ALWAYS) {
                     team.setNameTagVisibility(NameTagVisibility.ALWAYS);
@@ -176,11 +181,6 @@ public class NametagBoard {
                 }
                 inner.add(bufferedNametag.getPlayerName());
                 strings.put(team.getName(), inner);
-            }
-
-            // Friendly Invisibility.
-            if (team.canSeeFriendlyInvisibles() != bufferedNametag.isFriendlyInvisible()) {
-                team.setCanSeeFriendlyInvisibles(bufferedNametag.isFriendlyInvisible());
             }
         }
 
