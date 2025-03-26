@@ -1,13 +1,24 @@
 package fr.akiramc.bukkit.util.nms;
 
+import com.lunarclient.apollo.Apollo;
+import com.lunarclient.apollo.module.title.TitleModule;
+import com.lunarclient.apollo.module.title.TitleType;
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.minecraft.server.v1_8_R3.IChatBaseComponent;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.time.Duration;
+import java.time.temporal.TemporalUnit;
 
 @SuppressWarnings("all")
 public class Title {
@@ -58,6 +69,23 @@ public class Title {
     }
 
     public static void sendTitle(Player player, Integer fadeIn, Integer stay, Integer fadeOut, String title, String subtitle) {
+        if (player == null || Via.getAPI().getPlayerProtocolVersion(player).olderThan(ProtocolVersion.v1_8)) {
+            TitleModule titleModule = Apollo.getModuleManager().getModule(TitleModule.class);
+            Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer -> {
+                Duration fadeOutDuration = fadeOut == 0 ? Duration.ZERO : Duration.ofMillis(fadeOut * 50);
+                Duration fadeInDuration = fadeIn == 0 ? Duration.ZERO : Duration.ofMillis(fadeIn * 50);
+                com.lunarclient.apollo.module.title.Title.TitleBuilder titleBuilder = com.lunarclient.apollo.module.title.Title.builder()
+                        .scale(1.0F).displayTime(Duration.ofMillis(stay * 50)).fadeInTime(fadeInDuration).fadeOutTime(fadeOutDuration)
+                        .type(TitleType.TITLE).message(LegacyComponentSerializer.legacyAmpersand().deserialize(title));
+                com.lunarclient.apollo.module.title.Title.TitleBuilder subTitleBuilder = com.lunarclient.apollo.module.title.Title.builder()
+                        .scale(1.0F).displayTime(Duration.ofMillis(stay * 50)).fadeInTime(fadeInDuration).fadeOutTime(fadeOutDuration)
+                        .type(TitleType.SUBTITLE).message(LegacyComponentSerializer.legacyAmpersand().deserialize(subtitle));
+                titleModule.displayTitle(apolloPlayer, titleBuilder.build());
+                titleModule.displayTitle(apolloPlayer, subTitleBuilder.build());
+            });
+            return;
+        }
+
         try {
             if (title != null) {
                 Object e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TIMES").get(null);
