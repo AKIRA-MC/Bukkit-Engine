@@ -83,11 +83,9 @@ public class ModerationCommand {
             sender.sendMessage(" ");
         } else {
             double[] tps = MinecraftServer.getServer().recentTps;
-            ErrataAPI errataAPI = Bukkit.getServicesManager().getRegistration(ErrataAPI.class).getProvider();
-            ErrataUser user = errataAPI.getErrataUser(sender.getUniqueId()).get();
-
+            int ping = sender.spigot().getPing();
             sender.sendMessage(CC.translate(sender, "tps_message", format(tps[0]), format(tps[1]), format(tps[2]),
-                    String.valueOf(user.getPing()), String.valueOf(user.getAveragePing()), TimeUtil.formatDate(System.currentTimeMillis()),
+                    String.valueOf(ping), TimeUtil.formatDate(System.currentTimeMillis()),
                     String.valueOf(Bukkit.getOnlinePlayers().size()), String.valueOf(API.getServerHandler().getNetworkPlayers().size()),
                     uptime, API.getServerHandler().getServerId(Bukkit.getIp(), Bukkit.getPort())));
         }
@@ -148,7 +146,8 @@ public class ModerationCommand {
     }
 
     private String format(double tps) {
-        return ((tps > 18.0) ? ChatColor.GREEN : (tps > 16.0) ? ChatColor.YELLOW : ChatColor.RED)
-                + ((tps > 20.0) ? "*" : "") + Math.min(Math.round(tps * 100.0) / 100.0, 20.0);
+        int maxTps = 100;
+        return ((tps > (maxTps * 0.9)) ? ChatColor.GREEN : (tps > (maxTps * 0.8)) ? ChatColor.YELLOW : ChatColor.RED)
+                + ((tps > maxTps) ? "*" : "") + Math.min(Math.round(tps * 100.0) / 100.0, maxTps);
     }
 }
