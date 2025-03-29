@@ -1,8 +1,11 @@
 package fr.akiramc.bukkit.menu;
 
+import com.lunarclient.apollo.module.inventory.InventoryModule;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import net.minecraft.server.v1_8_R3.NBTTagCompound;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -101,6 +104,27 @@ public abstract class Button {
      * @return {@link ItemStack}
      */
     public abstract ItemStack getItem(Player player);
+
+    public ItemStack getUnClickableItem(Player player) {
+        ItemStack item = getItem(player);
+        if (item == null) {
+            return null;
+        }
+        net.minecraft.server.v1_8_R3.ItemStack nmsItem = CraftItemStack.asNMSCopy(item);
+        if (nmsItem == null) {
+            return item;
+        }
+
+        NBTTagCompound tag = (nmsItem.hasTag()) ? nmsItem.getTag() : new NBTTagCompound();
+
+        NBTTagCompound lunarTag = new NBTTagCompound();
+        lunarTag.setBoolean("unclickable", true);
+        tag.set("lunar", lunarTag);
+
+        nmsItem.setTag(tag);
+        return CraftItemStack.asBukkitCopy(nmsItem);
+
+    }
 
     /**
      * This method is called upon clicking an

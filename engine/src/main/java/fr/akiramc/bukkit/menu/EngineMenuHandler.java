@@ -3,13 +3,15 @@ package fr.akiramc.bukkit.menu;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.bukkit.MenuListener;
 import fr.akiramc.bukkit.menu.bukkit.MenuUpdateTask;
-import fr.akiramc.shared.API;
 import lombok.Getter;
+import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -125,8 +127,11 @@ public class EngineMenuHandler implements MenuHandler {
             }
             temporaryInventory.setMaxStackSize(127);
 
+
             for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
-                temporaryInventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
+                Button button = buttonEntry.getValue();
+                boolean canClick = isOverrided(button);
+                temporaryInventory.setItem(buttonEntry.getKey(), canClick ? button.getItem(player) : button.getUnClickableItem(player));
             }
 
             try {
@@ -136,7 +141,9 @@ public class EngineMenuHandler implements MenuHandler {
             }
         } else {
             for (Map.Entry<Integer, Button> buttonEntry : menu.getButtons().entrySet()) {
-                inventory.setItem(buttonEntry.getKey(), buttonEntry.getValue().getItem(player));
+                Button button = buttonEntry.getValue();
+                boolean canClick = isOverrided(button);
+                inventory.setItem(buttonEntry.getKey(), canClick ? button.getItem(player) : button.getUnClickableItem(player));
             }
             try {
                 player.openInventory(inventory);
@@ -146,6 +153,25 @@ public class EngineMenuHandler implements MenuHandler {
 
         openedMenus.put(player.getUniqueId(), menu);
         menu.onOpen(player);
+    }
+
+    public static boolean isOverrided(Button button) {
+        boolean method1Overrided = false;
+        boolean method2Overrided = false;
+
+        try {
+            Method method1 = button.getClass().getMethod("clicked", Player.class, ClickType.class);
+            method1Overrided = method1.getDeclaringClass() != Button.class;
+        } catch (NoSuchMethodException ignored) {
+        }
+
+        try {
+            Method method2 = button.getClass().getMethod("clicked", Player.class, int.class, ClickType.class, int.class);
+            method2Overrided = method2.getDeclaringClass() != Button.class;
+        } catch (NoSuchMethodException ignored) {
+        }
+
+        return method1Overrided || method2Overrided;
     }
 
     public void addBorderButtons(Menu menu, int size) {
