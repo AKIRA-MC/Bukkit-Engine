@@ -13,7 +13,7 @@ public class SettingsCommand {
     private final BukkitEngine bukkitEngine;
 
     @SneakyThrows
-    @Command(names = "settings", description = "Modifier vos paramètres")
+    @Command(names = "settings")
     public void seeSettings(Player sender) {
         Menu settingsMenu = bukkitEngine.getMenuOverrider().getSettingsMenu().getConstructor(Menu.class).newInstance((Object) null);
         BukkitAPI.getMenuHandler().openMenu(sender, settingsMenu);

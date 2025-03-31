@@ -343,6 +343,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
             ProtocolHandler protocolHandler = handler.getBukkitEngine().getClientAPI().getProtocolHandler();
             protocolHandler.sendPacket(packet);
             protocolHandler.sendPacket(new StaffBroadcastPacket(RankWeight.MOD_TEST, CC.prefix("§c" + player.getName() + "§f a utilisé la commande §8(§c" + arg + "§8)" + " sur le serveur §c" + currentServer.getId() + (currentServer instanceof UHCServerData uhcServerData ? " §8(§c" + TimeUtil.niceTime(uhcServerData.getGameDuration()) + "§8)" : "") + "§f.", CC.STAFF_PREFIX)));
+        // todo remove this shit
         }
     }
 

@@ -79,7 +79,7 @@ public class RanksMenu extends SmallPaginatedMenu {
             boolean isInOneWeek = expiration > 0 && expiration - System.currentTimeMillis() < 604800000L;
             long timeRemaining = grant.getExpiration() - System.currentTimeMillis();
 
-            String status = (active ? "§aActif" : "§cExpiré");
+            String status = (active ? CC.translate(player, "active") : CC.translate(player, "expired"));
             List<String> lore = new ArrayList<>();
             lore.add(" ");
             lore.addAll(CC.translateList(player, "ranks_menu_grant_lore", grant.getRank().getName(), TimeUtil.formatDate(grant.getExecutedAt()),

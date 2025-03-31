@@ -149,51 +149,24 @@ public class ServerHandler {
             }
 
             if (uhcServer.getStatus() == ModeStatus.FINISHED) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Le serveur est en cours de suppression.");
-                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_deletion"));
                 return;
             }
 
             if (mode.isBlacklist(player.getUniqueId())) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Tu es §cblacklist§7 de ce mode de jeu.");
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_blacklist"));
                 return;
             }
 
             UHCBlacklist blacklist = uhcServer.getBlacklist().get(player.getUniqueId());
 
             if (blacklist != null) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Tu es §cblacklist§7 de cet host.");
-                player.sendMessage("  §7■ §6Raison: §e" + blacklist.getReason());
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_host_blacklist", blacklist.getReason()));
                 return;
             }
 
             if (uhcServer.isPrivateServer() && !uhcServer.isWhitelisted(player.getName())) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Tu n'es pas whitelist sur le serveur.");
-                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_whitelist"));
                 return;
             }
 
@@ -218,37 +191,17 @@ public class ServerHandler {
             }
 
             if (gameServer.getStatus() == ModeStatus.FINISHED) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Le serveur est en cours de suppression.");
-                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_deletion"));
                 return;
             }
 
             if (mode.isBlacklist(player.getUniqueId())) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Tu es §cblacklist§7 de ce mode de jeu.");
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_blacklist"));
                 return;
             }
 
             if (gameServer.isPrivateServer() && !gameServer.isWhitelisted(player.getName())) {
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
-                player.sendMessage();
-                player.sendMessage(" §8» §c§lAccès au serveur restreint !");
-                player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Tu n'es pas whitelist sur le serveur.");
-                player.sendMessage("  §7■ §6Raison: §eAccès interdit");
-                player.sendMessage();
-                player.sendMessage("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+");
+                player.sendMessage(CC.translate(player, "restricted_uhc_whitelist"));
                 return;
             }
 
@@ -332,18 +285,12 @@ public class ServerHandler {
         profile.setCreatedHostTime(System.currentTimeMillis());
         API.getProfileHandler().saveProfile(profile);
 
-        player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
-        player.sendMessage(" ");
-        player.sendMessage(" §8» §a§lServeur commandé...");
-        player.sendMessage("  §7■ §eInfo: §7Votre serveur a bien été commandé");
+        player.sendMessage(CC.translate(player, "host_creation_first"));
         if (gameMode != null) {
-            player.sendMessage("  §7■ §eJeu: §c§l" + gameMode.getName());
+            player.sendMessage(CC.translate(player, "host_creation_game", gameMode.getName()));
         }
-        player.sendMessage("  §7■ §eType: §7" + (privateServer ? "§cServeur Privé" : "§aServeur Public"));
-        player.sendMessage(" ");
-        player.sendMessage(" §f[§a?§f] §aTu y seras téléporté dans quelques instants...");
-        player.sendMessage(" ");
-        player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
+        String server = privateServer ? CC.translate(player, "host_creation_private") : CC.translate(player, "host_creation_public");
+        player.sendMessage(CC.translate(player, "host_creation_second", server));
 
         try {
             Map<String, String> options = new HashMap<>(Map.of(
@@ -360,7 +307,7 @@ public class ServerHandler {
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
                         .addTimerCanceller(60 * 20, () -> {
-                            player.sendMessage(CC.prefix("§fTon serveur n'a pas pu être §blancé§f...", CC.AKIRA_PREFIX));
+                            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_failed"));
 
                             try {
                                 serverHandler.deleteServer(serverName);
@@ -369,7 +316,7 @@ public class ServerHandler {
                             }
                         })
                         .addSupplierCanceller(() -> serverHandler.getServer(host, port) != null, () -> {
-                            player.sendMessage(CC.prefix("§fTon serveur a bien été §blancé§f ! §aTéléportation§f vers celui-ci...", CC.AKIRA_PREFIX));
+                            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_success"));
                             serverHandler.sendPlayer(player.getUniqueId(), serverName);
                         }).asTask(new ActionRunnable() {
                             private int index = 0;
@@ -387,8 +334,7 @@ public class ServerHandler {
             });
             return true;
         } catch (Exception ignored) {
-            player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la création de votre serveur. Si le problème persiste, " +
-                    "veuillez contacter un administrateur.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_admin"));
             return false;
         }
     }

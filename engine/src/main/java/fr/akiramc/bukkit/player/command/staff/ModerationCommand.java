@@ -70,15 +70,15 @@ public class ModerationCommand {
             sender.sendMessage("§6§lServer Info§7:");
             sender.sendMessage(" §7» §eTPS§7: §6" + tps);
             sender.sendMessage(" §7» §eUptime§7: §6" + uptime);
-            sender.sendMessage(" §7» §eMemoire Max§7: §6" + Runtime.getRuntime().maxMemory() / 1024 / 1024 + " §eMB");
-            sender.sendMessage(" §7» §eMemoire Alloué§7: §6" + Runtime.getRuntime().totalMemory() / 1024 / 1024 + " §eMB");
-            sender.sendMessage(" §7» §eMemoire Libre§7: §6" + Runtime.getRuntime().freeMemory() / 1024 / 1024 + " §eMB");
+            sender.sendMessage(" §7» §eMax Memory§7: §6" + Runtime.getRuntime().maxMemory() / 1024 / 1024 + " §eMB");
+            sender.sendMessage(" §7» §eAllocated Memory§7: §6" + Runtime.getRuntime().totalMemory() / 1024 / 1024 + " §eMB");
+            sender.sendMessage(" §7» §eFree Memory§7: §6" + Runtime.getRuntime().freeMemory() / 1024 / 1024 + " §eMB");
             sender.sendMessage("");
-            sender.sendMessage("§e§lMondes§7:");
+            sender.sendMessage("§e§lWorlds§7:");
 
             for (World world : Bukkit.getWorlds()) {
-                sender.sendMessage(" §7» §6" + world.getName() + "§7: §eChunks Load§7: §6" + world.getLoadedChunks().length +
-                        "§7, §eEntités§7: §6" + world.getEntities().size());
+                sender.sendMessage(" §7» §6" + world.getName() + "§7: §eLoaded Chunks§7: §6" + world.getLoadedChunks().length +
+                        "§7, §eEntities§7: §6" + world.getEntities().size());
             }
             sender.sendMessage(" ");
         } else {

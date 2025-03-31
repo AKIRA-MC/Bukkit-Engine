@@ -38,22 +38,22 @@ public class TwoFactorCommand {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canSetup(player.getUniqueId())) {
-            player.sendMessage(CC.prefix("§fTa §62FA§f est déjà enregistrée...", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_already_setup"));
             return;
         }
 
         ServerData currentServer = bukkitEngine.getClientAPI().getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
         if (!(currentServer instanceof LobbyServerData)) {
-            player.sendMessage(CC.prefix("§cTu dois être sur un Lobby pour éxécuter cette commande.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_lobby"));
             return;
         }
 
         GoogleAuthenticatorKey key = authenticator.setup(player.getUniqueId());
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 
-        this.getImageFromKey(player, key).whenComplete((image, throwable) -> {
+        this.getImageFromKey(player, key).whenComplete((image, _) -> {
             if (image == null) {
-                player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la génération du QR Code.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_qrcode"));
                 return;
             }
 
@@ -92,17 +92,17 @@ public class TwoFactorCommand {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
         if (!authenticator.canAuthenticate(player.getUniqueId())) {
-            player.sendMessage(CC.prefix("§fTu n'as pas encore §aactivé§f ta §62FA§f...", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_not_enabled"));
             return;
         }
 
         boolean success = authenticator.tryAuthentication(player.getAddress().getAddress().getHostAddress(), player.getUniqueId(), code);
         if (success) {
             SitUtil.sit(player, false);
-            player.sendMessage(CC.prefix("§fCode §acorrect§f, tu as bien été §bauthentifié§f.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_correct_code"));
             AuthUtils.removeQrMapFromInventory(player);
         } else {
-            player.sendMessage(CC.prefix("§cCode incorrect. Impossible de t'authentifier...", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_wrong_code"));
         }
     }
 
@@ -111,12 +111,12 @@ public class TwoFactorCommand {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(target);
 
         if (profile == null) {
-            player.sendMessage(CC.prefix("§cLe joueur §4" + target + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_player", target));
             return;
         }
 
         if (!profile.getTwoFactor().isEnabled()) {
-            player.sendMessage(CC.prefix("§cCe joueur n'a pas activé sa 2FA.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_target_not_enabled"));
             return;
         }
 
@@ -125,7 +125,7 @@ public class TwoFactorCommand {
         profile.getTwoFactor().setEnabled(false);
         bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
-        player.sendMessage(CC.prefix("La §62FA§f de §b" + profile.getName() + " a bien été §creset§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_reset_success", profile.getName()));
     }
 
     @SubCommand(names = "reset", async = true, description = "Reset votre 2fa", priority = 3)
@@ -133,7 +133,7 @@ public class TwoFactorCommand {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 
         if (!profile.getTwoFactor().isEnabled()) {
-            player.sendMessage(CC.prefix("§cTu n'as pas activé de 2FA.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_not_enabled"));
             return;
         }
 
@@ -142,6 +142,6 @@ public class TwoFactorCommand {
         profile.getTwoFactor().setEnabled(false);
         bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
-        player.kickPlayer(CC.prefix("§fTa §62FA§f a bien été §créset§f avec succès.", CC.AKIRA_PREFIX));
+        player.kickPlayer(CC.translate(CC.AKIRA_PREFIX, player, "twofa_reset"));
     }
 }

@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.server.command;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChangeGameState;
 import com.google.common.base.Strings;
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
@@ -12,7 +11,6 @@ import fr.akiramc.bukkit.command.parameter.defaults.MaterialType;
 import fr.akiramc.bukkit.util.Cuboid;
 import fr.akiramc.bukkit.util.EffectUtils;
 import fr.akiramc.bukkit.util.block.BlockLocation;
-import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.schematics.Schematic;
@@ -76,21 +74,21 @@ public class UtilitiesCommand {
     public void teleport(Player sender, @Param(name = "player") Player target,
                          @Param(name = "joueur2", baseValue = " ", completePlayers = true) String target2Name) {
         if (target2Name.isBlank()) {
-            sender.sendMessage(CC.prefix("§fTéléportation sur §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "teleport_to_player", target.getName()));
             sender.teleport(target);
             return;
         }
 
         Player target2 = Bukkit.getPlayer(target2Name);
         if (target2 == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + target2Name + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_not_found", target2Name));
             return;
         }
 
         if (sender.equals(target)) {
-            sender.sendMessage(CC.prefix("Téléportation sur §a" + target2.getName() + "§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "teleport_self_to_player", target2.getName()));
         } else {
-            sender.sendMessage(CC.prefix("§fTéléportation de §a" + target.getName() + "§f sur §a" + target2.getName() + "§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "teleport_player_to_player", target.getName(), target2.getName()));
         }
         target.teleport(target2);
     }
@@ -105,7 +103,7 @@ public class UtilitiesCommand {
             player.teleport(sender);
         }
 
-        sender.sendMessage(CC.prefix("§bTéléportation§f de tous les joueurs sur ta §aposition§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "teleport_all_players_here"));
     }
 
     @Command(names = "setblock", weight = RankWeight.MOD_TEST, privateUnlock = true)
@@ -114,34 +112,34 @@ public class UtilitiesCommand {
         try {
             internalName = MaterialType.getItemInternalName(material);
         } catch (Exception e) {
-            sender.sendMessage(CC.prefix("§cImpossible de trouver cet item.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_not_found"));
             return;
         }
 
         if (internalName == null) {
-            sender.sendMessage(CC.prefix("§cL'item §4" + material + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_does_not_exist", material.name()));
             return;
         }
 
         if (!material.isBlock() && material != Material.AIR) {
-            sender.sendMessage(CC.prefix("§cL'item §4" + internalName + "§c n'est pas un bloc.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_not_a_block", internalName));
             return;
         }
 
         sender.getWorld().getBlockAt(sender.getLocation()).setTypeIdAndData(material.getId(), (byte) data, true);
-        sender.sendMessage(CC.prefix("§fTu as §bdéfini§f le bloc §6" + internalName + " §fà votre position.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "block_set_at_position", internalName));
     }
 
     @Command(names = "more", weight = RankWeight.RESP, privateUnlock = true)
     public void more(Player sender) {
         if (sender.getItemInHand() == null) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas d'item en main.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_item_in_hand"));
             return;
         }
 
         ItemStack itemStack = new ItemBuilder(sender.getItemInHand()).setAmount(127).toItemStack();
         sender.setItemInHand(itemStack);
-        sender.sendMessage(CC.prefix("§fL'item dans ta main a désormais une quantité de §b127§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_amount_set", "127"));
     }
 
     @Command(names = "give", weight = RankWeight.MOD_TEST, privateUnlock = true)
@@ -150,12 +148,11 @@ public class UtilitiesCommand {
         ItemStack item = new ItemStack(material, amount, (short) data);
         String internalName = MaterialType.getItemInternalName(material);
         if (internalName == null) {
-            sender.sendMessage(CC.prefix("§cL'item §4" + material + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_does_not_exist", material.name()));
             return;
         }
 
-        TextComponent textComponent = new TextComponent(CC.prefix("§fTu as donné l'item §6" + internalName +
-                " §fau joueur §b" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+        TextComponent textComponent = new TextComponent(CC.translate(CC.AKIRA_PREFIX, sender, "item_given_to_player", internalName, target.getName()));
         HoverEvent hoverEvent = new HoverEvent(HoverEvent.Action.SHOW_ITEM, new BaseComponent[]{
                 new TextComponent(CraftItemStack.asNMSCopy(item).save(new NBTTagCompound()).toString())
         });
@@ -174,12 +171,12 @@ public class UtilitiesCommand {
         int intY = (int) y;
         int intZ = (int) z;
 
-        player.sendMessage(CC.prefix("Téléportation aux coordonnées §b" + intX + "§f, §b" + intY + "§f, §b" + intZ + "§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "teleport_to_coordinates", String.valueOf(intX), String.valueOf(intY), String.valueOf(intZ)));
     }
 
     @Command(names = {"tphere", "s"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
     public void teleportHere(Player sender, @Param(name = "player") Player target) {
-        sender.sendMessage(CC.prefix("§fTéléportation de §b" + target.getName() + "§f sur ta position.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "teleport_player_to_self", target.getName()));
 
         target.teleport(sender);
     }
@@ -193,7 +190,7 @@ public class UtilitiesCommand {
     @Command(names = "rename", weight = RankWeight.RESP, privateUnlock = true)
     public void rename(Player sender, @Param(name = "name", wildcard = true) String name) {
         if (sender.getItemInHand() == null) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas d'item en main.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_item_in_hand"));
             return;
         }
 
@@ -202,7 +199,7 @@ public class UtilitiesCommand {
         builder.setName(name);
         sender.setItemInHand(builder.toItemStack());
 
-        sender.sendMessage(CC.prefix("§fTu as renommé l'item de ta main en §6" + name + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_renamed", name));
     }
 
     @Command(names = {"effect"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
@@ -212,8 +209,8 @@ public class UtilitiesCommand {
         target.removePotionEffect(effectType);
         target.addPotionEffect(new PotionEffect(effectType, seconds * 20, level, false, particles));
 
-        sender.sendMessage(CC.prefix("§fTu as ajouté l'effet §6" + EffectUtils.TYPE_TO_NAME.get(effectType) +
-                "§f à §b" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "effect_added_to_player",
+                EffectUtils.TYPE_TO_NAME.get(effectType), target.getName()));
     }
 
     @Command(names = {"clear"}, weight = RankWeight.MOD_TEST, privateUnlock = true)
@@ -226,10 +223,10 @@ public class UtilitiesCommand {
         }
 
         if (material == Material.AIR) {
-            sender.sendMessage(CC.prefix("§fL'inventaire de §b" + target.getName() + "§fa été §cclear§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "inventory_cleared", target.getName()));
         } else {
-            sender.sendMessage(CC.prefix("§fTu as §cretirée§f les items §7'§6" + MaterialType.getItemInternalName(material) +
-                    "§7' §fde l'inventaire de §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "item_removed_from_inventory",
+                    MaterialType.getItemInternalName(material), target.getName()));
         }
     }
 
@@ -237,7 +234,7 @@ public class UtilitiesCommand {
     public void enchant(Player sender, @Param(name = "player") Player target, @Param(name = "enchantement") Enchantment enchantment,
                         @Param(name = "niveau", baseValue = "1") int level) {
         if (target.getItemInHand() == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur n'a pas d'item en main.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_no_item_in_hand"));
             return;
         }
 
@@ -246,8 +243,8 @@ public class UtilitiesCommand {
         builder.addEnchant(enchantment, level);
         target.setItemInHand(builder.toItemStack());
 
-        sender.sendMessage(CC.prefix("§fTu as ajouté l'enchantement §6" + EnchantType.TYPE_TO_NAME.get(enchantment) +
-                "§f à l'item de §a" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "enchantment_added_to_item",
+                EnchantType.TYPE_TO_NAME.get(enchantment), target.getName()));
     }
 
     @Command(names = "removenear", weight = RankWeight.ADMIN)
@@ -260,7 +257,7 @@ public class UtilitiesCommand {
             Block block = blockLocation.getBlock();
             block.setType(Material.AIR);
         }
-        sender.sendMessage(CC.prefix("§fTu as §cretiré§f les blocs dans un rayon de §6" + radius + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "blocks_removed_in_radius", String.valueOf(radius)));
     }
 
     @Command(names = {"setbiome"}, weight = RankWeight.ADMIN)
@@ -271,7 +268,7 @@ public class UtilitiesCommand {
             Block block = blockLocation.getBlock();
             block.setBiome(biome);
         }
-        sender.sendMessage(CC.prefix("§fTu as défini le biome du rayon en §6" + biome.name() + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "biome_set_in_radius", biome.name()));
     }
 
     @Command(names = {"paste"}, weight = RankWeight.ADMIN)
@@ -288,9 +285,9 @@ public class UtilitiesCommand {
                                @Param(name = "player", baseValue = "self") Player target) {
         target.setGameMode(gameMode);
         if (!target.equals(sender)) {
-            target.sendMessage(CC.prefix("§fChangement de ton gamemode en §6" + getNiceGameModeName(gameMode) + "§f.", CC.AKIRA_PREFIX));
+            target.sendMessage(CC.translate(CC.AKIRA_PREFIX, target, "gamemode_changed", getNiceGameModeName(gameMode)));
         }
-        sender.sendMessage(CC.prefix("§a" + target.getName() + "§f est désormais en gamemode §6" + getNiceGameModeName(gameMode) + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_gamemode_changed", target.getName(), getNiceGameModeName(gameMode)));
     }
 
     private String getNiceGameModeName(GameMode gameMode) {
@@ -305,6 +302,6 @@ public class UtilitiesCommand {
     @Command(names = "setmaxplayers", weight = RankWeight.ADMIN)
     public void setMaxPlayers(Player player, @Param(name = "nombre") int maxPlayers) {
         Bukkit.getServer().setMaxPlayers(maxPlayers);
-        player.sendMessage(CC.prefix("§fTu as défini le nombre de joueurs maximum à §b" + maxPlayers + "§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "max_players_set", String.valueOf(maxPlayers)));
     }
 }

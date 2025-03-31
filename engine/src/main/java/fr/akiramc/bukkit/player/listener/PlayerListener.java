@@ -143,7 +143,7 @@ public class PlayerListener implements Listener, PacketListener {
                 .playerState("Playing").gameName("AKIRA ㊚");
         if (serverData instanceof LobbyServerData lobbyData) {
             String lobbyId = lobbyData.getId().split("-")[1];
-            richPresence.gameVariantName("Sur le Lobby " + lobbyId);
+            richPresence.gameVariantName("On the Lobby " + lobbyId);
         } else if (serverData instanceof UHCServerData uhcData) {
             String status = switch (uhcData.getStatus()) {
                 case WAITING -> "Waiting: ";
@@ -161,7 +161,7 @@ public class PlayerListener implements Listener, PacketListener {
             String gameMode = gameData.getGameMode().getName();
             richPresence.gameVariantName(status + gameMode);
         } else if (serverData instanceof PracticeServerData) {
-            richPresence.gameVariantName("Connected on Practice");
+            richPresence.gameVariantName("In Practice");
         }
 
         richPresenceModule.overrideServerRichPresence(apolloPlayer, richPresence.build());
