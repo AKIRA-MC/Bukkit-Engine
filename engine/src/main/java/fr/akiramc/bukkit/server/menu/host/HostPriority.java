@@ -18,12 +18,12 @@ import java.util.Map;
 @Getter
 @RequiredArgsConstructor
 public enum HostPriority {
-    STARTING(0, "§eEn Démarrage...", Heads.LIME_DYE),
-    OPENED(1, "§aServeur Ouvert", Heads.LIME_DYE),
-    WHITELISTED(2, "§cServeur Fermé", Heads.ORANGE_DYE),
-    FULL(3, "§dServeur Plein", Heads.PINK_DYE),
-    PLAYING(4, "§cServeur en Jeu", Heads.RED_DYE),
-    FINISHED(5, "§8En Suppression...", Heads.GRAY_DYE);
+    STARTING(0, "host_starting", Heads.LIME_DYE),
+    OPENED(1, "host_opened", Heads.LIME_DYE),
+    WHITELISTED(2, "server_whitelisted", Heads.ORANGE_DYE),
+    FULL(3, "server_full", Heads.PINK_DYE),
+    PLAYING(4, "server_playing", Heads.RED_DYE),
+    FINISHED(5, "server_deleting", Heads.GRAY_DYE);
 
     private final int priority;
     private final String name;

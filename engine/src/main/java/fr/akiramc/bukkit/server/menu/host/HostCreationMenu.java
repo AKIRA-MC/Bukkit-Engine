@@ -35,7 +35,7 @@ public class HostCreationMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Création de Serveur";
+        return CC.translate(player, "host_creation_title");
     }
 
     @Override
@@ -68,12 +68,9 @@ public class HostCreationMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(ModeUtil.getDisplayItem(player, gameMode)).setName("§6§l" + gameMode.getDisplayName()).setLore(
-                    "§7Permet de créer un serveur §a" + gameMode.getType().getName(),
-                    "§7avec le mode §b" + gameMode.getDisplayName(),
-                    " ",
-                    "§6§l» §eClique pour créer un serveur"
-            ).toItemStack();
+            return new ItemBuilder(ModeUtil.getDisplayItem(player, gameMode)).setName("§6§l" + gameMode.getDisplayName())
+                    .setLore(CC.translateList(player, "host_creation_lore", gameMode.getType().getName(), gameMode.getDisplayName()))
+                    .toItemStack();
         }
 
 
@@ -82,17 +79,17 @@ public class HostCreationMenu extends SmallPaginatedMenu {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
             if (!gameMode.isEnable() && !gameMode.hasPermission(player.getUniqueId()) && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
-                player.sendMessage(CC.prefix("§cLe mode de jeu §l" + gameMode.getName() + "§c n'est pas disponible.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "gamemode_not_available", gameMode.getName()));
                 return;
             }
 
             if (!profile.getRanks().hasPermission(gameMode.getWeight()) && !gameMode.hasPermission(player.getUniqueId())) {
-                player.sendMessage(CC.prefix("§cTu n'as pas la permission de créer un serveur avec le mode de jeu §l" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_no_permission", gameMode.getName()));
                 return;
             }
 
             if (gameMode.isBlacklist(player.getUniqueId())) {
-                player.sendMessage(CC.prefix("§cTu ne peux pas créer de serveur avec le mode de jeu §l" + gameMode.getName() + "§c.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_blacklist", gameMode.getName()));
                 return;
             }
 

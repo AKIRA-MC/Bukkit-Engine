@@ -31,17 +31,8 @@ public class AccessListener implements Listener {
         if (profile.getDiscordId() == null) {
             SitUtil.sit(player, true);
 
-            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
-            player.sendMessage();
-            player.sendMessage(" §8» §9§lCompte Discord non lié...");
-            player.sendMessage();
-            player.sendMessage("  §7■ §eInfo: §7Lie ton compte Discord pour accéder au serveur.");
-            player.sendMessage();
-            player.sendMessage(" §f[§a?§f] §fUtilise la commande §6/§elink§f pour les instructions.");
-            player.sendMessage(" §f[§9☰§f] §bdiscord.gg/akiramc");
-            player.sendMessage();
-            player.sendMessage("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+");
-            Title.sendTitle(player, 10, 100 * 20 * 60, 10, "§9§lCOMPTE DISCORD", "§7Regardez votre §3chat§7 attentivement.");
+            player.sendMessage(CC.translate(player, "link"));
+            Title.sendTitle(player, 10, 100 * 20 * 60, 10, CC.translate(player, "link_title"), CC.translate(player, "link_subtitle"));
             return;
         }
 
@@ -50,15 +41,14 @@ public class AccessListener implements Listener {
                 return;
             }
 
-            player.sendMessage(CC.prefix("§aAuthentifies§f toi en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_warning"));
             SitUtil.sit(player, true);
             return;
         }
 
         if (profile.getRanks().isModerator()) {
-            player.sendMessage(CC.prefix("Tu dois activer ta §62FA§f en tant que §9modérateur§f, en utilisant §6/§e2fa setup§f.", CC.STAFF_PREFIX));
-            player.sendMessage(CC.prefix("Une fois la §62FA§f activée, tu peux t'§eauthentifier§f en utilisant la commande §6/§e2fa " +
-                    "auth <code>§f.", CC.STAFF_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_warning_not_setup"));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_warning_not_setup_two"));
             SitUtil.sit(player, true);
         }
     }
@@ -92,7 +82,7 @@ public class AccessListener implements Listener {
         if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)
                 && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
             event.setCancelled(true);
-            player.sendMessage(CC.prefix("§aAuthentifie§f toi en utilisant §6/§e2fa auth <code>", CC.STAFF_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_warning"));
         }
     }
 }

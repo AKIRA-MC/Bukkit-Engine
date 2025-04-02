@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.server.ServerData;
@@ -112,7 +113,7 @@ public class ModeServersMenu extends PaginatedMenu {
             if (gameServer.getHostUniqueId() != null) {
                 lore.add(" §8» §7Host: §e§l" + gameServer.getHostName());
             }
-            lore.add(" §8» §7État: " + priority.getName());
+            lore.add(" §8» §7État: " + CC.translate(player, priority.getName()));
             lore.add(" §8» §7Joueurs: §a§l" + gameServer.getOnlinePlayers() + "§a/§l" + gameServer.getMaxPlayers());
             lore.add(" ");
             lore.add("§6§l» §eClique pour rejoindre");
@@ -145,7 +146,7 @@ public class ModeServersMenu extends PaginatedMenu {
             lore.add("§8┃ Informations:");
             lore.add(" §8» §7Host: §e§l" + uhcServer.getHostName());
             lore.add(" §8» §7Nom: §6" + uhcServer.getCustomName());
-            lore.add(" §8» §7État: " + priority.getName());
+            lore.add(" §8» §7État: " + CC.translate(player, priority.getName()));
             lore.add(" §8» §7Joueurs: §a§l" + uhcServer.getOnlinePlayers() + "§a/§l" + uhcServer.getMaxPlayers());
             lore.add(" ");
             lore.add("§8┃ Game:");
