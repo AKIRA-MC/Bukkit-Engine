@@ -15,6 +15,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import fr.akiramc.bukkit.BukkitEngine;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -81,10 +82,7 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
                 return;
             }
 
-            if (packet.isHideParticles()) {
-                packet.setPotionType(PotionTypes.WATER_BREATHING);
-                packet.setEffectAmplifier(0);
-            }
+            event.setCancelled(true);
         }
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
