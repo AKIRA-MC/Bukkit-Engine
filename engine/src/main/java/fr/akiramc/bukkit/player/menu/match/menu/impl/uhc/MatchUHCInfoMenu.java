@@ -101,9 +101,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
-            builder.setDurability(SkullType.PLAYER.ordinal());
-            builder.setTexture(Heads.TROPHY.getBase());
+            ItemBuilder builder = new ItemBuilder(Heads.TROPHY.createItemStack(player));
             builder.setName(CC.translate(player, "matchhistory_profile_winners"));
             builder.hideItemFlags();
 
@@ -124,7 +122,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
                 MatchUHCProfile winnerProfile = matchData.getMatch().getProfile(winner);
                 MatchRoleProfile roleProfile = winnerProfile instanceof MatchRoleProfile ? (MatchRoleProfile) winnerProfile : null;
                 String rolePrefix = roleProfile != null ? roleProfile.getRoleName().substring(0, 2) : "§7";
-                lore.add("  §8» " + rolePrefix + usernames.get(winner) + (roleProfile == null ? "" : " §8(" + roleProfile.getRoleName() + "§8)"));
+                lore.add(" §6▪ " + rolePrefix + usernames.get(winner) + (roleProfile == null ? "" : " §7(" + roleProfile.getRoleName() + "§7)"));
             }
 
             lore.add(" ");
@@ -138,9 +136,7 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM);
-            builder.setDurability(SkullType.PLAYER.ordinal());
-            builder.setTexture(Heads.UHC.getBase());
+            ItemBuilder builder = new ItemBuilder(Heads.UHC.createItemStack(player));
             builder.setName("§6§lUHC");
             builder.hideItemFlags();
 
@@ -198,11 +194,12 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
             lore.add(" ");
 
             if (matchUHCProfile.getKillData().isEmpty()) {
-                lore.add(CC.translate(player, "matchhistory_profile_kills_players", "§cAucun"));
+                lore.add(CC.translate(player, "matchhistory_profile_kills_players"));
+                lore.add(CC.translate(player, "matchhistory_profile_kills_players_none"));
             } else {
                 lore.add(CC.translate(player, "matchhistory_profile_kills_players", ""));
                 if (matchUHCProfile instanceof MatchRoleProfile matchRoleProfile && matchRoleProfile.getRoleName().equals("§6Eren")) {
-                    lore.add("  §8» §7§kzaufgjazejfgiza");
+                    lore.add(" §8▪ §7§kzaufgjazejfgiza");
                 } else {
                     for (MatchKillData killData : matchUHCProfile.getKillData()) {
                         UUID killer = killData.getUniqueId();
@@ -211,8 +208,8 @@ public class MatchUHCInfoMenu<T extends MatchUHC> extends GlassMenu {
                         MatchRoleProfile roleProfile = killerProfile instanceof MatchRoleProfile ? (MatchRoleProfile) killerProfile : null;
                         String rolePrefix = roleProfile != null ? roleProfile.getRoleName().substring(0, 2) : "§7";
 
-                        String role = roleProfile != null ? " §8(" + roleProfile.getRoleName() + "§8)" : "";
-                        lore.add("  §8» " + rolePrefix + usernames.get(killer) + role + " (§e" + TimeUtil.niceTime(killData.getTime()) + "§8)");
+                        String role = roleProfile != null ? " §7(" + roleProfile.getRoleName() + "§7)" : "";
+                        lore.add(" §6▪ " + rolePrefix + usernames.get(killer) + role + " (§e" + TimeUtil.niceTime(killData.getTime()) + "§7)");
                     }
                 }
             }

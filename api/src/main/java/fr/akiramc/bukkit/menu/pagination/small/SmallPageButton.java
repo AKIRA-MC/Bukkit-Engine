@@ -28,7 +28,10 @@ public class SmallPageButton extends Button {
         ItemBuilder item = (this.mod > 0) ? new ItemBuilder(Heads.NEXT_PAGE.createItemStack(player)) :
                 new ItemBuilder(Heads.PREVIOUS_PAGE.createItemStack(player));
         if (this.hasNext(player)) {
-            item.setName((this.mod > 0) ? CC.translate(player, "next_page") : CC.translate(player, "previous_page"));
+            int page = this.menu.getPage() + this.mod;
+            int totalPages = this.menu.getPages(player);
+            item.setName((this.mod > 0) ? CC.translate(player, "next_page", String.valueOf(page), String.valueOf(totalPages)) :
+                    CC.translate(player, "previous_page", String.valueOf(page), String.valueOf(totalPages)));
         } else {
             item = new ItemBuilder(Material.AIR);
         }

@@ -56,7 +56,7 @@ public class ServerSelectorMenu extends GlassMenu {
         buttons.put(13, new PracticeButton());
 
         for (int i : new int[]{2, 3, 5, 6, 10, 16, 28, 34, 38, 42}) {
-            buttons.put(i, new GlassButton());
+            buttons.put(i, new GlassButton(15));
         }
 
         int i = 0;
@@ -83,7 +83,7 @@ public class ServerSelectorMenu extends GlassMenu {
 
         Button teleportToSpawnButton = overrider == null ? null : overrider.getTeleportToSpawnButton();
         if (teleportToSpawnButton != null) {
-            buttons.put(11, teleportToSpawnButton);
+            buttons.put(39, teleportToSpawnButton);
         }
 
         Button parkourButton = overrider == null ? null : overrider.getParkourButton();
@@ -91,7 +91,7 @@ public class ServerSelectorMenu extends GlassMenu {
             //buttons.put(41, parkourButton);
         }
 
-        buttons.put(39, new ProfileButton());
+        buttons.put(11, new ProfileButton());
         buttons.put(40, new StoreButton());
         buttons.put(41, new GameServersButton());
 
@@ -149,7 +149,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.SPECIAL_CHEST.createItemStack(player)).setName("§9§lServeurs Publics").setLore(
+            return new ItemBuilder(Heads.CHEST_MINECART.createItemStack(player)).setName("§9§lServeurs Publics").setLore(
                     "§7Permet de voir tous les",
                     "§7serveurs organisés par la",
                     "§7communauté.",

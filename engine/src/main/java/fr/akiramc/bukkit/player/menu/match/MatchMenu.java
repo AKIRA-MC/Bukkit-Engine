@@ -180,10 +180,10 @@ public class MatchMenu extends PaginatedMenu {
             List<String> lore = new ArrayList<>(CC.translateList(player, "matchhistory_filter_lore"));
             lore.add(" ");
 
-            lore.add(" §8» " + ((currentFilter == -1 ? "§a" : "§7")) + CC.translate(player, "matchhistory_filter_all"));
+            lore.add(" " + ((currentFilter == -1 ? "§2▪ §a" : "§8▪ §7")) + CC.translate(player, "matchhistory_filter_all"));
             for (Map.Entry<Integer, Mode> entry : modes.entrySet()) {
                 boolean equals = entry.getKey() == currentFilter;
-                                lore.add(" §8» " + ((equals? "§a" : "§7")) +  entry.getValue().getDisplayName());
+                                lore.add(" " + ((equals? "§2▪ §a" : "§8▪ §7")) +  entry.getValue().getDisplayName());
             }
             lore.add(" ");
             lore.add(CC.translate(player, "matchhistory_filter_clickme"));

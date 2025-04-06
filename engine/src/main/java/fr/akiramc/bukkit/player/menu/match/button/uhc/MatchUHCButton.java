@@ -67,11 +67,11 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
         if (!winners.isEmpty()) {
             lore.add(" ");
             lore.add(CC.translate(player, "matchhistory_menu_winner_title",
-                    (winData.hasTeam() ? " §8(" + winData.getTeamName() + "§8)" : "")));
+                    (winData.hasTeam() ? " §7(" + winData.getTeamName() + "§7)" : "")));
             int i = 5;
             for (UUID winner : winners) {
                 if (i == 0) {
-                    lore.add(" §8» §7§oet " + (winners.size() - 5) + " autres...");
+                    lore.add(CC.translate(player, "matchhistory_other", String.valueOf(winners.size() - 5)));
                     break;
                 }
                 MatchUHCProfile uhcProfile = match.getProfile(winner);

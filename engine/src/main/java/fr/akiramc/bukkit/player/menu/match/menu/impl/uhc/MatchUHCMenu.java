@@ -126,15 +126,15 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
                         continue;
                     }
 
-                    StringBuilder line = new StringBuilder(" §8» §7" + username + ": ");
+                    StringBuilder line = new StringBuilder(" §6▪ §f" + username + ": ");
                     P killerProfile = (P) match.getProfile(killData.getUniqueId());
                     if (killerProfile instanceof MatchRoleProfile roleProfile) {
                         String roleName = roleProfile.getRoleName();
                         String roleColor = roleName.substring(0, 2);
                         line.append(roleProfile.getRoleName())
-                                .append(" §8(").append(roleColor)
+                                .append(" §7(").append(roleColor)
                                 .append(TimeUtil.niceTime(killData.getTime()))
-                                .append("§8)");
+                                .append("§7)");
                     } else {
                         line.append(TimeUtil.niceTime(killData.getTime()));
                     }
@@ -160,7 +160,7 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
 
                 MatchUHCProfile killerProfile = match.getProfile(deathData.getUniqueId());
                 if (killerProfile instanceof MatchRoleProfile roleProfile) {
-                    line += " §8(" + roleProfile.getRoleName() + "§8)";
+                    line += " §7(" + roleProfile.getRoleName() + "§7)";
                 }
 
                 lore.add(line);
@@ -169,10 +169,9 @@ public abstract class MatchUHCMenu<T extends MatchUHC, P extends MatchUHCProfile
 
             Map<String, String> subVariables = getSubValues(uhcProfile);
             if (!subVariables.isEmpty()) {
-
                 lore.add(" ");
-                lore.add("§8┃ " + mode.getDisplayName() + ":");
-                subVariables.forEach((key, value) -> lore.add(" §8» §7" + key + ": §c" + value));
+                lore.add("§6┃ §f§l" + mode.getDisplayName());
+                subVariables.forEach((key, value) -> lore.add(" §c▪ §f" + key + ": §c" + value));
             }
 
             lore.add(" ");

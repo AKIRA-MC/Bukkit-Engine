@@ -215,7 +215,7 @@ public class ProfileMenu extends GlassMenu {
                     Rank rank = activeGrant.getRank();
                     String time = formatTime(activeGrant.getExpiration() - System.currentTimeMillis());
                     boolean duration = activeGrant.getExpiration() > 0;
-                    lore.add(" §8» " + rank.getName() + (duration ? " §7(§c" + time + "§7)" : ""));
+                    lore.add(" §8▪ " + rank.getName() + (duration ? " §7(§c" + time + "§7)" : ""));
                 }
             }
             lore.add(" ");

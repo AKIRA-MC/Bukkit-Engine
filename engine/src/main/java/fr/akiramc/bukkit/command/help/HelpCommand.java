@@ -84,6 +84,7 @@ public class HelpCommand {
             player.sendMessage(CC.translate(player, "help_format", message, description));
         }
 
+        player.sendMessage();
         String footer = CC.translate(player, "help_footer_1", mainCommand.lightColor().toString(), String.valueOf(page), String.valueOf(maxPage));
 
         ComponentBuilder componentBuilder = new ComponentBuilder(footer);
