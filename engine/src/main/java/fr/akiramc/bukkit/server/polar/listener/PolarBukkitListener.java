@@ -1,8 +1,8 @@
-package fr.akiramc.bukkit.server.errata.listener;
+package fr.akiramc.bukkit.server.polar.listener;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.server.errata.PolarBukkitHandler;
+import fr.akiramc.bukkit.server.polar.PolarBukkitHandler;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.shared.polar.PolarHandler;
 import fr.akiramc.shared.polar.PolarProfile;
@@ -10,7 +10,6 @@ import fr.akiramc.shared.polar.alert.WrapperPolarAlert;
 import fr.akiramc.shared.polar.alert.wrapper.WrapperPolarCheck;
 import fr.akiramc.shared.polar.alert.wrapper.WrapperPolarUser;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -23,12 +22,10 @@ import top.polar.api.user.User;
 import top.polar.api.user.event.CloudDetectionEvent;
 import top.polar.api.user.event.DetectionAlertEvent;
 import top.polar.api.user.event.MitigationEvent;
-import top.polar.api.user.event.PunishmentEvent;
 import top.polar.api.user.event.type.CheckType;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 public class PolarBukkitListener implements Listener {
@@ -129,7 +126,7 @@ public class PolarBukkitListener implements Listener {
     }
 
     private WrapperPolarCheck getCheckFromCloud(CloudDetectionEvent event) {
-        String friendlyName = switch (event.cloudCheckType()) {
+        String friendlyName = "Cloud " + switch (event.cloudCheckType()) {
             case COMBAT_BEHAVIOR -> "Combat Behavior";
             case INVALID_PROTOCOL -> "Invalid Protocol";
             case SCAFFOLD -> "Scaffold";
@@ -138,8 +135,8 @@ public class PolarBukkitListener implements Listener {
             case CPS_LIMIT -> "Auto Clicker A";
             case RIGHT_CPS_LIMIT -> "Auto Clicker B";
         };
-        return new WrapperPolarCheck(friendlyName, event.cloudCheckType().name(), true, 0,
-                0, System.currentTimeMillis(), event.details());
+
+        return new WrapperPolarCheck(friendlyName, event.cloudCheckType().name(), true, 0, 0, System.currentTimeMillis(), event.details());
     }
 
     private WrapperPolarCheck getWrappedCheck(DetectionAlertEvent event) {

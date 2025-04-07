@@ -1,7 +1,5 @@
 package fr.akiramc.bukkit.player.command.staff;
 
-import ac.errata.api.ErrataAPI;
-import ac.errata.api.ErrataUser;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
@@ -28,7 +26,6 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.management.ManagementFactory;
-import java.util.Optional;
 
 @RequiredArgsConstructor
 public class ModerationCommand {

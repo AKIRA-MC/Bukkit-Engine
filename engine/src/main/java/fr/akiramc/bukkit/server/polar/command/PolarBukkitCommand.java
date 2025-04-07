@@ -1,11 +1,11 @@
-package fr.akiramc.bukkit.server.errata.command;
+package fr.akiramc.bukkit.server.polar.command;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.player.BukkitPlayer;
-import fr.akiramc.bukkit.server.errata.PolarBukkitHandler;
+import fr.akiramc.bukkit.server.polar.PolarBukkitHandler;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.polar.PolarProfile;
 import fr.akiramc.shared.polar.alert.WrapperPolarAlert;
@@ -20,7 +20,7 @@ import java.util.*;
 
 @RequiredArgsConstructor
 @MainCommand(names = {"ac", "anticheat"}, weight = RankWeight.MOD, helpCommand = "help", displayName = "Anti Cheat")
-public class ErrataBukkitCommand {
+public class PolarBukkitCommand {
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.#");
 
     private final BukkitEngine bukkitEngine;
@@ -56,13 +56,13 @@ public class ErrataBukkitCommand {
         }
 
         String name = bukkitEngine.getClientAPI().getProfileHandler().getUsername(targetUUID);
-        PolarProfile errataProfile = bukkitEngine.getClientAPI().getPolarHandler().loadProfile(targetUUID);
-        if (errataProfile == null) {
+        PolarProfile polarProfile = bukkitEngine.getClientAPI().getPolarHandler().loadProfile(targetUUID);
+        if (polarProfile == null) {
             player.sendMessage(CC.prefix("§cIl n'y a aucune donnée pour ce joueur.", CC.AKIRA_PREFIX));
             return;
         }
 
-        Map<Long, WrapperPolarAlert> logs = errataProfile.getViolations();
+        Map<Long, WrapperPolarAlert> logs = polarProfile.getViolations();
         List<Long> orderedLogs = logs.keySet().stream().sorted(Comparator.reverseOrder()).toList();
 
         int pages = (int) Math.ceil(logs.size() / 8.0);
@@ -87,7 +87,7 @@ public class ErrataBukkitCommand {
 
         for (Long l : logsForPage) {
             WrapperPolarAlert alert = logs.get(l);
-            player.spigot().sendMessage(bukkitEngine.getErrataHandler().getCheckComponent("  §7■", alert.getCheck(), alert.getUser(), name));
+            player.spigot().sendMessage(bukkitEngine.getPolarHandler().getCheckComponent("  §7■", alert.getCheck(), alert.getUser(), name));
         }
         player.sendMessage();
         player.sendMessage("  §fPage: §b" + page + "§3/§b" + pages + " §7(§b" + logs.size() + " logs§7)");

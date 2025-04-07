@@ -1,8 +1,8 @@
-package fr.akiramc.bukkit.server.errata;
+package fr.akiramc.bukkit.server.polar;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.server.errata.command.ErrataBukkitCommand;
-import fr.akiramc.bukkit.server.errata.listener.PolarBukkitListener;
+import fr.akiramc.bukkit.server.polar.command.PolarBukkitCommand;
+import fr.akiramc.bukkit.server.polar.listener.PolarBukkitListener;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.polar.alert.wrapper.WrapperPolarCheck;
 import fr.akiramc.shared.polar.alert.wrapper.WrapperPolarUser;
@@ -36,7 +36,7 @@ public class PolarBukkitHandler {
     public PolarBukkitHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
 
-        bukkitEngine.getCommandHandler().registerCommandWithSubCommands(new ErrataBukkitCommand(bukkitEngine, this));
+        bukkitEngine.getCommandHandler().registerCommandWithSubCommands(new PolarBukkitCommand(bukkitEngine, this));
 
         Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> {
             bukkitEngine.getServer().getPluginManager().registerEvents(new PolarBukkitListener(bukkitEngine, this), bukkitEngine);

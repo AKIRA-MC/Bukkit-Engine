@@ -5,5 +5,4 @@ author: Rhodless
 depend:
   - BukkitDependency
   - Apollo-Bukkit
-  - ErrataLoader
 load: STARTUP
