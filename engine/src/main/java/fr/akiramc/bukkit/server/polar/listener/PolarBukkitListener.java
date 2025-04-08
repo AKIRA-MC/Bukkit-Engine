@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.server.polar.listener;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.server.polar.PolarBukkitHandler;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.shared.polar.PolarHandler;
@@ -24,6 +25,7 @@ import top.polar.api.user.event.DetectionAlertEvent;
 import top.polar.api.user.event.MitigationEvent;
 import top.polar.api.user.event.type.CheckType;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -32,33 +34,56 @@ public class PolarBukkitListener implements Listener {
     private final BukkitEngine bukkitEngine;
     private final PolarBukkitHandler bukkitHandler;
 
+    private final Map<Player, Map<CheckType, Double>> violationLevels = new HashMap<>();
+    private final Map<Player, Map<CheckType, Long>> tresholds = new HashMap<>();
+
     public void onMitigation(MitigationEvent event) {
         User user = event.user();
         Player player = user.bukkitPlayer().get();
         long lastSit = SitUtil.LAST_SIT.getOrDefault(player.getUniqueId(), 0L);
         CheckType checkType = event.check().type();
+        event.cancelled(true);
         if ((SitUtil.ENTITY_IDS.containsKey(player.getUniqueId()) || System.currentTimeMillis() - lastSit < 200) &&
                 (checkType == CheckType.MOVEMENT || checkType == CheckType.GROUND_SPOOF || checkType == CheckType.VELOCITY)) {
-            event.cancelled(true);
+            return;
         }
 
         if (player.getGameMode() == GameMode.SPECTATOR && checkType == CheckType.MOVEMENT) {
-            event.cancelled(true);
+            return;
+        }
+
+        if (event.check().type() != CheckType.REACH && event.check().type() != CheckType.TICK_SPEED) {
+            Map<CheckType, Double> levels = violationLevels.computeIfAbsent(player, _ -> new HashMap<>());
+            levels.put(checkType, levels.getOrDefault(checkType, 0.0) + 0.99999);
+
+            Map<CheckType, Long> tresholds = this.tresholds.computeIfAbsent(player, _ -> new HashMap<>());
+            if (tresholds.getOrDefault(checkType, 0L) > System.currentTimeMillis() - 500) {
+                return;
+            }
+
+            tresholds.put(checkType, System.currentTimeMillis());
+
+            onAlert(DetectionAlertEvent.builder().user(user).details(event.details()).check(event.check()).build(), levels.get(checkType));
         }
     }
 
     public void onAlert(DetectionAlertEvent event) {
+        onAlert(event, -1);
+    }
+
+    public void onAlert(DetectionAlertEvent event, double vl) {
         User user = event.user();
         Player player = user.bukkitPlayer().get();
 
         WrapperPolarUser wrapperPolarUser = getWrappedUser(user);
-        WrapperPolarCheck wrapperPolarCheck = getWrappedCheck(event);
+        double realVl = vl == -1 ? event.check().violationLevel() : vl;
+        WrapperPolarCheck wrapperPolarCheck = getWrappedCheck(event, realVl);
         WrapperPolarAlert alert = new WrapperPolarAlert(wrapperPolarUser, wrapperPolarCheck);
 
         bukkitHandler.getLatestViolations().put(player.getUniqueId(), System.currentTimeMillis());
         Map<UUID, Double> currentViolations = bukkitHandler.getCurrentViolations();
 
-        currentViolations.put(player.getUniqueId(), currentViolations.getOrDefault(player.getUniqueId(), 0.0) + event.check().violationLevel());
+        currentViolations.put(player.getUniqueId(), currentViolations.getOrDefault(player.getUniqueId(), 0.0) + realVl);
 
         PolarHandler polarHandler = bukkitEngine.getClientAPI().getPolarHandler();
         bukkitEngine.getExecutorService().execute(() -> {
@@ -139,9 +164,10 @@ public class PolarBukkitListener implements Listener {
         return new WrapperPolarCheck(friendlyName, event.cloudCheckType().name(), true, 0, 0, System.currentTimeMillis(), event.details());
     }
 
-    private WrapperPolarCheck getWrappedCheck(DetectionAlertEvent event) {
+    private WrapperPolarCheck getWrappedCheck(DetectionAlertEvent event, double vl) {
         Check check = event.check();
+        double realVl = vl == -1 ? event.check().violationLevel() : vl;
         return new WrapperPolarCheck(check.name(), check.type().name(), false,
-                check.punishVl(), check.violationLevel(), System.currentTimeMillis(), event.details());
+                check.punishVl(), realVl, System.currentTimeMillis(), event.details());
     }
 }
