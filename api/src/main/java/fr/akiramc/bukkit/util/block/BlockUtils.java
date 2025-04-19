@@ -3,9 +3,11 @@ package fr.akiramc.bukkit.util.block;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Player;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -53,16 +55,8 @@ public class BlockUtils {
     }
 
     public static List<CraftPlayer> getPlayersChunkMap(Location location) {
-        PlayerChunkMap playerChunkMap = ((CraftWorld) location.getWorld()).getHandle().getPlayerChunkMap();
-        List<EntityPlayer> players;
-
-        try {
-            Field managedPlayersField = playerChunkMap.getClass().getDeclaredField("managedPlayers");
-            managedPlayersField.setAccessible(true);
-            players = (List<EntityPlayer>) managedPlayersField.get(playerChunkMap);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-        return players.stream().map(EntityPlayer::getBukkitEntity).toList();
+        List< Player> players = location.getWorld().getPlayers();
+        int viewDistance = Bukkit.getViewDistance();
+        return players.stream().filter(player -> player.getLocation().distance(location) < viewDistance * 16).map(player -> (CraftPlayer) player).toList();
     }
 }

@@ -48,7 +48,7 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
-        Player player = (Player) event.getPlayer();
+        Player player = event.getPlayer();
 
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_EQUIPMENT) {
             WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(event);
@@ -94,13 +94,13 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
             for (EntityData entityData : packet.getEntityMetadata()) {
                 if (entityData.getIndex() == 6 && entityData.getValue() instanceof Float value) {
                     if (value > 0) {
-                        entityData.setValue(Float.MAX_VALUE);
+                        entityData.setValue(6.9f);
                     }
                 }
 
                 if (entityData.getIndex() == 17 && entityData.getValue() instanceof Float value) {
                     if (value > 0) {
-                        entityData.setValue(Float.MAX_VALUE);
+                        entityData.setValue(6.9f);
                     }
                 }
             }
