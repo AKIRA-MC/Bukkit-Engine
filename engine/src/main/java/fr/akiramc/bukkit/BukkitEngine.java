@@ -166,6 +166,11 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     }
 
     @Override
+    public boolean isLegacyVersion(Player player) {
+        return player != null && Via.getAPI().getPlayerProtocolVersion(player).olderThan(ProtocolVersion.v1_8);
+    }
+
+    @Override
     public ItemStack getSafeHead(Heads heads, Player player) {
         if (player == null || Via.getAPI().getPlayerProtocolVersion(player).newerThanOrEqualTo(ProtocolVersion.v1_8)) {
             return new ItemBuilder(Material.SKULL_ITEM, 1, (byte) SkullType.PLAYER.ordinal()).setTexture(heads.getBase()).toItemStack();

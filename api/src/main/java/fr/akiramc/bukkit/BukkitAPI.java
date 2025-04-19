@@ -223,6 +223,10 @@ public class BukkitAPI {
         return implementation.getSafeHead(heads, player);
     }
 
+    public static boolean isLegacyVersion(Player player) {
+        return implementation.isLegacyVersion(player);
+    }
+
     /**
      * The implementation of the Bukkit API
      */
@@ -325,6 +329,8 @@ public class BukkitAPI {
          * @see BukkitAPI#sendPacket(Player, PacketWrapper)
          */
         void sendPacket(Player player, PacketWrapper<?> packet);
+
+        boolean isLegacyVersion(Player player);
 
         /**
          * @param heads  The heads instance
