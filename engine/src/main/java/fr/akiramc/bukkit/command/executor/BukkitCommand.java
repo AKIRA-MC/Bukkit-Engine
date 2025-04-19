@@ -7,18 +7,17 @@ import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.overrider.PrivateOverrider;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.discord.Channel;
 import fr.akiramc.shared.protocol.discord.DiscordMessagePacket;
-import fr.akiramc.shared.protocol.discord.Field;
 import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.shared.util.TimeUtil;
+import lombok.Getter;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -26,15 +25,14 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 
-import java.awt.*;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.ForkJoinPool;
 
+@Getter
 public class BukkitCommand extends org.bukkit.command.Command {
     private final EngineCommandHandler handler;
     private final Command command;
