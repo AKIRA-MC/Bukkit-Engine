@@ -13,6 +13,7 @@ public interface CommandHandler {
      */
     void registerCommands(Object object);
 
+    void unregisterCommands(Object object);
     /**
      * Registers the commands from the object with sub commands.
      *
@@ -20,6 +21,7 @@ public interface CommandHandler {
      */
     void registerCommandWithSubCommands(Object object);
 
+    void unregisterCommandWithSubCommands(Object object);
     /**
      * Registers the type to the class.
      *

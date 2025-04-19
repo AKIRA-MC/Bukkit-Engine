@@ -138,6 +138,36 @@ public class EngineCommandHandler implements CommandHandler {
         }
     }
 
+    @Override
+    public void unregisterCommands(Object object) {
+        for (org.bukkit.command.Command c : simpleCommands) {
+            if (!(c instanceof BukkitCommand command)) {
+                continue;
+            }
+
+            if (command.getInstance().equals(object)) {
+                command.unregister(commandMap);
+                commandMap.getKnownCommands().remove(command.getName());
+                this.simpleCommands.remove(command);
+            }
+        }
+    }
+
+    @Override
+    public void unregisterCommandWithSubCommands(Object object) {
+        for (org.bukkit.command.Command c : simpleCommands) {
+            if (!(c instanceof BukkitSubCommand command)) {
+                continue;
+            }
+
+            if (command.getInstance().equals(object)) {
+                command.unregister(commandMap);
+                commandMap.getKnownCommands().remove(command.getName());
+                this.simpleCommands.remove(command);
+            }
+        }
+    }
+
     /**
      * Register a Type adapter.
      *
