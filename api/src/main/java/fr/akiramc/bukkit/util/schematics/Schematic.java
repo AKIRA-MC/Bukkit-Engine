@@ -135,14 +135,14 @@ public class Schematic {
 
             Map<String, Tag> values = new HashMap<>();
             for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
-                if (!(entry.getValue() instanceof IntTag intTag)) {
-                    continue;
-                }
-
-                switch (entry.getKey()) {
-                    case "x" -> x = intTag.getValue();
-                    case "y" -> y = intTag.getValue();
-                    case "z" -> z = intTag.getValue();
+                if (entry.getKey().equals("x") || entry.getKey().equals("y") || entry.getKey().equals("z")) {
+                    if (entry.getValue() instanceof IntTag intTag) {
+                        switch (entry.getKey()) {
+                            case "x" -> x = intTag.getValue();
+                            case "y" -> y = intTag.getValue();
+                            case "z" -> z = intTag.getValue();
+                        }
+                    }
                 }
 
                 values.put(entry.getKey(), entry.getValue());
@@ -157,6 +157,7 @@ public class Schematic {
         }
 
         Map<Vector3i, List<EncodedBlock>> encodedBlocks = new HashMap<>();
+        List<Object[]> tileEntitiesPending = new ArrayList<>();
 
         Set<Vector3i> preChunks = new HashSet<>();
 
@@ -246,36 +247,58 @@ public class Schematic {
                         continue;
                     }
 
+                    boolean isSpecialBlock = material == Material.SIGN || material == Material.WALL_SIGN ||
+                            material == Material.SKULL || material == Material.COMMAND ||
+                            material == Material.BANNER || material == Material.FLOWER_POT ||
+                            material.name().contains("HEAD");
+
                     if (!async) {
                         Material finalM = material;
                         byte finalD = data;
                         Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> location.getBlock().setTypeIdAndData(finalM.getId(), finalD, false));
+                        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                            Block b = location.getBlock();
+                            b.setTypeIdAndData(finalM.getId(), finalD, false);
+
+                            if (tileEntitiesMap.containsKey(blockPosition)) {
+                                CraftWorld cw = ((CraftWorld) location.getWorld());
+                                TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+                                if (tileEntity != null) {
+                                    CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(blockPosition));
+                                    NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
+                                    tag.set("x", new NBTTagInt(location.getBlockX()));
+                                    tag.set("y", new NBTTagInt(location.getBlockY()));
+                                    tag.set("z", new NBTTagInt(location.getBlockZ()));
+                                    tileEntity.a(tag);
+                                }
+                            }
+                        });
                     } else {
-                        if (material == Material.SIGN || material == Material.WALL_SIGN) {
-                            continue;
+                        if (!isSpecialBlock) {
+                            BlockUtils.setBlockInNativeDataPalette(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ(), material.getId(), data);
+
+                            Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
+                            List<EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
+                            int globalId = (material.getId() << 4) | (data & 15);
+                            list.add(new EncodedBlock(globalId, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+                            encodedBlocks.put(chunkPosition, list);
+                        } else {
+                            Object[] specialBlockData = new Object[5];
+                            specialBlockData[0] = location;
+                            specialBlockData[1] = material;
+                            specialBlockData[2] = data;
+                            specialBlockData[3] = blockPosition;
+                            specialBlockData[4] = (tileEntitiesMap.containsKey(blockPosition)) ? tileEntitiesMap.get(blockPosition) : null;
+                            tileEntitiesPending.add(specialBlockData);
                         }
-
-                        BlockUtils.setBlockInNativeDataPalette(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ(), material.getId(), data);
-
-                        Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
-                        List<EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
-                        int globalId = (material.getId() << 4) | (data & 15);
-                        list.add(new EncodedBlock(globalId, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
-                        encodedBlocks.put(chunkPosition, list);
                     }
 
-                    if (tileEntitiesMap.containsKey(blockPosition)) {
-                        CraftWorld cw = ((CraftWorld) location.getWorld());
-                        TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(location.getX(), location.getY(), location.getZ()));
-                        CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(blockPosition));
-
-                        if (tileEntity != null) {
-                            NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
-                            tag.set("x", new NBTTagInt(location.getBlockX()));
-                            tag.set("y", new NBTTagInt(location.getBlockY()));
-                            tag.set("z", new NBTTagInt(location.getBlockZ()));
-                            tileEntity.a(tag);
-                        }
+                    if (tileEntitiesMap.containsKey(blockPosition) && !isSpecialBlock) {
+                        Object[] tileEntityData = new Object[3];
+                        tileEntityData[0] = location;
+                        tileEntityData[1] = tileEntitiesMap.get(blockPosition);
+                        tileEntityData[2] = blockPosition;
+                        tileEntitiesPending.add(tileEntityData);
                     }
 
                     if (log && System.currentTimeMillis() - lastLog > 10000) {
@@ -302,6 +325,51 @@ public class Schematic {
                 BlockUtils.getPlayersChunkMap(loc).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
             }
         });
+
+        if (async && !tileEntitiesPending.isEmpty()) {
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                for (Object[] specialData : tileEntitiesPending) {
+                    Location location = (Location) specialData[0];
+
+                    if (specialData.length == 5) {
+                        Material material = (Material) specialData[1];
+                        byte data = (byte) specialData[2];
+                        BlockPosition blockPosition = (BlockPosition) specialData[3];
+                        Map<String, Tag> tileData = (Map<String, Tag>) specialData[4];
+
+                        Block block = location.getBlock();
+                        block.setTypeIdAndData(material.getId(), data, false);
+
+                        if (tileData != null) {
+                            CraftWorld cw = ((CraftWorld) location.getWorld());
+                            TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+                            if (tileEntity != null) {
+                                CompoundTag nativeTag = new CompoundTag(tileData);
+                                NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
+                                tag.set("x", new NBTTagInt(location.getBlockX()));
+                                tag.set("y", new NBTTagInt(location.getBlockY()));
+                                tag.set("z", new NBTTagInt(location.getBlockZ()));
+                                tileEntity.a(tag);
+                            }
+                        }
+                    } else if (specialData.length == 3) {
+                        Map<String, Tag> tileData = (Map<String, Tag>) specialData[1];
+                        BlockPosition blockPosition = (BlockPosition) specialData[2];
+
+                        CraftWorld cw = ((CraftWorld) location.getWorld());
+                        TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+                        if (tileEntity != null) {
+                            CompoundTag nativeTag = new CompoundTag(tileData);
+                            NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
+                            tag.set("x", new NBTTagInt(location.getBlockX()));
+                            tag.set("y", new NBTTagInt(location.getBlockY()));
+                            tag.set("z", new NBTTagInt(location.getBlockZ()));
+                            tileEntity.a(tag);
+                        }
+                    }
+                }
+            });
+        }
 
         if (log) {
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
