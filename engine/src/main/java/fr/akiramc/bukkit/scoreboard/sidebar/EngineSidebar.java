@@ -20,8 +20,9 @@ public class EngineSidebar implements Sidebar {
     public static final int MAX_ENTRIES = 200;
     public static final int MAX_DISPLAYED_ENTRIES = 15;
 
-    private static final String SIDEBAR_START_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(0);
-    private static final String SIDEBAR_END_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(MAX_DISPLAYED_ENTRIES - 1);
+    public static String SIDEBAR_START_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(0);
+    public static String SIDEBAR_END_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(MAX_DISPLAYED_ENTRIES - 1);
+    public static String SIDEBAR_MID_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(1);
 
     private final EngineScoreboardHandler scoreboardManager;
 
@@ -278,7 +279,8 @@ public class EngineSidebar implements Sidebar {
     }
 
     private List<String> getDomainDisplay() {
-        return Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
+        boolean flag = SIDEBAR_END_LINE.contains("-");
+        return flag ? Arrays.asList(getScoreboardHandler().getDomainDisplay(), SIDEBAR_END_LINE) : Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
     }
 
     @Override
