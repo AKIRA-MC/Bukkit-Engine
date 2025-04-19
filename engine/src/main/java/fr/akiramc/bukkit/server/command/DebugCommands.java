@@ -18,7 +18,6 @@ import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.ProfileHandler;
-import fr.akiramc.shared.profile.modules.match.ProfileMatch;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.statistics.ClientStatisticsHandler;
 import fr.akiramc.shared.statistics.model.ClientStatisticModel;
@@ -62,40 +61,6 @@ public class DebugCommands {
         });
 
         sender.sendMessage("Saved a total of " + i.get() + " profiles.");
-    }
-
-    @Command(names = "syncmatch", weight = RankWeight.ADMIN, async = true)
-    public void syncMatch(Player sender, @Param(name = "matchId") String matchId) {
-        MatchHandler matchHandler = API.getMatchHandler();
-        ClientMatchData<?> matchData = (ClientMatchData<?>) matchHandler.getMatch(UUID.fromString(matchId));
-
-        if (matchData == null) {
-            sender.sendMessage(CC.prefix("§cMatch non trouvé.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        if (!(matchData.getMatch() instanceof ClientMatchUHC<?, ?> matchUHC)) {
-            sender.sendMessage(CC.prefix("§cMatch non UHC.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        Collection<ClientMatchUHCProfile> profiles = (Collection<ClientMatchUHCProfile>) matchUHC.getProfiles();
-
-        int i = 0;
-        for (ClientMatchUHCProfile profile : profiles) {
-            Profile bukkitProfile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(profile.getUniqueId());
-            if (bukkitProfile == null) {
-                continue;
-            }
-
-            ProfileMatch profileMatch = bukkitProfile.getMatch();
-            if (!profileMatch.getMatchIds().contains(matchData.getId())) {
-                profileMatch.addMatchId(matchData.getId());
-                bukkitEngine.getClientAPI().getProfileHandler().saveProfile(bukkitProfile);
-                i++;
-            }
-        }
-        sender.sendMessage(CC.prefix("§a" + i + " profiles synchronisés.", CC.AKIRA_PREFIX));
     }
 
     @Command(names = "loadplayertextures", weight = RankWeight.ADMIN)

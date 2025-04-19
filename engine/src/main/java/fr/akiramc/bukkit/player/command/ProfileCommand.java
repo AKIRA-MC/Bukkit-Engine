@@ -60,9 +60,9 @@ public class ProfileCommand {
             return;
         }
 
-        Menu MatchMenu = bukkitEngine.getMenuOverrider().getMatchMatchMenu().getConstructor(Menu.class, Profile.class)
+        Menu matchMenu = bukkitEngine.getMenuOverrider().getMatchMatchMenu().getConstructor(Menu.class, Profile.class)
                 .newInstance(null, targetProfile);
-        BukkitAPI.getMenuHandler().openMenu(sender, MatchMenu);
+        BukkitAPI.getMenuHandler().openMenu(sender, matchMenu);
     }
 
     @Command(names = "match", async = true)

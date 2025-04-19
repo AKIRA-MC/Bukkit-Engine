@@ -105,17 +105,6 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
 
         BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "matchhistory_menu_delete_title",
                 matchData.getId().toString().substring(0, 8)), getItem(player), oldMenu, (p) -> API.getExecutorService().execute(() -> {
-            MatchUHC<MatchUHCProfile, MatchWinData> match = matchData.getMatch();
-
-            for (MatchProfile matchProfile : match.getProfiles()) {
-                Profile apiMatchProfile = API.getProfileHandler().loadProfile(matchProfile.getUniqueId());
-                if (apiMatchProfile == null) {
-                    continue;
-                }
-
-                apiMatchProfile.getMatch().removeMatchId(matchData.getId());
-                API.getProfileHandler().saveProfile(apiMatchProfile);
-            }
 
             API.getMatchHandler().deleteMatch(matchData.getId());
             BukkitAPI.getMenuHandler().openMenu(p, new MatchMenu(oldMenu, apiProfile));
