@@ -31,13 +31,18 @@ import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayS
 public class Schematic {
     private File schematicFile;
     private Method nbtCreateTagMethod;
-    private boolean async = true;
+    private boolean async;
+    private boolean offset;
 
     public Schematic(File file) {
-        this(file, true);
+        this(file, true, false);
     }
 
     public Schematic(File file, boolean async) {
+        this(file, async, false);
+    }
+
+    public Schematic(File file, boolean async, boolean offset) {
         this.schematicFile = file;
         try {
             this.nbtCreateTagMethod = NBTBase.class.getDeclaredMethod("createTag", Byte.TYPE);
@@ -46,6 +51,7 @@ public class Schematic {
         }
         this.nbtCreateTagMethod.setAccessible(true);
         this.async = async;
+        this.offset = offset;
     }
 
     public void paste(Location loc, boolean log) {
@@ -98,6 +104,26 @@ public class Schematic {
         short width = getChildTag(schematic, "Width", ShortTag.class).getValue();
         short length = getChildTag(schematic, "Length", ShortTag.class).getValue();
         short height = getChildTag(schematic, "Height", ShortTag.class).getValue();
+
+        Location pasteLocation = loc.clone();
+        if (offset) {
+            int offsetX = 0, offsetY = 0, offsetZ = 0;
+            if (schematic.containsKey("WEOffsetX")) {
+                offsetX = getChildTag(schematic, "WEOffsetX", IntTag.class).getValue();
+            }
+            if (schematic.containsKey("WEOffsetY")) {
+                offsetY = getChildTag(schematic, "WEOffsetY", IntTag.class).getValue();
+            }
+            if (schematic.containsKey("WEOffsetZ")) {
+                offsetZ = getChildTag(schematic, "WEOffsetZ", IntTag.class).getValue();
+            }
+
+            pasteLocation.add(offsetX, offsetY, offsetZ);
+
+            if (log) {
+                Bukkit.getLogger().info("Applying offset: X=" + offsetX + ", Y=" + offsetY + ", Z=" + offsetZ);
+            }
+        }
 
         final byte[] blockId = getChildTag(schematic, "Blocks", ByteArrayTag.class).getValue();
         final byte[] blockData = getChildTag(schematic, "Data", ByteArrayTag.class).getValue();
@@ -163,10 +189,10 @@ public class Schematic {
         if (async) {
             Set<Vector3i> preChunks = new HashSet<>();
 
-            int startX = (int) loc.getX();
-            int endX = (int) (loc.getX() + width - 1);
-            int startZ = (int) loc.getZ();
-            int endZ = (int) (loc.getZ() + length - 1);
+            int startX = (int) pasteLocation.getX();
+            int endX = (int) (pasteLocation.getX() + width - 1);
+            int startZ = (int) pasteLocation.getZ();
+            int endZ = (int) (pasteLocation.getZ() + length - 1);
 
             for (int x = startX; x <= endX; x++) {
                 for (int z = startZ; z <= endZ; z++) {
@@ -179,7 +205,7 @@ public class Schematic {
 
             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
                 for (Vector3i chunkPosition : preChunks) {
-                    loc.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
+                    pasteLocation.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
                 }
             });
 
@@ -196,7 +222,7 @@ public class Schematic {
 
             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
                 for (Vector3i chunkPosition : preChunks) {
-                    loc.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
+                    pasteLocation.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
                 }
             });
 
@@ -205,7 +231,7 @@ public class Schematic {
             while (!finished) {
                 finished = true;
                 for (Vector3i chunkPosition : preChunks) {
-                    if (!loc.getWorld().isChunkLoaded(chunkPosition.getX(), chunkPosition.getZ())) {
+                    if (!pasteLocation.getWorld().isChunkLoaded(chunkPosition.getX(), chunkPosition.getZ())) {
                         finished = false;
                         break;
                     }
@@ -230,7 +256,10 @@ public class Schematic {
                 for (int z = 0; z < length; ++z) {
                     int index = y * width * length + z * width + x;
                     BlockPosition blockPosition = new BlockPosition(x, y, z);
-                    Location location = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
+                    Location location = new Location(pasteLocation.getWorld(),
+                            x + pasteLocation.getX(),
+                            y + pasteLocation.getY(),
+                            z + pasteLocation.getZ());
                     byte data = blockData[index];
                     Material material = Material.getMaterial(blocks[index]);
 
@@ -322,10 +351,10 @@ public class Schematic {
             Vector3i chunkPosition = entry.getKey();
             EncodedBlock[] encodedBlockList = entry.getValue().toArray(new EncodedBlock[0]);
 
-            Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
+            Chunk chunk = pasteLocation.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
             ((CraftChunk) chunk).getHandle().initLighting();
             WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
-            BlockUtils.getPlayersChunkMap(loc).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
+            BlockUtils.getPlayersChunkMap(pasteLocation).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
         }
 
         if (async && !tileEntitiesPending.isEmpty()) {
