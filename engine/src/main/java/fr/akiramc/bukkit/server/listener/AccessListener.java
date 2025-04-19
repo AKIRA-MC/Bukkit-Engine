@@ -5,7 +5,6 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.util.HashUtils;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

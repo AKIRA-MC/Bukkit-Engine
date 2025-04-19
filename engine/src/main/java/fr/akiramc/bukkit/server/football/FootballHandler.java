@@ -10,7 +10,6 @@ import fr.akiramc.bukkit.hologram.line.TextLine;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.util.Cuboid;
 import fr.akiramc.bukkit.util.Skin;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
