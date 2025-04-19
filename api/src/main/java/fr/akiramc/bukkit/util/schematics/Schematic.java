@@ -159,64 +159,69 @@ public class Schematic {
         Map<Vector3i, List<EncodedBlock>> encodedBlocks = new HashMap<>();
         List<Object[]> tileEntitiesPending = new ArrayList<>();
 
-        Set<Vector3i> preChunks = new HashSet<>();
+        Listener tempListener;
+        if (async) {
+            Set<Vector3i> preChunks = new HashSet<>();
 
-        int startX = (int) loc.getX();
-        int endX = (int) (loc.getX() + width - 1);
-        int startZ = (int) loc.getZ();
-        int endZ = (int) (loc.getZ() + length - 1);
+            int startX = (int) loc.getX();
+            int endX = (int) (loc.getX() + width - 1);
+            int startZ = (int) loc.getZ();
+            int endZ = (int) (loc.getZ() + length - 1);
 
-        for (int x = startX; x <= endX; x++) {
-            for (int z = startZ; z <= endZ; z++) {
-                int chunkX = x >> 4;
-                int chunkZ = z >> 4;
+            for (int x = startX; x <= endX; x++) {
+                for (int z = startZ; z <= endZ; z++) {
+                    int chunkX = x >> 4;
+                    int chunkZ = z >> 4;
 
-                preChunks.add(new Vector3i(chunkX, 0, chunkZ));
-            }
-        }
-
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-            for (Vector3i chunkPosition : preChunks) {
-                loc.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
-            }
-        });
-
-        Listener tempListener = new Listener() {
-            @EventHandler
-            public void onChunkUnload(ChunkUnloadEvent event) {
-                Chunk chunk = event.getChunk();
-                if (preChunks.contains(new Vector3i(chunk.getX(), 0, chunk.getZ()))) {
-                    event.setCancelled(true);
+                    preChunks.add(new Vector3i(chunkX, 0, chunkZ));
                 }
             }
-        };
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> Bukkit.getPluginManager().registerEvents(tempListener, BukkitAPI.getPlugin()));
 
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-            for (Vector3i chunkPosition : preChunks) {
-                loc.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
-            }
-        });
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                for (Vector3i chunkPosition : preChunks) {
+                    loc.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
+                }
+            });
 
-        long time = System.currentTimeMillis();
-        boolean finished = false;
-        while (!finished) {
-            finished = true;
-            for (Vector3i chunkPosition : preChunks) {
-                if (!loc.getWorld().isChunkLoaded(chunkPosition.getX(), chunkPosition.getZ())) {
-                    finished = false;
-                    break;
+            tempListener = new Listener() {
+                @EventHandler
+                public void onChunkUnload(ChunkUnloadEvent event) {
+                    Chunk chunk = event.getChunk();
+                    if (preChunks.contains(new Vector3i(chunk.getX(), 0, chunk.getZ()))) {
+                        event.setCancelled(true);
+                    }
+                }
+            };
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> Bukkit.getPluginManager().registerEvents(tempListener, BukkitAPI.getPlugin()));
+
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                for (Vector3i chunkPosition : preChunks) {
+                    loc.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
+                }
+            });
+
+            long time = System.currentTimeMillis();
+            boolean finished = false;
+            while (!finished) {
+                finished = true;
+                for (Vector3i chunkPosition : preChunks) {
+                    if (!loc.getWorld().isChunkLoaded(chunkPosition.getX(), chunkPosition.getZ())) {
+                        finished = false;
+                        break;
+                    }
+                }
+                try {
+                    Thread.sleep(5);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
                 }
             }
-            try {
-                Thread.sleep(5);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
 
-        if (log) {
-            Bukkit.getLogger().info("All chunks loaded in " + (System.currentTimeMillis() - time) + " milliseconds.");
+            if (log) {
+                Bukkit.getLogger().info("All chunks loaded in " + (System.currentTimeMillis() - time) + " milliseconds.");
+            }
+        } else {
+            tempListener = null;
         }
 
         long lastLog = System.currentTimeMillis();
@@ -255,7 +260,6 @@ public class Schematic {
                     if (!async) {
                         Material finalM = material;
                         byte finalD = data;
-                        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> location.getBlock().setTypeIdAndData(finalM.getId(), finalD, false));
                         Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
                             Block b = location.getBlock();
                             b.setTypeIdAndData(finalM.getId(), finalD, false);
@@ -314,17 +318,15 @@ public class Schematic {
             }
         }
 
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-            for (Map.Entry<Vector3i, List<EncodedBlock>> entry : encodedBlocks.entrySet()) {
-                Vector3i chunkPosition = entry.getKey();
-                EncodedBlock[] encodedBlockList = entry.getValue().toArray(new EncodedBlock[0]);
+        for (Map.Entry<Vector3i, List<EncodedBlock>> entry : encodedBlocks.entrySet()) {
+            Vector3i chunkPosition = entry.getKey();
+            EncodedBlock[] encodedBlockList = entry.getValue().toArray(new EncodedBlock[0]);
 
-                Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
-                ((CraftChunk) chunk).getHandle().initLighting();
-                WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
-                BlockUtils.getPlayersChunkMap(loc).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
-            }
-        });
+            Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
+            ((CraftChunk) chunk).getHandle().initLighting();
+            WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
+            BlockUtils.getPlayersChunkMap(loc).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
+        }
 
         if (async && !tileEntitiesPending.isEmpty()) {
             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
@@ -375,7 +377,9 @@ public class Schematic {
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
         }
 
-        HandlerList.unregisterAll(tempListener);
+        if (async && tempListener != null) {
+            HandlerList.unregisterAll(tempListener);
+        }
         event.onPasteEnd(width, length);
     }
 
@@ -460,6 +464,7 @@ public class Schematic {
     public static class BlockInfo {
         public Material material;
         public byte data;
+
         public BlockInfo(Material mat, byte data) {
             this.material = mat;
             this.data = data;
