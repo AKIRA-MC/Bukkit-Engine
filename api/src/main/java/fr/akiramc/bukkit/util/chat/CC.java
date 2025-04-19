@@ -19,11 +19,11 @@ public class CC {
     public static final String UNICODE_HEART = "❤";
     public static final String UNICODE_CIRCLE = "●";
 
-    public static final String AKIRA_PREFIX = "§6§lAKIRA";
-    public static final String FRIEND_PREFIX = "§d§lAMIS";
-    public static final String STAFF_PREFIX = "§c§lSTAFF";
-    public static final String UHC_PREFIX = "§e§lUHC";
-    public static final String AC_PREFIX = "§3§lAC";
+    public static String AKIRA_PREFIX = "§6§lAKIRA";
+    public static String FRIEND_PREFIX = "§d§lAMIS";
+    public static String STAFF_PREFIX = "§c§lSTAFF";
+    public static String UHC_PREFIX = "§e§lUHC";
+    public static String AC_PREFIX = "§3§lAC";
 
     public static String GAME_PREFIX = "§e§l?";
 
@@ -38,7 +38,7 @@ public class CC {
     }
 
     public static String prefix(String str, String basePrefix) {
-        return basePrefix + " §7▎ §f" + str;
+        return (basePrefix.isEmpty() ? "" : (basePrefix + " ")) + "§7▎ §f" + str;
     }
 
     public static HoverEvent hover(String s) {
