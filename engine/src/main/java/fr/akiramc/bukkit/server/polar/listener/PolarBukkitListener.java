@@ -43,7 +43,11 @@ public class PolarBukkitListener implements Listener {
         long lastSit = SitUtil.LAST_SIT.getOrDefault(player.getUniqueId(), 0L);
         CheckType checkType = event.check().type();
         event.cancelled(true);
-        if ((SitUtil.ENTITY_IDS.containsKey(player.getUniqueId()) || System.currentTimeMillis() - lastSit < 200) &&
+        if (checkType == CheckType.LATENCY_ABUSE || checkType == CheckType.BLOCK_INTERACT) {
+            return;
+        }
+
+        if ((SitUtil.ENTITY_IDS.containsKey(player.getUniqueId()) || System.currentTimeMillis() - lastSit < 800) &&
                 (checkType == CheckType.MOVEMENT || checkType == CheckType.GROUND_SPOOF || checkType == CheckType.VELOCITY)) {
             return;
         }
@@ -57,7 +61,7 @@ public class PolarBukkitListener implements Listener {
             levels.put(checkType, levels.getOrDefault(checkType, 0.0) + 0.99999);
 
             Map<CheckType, Long> tresholds = this.tresholds.computeIfAbsent(player, _ -> new HashMap<>());
-            if (tresholds.getOrDefault(checkType, 0L) > System.currentTimeMillis() - 500) {
+            if (tresholds.getOrDefault(checkType, 0L) > System.currentTimeMillis() - 300) {
                 return;
             }
 
