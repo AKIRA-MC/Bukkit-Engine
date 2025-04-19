@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.util;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -26,17 +27,29 @@ public class SitUtil {
             EntityPlayer ep = ((CraftPlayer) player).getHandle();
             Location loc = player.getLocation();
 
-            EntityArmorStand armorStand = new EntityArmorStand(((CraftWorld) player.getWorld()).getHandle());
-            armorStand.setPosition(loc.getX(), loc.getY() + 0.37625, loc.getZ());
-            armorStand.setInvisible(true);
-            armorStand.setGravity(false);
-            armorStand.setSmall(true);
-            armorStand.n(true);
+            if (BukkitAPI.isLegacyVersion(player)) {
+                EntityBat bat = new EntityBat(((CraftWorld) player.getWorld()).getHandle());
+                bat.setPosition(loc.getX(), loc.getY(), loc.getZ());
+                bat.setInvisible(true);
+                bat.setHealth(6F);
 
-            ENTITY_IDS.put(player.getUniqueId(), armorStand.getId());
+                ENTITY_IDS.put(player.getUniqueId(), bat.getId());
 
-            ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(armorStand));
-            ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, armorStand));
+                ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(bat));
+                ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, bat));
+            } else {
+                EntityArmorStand armorStand = new EntityArmorStand(((CraftWorld) player.getWorld()).getHandle());
+                armorStand.setPosition(loc.getX(), loc.getY() + 0.37625f, loc.getZ());
+                armorStand.setInvisible(true);
+                armorStand.setGravity(false);
+                armorStand.setSmall(true);
+                armorStand.n(true);
+
+                ENTITY_IDS.put(player.getUniqueId(), armorStand.getId());
+
+                ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(armorStand));
+                ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, armorStand));
+            }
         } else {
             if (ENTITY_IDS.containsKey(player.getUniqueId())) {
                 ((CraftPlayer) player).getHandle().playerConnection.sendPacket(new PacketPlayOutEntityDestroy(ENTITY_IDS.get(player.getUniqueId())));
