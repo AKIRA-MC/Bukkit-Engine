@@ -55,7 +55,7 @@ public class DebugCommands {
         MongoHandler mongoHandler = ClientAPI.getInstance().getMongoHandler();
 
         AtomicInteger i = new AtomicInteger();
-        profileHandler.getPlayersCache().forEach((uuid, profile) -> {
+        profileHandler.getPlayersCache().forEach((_, profile) -> {
             mongoHandler.getProfileCollection().saveProfile(profile).subscribe();
             Title.sendActionBar(sender, "Saved Profile " + i.incrementAndGet());
         });
@@ -104,54 +104,6 @@ public class DebugCommands {
         profileHandler.saveProfile(clientProfile);
     }
 
-    /*@Command(names = "clearallstarsmatch", weight = RankWeight.ADMIN)
-    public void clearAllStarsMatch(CommandSender sender) {
-        MongoHandler mongoHandler = bukkitEngine.getClientAPI().getMongoHandler();
-        MatchCollection MatchCollection = mongoHandler.getMatchCollection();
-        ClientMatchHandler MatchHandler = bukkitEngine.getClientAPI().getMatchHandler();
-
-        JsonWriterSettings settings = JsonWriterSettings.builder().objectIdConverter((objectId, strictJsonWriter) -> {
-            strictJsonWriter.writeString(objectId.toHexString());
-        }).int64Converter((value, writer) -> {
-            writer.writeNumber(value.toString());
-        }).build();
-
-        API.getExecutorService().execute(() -> MatchCollection.findAll().subscribe(document -> {
-            MatchType matchType = MatchType.valueOf(document.getString("type"));
-
-            if (matchType != MatchType.ALL_STARS) {
-                return;
-            }
-
-            Class<? extends ClientMatch> clientMatchClass = matchType.getMatchClass();
-            Type type = TypeToken.getParameterized(ClientMatchData.class, new Type[]{clientMatchClass}).getType();
-            ClientMatchData<?> allstartMatch = MongoCollection.GSON.fromJson(document.toJson(settings), type);
-
-            if (allstartMatch.getMatch() instanceof ClientMatchAS clientMatchAllStars) {
-                for (MatchASProfile allStarsProfile : clientMatchAllStars.getProfiles()) {
-                    Profile profile = bukkitEngine.getClientAPI().getProfileHandler().loadProfile(allStarsProfile.getUniqueId());
-                    if (profile == null) {
-                        continue;
-                    }
-
-                    profile.getMatch().removeMatchId(allstartMatch.getId());
-                    bukkitEngine.getClientAPI().getProfileHandler().saveProfile(profile);
-
-                    ClientStatisticsHandler statisticsHandler = bukkitEngine.getClientAPI().getStatisticsHandler();
-                    statisticsHandler.loadModel(profile.getUniqueId(), statisticModel -> {
-                        if (statisticModel instanceof ClientStatisticModel clientStatisticModel) {
-                            clientStatisticModel.getRoleAllStarsSeasonData().put(StatisticModel.SEASON_CURRENT, new ClientAllStarsStatisticData());
-                            statisticsHandler.updateModel(profile.getUniqueId(), clientStatisticModel);
-                        }
-                    });
-                }
-                MatchCollection.deleteMatch(allstartMatch.getId()).subscribe();
-                MatchHandler.getMatchCache().remove(allstartMatch.getId());
-            }
-            sender.sendMessage("All Stars Match cleared.");
-        }));
-    }*/
-
     @Command(names = "ashost", weight = 1000)
     public void asHost(Player sender, @Param(name = "pseudo", completePlayers = true) String name, @Param(name = "host") int host) {
         ProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
@@ -187,7 +139,7 @@ public class DebugCommands {
     }
 
     @Command(names = "forcelink", weight = RankWeight.ADMIN)
-    public void forcelink(CommandSender sender, @Param(name = "joueur") String pseudo, @Param(name = "discord") String discord) {
+    public void forcelink(CommandSender sender, @Param(name = "joueur") String targetName, @Param(name = "discord") String discord) {
         ClientProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
 
         API.getExecutorService().execute(() -> {
@@ -196,7 +148,7 @@ public class DebugCommands {
                 return;
             }
 
-            Profile profile = profileHandler.loadProfile(pseudo);
+            Profile profile = profileHandler.loadProfile(targetName);
             if (profile == null) {
                 sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
                 return;
@@ -211,7 +163,7 @@ public class DebugCommands {
 
             profileHandler.getDiscordToUUIDCache().putAsync(discord, profile.getUniqueId());
             profileHandler.saveProfile(profile);
-            sender.sendMessage(CC.prefix("Tu as lié §a" + pseudo + "§f à §a" + discord + "§f.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.prefix("Tu as lié §a" + targetName + "§f à §a" + discord + "§f.", CC.AKIRA_PREFIX));
         });
     }
 }

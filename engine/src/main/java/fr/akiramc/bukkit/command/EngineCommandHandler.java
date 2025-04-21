@@ -14,6 +14,7 @@ import fr.akiramc.bukkit.command.parameter.defaults.*;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
@@ -239,6 +240,7 @@ public class EngineCommandHandler implements CommandHandler {
         registerType(new FloatType(), float.class);
         registerType(new IntegerType(), int.class);
         registerType(new BooleanType(), boolean.class);
+        registerType(new BukkitServerTypeType(), BukkitServerType.class);
         registerType(new GameModeType(), GameMode.class);
         registerType(new MaterialType(), Material.class);
         registerType(new PotionType(), PotionEffectType.class);

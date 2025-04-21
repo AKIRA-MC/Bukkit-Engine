@@ -46,7 +46,6 @@ public class PunishmentListMenu extends PaginatedMenu {
             case BAN -> Material.COMPASS;
             case MUTE -> Material.BOOK_AND_QUILL;
             case KICK -> Material.ARROW;
-            default -> Material.NAME_TAG;
         };
 
         String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
@@ -54,6 +53,10 @@ public class PunishmentListMenu extends PaginatedMenu {
         lore.add(" ");
         lore.addAll(CC.translateList(player, "punishments_lore", type.getName(), TimeUtil.formatDate(punishment.getCreationTime()),
                 punishment.getReason()));
+
+        // TODO : ADD SERVER TYPE TO TOLGEE
+        lore.add(" §b▪ §fServeur: §b" + punishment.getServerType().getName());
+
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile.getRanks().isModerator()) {
             lore.add(CC.translate(player, "punishments_executor", executorName));

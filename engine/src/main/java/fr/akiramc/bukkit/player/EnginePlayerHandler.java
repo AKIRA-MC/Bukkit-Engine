@@ -13,6 +13,7 @@ import fr.akiramc.bukkit.player.command.report.ReportCommand;
 import fr.akiramc.bukkit.player.command.staff.ModerationCommand;
 import fr.akiramc.bukkit.player.command.staff.PunishmentCommand;
 import fr.akiramc.bukkit.player.listener.*;
+import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 
@@ -23,6 +24,7 @@ import java.util.UUID;
 public class EnginePlayerHandler implements PlayerHandler {
     private final BukkitEngine bukkitEngine;
 
+    @Getter
     private final Map<UUID, EngineBukkitPlayer> players = new HashMap<>();
 
     public EnginePlayerHandler(BukkitEngine bukkitEngine) {
@@ -62,11 +64,7 @@ public class EnginePlayerHandler implements PlayerHandler {
 
     @Override
     public EngineBukkitPlayer getPlayer(Player player) {
-        if (!players.containsKey(player.getUniqueId())) {
-            players.put(player.getUniqueId(), new EngineBukkitPlayer(bukkitEngine, player));
-        }
-
-        return players.get(player.getUniqueId());
+        return players.computeIfAbsent(player.getUniqueId(), _ -> new EngineBukkitPlayer(bukkitEngine, player));
     }
 
     @Override

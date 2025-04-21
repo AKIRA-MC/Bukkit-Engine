@@ -6,6 +6,8 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
+import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.server.menu.host.HostCreationMenu;
@@ -17,9 +19,13 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.mode.Mode;
 import fr.akiramc.shared.mode.impl.MiniGameMode;
+import fr.akiramc.shared.mode.impl.UHCMode;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
 import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
@@ -108,7 +114,7 @@ public class ServerSelectorMenu extends GlassMenu {
         }
     }
 
-    private static class PracticeButton extends Button {
+    private class PracticeButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
             int onlinePlayers = API.getServerHandler().getServers(ServerType.BUKKIT).stream()
@@ -133,6 +139,13 @@ public class ServerSelectorMenu extends GlassMenu {
             ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             if (serverData instanceof PracticeServerData) {
                 player.sendMessage(CC.prefix("§cTu es déjà connecté sur ce serveur", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+            Punishment punishment = bukkitPlayer.getPunishment(BukkitServerType.PRACTICE, PunishmentType.BAN);
+            if(punishment != null) {
+                player.sendMessage(bukkitEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
                 return;
             }
 
@@ -245,6 +258,16 @@ public class ServerSelectorMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+            BukkitServerType bukkitServerType = mode instanceof UHCMode ? BukkitServerType.UHC : BukkitServerType.GAMES;
+
+            Punishment punishment = bukkitPlayer.getPunishment(bukkitServerType, PunishmentType.BAN);
+            if(punishment != null) {
+                player.sendMessage(bukkitEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
+                return;
+            }
+
+
             if (mode.isQueue() && mode instanceof MiniGameMode miniGameMode) {
                 if (clickType.equals(ClickType.LEFT)) {
                     API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), miniGameMode);

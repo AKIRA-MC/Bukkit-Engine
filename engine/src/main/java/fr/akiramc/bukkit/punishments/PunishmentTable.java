@@ -87,14 +87,11 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
     RESPECT_RULES(PunishmentCategory.GAME, "respect_rules", Material.COMPASS,
-            new QuickPunishment(PunishmentType.WARN),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14"))
     ),
     GROUP_RESPECT(PunishmentCategory.GAME, "group_respect", Material.DIAMOND_CHESTPLATE,
-            new QuickPunishment(PunishmentType.WARN),
-            new QuickPunishment(PunishmentType.WARN),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d"))
     ),
@@ -144,13 +141,11 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
     ),
     PROVOCATION_CHAT(PunishmentCategory.WRITTEN_CHAT, "provocation_chat", Material.PAPER,
-            new QuickPunishment(PunishmentType.WARN, 0),
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("24h")),
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h"))
     ),
     SPAM_CHAT(PunishmentCategory.WRITTEN_CHAT, "spam_chat", Material.WATER_BUCKET,
-            new QuickPunishment(PunishmentType.WARN, 0),
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("24h")),
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("48h")),
             new QuickPunishment(PunishmentType.MUTE, TimeUtil.getDuration("72h"))
@@ -187,7 +182,6 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("30d"))
     ),
     FLOOD(PunishmentCategory.VOICE, "flood", Material.WATER_BUCKET,
-            new QuickPunishment(PunishmentType.WARN, 0),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("1d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d"))
@@ -199,7 +193,6 @@ public enum PunishmentTable {
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))
     ),
     PROVOCATION(PunishmentCategory.VOICE, "provocation", Material.PAPER,
-            new QuickPunishment(PunishmentType.WARN, 0),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("3d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("7d")),
             new QuickPunishment(PunishmentType.BAN, TimeUtil.getDuration("14d"))

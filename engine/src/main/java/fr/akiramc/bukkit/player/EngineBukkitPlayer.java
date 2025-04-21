@@ -1,22 +1,29 @@
 package fr.akiramc.bukkit.player;
 
+import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Sets;
+import com.google.common.collect.Table;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.bossbar.internal.WitherBossBar;
 import fr.akiramc.bukkit.player.chat.ChatData;
 import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
 import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import fr.akiramc.bukkit.server.football.FootballTeam;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentHandler;
+import fr.akiramc.shared.punishment.PunishmentType;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
+import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -48,11 +55,32 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     private double latestMaxClicksPerSecond = 0;
     private long latestMaxClicksPerSecondTime = 0;
 
+    private final Table<BukkitServerType, PunishmentType, List<Punishment>> punishments = HashBasedTable.create();
+
     public EngineBukkitPlayer(BukkitEngine bukkitEngine, Player player) {
         this.bukkitEngine = bukkitEngine;
         this.uniqueId = player.getUniqueId();
 
         this.playerScoreboard = new EnginePlayerScoreboard(bukkitEngine, player);
+
+        bukkitEngine.getExecutorService().execute(() -> {
+            for (Punishment activePunishment : API.getPunishmentHandler().getActivePunishmentsWithAlts(player.getUniqueId())) {
+                PunishmentType punishmentType = activePunishment.getType();
+
+                if (punishmentType != PunishmentType.BAN && punishmentType != PunishmentType.MUTE) {
+                    continue;
+                }
+
+                BukkitServerType serverType = activePunishment.getServerType();
+                List<Punishment> punishmentList = punishments.get(serverType, punishmentType);
+                if (punishmentList == null) {
+                    punishmentList = new ArrayList<>();
+                }
+
+                punishmentList.add(activePunishment);
+                punishments.put(serverType, punishmentType, punishmentList);
+            }
+        });
     }
 
     public void clearInventory() {
@@ -100,5 +128,119 @@ public class EngineBukkitPlayer implements BukkitPlayer {
     @Override
     public Player getPlayer() {
         return Bukkit.getPlayer(uniqueId);
+    }
+
+    public void addPunishment(Punishment punishment) {
+        BukkitServerType serverType = punishment.getServerType();
+        PunishmentType punishmentType = punishment.getType();
+
+        List<Punishment> punishmentList = punishments.get(serverType, punishmentType);
+        if (punishmentList == null) {
+            punishmentList = new ArrayList<>();
+        }
+
+        if (!punishmentList.contains(punishment)) {
+            punishmentList.add(punishment);
+            punishments.put(serverType, punishmentType, punishmentList);
+        }
+    }
+
+    public void removePunishment(Punishment punishment) {
+        BukkitServerType serverType = punishment.getServerType();
+        PunishmentType punishmentType = punishment.getType();
+
+        List<Punishment> punishmentList = punishments.get(serverType, punishmentType);
+        if (punishmentList == null) {
+            return;
+        }
+
+        if (punishmentList.remove(punishment)) {
+            punishments.put(serverType, punishmentType, punishmentList);
+        }
+    }
+
+    public Punishment getPunishment(BukkitServerType serverType, PunishmentType punishmentType) {
+        if (serverType == BukkitServerType.ALL) {
+            List<Punishment> punishmentList = punishments.column(punishmentType).values().stream()
+                    .flatMap(List::stream)
+                    .collect(Collectors.toList());
+
+            if (punishmentList.isEmpty()) {
+                return null;
+            }
+
+            return sortedPunishment(punishmentList);
+        }
+
+        List<Punishment> punishmentList = punishments.get(serverType, punishmentType);
+        if (punishmentList == null || punishmentList.isEmpty()) {
+            return null;
+        }
+
+        return sortedPunishment(punishmentList);
+    }
+
+    public void updatePunishment(Punishment punishment) {
+        BukkitServerType serverType = punishment.getServerType();
+        PunishmentType punishmentType = punishment.getType();
+
+        List<Punishment> punishmentList = punishments.get(serverType, punishmentType);
+        if (punishmentList == null) {
+            return;
+        }
+
+        for (int i = 0; i < punishmentList.size(); i++) {
+            Punishment p = punishmentList.get(i);
+            if (p.getId().equals(punishment.getId())) {
+                punishmentList.set(i, punishment);
+            }
+        }
+
+        punishmentList.removeIf(punishment1 -> !punishment1.isValid());
+        punishments.put(serverType, punishmentType, punishmentList);
+    }
+
+    private Punishment sortedPunishment(List<Punishment> punishments) {
+        if (punishments.isEmpty()) {
+            return null;
+        }
+
+        punishments.removeIf(p -> !p.isValid());
+        return punishments.stream().min((p1, p2) -> {
+            boolean p1IsTargetPlayer = p1.getPlayer().equals(uniqueId);
+            boolean p2IsTargetPlayer = p2.getPlayer().equals(uniqueId);
+
+            if (p1IsTargetPlayer != p2IsTargetPlayer) {
+                return p1IsTargetPlayer ? -1 : 1;
+            }
+
+            long exp1 = p1.getExpirationDate();
+            long exp2 = p2.getExpirationDate();
+
+            if (exp1 == -1 && exp2 != -1) return 1;
+            if (exp1 != -1 && exp2 == -1) return -1;
+            if (exp1 == -1 && exp2 == -1) return 0;
+
+            return Long.compare(exp1, exp2);
+        }).orElse(null);
+    }
+
+    public void removeAltPunishment(UUID uuid) {
+        List<List<Punishment>> punishmentList = punishments.values().stream().toList();
+
+        if (punishmentList.isEmpty()) {
+            return;
+        }
+
+        for (List<Punishment> punishmentCollection : punishmentList) {
+            Iterator<Punishment> iterator = punishmentCollection.iterator();
+
+            while (iterator.hasNext()) {
+                Punishment p = iterator.next();
+                if (!p.getPlayer().equals(uuid)) {
+                    iterator.remove();
+                }
+            }
+        }
     }
 }

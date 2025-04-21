@@ -1,12 +1,18 @@
 package fr.akiramc.bukkit.player.listener;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.player.chat.ChatData;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.BukkitServerData;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -28,6 +34,8 @@ public class ChatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onAsyncPlayerTalkedLowest(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+        ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
 
         ChatData chatData = bukkitEngine.getPlayerHandler().getPlayer(player).getChatData();
 
@@ -54,13 +62,23 @@ public class ChatListener implements Listener {
             return;
         }
 
+        if (serverData instanceof BukkitServerData bukkitServerData) {
+            Punishment punishment = bukkitPlayer.getPunishment(bukkitServerData.getBukkitServerType(), PunishmentType.MUTE);
+
+            if (punishment != null) {
+                player.sendMessage(bukkitEngine.getStaffHandler().getMuteComponent(player.getUniqueId(), punishment));
+                event.setCancelled(true);
+                return;
+            }
+        }
+
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
             return;
         }
 
         Rank rank = profile.getDisplayRank();
-        ChatColor chatColor = rank.getWeight() > 0 ? ChatColor.WHITE : ChatColor.GRAY;
+        ChatColor chatColor = rank.getWeight() <= 0 ? ChatColor.GRAY : ChatColor.WHITE;
         Guild guild = profile.getGuild();
 
         event.setCancelled(true);

@@ -10,8 +10,10 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
+import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -83,6 +85,8 @@ public class AltsListMenu extends SmallPaginatedMenu {
                         profile.getAlts().removeAlt(AltsListMenu.this.profile.getUniqueId());
                         API.getProfileHandler().saveProfile(profile);
                     });
+
+                    API.getProtocolHandler().sendPacket(new ProfileAltRemovePacket(profile.getUniqueId(), alt.getUniqueId()));
 
                     BukkitAPI.getMenuHandler().openMenu(player, AltsListMenu.this);
                 }));
