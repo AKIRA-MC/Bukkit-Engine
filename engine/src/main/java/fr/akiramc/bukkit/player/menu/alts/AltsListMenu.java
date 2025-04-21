@@ -1,13 +1,16 @@
 package fr.akiramc.bukkit.player.menu.alts;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.player.menu.ProfileMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
 import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
@@ -16,6 +19,7 @@ import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -72,6 +76,23 @@ public class AltsListMenu extends SmallPaginatedMenu {
             Profile viewingProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!viewingProfile.getRanks().hasPermission(RankWeight.RESP)) {
                 player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
+                return;
+            }
+
+            if (clickType == ClickType.LEFT) {
+                API.getProfileHandler().loadProfile(alt.getUniqueId(), profile -> {
+                    if (profile == null) {
+                        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "unexistant_player", API.getProfileHandler().getUsername(alt.getUniqueId())));
+                        return;
+                    }
+
+                    Guild guild = profile.getGuild();
+                    if (guild == null && profile.getGuildId() != null) {
+                        guild = API.getGuildHandler().loadGuildSync(profile.getGuildId());
+                    }
+
+                    BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(BukkitEngine.getInstance(), profile, guild, AltsListMenu.this));
+                });
                 return;
             }
 

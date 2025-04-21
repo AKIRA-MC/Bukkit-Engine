@@ -1,9 +1,7 @@
-package fr.akiramc.bukkit.server.staff.commands.punishment;
+package fr.akiramc.bukkit.server.staff;
 
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
-import fr.akiramc.bukkit.server.staff.StaffHandler;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
@@ -17,7 +15,6 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.punishment.protocol.*;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.BukkitServerData;
-import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

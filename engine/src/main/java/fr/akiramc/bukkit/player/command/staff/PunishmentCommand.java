@@ -38,7 +38,7 @@ public class PunishmentCommand {
         }
 
         API.getGuildHandler().loadGuildFromPlayer(profile.getUniqueId(), guild ->
-                bukkitEngine.getMenuHandler().openMenu(sender, new ManagePlayerMenu(bukkitEngine, profile, guild)));
+                bukkitEngine.getMenuHandler().openMenu(sender, new ManagePlayerMenu(bukkitEngine, profile, guild, null)));
     }
 
     @Command(names = {"casier", "c", "check"}, weight = RankWeight.MOD_TEST, async = true)

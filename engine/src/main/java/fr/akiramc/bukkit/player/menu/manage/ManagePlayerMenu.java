@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
@@ -17,6 +18,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -37,6 +39,8 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
     private final BukkitEngine bukkitEngine;
     private final Profile profile;
     private final Guild guild;
+
+    private final Menu oldMenu;
 
     private String discordName = "";
 
@@ -88,6 +92,11 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
         buttons.put(4, new ManageAltsButton());
 
         return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
     }
 
     private class DiscordLinkButton extends Button {
