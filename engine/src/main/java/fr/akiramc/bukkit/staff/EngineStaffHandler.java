@@ -1,8 +1,8 @@
-package fr.akiramc.bukkit.server.staff;
+package fr.akiramc.bukkit.staff;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
-import fr.akiramc.bukkit.server.staff.commands.PunishmentCommands;
+import fr.akiramc.bukkit.player.command.staff.PunishmentCommand;
 import fr.akiramc.bukkit.util.StringUtil;
 import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltAddPacket;
 import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
@@ -14,14 +14,14 @@ import fr.akiramc.shared.util.TimeUtil;
 import java.util.List;
 import java.util.UUID;
 
-public class StaffHandler {
+public class EngineStaffHandler implements StaffHandler{
     private final BukkitEngine bukkitEngine;
 
-    public StaffHandler(BukkitEngine bukkitEngine) {
+    public EngineStaffHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
 
         CommandHandler commandHandler = bukkitEngine.getCommandHandler();
-        PunishmentCommands.registerCommands(bukkitEngine, commandHandler);
+        PunishmentCommand.registerCommands(bukkitEngine, commandHandler);
 
         ProtocolHandler protocolHandler = bukkitEngine.getClientAPI().getProtocolHandler();
 
@@ -34,6 +34,7 @@ public class StaffHandler {
         protocolHandler.registerAdapter(ProfileAltAddPacket.class, punishmentListener);
     }
 
+    @Override
     public String getMuteComponent(UUID playerId, Punishment punishment) {
         String reason = punishment.getReason();
         boolean gridMute = !punishment.getPlayer().equals(playerId);
@@ -75,6 +76,7 @@ public class StaffHandler {
         return String.join("\n", muteMessages);
     }
 
+    @Override
     public String getBanComponent(UUID playerId, Punishment punishment) {
         String reason = punishment.getReason();
         boolean gridBan = !punishment.getPlayer().equals(playerId);

@@ -1,8 +1,13 @@
 package fr.akiramc.bukkit.player.command.staff;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.player.command.staff.list.BanCommand;
+import fr.akiramc.bukkit.player.command.staff.list.KickCommand;
+import fr.akiramc.bukkit.player.command.staff.list.MuteCommand;
+import fr.akiramc.bukkit.player.command.staff.list.ScreenShareCommand;
 import fr.akiramc.bukkit.player.menu.manage.ManagePlayerMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentCategoryListMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
@@ -83,5 +88,13 @@ public class PunishmentCommand {
         }
 
         bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentCategoryListMenu(bukkitEngine, null, profile, PunishmentCategory.values()[0]));
+    }
+
+    public static void registerCommands(BukkitEngine bukkitEngine, CommandHandler commandHandler) {
+        commandHandler.registerCommands(new BanCommand(bukkitEngine));
+        commandHandler.registerCommands(new MuteCommand(bukkitEngine));
+        commandHandler.registerCommands(new KickCommand(bukkitEngine));
+
+        commandHandler.registerCommandWithSubCommands(new ScreenShareCommand(bukkitEngine));
     }
 }

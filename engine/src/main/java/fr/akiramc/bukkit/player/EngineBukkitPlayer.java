@@ -11,14 +11,11 @@ import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import fr.akiramc.bukkit.server.football.FootballTeam;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.punishment.Punishment;
-import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -159,6 +156,7 @@ public class EngineBukkitPlayer implements BukkitPlayer {
         }
     }
 
+    @Override
     public Punishment getPunishment(BukkitServerType serverType, PunishmentType punishmentType) {
         if (serverType == BukkitServerType.ALL) {
             List<Punishment> punishmentList = punishments.column(punishmentType).values().stream()

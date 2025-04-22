@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.server.staff;
+package fr.akiramc.bukkit.staff;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
@@ -27,7 +27,7 @@ import java.util.UUID;
 public class BukkitPunishmentListener implements PacketListener {
 
     private final BukkitEngine bukkitEngine;
-    private final StaffHandler staffHandler;
+    private final EngineStaffHandler staffHandler;
 
     @IncomingPacketHandler
     public void onAdd(PunishmentAddPacket packet) {

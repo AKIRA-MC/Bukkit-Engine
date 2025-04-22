@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.player;
 
 import fr.akiramc.bukkit.scoreboard.PlayerScoreboard;
 import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -66,4 +67,6 @@ public interface BukkitPlayer {
     double getClicksPerSecond();
 
     double getMaxClicksPerSecond();
+
+    Punishment getPunishment(BukkitServerType serverType, PunishmentType punishmentType);
 }

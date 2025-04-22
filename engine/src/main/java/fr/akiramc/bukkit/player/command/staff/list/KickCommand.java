@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.server.staff.commands.list;
+package fr.akiramc.bukkit.player.command.staff.list;
 
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
@@ -6,29 +6,26 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.ProfileHandler;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.ServerHandler;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-public class BanCommand {
+public class KickCommand {
     private final BukkitEngine bukkitEngine;
 
-    @Command(names = {"ban", "tempban"}, weight = RankWeight.MOD)
-    public void banPlayer(CommandSender sender,
-                          @Param(name = "joueur", completePlayers = true) String playerName,
-                          @Param(name = "server") BukkitServerType serverType,
-                          @Param(name = "duration") String durationString,
-                          @Param(name = "raison", wildcard = true) String reason) {
+    @Command(names = "kick", weight = RankWeight.MOD_TEST)
+    public void kickPlayer(CommandSender sender, @Param(name = "joueur") String targetName, @Param(name = "raison", wildcard = true) String reason) {
         if (sender instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {
@@ -37,17 +34,19 @@ public class BanCommand {
             }
         }
 
-        long duration = TimeUtil.getDuration(durationString);
+        ProfileHandler profileHandler = API.getProfileHandler();
+        ServerHandler serverHandler = API.getServerHandler();
         PunishmentHandler punishmentHandler = API.getPunishmentHandler();
 
-        if (duration == 0) {
-            sender.sendMessage(CC.prefix("§cVeuillez rentrer une durée valide.", CC.AKIRA_PREFIX));
+        UUID targetUniqueId = profileHandler.getUniqueId(targetName);
+        Profile profile = targetUniqueId != null ? profileHandler.loadProfile(targetUniqueId) : null;
+        if (profile == null) {
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + targetName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
-        Profile profile = API.getProfileHandler().loadProfile(playerName);
-        if (profile == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + playerName + " §cn'existe pas.", CC.AKIRA_PREFIX));
+        if (!serverHandler.isPlayerOnline(targetUniqueId)) {
+            sender.sendMessage(CC.prefix("§cLe joueur §4" + targetName + " §cn'est pas connecté.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -61,20 +60,13 @@ public class BanCommand {
             int targetWeight = profile.getRanks().getActiveGrant().getRank().getWeight();
 
             if (!playerProfile.getRanks().hasPermission(targetWeight + 1)) {
-                sender.sendMessage(CC.prefix("§cVous ne pouvez pas ban ce joueur.", CC.AKIRA_PREFIX));
+                sender.sendMessage(CC.prefix("§cVous ne pouvez pas kick ce joueur.", CC.AKIRA_PREFIX));
                 return;
             }
         }
 
-        boolean valid = punishmentHandler.getActivePunishments(profile.getUniqueId(), PunishmentType.BAN)
-                .stream().noneMatch(punishment -> punishment.getServerType() == serverType);
-        if (!valid) {
-            sender.sendMessage(CC.prefix("§cCe joueur a déjà un bannissement en cours.", CC.AKIRA_PREFIX));
-            return;
-        }
-
         UUID executor = sender instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
-        Punishment punishment = punishmentHandler.createPunishment(PunishmentType.BAN, serverType, profile.getUniqueId(), executor, reason, duration);
+        Punishment punishment = punishmentHandler.createPunishment(PunishmentType.KICK, BukkitServerType.ALL, profile.getUniqueId(), executor, reason);
         punishmentHandler.addPunishment(punishment);
     }
 }

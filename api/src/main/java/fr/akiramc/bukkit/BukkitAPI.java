@@ -13,6 +13,7 @@ import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.player.PlayerHandler;
 import fr.akiramc.bukkit.scheduler.SchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import fr.akiramc.bukkit.staff.StaffHandler;
 import fr.akiramc.bukkit.tablist.TabListAddon;
 import fr.akiramc.bukkit.util.item.Heads;
 import net.kyori.adventure.text.ComponentLike;
@@ -147,6 +148,10 @@ public class BukkitAPI {
      */
     public static SchedulerHandler getSchedulerHandler() {
         return implementation.getSchedulerHandler();
+    }
+
+    public static StaffHandler getStaffHandler() {
+        return implementation.getStaffHandler();
     }
 
     /**
@@ -290,6 +295,8 @@ public class BukkitAPI {
          * @see BukkitAPI#getSchedulerHandler()
          */
         SchedulerHandler getSchedulerHandler();
+
+        StaffHandler getStaffHandler();
 
         /**
          * @param menuOverrider The menu overrider to set
