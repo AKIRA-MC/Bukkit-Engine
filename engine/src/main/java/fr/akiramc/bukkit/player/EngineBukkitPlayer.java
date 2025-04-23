@@ -223,7 +223,7 @@ public class EngineBukkitPlayer implements BukkitPlayer {
         }).orElse(null);
     }
 
-    public void removeAltPunishment(UUID uuid) {
+    public void removeAltPunishment(Set<UUID> uuids) {
         List<List<Punishment>> punishmentList = punishments.values().stream().toList();
 
         if (punishmentList.isEmpty()) {
@@ -231,14 +231,7 @@ public class EngineBukkitPlayer implements BukkitPlayer {
         }
 
         for (List<Punishment> punishmentCollection : punishmentList) {
-            Iterator<Punishment> iterator = punishmentCollection.iterator();
-
-            while (iterator.hasNext()) {
-                Punishment p = iterator.next();
-                if (!p.getPlayer().equals(uuid)) {
-                    iterator.remove();
-                }
-            }
+            punishmentCollection.removeIf(p -> uuids.contains(p.getPlayer()) && !p.getPlayer().equals(uniqueId));
         }
     }
 }

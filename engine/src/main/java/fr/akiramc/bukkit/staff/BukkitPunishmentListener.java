@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.staff;
 
+import com.google.common.collect.Sets;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.shared.API;
@@ -19,9 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class BukkitPunishmentListener implements PacketListener {
@@ -88,7 +87,7 @@ public class BukkitPunishmentListener implements PacketListener {
 
     @IncomingPacketHandler
     public void onRemoveAlt(ProfileAltRemovePacket packet) {
-        List<UUID> uuids = new ArrayList<>(List.of(packet.getUniqueId(), packet.getAltUniqueId()));
+        Set<UUID> uuids = Set.of(packet.getUniqueId(), packet.getAltUniqueId());
 
         for (UUID uuid : uuids) {
             EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(uuid);
@@ -96,7 +95,7 @@ public class BukkitPunishmentListener implements PacketListener {
                 continue;
             }
 
-            bukkitPlayer.removeAltPunishment(uuid);
+            bukkitPlayer.removeAltPunishment(uuids);
         }
     }
 

@@ -14,7 +14,7 @@ import fr.akiramc.shared.util.TimeUtil;
 import java.util.List;
 import java.util.UUID;
 
-public class EngineStaffHandler implements StaffHandler{
+public class EngineStaffHandler implements StaffHandler {
     private final BukkitEngine bukkitEngine;
 
     public EngineStaffHandler(BukkitEngine bukkitEngine) {
