@@ -115,7 +115,6 @@ public class ProfileMenu extends GlassMenu {
             List<String> lore = CC.translateList(player, "profile_description",
                     rank.getName(),
                     targetProfile.getRanks().hasUnlimitedHosts() ? "∞" : String.valueOf(targetProfile.getHosts()),
-                    String.valueOf(targetProfile.getAsHosts()),
                     coinsFormatted,
                     guild == null ? "§c" + CC.translate(player, "none") : "§b" + guild.getName(),
                     TimeUtil.formatDate(targetProfile.getFirstSeen()),

@@ -104,23 +104,6 @@ public class DebugCommands {
         profileHandler.saveProfile(clientProfile);
     }
 
-    @Command(names = "ashost", weight = 1000)
-    public void asHost(Player sender, @Param(name = "pseudo", completePlayers = true) String name, @Param(name = "host") int host) {
-        ProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
-
-        API.getExecutorService().execute(() -> {
-            Profile profile = profileHandler.loadProfile(name);
-            if (profile == null) {
-                sender.sendMessage(CC.prefix("§cCe profile n'existe pas.", CC.AKIRA_PREFIX));
-                return;
-            }
-
-            profile.setAsHosts(host);
-            profileHandler.saveProfile(profile);
-            sender.sendMessage(CC.prefix("Tu as mis §a" + host + "§f hosts à §a" + name + "§f.", CC.AKIRA_PREFIX));
-        });
-    }
-
     @Command(names = "resethostcooldown", weight = RankWeight.ADMIN)
     public void resetHostCooldown(Player sender, @Param(name = "pseudo", completePlayers = true) String name) {
         ProfileHandler profileHandler = bukkitEngine.getClientAPI().getProfileHandler();
