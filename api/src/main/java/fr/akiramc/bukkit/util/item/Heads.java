@@ -218,6 +218,9 @@ public enum Heads {
             "A4NGQ5MTczZmU0ODc4ODY0NTM3NzQ2MjZiMjRiZDhjZmVjYzc3YjNmIn19fQ==",
             new ItemStack(Material.DIAMOND)),
 
+    MUMBLE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmYzYjFiNjQ0YmZhYmY4ZW" +
+            "NlMzhmNjUwNTEzNmQ1NDgyNDllMmE3Yjc0ODlkY2U3YTk4YTgxYWQ4NjI5OWQ3OCJ9fX0=", new ItemStack(Material.JUKEBOX)),
+
     FIRE_CHARGE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWMyZTlkODM5NWNhY2Q5OTIyOD" +
             "Y5YzE1MzczY2Y3Y2IxNmRhMGE1Y2U1ZjNjNjMyYjE5Y2ViMzkyOWM5YTExIn19fQ==", new ItemStack(Material.FIREBALL)),
     MUZAN("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTU3YmJlMjczODNhMzNjMmZmM2IzYjAw" +
