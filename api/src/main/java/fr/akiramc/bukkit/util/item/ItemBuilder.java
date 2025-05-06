@@ -4,8 +4,12 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.server.ServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
 import net.minecraft.server.v1_8_R3.NBTTagList;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -328,7 +332,8 @@ public class ItemBuilder {
     }
 
     public ItemStack toItemStack() {
-        if (hideFlags) {
+        ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
+        if (hideFlags && !(currentServer instanceof UHCServerData) && !(currentServer instanceof GameServerData)) {
             return hideAllNMS().is;
         }
 
