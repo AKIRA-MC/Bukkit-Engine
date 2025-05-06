@@ -4,11 +4,8 @@ import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.player.command.staff.PunishmentCommand;
 import fr.akiramc.bukkit.util.StringUtil;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltAddPacket;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
-import fr.akiramc.shared.protocol.ProtocolHandler;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.punishment.Punishment;
-import fr.akiramc.shared.punishment.protocol.*;
 import fr.akiramc.shared.util.TimeUtil;
 
 import java.util.List;
@@ -23,15 +20,8 @@ public class EngineStaffHandler implements StaffHandler {
         CommandHandler commandHandler = bukkitEngine.getCommandHandler();
         PunishmentCommand.registerCommands(bukkitEngine, commandHandler);
 
-        ProtocolHandler protocolHandler = bukkitEngine.getClientAPI().getProtocolHandler();
-
-        BukkitPunishmentListener punishmentListener = new BukkitPunishmentListener(bukkitEngine, this);
-        protocolHandler.registerAdapter(PunishmentAddPacket.class, punishmentListener);
-        protocolHandler.registerAdapter(PunishmentRemovePacket.class, punishmentListener);
-        protocolHandler.registerAdapter(PunishmentUpdatePacket.class, punishmentListener);
-
-        protocolHandler.registerAdapter(ProfileAltRemovePacket.class, punishmentListener);
-        protocolHandler.registerAdapter(ProfileAltAddPacket.class, punishmentListener);
+        PunishmentListener punishmentListener = new PunishmentListener(bukkitEngine, this);
+        API.getEventHandler().registerEvents(punishmentListener);
     }
 
     @Override

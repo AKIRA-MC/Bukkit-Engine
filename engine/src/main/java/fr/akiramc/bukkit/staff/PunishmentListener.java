@@ -1,19 +1,17 @@
 package fr.akiramc.bukkit.staff;
 
-import com.google.common.collect.Sets;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.event.Listener;
+import fr.akiramc.shared.event.Subscribe;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltAddPacket;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
-import fr.akiramc.shared.protocol.IncomingPacketHandler;
-import fr.akiramc.shared.protocol.PacketListener;
+import fr.akiramc.shared.profile.modules.alts.event.AltEvent;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
-import fr.akiramc.shared.punishment.protocol.*;
+import fr.akiramc.shared.punishment.event.list.*;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.BukkitServerData;
 import lombok.RequiredArgsConstructor;
@@ -23,18 +21,18 @@ import org.bukkit.entity.Player;
 import java.util.*;
 
 @RequiredArgsConstructor
-public class BukkitPunishmentListener implements PacketListener {
+public class PunishmentListener implements Listener {
 
     private final BukkitEngine bukkitEngine;
     private final EngineStaffHandler staffHandler;
 
-    @IncomingPacketHandler
-    public void onAdd(PunishmentAddPacket packet) {
-        Punishment punishment = packet.getPunishment();
+    @Subscribe
+    public void onAdd(PunishmentAddEvent event) {
+        Punishment punishment = event.getPunishment();
         ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
         BukkitServerData currentServer = serverData instanceof BukkitServerData ? (BukkitServerData) serverData : null;
 
-        if(punishment.getType() != PunishmentType.MUTE && punishment.getType() != PunishmentType.BAN) {
+        if (punishment.getType() != PunishmentType.MUTE && punishment.getType() != PunishmentType.BAN) {
             return;
         }
 
@@ -63,17 +61,17 @@ public class BukkitPunishmentListener implements PacketListener {
         }
     }
 
-    @IncomingPacketHandler
-    public void onRemove(PunishmentRemovePacket packet) {
-        Punishment punishment = packet.getPunishment();
+    @Subscribe
+    public void onRemove(PunishmentRemoveEvent event) {
+        Punishment punishment = event.getPunishment();
 
         for (EngineBukkitPlayer player : bukkitEngine.getPlayerHandler().getPlayers().values()) {
             player.removePunishment(punishment);
         }
     }
 
-    @IncomingPacketHandler
-    public void onUpdate(PunishmentUpdatePacket packet) {
+    @Subscribe
+    public void onUpdate(PunishmentUpdateEvent packet) {
         Punishment punishment = packet.getPunishment();
 
         if (punishment.getType() != PunishmentType.MUTE && punishment.getType() != PunishmentType.BAN) {
@@ -85,9 +83,10 @@ public class BukkitPunishmentListener implements PacketListener {
         }
     }
 
-    @IncomingPacketHandler
-    public void onRemoveAlt(ProfileAltRemovePacket packet) {
-        Set<UUID> uuids = Set.of(packet.getUniqueId(), packet.getAltUniqueId());
+    @Subscribe
+    public void onRemoveAlt(AltEvent event) {
+        AltEvent.Result result = event.getResult();
+        Set<UUID> uuids = Set.of(event.getUniqueId(), event.getAltUniqueId());
 
         for (UUID uuid : uuids) {
             EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(uuid);
@@ -95,29 +94,22 @@ public class BukkitPunishmentListener implements PacketListener {
                 continue;
             }
 
-            bukkitPlayer.removeAltPunishment(uuids);
-        }
-    }
-
-    @IncomingPacketHandler
-    public void onAddAlt(ProfileAltAddPacket packet) {
-        List<UUID> uuids = new ArrayList<>(List.of(packet.getUniqueId(), packet.getAltUniqueId()));
-
-        for (UUID uuid : uuids) {
-            EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(uuid);
-            if (bukkitPlayer == null) {
+            if (result == AltEvent.Result.REMOVE) {
+                bukkitPlayer.removeAltPunishment(uuids);
                 continue;
             }
 
-            PunishmentHandler punishmentHandler = API.getPunishmentHandler();
-            List<Punishment> punishments = punishmentHandler.getActivePunishmentsWithAlts(uuid);
+            if (result == AltEvent.Result.ADD) {
+                PunishmentHandler punishmentHandler = API.getPunishmentHandler();
+                List<Punishment> punishments = punishmentHandler.getActivePunishmentsWithAlts(uuid);
 
-            for (Punishment punishment : punishments) {
-                if (punishment.getType() != PunishmentType.BAN && punishment.getType() != PunishmentType.MUTE) {
-                    continue;
+                for (Punishment punishment : punishments) {
+                    if (punishment.getType() != PunishmentType.BAN && punishment.getType() != PunishmentType.MUTE) {
+                        continue;
+                    }
+
+                    bukkitPlayer.addPunishment(punishment);
                 }
-
-                bukkitPlayer.addPunishment(punishment);
             }
         }
     }

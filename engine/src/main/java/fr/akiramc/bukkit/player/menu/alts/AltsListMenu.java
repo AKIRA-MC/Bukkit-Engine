@@ -13,7 +13,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
+import fr.akiramc.shared.profile.modules.alts.protocol.packet.ProfileAltRemovePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
