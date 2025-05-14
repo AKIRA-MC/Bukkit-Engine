@@ -216,7 +216,7 @@ public class ServerSelectorMenu extends GlassMenu {
                 player.sendMessage();
                 player.sendMessage(" §f[§e⭐§f] §eAchète un grade sur notre boutique");
                 player.sendMessage("     §epour créer une partie personnalisée.");
-                player.sendMessage(" §f[§6☰§f] §6https://store.akiramc.fr");
+                player.sendMessage(" §f[§6☰§f] §6https://akiramc.net/store");
                 player.sendMessage();
                 player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
                 playFail(player);

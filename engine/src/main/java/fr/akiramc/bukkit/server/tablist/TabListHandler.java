@@ -43,7 +43,7 @@ public class TabListHandler {
             header = """
                §8» §6§lAKIRA §8«""";
             footer = """
-               §8» §7Boutique: §3store.akiramc.fr §8«""";
+               §8» §7Boutique: §3akiramc.net/store §8«""";
         } else {
             int ping = ((CraftPlayer) player).getHandle().ping;
             int players = API.getServerHandler().getNetworkPlayers().size();
@@ -62,7 +62,7 @@ public class TabListHandler {
             String endFooter = """
                 §e
                 §8» §7Discord: §9discord.gg/akiramc §8«
-                §8» §7Boutique: §6store.akiramc.fr §8«
+                §8» §7Boutique: §6akiramc.net/store §8«
                 """;
             String playerFooter = tabListOverrider == null ? null : tabListOverrider.getFooter(player);
             if (playerFooter != null) {
