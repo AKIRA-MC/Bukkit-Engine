@@ -13,6 +13,7 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.BukkitServerData;
+import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -70,6 +71,10 @@ public class ChatListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
+        }
+
+        if (serverData instanceof PracticeServerData) {
+            return;
         }
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
