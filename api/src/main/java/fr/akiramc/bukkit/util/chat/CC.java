@@ -4,6 +4,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Location;
 import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
 
@@ -58,5 +59,20 @@ public class CC {
     public static String translate(String prefix, Player player, String key, String... placeholders) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         return prefix(API.getTranslationHandler().getTranslation(profile, key, placeholders), prefix);
+    }
+
+    public static String translateOrDefault(Player player, String key, String defaultValue, String... placeholders) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return API.getTranslationHandler().getOrCreateTranslation(profile, key, defaultValue, placeholders);
+    }
+
+    public static List<String> translateListOrDefault(Player player, String key, String defaultValue, String... placeholders) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return API.getTranslationHandler().getOrCreateTranslations(profile, key, defaultValue, placeholders);
+    }
+
+    public static String translateOrDefault(String prefix, Player player, String key, String defaultValue, String... placeholders) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return prefix(API.getTranslationHandler().getOrCreateTranslation(profile, key, defaultValue, placeholders), prefix);
     }
 }
