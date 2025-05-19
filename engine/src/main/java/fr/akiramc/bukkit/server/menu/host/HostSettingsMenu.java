@@ -114,7 +114,7 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
     private class MumbleButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.QUARTZ).setName("§b§lMumble").setLore(
+            return new ItemBuilder(Heads.MUMBLE.createItemStack(player)).setName("§b§lMumble").setLore(
                     "§7Permet d'§aactiver§7 ou de",
                     "§cdésactiver §7le mumble",
                     "§7automatisé sur votre §bpartie§f.",
