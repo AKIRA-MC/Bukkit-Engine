@@ -41,8 +41,27 @@ public class PageButton extends Button {
     @Override
     public void clicked(final Player player, final int i, final ClickType clickType, final int hb) {
         lastClick = System.currentTimeMillis();
-        if (this.hasNext(player) && menu.onChangePage(player, this.menu.getPage() + this.mod)) {
-            this.menu.modPage(player, this.mod);
+
+        int pagesToMove = this.mod;
+
+        if (clickType.isShiftClick()) {
+            pagesToMove = this.mod * 10;
+        }
+
+        int targetPage = this.menu.getPage() + pagesToMove;
+        int maxPage = this.menu.getPages(player);
+        int minPage = 1;
+
+        if (targetPage > maxPage) {
+            targetPage = maxPage;
+        } else if (targetPage < minPage) {
+            targetPage = minPage;
+        }
+
+        int actualPageDiff = targetPage - this.menu.getPage();
+
+        if (actualPageDiff != 0 && menu.onChangePage(player, targetPage)) {
+            this.menu.modPage(player, actualPageDiff);
             InventoryUpdate.updateInventory(player, menu.getTitle(player));
             menu.onPostChangePage(player, this.menu.getPage());
         }
