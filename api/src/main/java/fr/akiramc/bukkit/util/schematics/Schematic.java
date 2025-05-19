@@ -18,6 +18,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -203,11 +204,23 @@ public class Schematic {
                 }
             }
 
-            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-                for (Vector3i chunkPosition : preChunks) {
-                    pasteLocation.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
+            List<Vector3i> chunkQueue = new ArrayList<>(preChunks);
+            final int chunksPerTick = 5;
+
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    if (chunkQueue.isEmpty()) {
+                        this.cancel();
+                        return;
+                    }
+
+                    for (int i = 0; i < chunksPerTick && !chunkQueue.isEmpty(); i++) {
+                        Vector3i chunkPosition = chunkQueue.remove(0);
+                        pasteLocation.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
+                    }
                 }
-            });
+            }.runTaskTimer(BukkitAPI.getPlugin(), 0L, 1L);
 
             tempListener = new Listener() {
                 @EventHandler
@@ -219,12 +232,6 @@ public class Schematic {
                 }
             };
             Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> Bukkit.getPluginManager().registerEvents(tempListener, BukkitAPI.getPlugin()));
-
-            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-                for (Vector3i chunkPosition : preChunks) {
-                    pasteLocation.getWorld().loadChunk(chunkPosition.getX(), chunkPosition.getZ(), true);
-                }
-            });
 
             long time = System.currentTimeMillis();
             boolean finished = false;
