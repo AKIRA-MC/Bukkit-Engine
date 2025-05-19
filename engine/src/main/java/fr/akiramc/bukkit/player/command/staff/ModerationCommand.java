@@ -48,7 +48,13 @@ public class ModerationCommand {
         BukkitAPI.getMenuHandler().openMenu(player, new ViewInventoryMenu(target, null));
     }
 
-    @Command(names = {"info", "ping", "ms", "lag", "tps"})
+    @Command(names = {"ping", "ms"})
+    public void ping(Player sender, @Param(name = "player", baseValue = "self") Player target) {
+        int ping = target.spigot().getPing();
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "ping_message", target.getName(), String.valueOf(ping)));
+    }
+
+    @Command(names = {"info", "lag", "tps"})
     public void execute(Player sender, @Param(name = "custom", baseValue = "default") String custom) {
         long serverTime = ManagementFactory.getRuntimeMXBean().getStartTime();
         String uptime = DurationFormatUtils.formatDurationWords(System.currentTimeMillis() - serverTime, true, true);
