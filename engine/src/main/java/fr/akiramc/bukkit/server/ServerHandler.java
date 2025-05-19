@@ -27,7 +27,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mode.Mode;
 import fr.akiramc.shared.mode.impl.MiniGameMode;
-import fr.akiramc.shared.mode.impl.UHCMode;
+import fr.akiramc.shared.mode.impl.uhc.UHCMode;
 import fr.akiramc.shared.mode.protocol.ModeRemovePacket;
 import fr.akiramc.shared.mode.protocol.ModeUpdatePacket;
 import fr.akiramc.shared.profile.Profile;
