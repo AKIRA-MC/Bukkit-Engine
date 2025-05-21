@@ -7,12 +7,15 @@ import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.player.EnginePlayerHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.screenshare.ScreenShareHandler;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -87,7 +90,18 @@ public class ProfileListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        bukkitEngine.getScoreboardHandler().onPlayerJoin(event.getPlayer());
+        Player player = event.getPlayer();
+        bukkitEngine.getScoreboardHandler().onPlayerJoin(player);
+
+        ScreenShareHandler screenShareHandler = API.getScreenShareHandler();
+        if (screenShareHandler.getScreenShare(player.getUniqueId()) != null) {
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+                if (profile.getRanks().getActiveGrants().stream().anyMatch(grant -> grant.getRank().getWeight() == 27)) {
+                    onlinePlayer.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "screenshare_joined", player.getName()));
+                }
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

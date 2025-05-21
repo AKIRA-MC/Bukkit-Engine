@@ -25,7 +25,7 @@ public class ScreenShareCommand {
     private final BukkitEngine bukkitEngine;
 
     @SubCommand(names = "add", description = "Ajouter un joueur de la liste", weight = RankWeight.RESP)
-    public void add(Player sender, @Param(name = "joueur") String targetName) {
+    public void add(Player sender, @Param(name = "joueur", completePlayers = true) String targetName) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
             sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", targetName));
@@ -49,7 +49,7 @@ public class ScreenShareCommand {
     }
 
     @SubCommand(names = "remove", description = "Supprimer un joueur de la liste", weight = RankWeight.RESP)
-    public void remove(Player sender, @Param(name = "joueur") String targetName) {
+    public void remove(Player sender, @Param(name = "joueur", completePlayers = true) String targetName) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
             sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", targetName));
@@ -75,6 +75,12 @@ public class ScreenShareCommand {
 
     @SubCommand(names = "list", description = "Afficher la liste des joueurs", weight = 27, async = true)
     public void list(Player sender) {
+        Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
+        if (profile.getRanks().getActiveGrants().stream().noneMatch(profileGrant -> profileGrant.getRank().getWeight() == 27)) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
+            return;
+        }
+
         BukkitAPI.getMenuHandler().openMenu(sender, new ScreenShareMenu());
     }
 }

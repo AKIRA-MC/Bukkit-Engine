@@ -15,12 +15,10 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.screenshare.ScreenShare;
 import fr.akiramc.shared.screenshare.ScreenShareHandler;
+import fr.akiramc.shared.screenshare.ScreenSharePriority;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.SkullType;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -90,8 +88,11 @@ public class ScreenShareMenu extends PaginatedMenu {
                     "",
                     color + "▪ §fAjouté: " + color + fromName,
                     color + "▪ §fDate: " + color + TimeUtil.formatDate(screenShare.getAddedAt()),
+                    color + "▪ §fPriorité: " + CC.translate(player, screenShare.getPriority().getTranslationKey()),
                     "",
-                    CC.CLICK_ME
+                    "§6§l» §eClique pour gérer le joueur",
+                    "§6§l» §eClic-molette: §fChanger la priorité",
+                    "§6§l» §cTouche-drop: §fSupprimer"
             ));
 
             builder.setLore(lore);
@@ -106,12 +107,33 @@ public class ScreenShareMenu extends PaginatedMenu {
                 return;
             }
 
+            if (clickType == ClickType.DROP) {
+                ScreenShareHandler screenShareHandler = API.getScreenShareHandler();
+                screenShareHandler.removeScreenShare(screenShare);
+                player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+                return;
+            }
+
+            if (clickType == ClickType.MIDDLE) {
+                ScreenShareHandler screenShareHandler = API.getScreenShareHandler();
+                ScreenSharePriority priority = screenShare.getPriority();
+                screenShare.setPriority(priority.getNext());
+                screenShareHandler.saveScreenShare(screenShare);
+                player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+                return;
+            }
+
             Guild guild = profile.getGuild();
             if (guild == null && profile.getGuildId() != null) {
                 guild = API.getGuildHandler().loadGuildSync(profile.getGuildId());
             }
 
             BukkitAPI.getMenuHandler().openMenu(player, new ManagePlayerMenu(BukkitEngine.getInstance(), profile, guild, ScreenShareMenu.this));
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return clickType == ClickType.MIDDLE || clickType == ClickType.DROP;
         }
     }
 }
