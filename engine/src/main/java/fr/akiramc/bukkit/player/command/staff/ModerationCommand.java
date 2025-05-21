@@ -106,32 +106,54 @@ public class ModerationCommand {
             return;
         }
 
-        if (frozen) {
-            target.removeMetadata("frozen", bukkitEngine);
-
-            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unfreeze_player", target.getName()));
-            target.sendMessage(CC.translate(CC.AKIRA_PREFIX, target, "unfreeze_player_target", sender.getName()));
-            target.removePotionEffect(PotionEffectType.BLINDNESS);
-            SitUtil.sit(target, false);
-        } else {
-            target.setMetadata("frozen", new FixedMetadataValue(bukkitEngine, true));
-
-            target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, Integer.MAX_VALUE, 100, false, false));
-
-            SitUtil.sit(target, true);
-
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                onlinePlayer.sendMessage(CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "freeze_broadcast", target.getName()));
-            }
-
-            target.closeInventory();
-
-            new Scheduler.Builder()
-                    .addSupplierCanceller(() -> !target.isOnline())
-                    .addSupplierCanceller(() -> !target.hasMetadata("frozen"))
-                    .asTimerTask(10 * 20)
-                    .asTask(() -> target.sendMessage(CC.translate(target, "freeze_alert"))).run();
+        if (playerProfile.getRanks().getActiveGrants().stream().noneMatch(profileGrant -> profileGrant.getRank().getWeight() == 27)) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
+            return;
         }
+
+        if (frozen) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "freeze_player_already_frozen", target.getName()));
+            return;
+        }
+
+        target.setMetadata("frozen", new FixedMetadataValue(bukkitEngine, true));
+
+        target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, Integer.MAX_VALUE, 100, false, false));
+
+        SitUtil.sit(target, true);
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            onlinePlayer.sendMessage(CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "freeze_broadcast", target.getName()));
+        }
+
+        target.closeInventory();
+
+        new Scheduler.Builder()
+                .addSupplierCanceller(() -> !target.isOnline())
+                .addSupplierCanceller(() -> !target.hasMetadata("frozen"))
+                .asTimerTask(10 * 20)
+                .asTask(() -> target.sendMessage(CC.translate(target, "freeze_alert"))).run();
+    }
+
+    @Command(names = "unfreeze" , weight = RankWeight.MOD_TEST)
+    public void unfreezePlayer(Player sender, @Param(name = "player") Player target) {
+        if (!target.hasMetadata("frozen")) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unfreeze_player_not_frozen", target.getName()));
+            return;
+        }
+
+        Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
+        if (profile.getRanks().getActiveGrants().stream().noneMatch(profileGrant -> profileGrant.getRank().getWeight() == 27)) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
+            return;
+        }
+
+        target.removeMetadata("frozen", bukkitEngine);
+        target.removePotionEffect(PotionEffectType.BLINDNESS);
+        SitUtil.sit(target, false);
+
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unfreeze_player", target.getName()));
+        target.sendMessage(CC.translate(CC.AKIRA_PREFIX, target, "unfreeze_player_target", sender.getName()));
     }
 
     @Command(names = "killall", weight = RankWeight.ADMIN)
