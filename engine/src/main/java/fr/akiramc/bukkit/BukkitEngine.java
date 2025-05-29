@@ -120,15 +120,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.adventure = BukkitAudiences.create(this);
         this.entityHider = new EntityHider(this);
         this.footballHandler = new FootballHandler(this);
-        try {
-            this.lootboxHandler = new LootboxHandler(this);
-        } catch (Exception e) {
-            System.out.println("ERROR");
-            System.out.println("ERROR");
-            System.out.println("ERROR");
-            System.out.println("ERROR");
-            e.printStackTrace();
-        }
+        this.lootboxHandler = new LootboxHandler(this);
 
         PacketEvents.getAPI().init();
 
