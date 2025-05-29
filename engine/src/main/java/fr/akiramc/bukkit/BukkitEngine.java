@@ -9,6 +9,7 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import fr.akiramc.bukkit.bossbar.EngineBossBarHandler;
 import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.effect.EngineEffectHandler;
+import fr.akiramc.bukkit.lootboxes.LootboxHandler;
 import fr.akiramc.bukkit.menu.EngineMenuHandler;
 import fr.akiramc.bukkit.nametag.EngineNametagHandler;
 import fr.akiramc.bukkit.overrider.BukkitMenuOverrider;
@@ -70,6 +71,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private ServerHandler serverHandler;
     private EngineStaffHandler staffHandler;
     private EntityHider entityHider;
+    private LootboxHandler lootboxHandler;
 
     private TabListHandler tabListHandler = null;
     private MenuOverrider menuOverrider = null;
@@ -118,6 +120,15 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.adventure = BukkitAudiences.create(this);
         this.entityHider = new EntityHider(this);
         this.footballHandler = new FootballHandler(this);
+        try {
+            this.lootboxHandler = new LootboxHandler(this);
+        } catch (Exception e) {
+            System.out.println("ERROR");
+            System.out.println("ERROR");
+            System.out.println("ERROR");
+            System.out.println("ERROR");
+            e.printStackTrace();
+        }
 
         PacketEvents.getAPI().init();
 
