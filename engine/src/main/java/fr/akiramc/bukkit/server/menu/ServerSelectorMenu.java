@@ -187,7 +187,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     "§8[§c?§8] §8Demande un grade §3Kyoto",
                     " ",
                     "§7Permet de créer un serveur §ahost",
-                    "§7que vous tu peux §bpersonnaliser",
+                    "§7que tu peux §bpersonnaliser",
                     "§7entièrement.",
                     " ",
                     CC.CLICK_ME
@@ -258,16 +258,6 @@ public class ServerSelectorMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
-            EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
-            BukkitServerType bukkitServerType = mode instanceof UHCMode ? BukkitServerType.UHC : BukkitServerType.GAMES;
-
-            Punishment punishment = bukkitPlayer.getPunishment(bukkitServerType, PunishmentType.BAN);
-            if(punishment != null) {
-                player.sendMessage(bukkitEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
-                return;
-            }
-
-
             if (mode.isQueue() && mode instanceof MiniGameMode miniGameMode) {
                 if (clickType.equals(ClickType.LEFT)) {
                     API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), miniGameMode);
