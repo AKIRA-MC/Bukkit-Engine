@@ -112,6 +112,7 @@ public class ServerHandler {
 
         commandHandler.registerCommands(new DebugCommands(bukkitEngine));
         commandHandler.registerCommandWithSubCommands(new PlayerCommand(bukkitEngine));
+        commandHandler.registerCommandWithSubCommands(new LevelCommand(bukkitEngine));
         commandHandler.registerCommands(new StopCommand(bukkitEngine));
         commandHandler.registerCommandWithSubCommands(new TwoFactorCommand(bukkitEngine));
         commandHandler.registerCommands(new UtilitiesCommand(bukkitEngine));
