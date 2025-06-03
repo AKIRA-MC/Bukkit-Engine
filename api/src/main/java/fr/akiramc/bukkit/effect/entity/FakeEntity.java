@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.effect.entity;
 
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityMoveHandler;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntitySpawnHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -123,6 +124,8 @@ public interface FakeEntity {
      * @param interactionHandler The interaction handler to set.
      */
     void setInteractionHandler(FakeEntityInteractionHandler interactionHandler);
+
+    void setSpawnHander(FakeEntitySpawnHandler spawnHandler);
 
     /**
      * Defines the visibility handler of the fake entity.

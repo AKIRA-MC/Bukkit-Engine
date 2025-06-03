@@ -212,6 +212,9 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
             }
 
             for (Player viewer : viewers) {
+                if (EngineBukkitFakeEntity.this.spawnHandler != null) {
+                    EngineBukkitFakeEntity.this.spawnHandler.onSpawn(entity, viewer);
+                }
                 NMS.getPlayerAccess().sendPacket(viewer, spawnPacket);
             }
 
