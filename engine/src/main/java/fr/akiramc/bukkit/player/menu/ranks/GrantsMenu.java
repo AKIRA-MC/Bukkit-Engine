@@ -8,6 +8,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -115,8 +116,13 @@ public class GrantsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            Profile apiProfile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (apiProfile == null || !apiProfile.getRanks().hasPermission(RankWeight.RESP)) {
+                player.sendMessage(CC.error("Vous n'avez pas la permission de supprimer ce grade."));
+                return;
+            }
 
-            if (clickType.equals(ClickType.DROP)) {
+            if (clickType.equals(ClickType.DROP) && apiProfile.getRanks().hasPermission(grant.getRank().getWeight())) {
                 profile.getRanks().deleteGrant(grant);
                 API.getProfileHandler().saveProfile(profile);
             }
