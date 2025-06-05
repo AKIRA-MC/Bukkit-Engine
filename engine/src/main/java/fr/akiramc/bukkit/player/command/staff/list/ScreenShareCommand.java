@@ -20,7 +20,7 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@MainCommand(displayName = "ScreenShare", names = {"screenshare", "sslist"}, helpCommand = "help", description = "Permet de gérer la liste des screenshares", weight = 27)
+@MainCommand(displayName = "ScreenShare", names = {"ss", "screenshare"}, keyDescription = true, helpCommand = "help", weight = 27)
 public class ScreenShareCommand {
     private final BukkitEngine bukkitEngine;
 

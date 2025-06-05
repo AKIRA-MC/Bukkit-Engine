@@ -48,7 +48,7 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
     public BukkitSubCommand(EngineCommandHandler handler, Object instance, MainCommand command, String usage, List<String> aliases,
                             String forcedName, Method... methods) {
-        super(forcedName == null ? command.names()[0] : forcedName, command.description(), usage, aliases);
+        super(forcedName == null ? command.names()[0] : forcedName, "empty", usage, aliases);
 
         List<Method> methodList = new ArrayList<>(Arrays.asList(methods));
         String name = command.names()[0];
