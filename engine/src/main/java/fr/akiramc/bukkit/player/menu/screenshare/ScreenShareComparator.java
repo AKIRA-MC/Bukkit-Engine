@@ -19,8 +19,6 @@ public class ScreenShareComparator implements Comparator<ScreenShare> {
             return 1;
         }
 
-        return o1.getPriority().ordinal() != o2.getPriority().ordinal()
-                ? Integer.compare(o1.getPriority().ordinal(), o2.getPriority().ordinal())
-                : Long.compare(o1.getAddedAt(), o2.getAddedAt());
+        return Long.compare(o1.getAddedAt(), o2.getAddedAt());
     }
 }

@@ -24,7 +24,7 @@ import java.util.UUID;
 public class ScreenShareCommand {
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "add", description = "Ajouter un joueur de la liste", weight = RankWeight.RESP)
+    @SubCommand(names = "add", description = "ss_command_add", weight = RankWeight.RESP)
     public void add(Player sender, @Param(name = "joueur", completePlayers = true) String targetName) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
@@ -48,7 +48,7 @@ public class ScreenShareCommand {
         sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "screenshare_added", targetName));
     }
 
-    @SubCommand(names = "remove", description = "Supprimer un joueur de la liste", weight = RankWeight.RESP)
+    @SubCommand(names = "remove", description = "ss_command_remove", weight = RankWeight.RESP)
     public void remove(Player sender, @Param(name = "joueur", completePlayers = true) String targetName) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
@@ -73,7 +73,7 @@ public class ScreenShareCommand {
         sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "screenshare_removed", targetName));
     }
 
-    @SubCommand(names = "list", description = "Afficher la liste des joueurs", weight = 27, async = true)
+    @SubCommand(names = "list", description = "ss_command_list", weight = 27, async = true)
     public void list(Player sender) {
         Profile profile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (profile.getRanks().getActiveGrants().stream().noneMatch(profileGrant -> profileGrant.getRank().getWeight() == 27)) {
