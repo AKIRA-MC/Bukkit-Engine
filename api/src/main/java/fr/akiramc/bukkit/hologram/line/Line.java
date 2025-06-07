@@ -24,8 +24,8 @@ public abstract class Line<T extends FakeEntity> {
      * @param location The location of the line.
      */
     public void create(Hologram hologram, Location location) {
-        fakeEntity.setVisibilityHandler(visibilityHandler != null ? visibilityHandler : hologram.getGlobalVisibilityHandler());
         fakeEntity.setInteractionHandler(interactionHandler != null ? interactionHandler : hologram.getGlobalInteractionHandler());
+        fakeEntity.setVisibilityHandler(visibilityHandler != null ? visibilityHandler : hologram.getGlobalVisibilityHandler());
     }
 
     /**
