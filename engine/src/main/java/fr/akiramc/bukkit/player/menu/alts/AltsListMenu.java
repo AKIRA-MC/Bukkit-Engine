@@ -1,19 +1,22 @@
 package fr.akiramc.bukkit.player.menu.alts;
 
+import com.hazelcast.query.impl.predicates.MultiPartitionPredicateImpl;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
-import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
+import fr.akiramc.shared.ip.alt.Alt;
+import fr.akiramc.shared.ip.profile.AltProfile;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.alts.Alt;
-import fr.akiramc.shared.profile.modules.alts.protocol.packet.ProfileAltRemovePacket;
+import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
@@ -26,14 +29,83 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 @RequiredArgsConstructor
-public class AltsListMenu extends SmallPaginatedMenu {
+public class AltsListMenu extends PaginatedMenu {
+    public static final SimpleDateFormat SIMPLE_DATE_FORMAT = new SimpleDateFormat("MMM dd, yyyy");
+    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MMM dd, yyyy 'at' HH:mm");
+
     private final Menu oldMenu;
     private final Profile profile;
+    private AltProfile altProfile = null;
+
+    private boolean showUnlinked = false;
+
+    private final Map<UUID, List<Punishment>> punishmentsCache = new HashMap<>();
+
+    @Override
+    public int getGlassColor() {
+        return 14;
+    }
+
+    @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        for (int i : new int[]{2, 3, 4, 5, 6, 18, 26, 38, 39, 41, 42}) {
+            buttons.put(i, new GlassButton(15));
+        }
+
+        buttons.put(4, new Button() {
+            @Override
+            public ItemStack getItem(Player player) {
+                return new ItemBuilder(Material.HOPPER).setName(CC.translate(player, "grid_accounts_menu_filter_title"))
+                        .setLore(CC.translateList(player, "grid_accounts_menu_filter_lore"))
+                        .addLoreLine(" ")
+                        .addLoreLine(
+                                " " + (showUnlinked ? "§8" : "§2") + "▪ " + (showUnlinked ? "§7" : "§a") + CC.translate(player, "grid_accounts_menu_filter_lore_1")
+                        ).addLoreLine(
+                                " " + (showUnlinked ? "§2" : "§8") + "▪ " + (showUnlinked ? "§a" : "§7") + CC.translate(player, "grid_accounts_menu_filter_lore_2")
+                        ).addLoreLine(" ").addLoreLine(CC.translate(player, "grid_accounts_menu_click_me"))
+                        .toItemStack();
+            }
+
+            @Override
+            public void clicked(Player player, ClickType clickType) {
+                showUnlinked = !showUnlinked;
+            }
+
+            @Override
+            public boolean shouldUpdate(Player player, ClickType clickType) {
+                return true;
+            }
+        });
+
+        return buttons;
+    }
+
+    @Override
+    public void onOpen(Player player) {
+        if (this.alreadyRequested) {
+            return;
+        }
+        alreadyRequested = true;
+
+        API.getIpHandler().loadAltProfile(profile.getUniqueId(), altProfile1 -> {
+            this.altProfile = altProfile1;
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
+
+            API.getExecutorService().execute(() -> {
+                for (Alt alt : altProfile1.getAlts()) {
+                    punishmentsCache.put(alt.getTargetId(), API.getPunishmentHandler().getActivePunishments(alt.getTargetId(), PunishmentType.BAN));
+                }
+            });
+
+        });
+    }
 
     @Override
     public String getPrePaginatedTitle(Player player) {
@@ -44,7 +116,15 @@ public class AltsListMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (Alt alt : profile.getAlts().getAlts()) {
+        if (altProfile == null) {
+            return buttons;
+        }
+
+        for (Alt alt : altProfile.getAlts()) {
+            if (!showUnlinked && alt.isUnlinked()) {
+                continue;
+            }
+
             buttons.put(buttons.size(), new AltButton(alt));
         }
 
@@ -62,13 +142,45 @@ public class AltsListMenu extends SmallPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            String name = API.getProfileHandler().getUsername(alt.getUniqueId());
-            boolean banned = API.getPunishmentHandler().getActivePunishment(alt.getUniqueId(), PunishmentType.BAN) != null;
+            String name = API.getProfileHandler().getUsername(alt.getTargetId());
+            Punishment practiceBan = punishmentsCache.get(alt.getTargetId()).stream()
+                    .filter(punishment -> punishment.getServerType() == BukkitServerType.PRACTICE).findFirst().orElse(null);
 
-            List<String> lore = CC.translateList(player, "grid_accounts_menu_lore", name, profile.getName(),
-                    banned ? "§c" + CC.translate(player, "yes") : "§a" + CC.translate(player, "no"), TimeUtil.formatDate(alt.getMatchedTime()));
+            Punishment uhcBan = punishmentsCache.get(alt.getTargetId()).stream()
+                    .filter(punishment -> punishment.getServerType() == BukkitServerType.UHC).findFirst().orElse(null);
+
+            List<String> lore = CC.translateList(player, "grid_accounts_menu_lore",
+                    altProfile.getLastIp().getIp() + " (" + SIMPLE_DATE_FORMAT.format(new Date(altProfile.getLastIp().getDate())) + ")",
+                    altProfile.getLastIp().getIsp(),
+                    altProfile.getLastIp().getCountry(),
+                    altProfile.getLastIp().getRegion().replace("Î", "I"),
+                    altProfile.getLastIp().getCity(),
+                    DATE_FORMAT.format(new Date(alt.getDate())),
+                    alt.getLinkedIp().getIp()
+            );
+            if (practiceBan != null) {
+                lore.add(CC.translate(player, "grid_accounts_menu_lore_practice", practiceBan.getReason()));
+            }
+            if (uhcBan != null) {
+                lore.add(CC.translate(player, "grid_accounts_menu_lore_uhc", uhcBan.getReason()));
+            }
+
+            if (alt.getCount() > 0) {
+                lore.add(CC.translate(player, "grid_accounts_menu_lore_unlinks", String.valueOf(alt.getCount())));
+            }
+
+            if (alt.isUnlinked()) {
+                lore.add(" ");
+                lore.addAll(CC.translateList(player, "grid_accounts_menu_unlinked",
+                        API.getProfileHandler().getUsername(alt.getUnlinkedBy()),
+                        DATE_FORMAT.format(new Date(alt.getUnlinkedDate()))));
+            }
+
+            lore.add(" ");
+            lore.addAll(CC.translateList(player, "grid_accounts_menu_lore_end"));
+
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(name).setLore(lore)
-                    .setName((banned ? "§c" : "§6") + "§l" + name).toItemStack();
+                    .setName((practiceBan != null || uhcBan != null ? "§c" : "§6") + "§l" + name).toItemStack();
         }
 
         @Override
@@ -80,9 +192,9 @@ public class AltsListMenu extends SmallPaginatedMenu {
             }
 
             if (clickType == ClickType.LEFT) {
-                API.getProfileHandler().loadProfile(alt.getUniqueId(), profile -> {
+                API.getProfileHandler().loadProfile(alt.getTargetId(), profile -> {
                     if (profile == null) {
-                        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "unexistant_player", API.getProfileHandler().getUsername(alt.getUniqueId())));
+                        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "unexistant_player", API.getProfileHandler().getUsername(alt.getTargetId())));
                         return;
                     }
 
@@ -98,16 +210,10 @@ public class AltsListMenu extends SmallPaginatedMenu {
 
             if (clickType == ClickType.DROP) {
                 BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "grid_accounts_menu_remove_grid"), this.getItem(player),
-                        AltsListMenu.this, target -> {
-                    profile.getAlts().removeAlt(alt.getUniqueId());
-                    API.getProfileHandler().saveProfile(profile);
+                        AltsListMenu.this, _ -> {
+                    API.getIpHandler().unlinkAlt(altProfile, alt.getTargetId(), player.getUniqueId());
 
-                    API.getProfileHandler().loadProfile(alt.getUniqueId(), profile -> {
-                        profile.getAlts().removeAlt(AltsListMenu.this.profile.getUniqueId());
-                        API.getProfileHandler().saveProfile(profile);
-                    });
-
-                    API.getProtocolHandler().sendPacket(new ProfileAltRemovePacket(profile.getUniqueId(), alt.getUniqueId()));
+                    API.getIpHandler().loadAltProfile(alt.getTargetId(), altProfile1 -> API.getIpHandler().unlinkAlt(altProfile1, altProfile.getUniqueId(), player.getUniqueId()));
 
                     BukkitAPI.getMenuHandler().openMenu(player, AltsListMenu.this);
                 }));

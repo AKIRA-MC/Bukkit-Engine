@@ -546,6 +546,14 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
                 NMS.getPlayerAccess().sendPacket(viewer, removePacket);
                 NMS.getPlayerAccess().sendPacket(viewer, scoreboardPacket);
             }
+
+            if (showHealth) {
+                WrapperPlayServerScoreboardObjective deleteObjectivePacket = new WrapperPlayServerScoreboardObjective(
+                        "showhealth", WrapperPlayServerScoreboardObjective.ObjectiveMode.REMOVE, null, null);
+                for (Player viewer : viewers) {
+                    NMS.getPlayerAccess().sendPacket(viewer, deleteObjectivePacket);
+                }
+            }
         }
     }
 }

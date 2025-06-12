@@ -99,7 +99,7 @@ public class ScreenShareMenu extends GlassMenu {
 
         slot = 20;
         pageOffset = 6 * page;
-        buttons.put(19, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(5)
+        buttons.put(19, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(4)
                 .setName("§a§lPriorité Normale")
                 .setLore("§7Liste des joueurs en priorité normale")
                 .toItemStack()));
@@ -123,7 +123,7 @@ public class ScreenShareMenu extends GlassMenu {
 
         slot = 29;
         pageOffset = 6 * page;
-        buttons.put(28, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(1)
+        buttons.put(28, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(5)
                 .setName("§e§lBasse Priorité")
                 .setLore("§7Liste des joueurs en basse priorité")
                 .toItemStack()));

@@ -7,12 +7,25 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.player.menu.staff.ViewInventoryMenu;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.bukkit.util.StringUtil;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.hastebin.HasteBin;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ip.ClientIP;
+import fr.akiramc.shared.ip.IP;
+import fr.akiramc.shared.ip.collection.ClientIPCollection;
+import fr.akiramc.shared.ip.profile.AltProfile;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.ComponentBuilder;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.MinecraftServer;
 import org.apache.commons.lang.time.DurationFormatUtils;
 import org.bukkit.Bukkit;
@@ -24,12 +37,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import reactor.core.publisher.Flux;
 
 import java.lang.management.ManagementFactory;
+import java.text.SimpleDateFormat;
+import java.util.List;
 
 @RequiredArgsConstructor
 public class ModerationCommand {
     private final BukkitEngine bukkitEngine;
+
+    public static final SimpleDateFormat FORMAT = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 
     @Command(names = "mod", weight = RankWeight.MOD_TEST)
     public void broadcastMod(Player sender, @Param(name = "message", wildcard = true) String message) {
@@ -63,7 +81,7 @@ public class ModerationCommand {
         if (custom.equals("admin") && profile.getRanks().hasPermission(RankWeight.RESP)) {
             StringBuilder sb = new StringBuilder(" ");
             for (double tps : MinecraftServer.getServer().recentTps) {
-                sb.append(format(tps));
+                sb.append(format(tps / 5));
                 sb.append("§8, §a");
             }
 
@@ -87,7 +105,7 @@ public class ModerationCommand {
         } else {
             double[] tps = MinecraftServer.getServer().recentTps;
             int ping = sender.spigot().getPing();
-            sender.sendMessage(CC.translate(sender, "tps_message", format(tps[0]), format(tps[1]), format(tps[2]),
+            sender.sendMessage(CC.translate(sender, "tps_message", format(tps[0] / 5.0), format(tps[1] / 5.0), format(tps[2] / 5.0),
                     String.valueOf(ping), TimeUtil.formatDate(System.currentTimeMillis()),
                     String.valueOf(Bukkit.getOnlinePlayers().size()), String.valueOf(API.getServerHandler().getNetworkPlayers().size()),
                     uptime, API.getServerHandler().getServerId(Bukkit.getIp(), Bukkit.getPort())));
@@ -135,7 +153,7 @@ public class ModerationCommand {
                 .asTask(() -> target.sendMessage(CC.translate(target, "freeze_alert"))).run();
     }
 
-    @Command(names = "unfreeze" , weight = RankWeight.MOD_TEST)
+    @Command(names = "unfreeze", weight = RankWeight.MOD_TEST)
     public void unfreezePlayer(Player sender, @Param(name = "player") Player target) {
         if (!target.hasMetadata("frozen")) {
             sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unfreeze_player_not_frozen", target.getName()));
@@ -171,8 +189,115 @@ public class ModerationCommand {
     }
 
     private String format(double tps) {
-        int maxTps = 100;
+        int maxTps = 20;
         return ((tps > (maxTps * 0.9)) ? ChatColor.GREEN : (tps > (maxTps * 0.8)) ? ChatColor.YELLOW : ChatColor.RED)
-                + ((tps > maxTps) ? "*" : "") + Math.min(Math.round(tps * 100.0) / 100.0, maxTps);
+                + ((tps > maxTps) ? "*" : "") + Math.min(Math.round(tps * 20) / 20, maxTps);
+    }
+
+    @Command(names = "iplog", weight = RankWeight.SENIOR_MOD, async = true)
+    public void ipLog(Player sender, @Param(name = "player", completePlayers = true) String playerName,
+                      @Param(name = "time") String durationString,
+                      @Param(name = "partial", baseValue = "none", tabCompleteFlags = {"partial"}) String partialStr) {
+        Profile profile = API.getProfileHandler().loadProfile(playerName);
+        if (profile == null) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", playerName));
+            return;
+        }
+
+        if (profile.isDisguiseProfile()) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_is_disguise", profile.getName()));
+            return;
+        }
+
+        AltProfile clientAltProfile = bukkitEngine.getClientAPI().getIpHandler().loadAltProfile(profile.getUniqueId());
+        if (clientAltProfile == null) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_ip_log_found", profile.getName()));
+            return;
+        }
+
+        boolean partial = partialStr.equalsIgnoreCase("partial");
+
+        long duration = TimeUtil.getDuration(durationString);
+        if (duration == 0 || duration == -1) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "invalid_duration", durationString));
+            return;
+        }
+
+        sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "iplog_start_message_time", profile.getName(), TimeUtil.getDuration(duration)));
+
+        Flux<ClientIP> flux;
+        ClientIPCollection clientIPCollection = bukkitEngine.getClientAPI().getIpHandler().getClientIPCollection();
+        long minTime = System.currentTimeMillis() - duration;
+        if (partial) {
+            flux = clientIPCollection.loadClientIpsByIPs(minTime, clientAltProfile.getIps().stream().map(IP::getIp).toArray(String[]::new));
+        } else {
+            flux = clientIPCollection.loadClientIPsByOwner(minTime, clientAltProfile.getUniqueId());
+        }
+
+        List<ClientIP> clientIps = flux.collectList().block();
+        StringBuilder fullText = new StringBuilder();
+        if (clientIps == null || clientIps.isEmpty()) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_ip_log_found", profile.getName()));
+            return;
+        }
+
+        for (ClientIP clientIP : clientIps) {
+            String dateFormat = FORMAT.format(clientIP.getDate());
+            fullText.append("[").append(dateFormat).append("]").append(" ").append(API.getProfileHandler().getUsername(clientIP.getOwner())).append(" -> ")
+                    .append(clientIP.getIp()).append(" - [ISP: ").append(clientIP.getIsp()).append(", Country: ").append(clientIP.getCountry())
+                    .append(", Region: ").append(clientIP.getRegion()).append(", City: ").append(clientIP.getCity()).append("]");
+            List<Punishment> activePunishments = bukkitEngine.getClientAPI().getPunishmentHandler().getActivePunishments(clientIP.getOwner(), PunishmentType.BAN);
+            if (!activePunishments.isEmpty()) {
+                fullText.append(" - ");
+                for (Punishment punishment : activePunishments) {
+                    String format = punishment.getServerType() == BukkitServerType.PRACTICE ? "Practice" : "UHC";
+                    fullText.append("[").append(format).append(": ").append(punishment.getReason()).append("] ");
+                }
+            }
+            fullText.append("\n");
+        }
+
+        try {
+            String url = HasteBin.paste("Logs asked by: " + sender.getName() + ".\n" + "\n" + fullText);
+            String format = TimeUtil.formatDate(System.currentTimeMillis());
+
+            sendFormattedLogsMessage(sender, url, format, profile.getName());
+
+        } catch (Exception e) {
+            sender.sendMessage(CC.prefix("§c§lError while trying to generate ip-logs.", CC.AKIRA_PREFIX));
+            e.printStackTrace();
+        }
+    }
+
+    private void sendFormattedLogsMessage(Player player, String url, String date, String targetName) {
+        player.sendMessage();
+
+        String successMessage = StringUtil.defaultCenter(CC.translate(player, "ip_log_finished", targetName));
+        player.sendMessage(successMessage);
+
+        String linkPrefix = StringUtil.defaultCenter(CC.translate(player, "ip_log_link"));
+        int adjustment = (linkPrefix.length() - CC.translate(player, "ip_log_link").length()) / 2;
+
+        String linkText = " ".repeat(Math.max(0, adjustment)) + CC.translate(player, "ip_log_link");
+
+        TextComponent linkComponent = new TextComponent(linkText);
+        TextComponent clickable = new TextComponent("§b§l[IP LOG]");
+        clickable.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url));
+        clickable.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                new ComponentBuilder(CC.translate(player, "ip_log_click")).create()));
+        player.spigot().sendMessage(linkComponent, clickable);
+
+        player.sendMessage();
+
+        String warningTitle = StringUtil.defaultCenter(CC.translate(player, "ip_log_warning"));
+        player.sendMessage(warningTitle);
+
+        String warningMessage = StringUtil.defaultCenter(CC.translate(player, "ip_log_warning_2"));
+        player.sendMessage(warningMessage);
+
+        String dateInfo = StringUtil.defaultCenter("§7Date: §f" + date);
+        player.sendMessage(dateInfo);
+
+        player.sendMessage();
     }
 }
