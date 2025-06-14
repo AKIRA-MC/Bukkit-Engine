@@ -13,6 +13,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
+import fr.akiramc.shared.ip.IPHandler;
 import fr.akiramc.shared.ip.alt.Alt;
 import fr.akiramc.shared.ip.profile.AltProfile;
 import fr.akiramc.shared.profile.Profile;
@@ -25,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -120,12 +122,30 @@ public class AltsListMenu extends PaginatedMenu {
             return buttons;
         }
 
-        for (Alt alt : altProfile.getAlts()) {
-            if (!showUnlinked && alt.isUnlinked()) {
-                continue;
-            }
+        List<Alt> normalAlts = new ArrayList<>();
+        List<Alt> unlinkedAlts = new ArrayList<>();
 
-            buttons.put(buttons.size(), new AltButton(alt));
+        for (Alt alt : altProfile.getAlts()) {
+            if (alt.isUnlinked()) {
+                if (showUnlinked) {
+                    unlinkedAlts.add(alt);
+                }
+            } else {
+                normalAlts.add(alt);
+            }
+        }
+
+        int index = 0;
+        for (Alt alt : normalAlts) {
+            buttons.put(index++, new AltButton(alt));
+        }
+
+        if (!unlinkedAlts.isEmpty()) {
+            buttons.put(index++, new GlassButton(14));
+        }
+
+        for (Alt alt : unlinkedAlts) {
+            buttons.put(index++, new AltButton(alt));
         }
 
         return buttons;
