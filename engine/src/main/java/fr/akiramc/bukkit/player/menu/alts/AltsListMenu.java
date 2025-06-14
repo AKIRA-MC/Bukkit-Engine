@@ -231,11 +231,11 @@ public class AltsListMenu extends PaginatedMenu {
             if (clickType == ClickType.DROP) {
                 BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "grid_accounts_menu_remove_grid"), this.getItem(player),
                         AltsListMenu.this, _ -> {
-                    API.getIpHandler().unlinkAlt(altProfile, alt.getTargetId(), player.getUniqueId());
-
-                    API.getIpHandler().loadAltProfile(alt.getTargetId(), altProfile1 -> API.getIpHandler().unlinkAlt(altProfile1, altProfile.getUniqueId(), player.getUniqueId()));
-
-                    BukkitAPI.getMenuHandler().openMenu(player, AltsListMenu.this);
+                    player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
+                    IPHandler ipHandler = API.getIpHandler();
+                    ipHandler.unlinkAlt(altProfile, alt.getTargetId(), player.getUniqueId());
+                    ipHandler.loadAltProfile(alt.getTargetId(), altProfile1 ->
+                            ipHandler.unlinkAlt(altProfile1, altProfile.getUniqueId(), player.getUniqueId()));
                 }));
             }
         }
