@@ -69,4 +69,8 @@ public interface BukkitPlayer {
     double getMaxClicksPerSecond();
 
     Punishment getPunishment(BukkitServerType serverType, PunishmentType punishmentType);
+
+    double getSensitivity();
+
+    void setSensitivity(double finalSensitivity);
 }

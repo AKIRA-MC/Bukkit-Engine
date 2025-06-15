@@ -40,6 +40,7 @@ import org.bukkit.potion.PotionEffectType;
 import reactor.core.publisher.Flux;
 
 import java.lang.management.ManagementFactory;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -48,6 +49,7 @@ public class ModerationCommand {
     private final BukkitEngine bukkitEngine;
 
     public static final SimpleDateFormat FORMAT = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+    public static final DecimalFormat SENSITIVITY_FORMAT = new DecimalFormat("#.#");
 
     @Command(names = "mod", weight = RankWeight.MOD_TEST)
     public void broadcastMod(Player sender, @Param(name = "message", wildcard = true) String message) {
@@ -299,5 +301,20 @@ public class ModerationCommand {
         player.sendMessage(dateInfo);
 
         player.sendMessage();
+    }
+
+    @Command(names = {"sens", "sensitivity"}, weight = RankWeight.MOD, async = true)
+    public void sensitivity(Player player, @Param(name = "target", baseValue = "self") Player target) {
+        if (target == null || !target.isOnline()) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "player_not_online"));
+            return;
+        }
+
+        double sensitivity = bukkitEngine.getPlayerHandler().getPlayer(target).getSensitivity();
+        if (sensitivity < 0) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "sensitivity_not_set", target.getName()));
+        } else {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "sensitivity_value", target.getName(), SENSITIVITY_FORMAT.format(sensitivity)));
+        }
     }
 }

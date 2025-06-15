@@ -13,6 +13,7 @@ import fr.akiramc.bukkit.player.command.report.ReportCommand;
 import fr.akiramc.bukkit.player.command.staff.ModerationCommand;
 import fr.akiramc.bukkit.player.command.staff.PunishmentCommand;
 import fr.akiramc.bukkit.player.listener.*;
+import fr.akiramc.bukkit.player.sensitivity.SensitivityAnalyzer;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
@@ -49,6 +50,7 @@ public class EnginePlayerHandler implements PlayerHandler {
 
         EventManager eventManager = PacketEvents.getAPI().getEventManager();
         eventManager.registerListener(playerListener, PacketListenerPriority.NORMAL);
+        eventManager.registerListener(new SensitivityAnalyzer(bukkitEngine), PacketListenerPriority.NORMAL);
     }
 
     private void registerCommands() {

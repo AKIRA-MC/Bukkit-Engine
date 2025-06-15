@@ -54,6 +54,8 @@ public class EngineBukkitPlayer implements BukkitPlayer {
 
     private final Table<BukkitServerType, PunishmentType, List<Punishment>> punishments = HashBasedTable.create();
 
+    private double sensitivity = -1;
+
     public EngineBukkitPlayer(BukkitEngine bukkitEngine, Player player) {
         this.bukkitEngine = bukkitEngine;
         this.uniqueId = player.getUniqueId();
