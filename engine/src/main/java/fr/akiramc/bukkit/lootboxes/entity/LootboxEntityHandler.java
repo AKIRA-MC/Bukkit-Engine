@@ -13,7 +13,6 @@ import fr.akiramc.bukkit.lootboxes.LootboxHandler;
 import fr.akiramc.bukkit.lootboxes.entity.interaction.LootBoxInteraction;
 import fr.akiramc.bukkit.lootboxes.entity.layer.LootboxLayer;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
@@ -55,7 +54,7 @@ public class LootboxEntityHandler {
             throw new IllegalArgumentException("layers cannot be empty empty");
         }
 
-        Multimap<Integer, FakeEntity> armorStands = HashMultimap.create();
+        Multimap<Integer, LootboxPart> lootboxParts = HashMultimap.create();
 
         int width = layers.getFirst().getWidth();
         int depth = layers.getFirst().getDepth();
@@ -94,17 +93,17 @@ public class LootboxEntityHandler {
                     Location armorStandLocation = new Location(center.getWorld(), rotatedX, posY, rotatedZ, finalYaw, 0);
                     armorStandLocation.getChunk().load();
 
-                    FakeEntity fakeEntity = this.spawnArmorStand(armorStandLocation, skull, lootboxEntity);
+                    LootboxPart fakeEntity = this.spawnArmorStand(armorStandLocation, skull, lootboxEntity, blockFace);
 
-                    armorStands.put(y, fakeEntity);
+                    lootboxParts.put(y, fakeEntity);
                 }
             }
         }
 
         double avgX = 0, avgZ = 0;
-        int count = armorStands.size();
-        for (FakeEntity fakeEntity : armorStands.values()) {
-            Location loc = fakeEntity.getLocation();
+        int count = lootboxParts.size();
+        for (LootboxPart part : lootboxParts.values()) {
+            Location loc = part.fakeEntity().getLocation();
             avgX += loc.getX();
             avgZ += loc.getZ();
         }
@@ -114,10 +113,10 @@ public class LootboxEntityHandler {
         Location hologramLocation = new Location(center.getWorld(), avgX, center.getY() + 3.0, avgZ);
         this.spawnHologram(hologramLocation, lootboxEntity);
 
-        lootboxEntity.setLayers(armorStands);
+        lootboxEntity.setParts(lootboxParts);
     }
 
-    private FakeEntity spawnArmorStand(Location location, ItemStack skull, LootboxEntity lootboxEntity) {
+    private LootboxPart spawnArmorStand(Location location, ItemStack skull, LootboxEntity lootboxEntity, BlockFace face) {
         BukkitFakeEntity fakeEntity = BukkitAPI.getEffectHandler()
                 .getFakeEntityHandler()
                 .spawnBukkitEntity(EntityType.ARMOR_STAND, location);
@@ -133,7 +132,7 @@ public class LootboxEntityHandler {
         fakeEntity.updateDataWatcher();
 
         fakeEntity.setInteractionHandler(new LootBoxInteraction(lootboxEntity));
-        return fakeEntity;
+        return new LootboxPart(fakeEntity, face);
     }
 
     private void spawnHologram(Location location, LootboxEntity lootboxEntity){

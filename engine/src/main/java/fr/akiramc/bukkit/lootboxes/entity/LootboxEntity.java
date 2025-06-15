@@ -2,11 +2,12 @@ package fr.akiramc.bukkit.lootboxes.entity;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.lootboxes.LootboxHandler;
 import fr.akiramc.bukkit.lootboxes.entity.layer.HeadData;
 import fr.akiramc.bukkit.lootboxes.entity.layer.LootboxLayer;
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -14,6 +15,7 @@ import org.bukkit.entity.Player;
 import javax.annotation.Nullable;
 import java.util.*;
 
+@Getter @Setter
 public class LootboxEntity {
 
     public static final List<LootboxLayer> LOOTBOX_LAYERS = List.of(
@@ -30,7 +32,7 @@ public class LootboxEntity {
     );
 
     private final Location center;
-    private final Multimap<Integer, FakeEntity> layers = HashMultimap.create();
+    private final Multimap<Integer, LootboxPart> parts = HashMultimap.create();
 
     private Hologram hologram = null;
     private @Nullable Player opener = null;
@@ -39,38 +41,17 @@ public class LootboxEntity {
         this.center = center;
     }
 
-    public Collection<FakeEntity> getLayers() {
-        return layers.values();
+    public Collection<LootboxPart> getParts() {
+        return parts.values();
     }
 
-    public Collection<FakeEntity> getUpperLayer() {
-        return layers.get(1);
+    public Collection<LootboxPart> getUpperParts() {
+        return parts.get(1);
     }
 
-    public void setLayers(Multimap<Integer, FakeEntity> layers) {
-        this.layers.clear();
-        this.layers.putAll(layers);
-    }
-
-    public Location getCenter() {
-        return center;
-    }
-
-    @Nullable
-    public Player getOpener() {
-        return opener;
-    }
-
-    public void setOpener(@Nullable Player opener) {
-        this.opener = opener;
-    }
-
-    public Hologram getHologram() {
-        return hologram;
-    }
-
-    public void setHologram(Hologram hologram) {
-        this.hologram = hologram;
+    public void setParts(Multimap<Integer, LootboxPart> parts) {
+        this.parts.clear();
+        this.parts.putAll(parts);
     }
 
     public void spawn(LootboxHandler handler){
@@ -78,8 +59,8 @@ public class LootboxEntity {
     }
 
     public void kill(){
-        for (FakeEntity layer : this.layers.values()) {
-            layer.remove();
+        for (LootboxPart part : this.parts.values()) {
+            part.fakeEntity().remove();
         }
     }
 

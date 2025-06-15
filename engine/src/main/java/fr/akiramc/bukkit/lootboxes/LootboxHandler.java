@@ -6,7 +6,9 @@ import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.lootboxes.data.LootboxType;
 import fr.akiramc.bukkit.lootboxes.data.OwnedLootbox;
+import fr.akiramc.bukkit.lootboxes.entity.LootboxEntity;
 import fr.akiramc.bukkit.lootboxes.entity.LootboxEntityHandler;
+import fr.akiramc.bukkit.lootboxes.entity.animation.LootboxAnimation;
 import fr.akiramc.bukkit.lootboxes.prize.LootboxPrize;
 import fr.akiramc.bukkit.lootboxes.prize.PrizeRarity;
 import fr.akiramc.shared.API;
@@ -18,13 +20,16 @@ import org.bukkit.entity.Player;
 public class LootboxHandler {
 
     private final BukkitEngine engine;
+
     private final LootboxEntityHandler entityHandler;
+    private final LootboxAnimation animationHandler;
 
     private final Multimap<PrizeRarity, LootboxPrize> prizes = HashMultimap.create();
 
     public LootboxHandler(BukkitEngine engine) {
         this.engine = engine;
         this.entityHandler = new LootboxEntityHandler(this);
+        this.animationHandler = new LootboxAnimation(this);
 
         CommandHandler commandHandler = engine.getCommandHandler();
         commandHandler.registerCommands(new TestCommand(this));
@@ -39,6 +44,10 @@ public class LootboxHandler {
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         //TODO
+    }
+
+    public void openLootbox(LootboxEntity entity, LootboxType type, Player opener) {
+        this.animationHandler.startAnimation(entity);
     }
 
 

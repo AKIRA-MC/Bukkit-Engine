@@ -105,7 +105,6 @@ public class LootboxInventory extends BigPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            player.closeInventory();
             BukkitAPI.getMenuHandler().openMenu(player, new LootboxConfirmInventory(this.getItem(player), parentMenu, entity, lootbox));
         }
     }
