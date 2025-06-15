@@ -55,13 +55,6 @@ public @interface MainCommand {
     int weight() default 0;
 
     /**
-     * This string is not used for now.
-     *
-     * @return The description of the command
-     */
-    String description() default "";
-
-    /**
      * Returns the usage of the command.
      *
      * @return The usage of the command

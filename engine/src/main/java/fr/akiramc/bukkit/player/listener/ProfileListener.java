@@ -15,9 +15,12 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.screenshare.ScreenShare;
 import fr.akiramc.shared.screenshare.ScreenShareHandler;
+import fr.akiramc.shared.screenshare.ScreenSharePriority;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -95,10 +98,12 @@ public class ProfileListener implements Listener {
 
         ScreenShareHandler screenShareHandler = API.getScreenShareHandler();
         if (screenShareHandler.getScreenShare(player.getUniqueId()) != null) {
+            ScreenShare screenShare = screenShareHandler.getScreenShare(player.getUniqueId());
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
                 if (profile.getRanks().getActiveGrants().stream().anyMatch(grant -> grant.getRank().getWeight() == 27)) {
-                    onlinePlayer.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "screenshare_joined", player.getName()));
+                    ChatColor color = screenShare.getPriority() == ScreenSharePriority.HIGH ? ChatColor.RED : screenShare.getPriority() == ScreenSharePriority.LOW ? ChatColor.GREEN : ChatColor.YELLOW;
+                    onlinePlayer.sendMessage(CC.translate("", player, "screenshare_joined", color + player.getName()));
                 }
             }
         }

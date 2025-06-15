@@ -68,28 +68,6 @@ public class PunishmentCommand {
         bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentListMenu(null, profile.getName(), profile.getUniqueId(), false));
     }
 
-    @Command(names = "ss", weight = RankWeight.MOD_TEST, async = true)
-    public void ssPlayer(Player sender, @Param(name = "player", completePlayers = true) String playerName) {
-        Profile senderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
-        if (!senderProfile.getRanks().isModerator()) {
-            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "no_permission"));
-            return;
-        }
-
-        Profile profile = API.getProfileHandler().loadProfile(playerName);
-        if (profile == null) {
-            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", playerName));
-            return;
-        }
-
-        if (profile.isDisguiseProfile()) {
-            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "player_is_disguise", profile.getName()));
-            return;
-        }
-
-        bukkitEngine.getMenuHandler().openMenu(sender, new PunishmentCategoryListMenu(bukkitEngine, null, profile, PunishmentCategory.values()[0]));
-    }
-
     public static void registerCommands(BukkitEngine bukkitEngine, CommandHandler commandHandler) {
         commandHandler.registerCommands(new BanCommand(bukkitEngine));
         commandHandler.registerCommands(new MuteCommand(bukkitEngine));

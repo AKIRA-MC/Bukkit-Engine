@@ -7,6 +7,8 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.event.ServerTickEvent;
+import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.player.protocol.MessageSendListener;
 import fr.akiramc.bukkit.player.protocol.ProfileLinkListener;
 import fr.akiramc.bukkit.player.protocol.menu.FriendListMenuListener;
@@ -39,7 +41,10 @@ import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
 import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
@@ -112,6 +117,7 @@ public class ServerHandler {
 
         commandHandler.registerCommands(new DebugCommands(bukkitEngine));
         commandHandler.registerCommandWithSubCommands(new PlayerCommand(bukkitEngine));
+        commandHandler.registerCommandWithSubCommands(new LevelCommand(bukkitEngine));
         commandHandler.registerCommands(new StopCommand(bukkitEngine));
         commandHandler.registerCommandWithSubCommands(new TwoFactorCommand(bukkitEngine));
         commandHandler.registerCommands(new UtilitiesCommand(bukkitEngine));
@@ -138,6 +144,16 @@ public class ServerHandler {
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
         player.closeInventory();
+
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+        BukkitServerType bukkitServerType = uhcServer.getBukkitServerType();
+
+        Punishment punishment = bukkitPlayer.getPunishment(bukkitServerType, PunishmentType.BAN);
+        if(punishment != null) {
+            player.sendMessage(bukkitEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
+            return;
+        }
+
         API.getExecutorService().execute(() -> {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
@@ -180,6 +196,16 @@ public class ServerHandler {
 
     public void attemptGameConnection(GameServerData gameServer, Player player) {
         player.closeInventory();
+
+        EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+        BukkitServerType bukkitServerType = gameServer.getBukkitServerType();
+
+        Punishment punishment = bukkitPlayer.getPunishment(bukkitServerType, PunishmentType.BAN);
+        if(punishment != null) {
+            player.sendMessage(bukkitEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
+            return;
+        }
+
         API.getExecutorService().execute(() -> {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
@@ -264,6 +290,13 @@ public class ServerHandler {
                               boolean mumble, boolean vanillaMap) {
         fr.akiramc.shared.server.ServerHandler serverHandler = API.getServerHandler();
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+        BukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
+        Punishment punishment = bukkitPlayer.getPunishment(BukkitServerType.UHC, PunishmentType.BAN);
+        if (punishment != null) {
+            player.sendMessage(bukkitEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
+            return false;
+        }
 
         boolean isPresent = serverHandler.getServers().stream()
                 .filter(serverData -> serverData instanceof ModeServerData)

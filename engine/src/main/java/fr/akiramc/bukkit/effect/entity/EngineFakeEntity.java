@@ -1,10 +1,7 @@
 package fr.akiramc.bukkit.effect.entity;
 
 import com.google.common.base.Preconditions;
-import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
-import fr.akiramc.bukkit.effect.entity.handler.FakeEntityMoveHandler;
-import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
-import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
+import fr.akiramc.bukkit.effect.entity.handler.*;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -30,6 +27,7 @@ public class EngineFakeEntity implements FakeEntity {
     private FakeEntityWrapper entityHandler;
     protected FakeEntityInteractionHandler interactionHandler;
     protected FakeEntityVisibilityHandler visibilityHandler;
+    protected FakeEntitySpawnHandler spawnHandler;
     private FakeEntityMoveHandler moveHandler;
     private List<FakeEntityTicker> entityTickers;
     private Location location;
@@ -182,6 +180,11 @@ public class EngineFakeEntity implements FakeEntity {
     @Override
     public void setInteractionHandler(FakeEntityInteractionHandler interactionHandler) {
         this.interactionHandler = interactionHandler;
+    }
+
+    @Override
+    public void setSpawnHander(FakeEntitySpawnHandler spawnHandler) {
+        this.spawnHandler = spawnHandler;
     }
 
     @Override

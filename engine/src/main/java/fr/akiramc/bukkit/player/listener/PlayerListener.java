@@ -24,6 +24,9 @@ import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -99,6 +102,11 @@ public class PlayerListener implements Listener, PacketListener {
         Player player = event.getPlayer();
         EngineBukkitPlayer bukkitPlayer = bukkitEngine.getPlayerHandler().getPlayer(player);
         bukkitPlayer.setCancelClicksPerSecond(false);
+
+        Block upperBlock = event.getBlock().getRelative(BlockFace.UP);
+        if (upperBlock.getType() == Material.FIRE) {
+            upperBlock.setType(Material.AIR);
+        }
     }
 
     @EventHandler

@@ -55,6 +55,10 @@ public abstract class EngineHologram extends EngineBukkitFakeEntity {
     public void setVisibilityHandler(FakeEntityVisibilityHandler visibilityHandler) {
         if (visibilityHandler != null) {
             super.setVisibilityHandler(visibilityHandler);
+
+            if (clickEntity != null) {
+                clickEntity.setVisibilityHandler(visibilityHandler);
+            }
         }
     }
 

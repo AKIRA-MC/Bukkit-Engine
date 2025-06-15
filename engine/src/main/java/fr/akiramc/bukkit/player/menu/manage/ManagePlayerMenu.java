@@ -18,7 +18,6 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;

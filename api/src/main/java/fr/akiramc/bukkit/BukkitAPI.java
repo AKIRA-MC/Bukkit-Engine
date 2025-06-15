@@ -1,7 +1,6 @@
 package fr.akiramc.bukkit;
 
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import fr.akiramc.bukkit.bossbar.BossBarHandler;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.effect.EffectHandler;

@@ -72,7 +72,7 @@ public class ProfileMenu extends GlassMenu {
         buttons.put(24, new FriendsButton());
 
         buttons.put(30, new StatisticsButton());
-        buttons.put(31, new PrestigeButton());
+        buttons.put(31, new LevelButton());
         buttons.put(32, new MatchButton());
 
         buttons.put(26, new AnvilButton(new ItemBuilder(Material.SIGN).setName(CC.translate(player, "profile_search"))
@@ -282,20 +282,20 @@ public class ProfileMenu extends GlassMenu {
     }
 
     @RequiredArgsConstructor
-    private class PrestigeButton extends Button {
+    private class LevelButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
             boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             if (viewing) {
-                lore.addAll(CC.translateList(player, "profile_prestige_lore_other", targetProfile.getName()));
+                lore.addAll(CC.translateList(player, "profile_level_lore_other", targetProfile.getName()));
             } else {
-                lore.addAll(CC.translateList(player, "profile_prestige_lore_self"));
+                lore.addAll(CC.translateList(player, "profile_level_lore_self"));
             }
             lore.add(" ");
             lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.NETHER_STAR).setName(CC.translate(player, "profile_prestige_title")).setLore(lore).toItemStack();
+            return new ItemBuilder(Material.NETHER_STAR).setName(CC.translate(player, "profile_level_title")).setLore(lore).toItemStack();
         }
     }
 

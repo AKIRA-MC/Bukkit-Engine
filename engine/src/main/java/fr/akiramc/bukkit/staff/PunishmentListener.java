@@ -5,20 +5,26 @@ import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.event.Listener;
 import fr.akiramc.shared.event.Subscribe;
+import fr.akiramc.shared.ip.alt.Alt;
+import fr.akiramc.shared.ip.alt.event.AltEvent;
+import fr.akiramc.shared.ip.profile.AltProfile;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.alts.Alt;
-import fr.akiramc.shared.profile.modules.alts.event.AltEvent;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
-import fr.akiramc.shared.punishment.event.list.*;
+import fr.akiramc.shared.punishment.event.list.PunishmentAddEvent;
+import fr.akiramc.shared.punishment.event.list.PunishmentRemoveEvent;
+import fr.akiramc.shared.punishment.event.list.PunishmentUpdateEvent;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.BukkitServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class PunishmentListener implements Listener {
@@ -38,8 +44,9 @@ public class PunishmentListener implements Listener {
 
         List<UUID> uuids = new ArrayList<>(List.of(punishment.getPlayer()));
         Profile profile = API.getProfileHandler().loadProfile(punishment.getPlayer());
+        AltProfile altProfile = API.getIpHandler().loadAltProfile(punishment.getPlayer());
         if (profile != null) {
-            uuids.addAll(profile.getAlts().getAlts().stream().map(Alt::getUniqueId).toList());
+            uuids.addAll(altProfile.getAlts().stream().filter(alt -> !alt.isUnlinked()).map(Alt::getTargetId).toList());
         }
 
         for (UUID uuid : uuids) {

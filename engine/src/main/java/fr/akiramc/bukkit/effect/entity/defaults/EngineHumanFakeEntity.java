@@ -9,6 +9,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.EngineFakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntitySpawnHandler;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityWrapper;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityState;
 import fr.akiramc.bukkit.effect.entity.human.HumanEntityStatus;
@@ -415,6 +416,16 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
             WrapperPlayServerEntityHeadLook headRotationPacket = getHeadRotationPacket();
 
             for (Player viewer : viewers) {
+                FakeEntitySpawnHandler spawnHandler = EngineHumanFakeEntity.this.getSpawnHandler();
+                if (spawnHandler != null) {
+                    spawnHandler.onSpawn(entity, viewer);
+
+                    UserProfile profile = spawnHandler.getUserProfile(entity, viewer, playerData.getUserProfile());
+                    if (profile != null) {
+                        playerData.setUserProfile(profile);
+                    }
+                }
+
                 NMS.getPlayerAccess().sendPacket(viewer, scoreboardPacket);
                 NMS.getPlayerAccess().sendPacket(viewer, addPacket);
                 NMS.getPlayerAccess().sendPacket(viewer, entitySpawnPacket);
@@ -534,6 +545,14 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
                 NMS.getPlayerAccess().sendPacket(viewer, destroyPacket);
                 NMS.getPlayerAccess().sendPacket(viewer, removePacket);
                 NMS.getPlayerAccess().sendPacket(viewer, scoreboardPacket);
+            }
+
+            if (showHealth) {
+                WrapperPlayServerScoreboardObjective deleteObjectivePacket = new WrapperPlayServerScoreboardObjective(
+                        "showhealth", WrapperPlayServerScoreboardObjective.ObjectiveMode.REMOVE, null, null);
+                for (Player viewer : viewers) {
+                    NMS.getPlayerAccess().sendPacket(viewer, deleteObjectivePacket);
+                }
             }
         }
     }
