@@ -36,7 +36,7 @@ public class ViewInventoryMenu extends Menu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         for (int i = 0; i < 18; i++) {
-            buttons.put(i, new GlassButton());
+            buttons.put(i, new GlassButton(15));
         }
 
         PlayerInventory inv = target.getInventory();

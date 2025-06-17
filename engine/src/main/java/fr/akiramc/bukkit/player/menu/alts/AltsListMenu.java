@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.player.menu.alts;
 
-import com.hazelcast.query.impl.predicates.MultiPartitionPredicateImpl;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
@@ -21,7 +20,6 @@ import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -31,7 +29,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -57,7 +54,7 @@ public class AltsListMenu extends PaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (int i : new int[]{2, 3, 4, 5, 6, 18, 26, 38, 39, 41, 42}) {
+        for (int i : new int[]{2, 3, 4, 5, 6, 18, 26, 38, 42}) {
             buttons.put(i, new GlassButton(15));
         }
 
