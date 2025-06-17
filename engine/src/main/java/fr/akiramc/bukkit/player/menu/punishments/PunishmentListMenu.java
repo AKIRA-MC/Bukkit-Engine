@@ -13,6 +13,7 @@ import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentModification;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
@@ -40,10 +41,10 @@ public class PunishmentListMenu extends PaginatedMenu {
         this.viewing = viewing;
     }
 
-    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing, Player player) {
+    public static ItemStack getPunishmentItem(Punishment punishment, boolean showLore, boolean viewing, Player player, boolean reduced) {
         PunishmentType type = punishment.getType();
         Material material = switch (type) {
-            case BAN -> Material.COMPASS;
+            case BAN -> punishment.getServerType() == BukkitServerType.PRACTICE ? Material.COMPASS : Material.GOLDEN_APPLE;
             case MUTE -> Material.BOOK_AND_QUILL;
             case KICK -> Material.ARROW;
         };
@@ -51,16 +52,17 @@ public class PunishmentListMenu extends PaginatedMenu {
         String executorName = punishment.getExecutor() == null ? "Console" : API.getProfileHandler().getUsername(punishment.getExecutor());
         List<String> lore = new ArrayList<>();
         lore.add(" ");
-        lore.addAll(CC.translateList(player, "punishments_lore", type.getName(), TimeUtil.formatDate(punishment.getCreationTime()),
-                punishment.getReason()));
-
-        // TODO : ADD SERVER TYPE TO TOLGEE
-        lore.add(" §b▪ §fServeur: §b" + punishment.getServerType().getName());
-
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        if (profile.getRanks().isModerator()) {
-            lore.add(CC.translate(player, "punishments_executor", executorName));
+        String typeName = type == PunishmentType.BAN ? (punishment.getServerType() == BukkitServerType.PRACTICE ? "Practice Ban" : "UHC Ban") : type.getName();
+        lore.addAll(CC.translateList(player, "punishments_lore", typeName, TimeUtil.formatDate(punishment.getCreationTime()),
+                API.getProfileHandler().getUsername(punishment.getPlayer()), punishment.getReason()));
+        if (reduced) {
+            lore.remove(1);
         }
+
+        //Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        //if (profile.getRanks().isModerator()) { todo: uncomment maybe?
+        lore.add(CC.translate(player, "punishments_executor", executorName));
+        //}
 
         if (punishment.getType().isDuration()) {
             lore.add(CC.translate(player, "punishments_lore_duration", TimeUtil.compactedDuration(punishment.getDuration())));
@@ -70,12 +72,13 @@ public class PunishmentListMenu extends PaginatedMenu {
         }
 
         if (!punishment.getModifications().isEmpty()) {
-            PunishmentModification lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1);
+            PunishmentModification lastModification = punishment.getModifications().getLast();
             lore.add(" ");
             lore.addAll(CC.translateList(player, "punishments_lore_modification", lastModification.getReason(),
                     TimeUtil.formatDate(lastModification.getCreationTime()), TimeUtil.compactedDuration(lastModification.getLastDuration()),
                     TimeUtil.compactedDuration(lastModification.getNewDuration())));
         }
+
         lore.add(" ");
         if (punishment.isInvalid()) {
             lore.add(CC.translate(player, "deleted_punishment"));
@@ -192,7 +195,7 @@ public class PunishmentListMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return getPunishmentItem(punishment, true, viewing, player);
+            return getPunishmentItem(punishment, true, viewing, player, false);
         }
 
         @Override

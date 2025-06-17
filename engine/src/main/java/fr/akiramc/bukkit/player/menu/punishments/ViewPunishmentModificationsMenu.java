@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
+import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
@@ -16,6 +17,7 @@ import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -64,7 +66,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false, viewing, player)));
+        return Map.of(4, new DisplayButton(PunishmentListMenu.getPunishmentItem(punishment, false, viewing, player, false)));
     }
 
     @RequiredArgsConstructor
@@ -81,10 +83,10 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
                     TimeUtil.compactedDuration(modification.getNewDuration())
             ));
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (profile.getRanks().isModerator()) {
+            //if (profile.getRanks().isModerator()) { todo: uncomment maybe?
                 itemBuilder.addLoreLine(CC.translate(player, "punishments_executor", API.getProfileHandler().getUsername(modification.getModifier())));
-            }
-            boolean lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1)
+            //}
+            boolean lastModification = punishment.getModifications().getLast()
                     .equals(modification);
             if (lastModification && !viewing && profile.getRanks().hasPermission(RankWeight.RESP)) {
                 itemBuilder.addLoreLine(" ");
@@ -96,23 +98,29 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            boolean lastModification = punishment.getModifications().get(punishment.getModifications().size() - 1)
-                    .equals(modification);
-            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (viewing || !profile.getRanks().hasPermission(RankWeight.RESP)) {
-                return;
-            }
+            if (clickType == ClickType.DROP) {
+                boolean lastModification = punishment.getModifications().getLast()
+                        .equals(modification);
+                Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                if (viewing || !profile.getRanks().hasPermission(RankWeight.RESP)) {
+                    return;
+                }
 
-            if (lastModification) {
-                punishment.removeModification(modification.getId());
-                punishment.setDuration(modification.getLastDuration());
-                API.getPunishmentHandler().updatePunishment(punishment);
+                if (lastModification) {
+                    BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu("Confirm", getItem(player), ViewPunishmentModificationsMenu.this,
+                            _ -> {
+                                player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
+                                punishment.removeModification(modification.getId());
+                                punishment.setDuration(modification.getLastDuration());
+                                API.getPunishmentHandler().updatePunishment(punishment);
+                            }));
+                }
             }
         }
 
         @Override
         public boolean shouldUpdate(Player player, ClickType clickType) {
-            return true;
+            return clickType == ClickType.DROP;
         }
     }
 
