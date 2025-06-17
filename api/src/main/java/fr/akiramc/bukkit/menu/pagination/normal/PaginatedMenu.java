@@ -54,6 +54,10 @@ public abstract class PaginatedMenu extends Menu {
             buttons.put(i, new GlassButton(this.getGlassColor()));
         }
 
+        for (int i : new int[]{2, 3, 5, 6, 18, 26, 38, 39, 41, 42}) {
+            buttons.put(i, new GlassButton(15));
+        }
+
         buttons.put(39, new PageButton(-1, this));
         buttons.put(41, new PageButton(1, this));
 
