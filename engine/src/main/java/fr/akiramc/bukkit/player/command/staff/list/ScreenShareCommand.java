@@ -13,24 +13,33 @@ import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.screenshare.ScreenShare;
 import fr.akiramc.shared.screenshare.ScreenShareHandler;
+import fr.akiramc.shared.screenshare.ScreenSharePriority;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@MainCommand(displayName = "ScreenShare", names = {"ss", "screenshare"}, keyDescription = true, helpCommand = "help", weight = 27)
+@MainCommand(displayName = "ScreenShare", names = {"ss", "screenshare", "sslist"}, keyDescription = true, helpCommand = "help", weight = 27)
 public class ScreenShareCommand {
     private final BukkitEngine bukkitEngine;
 
     @SubCommand(names = "add", description = "ss_command_add", weight = RankWeight.RESP)
-    public void add(Player sender, @Param(name = "joueur", completePlayers = true) String targetName) {
+    public void add(Player sender, @Param(name = "joueur", completePlayers = true) String targetName,
+                    @Param(name = "priority", baseValue = "normal", tabCompleteFlags = {"normal", "high", "low"}) String priority) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
             sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "unexistant_player", targetName));
             return;
         }
+
+        ScreenSharePriority screenSharePriority = switch (priority.toLowerCase()) {
+            case "high" -> ScreenSharePriority.HIGH;
+            case "low" -> ScreenSharePriority.LOW;
+            default -> ScreenSharePriority.NORMAL;
+        };
 
         if (profile.isDisguiseProfile()) {
             sender.sendMessage(CC.prefix("§cCe joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)", CC.AKIRA_PREFIX));
@@ -44,7 +53,7 @@ public class ScreenShareCommand {
             return;
         }
 
-        screenShareHandler.addScreenShare(profile.getUniqueId(), sender.getUniqueId());
+        screenShareHandler.addScreenShare(profile.getUniqueId(), sender.getUniqueId(), screenSharePriority);
         sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "screenshare_added", targetName));
     }
 
