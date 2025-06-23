@@ -33,14 +33,14 @@ public interface BukkitFakeEntity extends FakeEntity {
      * @param i The data watcher id.
      * @return The data watcher value.
      */
-    EntityData getDataWatcher(int i);
+    EntityData<?> getDataWatcher(int i);
 
     /**
      * Gets the data watcher of the fake entity.
      *
      * @param value The data watcher to set.
      */
-    void setDataWatcher(EntityData value);
+    void setDataWatcher(EntityData<?> value);
 
     /**
      * Updates the data watcher of the fake entity.

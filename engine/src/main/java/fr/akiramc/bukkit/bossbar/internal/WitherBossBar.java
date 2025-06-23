@@ -31,7 +31,7 @@ public class WitherBossBar extends InternalBossBar {
     Internal
      */
     private Entity entity;
-    private Map<Integer, EntityData> dataWatcher = new HashMap<>();
+    private Map<Integer, EntityData<?>> dataWatcher = new HashMap<>();
 
     public WitherBossBar(BukkitEngine bukkitEngine, BossBar parentBossBar, Player player, String text, float progress, boolean visible) {
         super(bukkitEngine, parentBossBar, player, text, progress, parentBossBar.getColor(), null, new HashSet<>(), visible);
@@ -43,11 +43,11 @@ public class WitherBossBar extends InternalBossBar {
         // Data watcher
         // ToDo: data watcher per version (1.8/1.9 only supported with these default values)
         // https://wiki.vg/index.php?title=Entity_metadata&oldid=7415#Entity (1.8-1.11)
-        setDataWatcher(new EntityData(0, EntityDataTypes.BYTE, (byte) 0x20)); // Entity state - invisibility
-        setDataWatcher(new EntityData(7, EntityDataTypes.INT, 0)); // Potion effect color
-        setDataWatcher(new EntityData(8, EntityDataTypes.BYTE, (byte) 0)); // Potion effect ambient (boolean)
-        setDataWatcher(new EntityData(15, EntityDataTypes.BYTE, (byte) 1)); // AI disabled (boolean)
-        setDataWatcher(new EntityData(20, EntityDataTypes.INT, Integer.MAX_VALUE)); // Invulnerable time
+        setDataWatcher(new EntityData<>(0, EntityDataTypes.BYTE, (byte) 0x20)); // Entity state - invisibility
+        setDataWatcher(new EntityData<>(7, EntityDataTypes.INT, 0)); // Potion effect color
+        setDataWatcher(new EntityData<>(8, EntityDataTypes.BYTE, (byte) 0)); // Potion effect ambient (boolean)
+        setDataWatcher(new EntityData<>(15, EntityDataTypes.BYTE, (byte) 1)); // AI disabled (boolean)
+        setDataWatcher(new EntityData<>(20, EntityDataTypes.INT, Integer.MAX_VALUE)); // Invulnerable time
         updateDataWatcher();
 
         if (visible) {
@@ -158,11 +158,11 @@ public class WitherBossBar extends InternalBossBar {
         if (stringText.length() > 256) {
             stringText = stringText.substring(0, 255);
         }
-        setDataWatcher(new EntityData(2, EntityDataTypes.STRING, stringText)); // Name tag
-        setDataWatcher(new EntityData(6, EntityDataTypes.FLOAT, Math.max(0.01f, progress) * 300.0f)); // Health
+        setDataWatcher(new EntityData<>(2, EntityDataTypes.STRING, stringText)); // Name tag
+        setDataWatcher(new EntityData<>(6, EntityDataTypes.FLOAT, Math.max(0.01f, progress) * 300.0f)); // Health
     }
 
-    private void setDataWatcher(EntityData value) {
+    private void setDataWatcher(EntityData<?> value) {
         dataWatcher.put(value.getIndex(), value);
     }
 

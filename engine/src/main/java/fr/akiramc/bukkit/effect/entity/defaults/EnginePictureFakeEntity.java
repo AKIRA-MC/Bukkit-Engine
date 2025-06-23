@@ -246,7 +246,7 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
                     SpigotConversionUtil.fromBukkitEntityType(EntityType.ITEM_FRAME), new Vector3d(location.getX(),
                     location.getY(), location.getZ()), nmsEntity.yaw, nmsEntity.pitch, 0, nmsEntity.direction.b(), Optional.empty());
 
-            List<EntityData> entityData = BukkitDataWatcherConverter.convert(nmsEntity.getBukkitEntity());
+            List<EntityData<?>> entityData = BukkitDataWatcherConverter.convert(nmsEntity.getBukkitEntity());
             WrapperPlayServerEntityMetadata metadataPacket = new WrapperPlayServerEntityMetadata(getEntityId(), entityData);
 
             PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();

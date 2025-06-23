@@ -91,16 +91,20 @@ public class AntiCheatListener extends PacketListenerAbstract implements Listene
                 return;
             }
 
-            for (EntityData entityData : packet.getEntityMetadata()) {
+            for (EntityData<?> entityData : packet.getEntityMetadata()) {
                 if (entityData.getIndex() == 6 && entityData.getValue() instanceof Float value) {
                     if (value > 0) {
-                        entityData.setValue(6.9f);
+                        @SuppressWarnings("unchecked")
+                        EntityData<Float> floatData = (EntityData<Float>) entityData;
+                        floatData.setValue(6.9f);
                     }
                 }
 
                 if (entityData.getIndex() == 17 && entityData.getValue() instanceof Float value) {
                     if (value > 0) {
-                        entityData.setValue(6.9f);
+                        @SuppressWarnings("unchecked")
+                        EntityData<Float> floatData = (EntityData<Float>) entityData;
+                        floatData.setValue(6.9f);
                     }
                 }
             }

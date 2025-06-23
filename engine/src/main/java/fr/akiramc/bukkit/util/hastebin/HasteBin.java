@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 public class HasteBin {
-    public static String ENDPOINT = "https://paste.akiramc.net/raw/";
+    public static String ENDPOINT = "https://paste.akiramc.net/";
 
     private static String parseAndGet(String s) {
         return new JsonParser().parse(s).getAsJsonObject().get(ENDPOINT).getAsString();
@@ -30,7 +30,7 @@ public class HasteBin {
             HttpResponse<String> response = HttpClient.newHttpClient()
                     .send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 
-            return ENDPOINT + new JsonParser().parse(response.body()).getAsJsonObject().get("key").getAsString();
+            return ENDPOINT + "raw/" + new JsonParser().parse(response.body()).getAsJsonObject().get("key").getAsString();
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
             throw e;

@@ -29,7 +29,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
 
     protected final boolean living;
 
-    protected final Map<Integer, EntityData> dataWatcher = new HashMap<>();
+    protected final Map<Integer, EntityData<?>> dataWatcher = new HashMap<>();
 
     protected final Set<Integer> dataWatcherUpdateIndex = new HashSet<>();
     protected final Set<UUID> dataWatcherUpdateViewers = new HashSet<>();
@@ -56,7 +56,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
     }
 
     @Override
-    public EntityData getDataWatcher(int i) {
+    public EntityData<?> getDataWatcher(int i) {
         return dataWatcher.get(i);
     }
 
@@ -66,7 +66,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
     https://wiki.vg/index.php?title=Entity_metadata&oldid=16539#Entity // 1.16.5+
      */
     @Override
-    public void setDataWatcher(EntityData value) {
+    public void setDataWatcher(EntityData<?> value) {
         dataWatcher.put(value.getIndex(), value);
         if (!getViewers().isEmpty()) {
             WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(getEntityId(), Collections.singletonList(value));
@@ -124,7 +124,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
 
         dataWatcherUpdated = 0;
         if (!getViewers().isEmpty()) {
-            List<EntityData> dataWatcherToUpdate;
+            List<EntityData<?>> dataWatcherToUpdate;
             if (dataWatcherUpdateIndex.isEmpty()) {
                 dataWatcherToUpdate = new ArrayList<>(dataWatcher.values());
             } else {
@@ -165,7 +165,7 @@ public class EngineBukkitFakeEntity extends EngineFakeEntity implements BukkitFa
     }
 
     private void updateDataWatcherFromEntity() {
-        for (EntityData entityData : BukkitDataWatcherConverter.convert(bukkitEntity)) {
+        for (EntityData<?> entityData : BukkitDataWatcherConverter.convert(bukkitEntity)) {
             dataWatcher.put(entityData.getIndex(), entityData);
         }
     }

@@ -47,7 +47,7 @@ public abstract class EngineHologram extends EngineBukkitFakeEntity {
         clickEntity.updateDataWatcher();
 
         // ToDo: change index for different server version (currently support 1.8/1.9)
-        clickEntity.setDataWatcher(new EntityData(0, EntityDataTypes.BYTE, (byte) 0x20)); // Invisibility
+        clickEntity.setDataWatcher(new EntityData<>(0, EntityDataTypes.BYTE, (byte) 0x20)); // Invisibility
         //clickEntity.setDataWatcher(5, true); // No gravity - does not work
     }
 

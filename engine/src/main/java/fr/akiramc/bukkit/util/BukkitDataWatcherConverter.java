@@ -19,7 +19,7 @@ public class BukkitDataWatcherConverter {
     private static Method DATA_WATCHER_WRITE_METHOD;
     private static Constructor<?> PACKET_DATA_SERIALIZER_CONSTRUCTOR;
 
-    public static List<EntityData> convert(@NotNull Entity entity) {
+    public static List<EntityData<?>> convert(@NotNull Entity entity) {
         if (DATA_WATCHER_FIELD == null) {
             Class<?> entityClass = SpigotReflectionUtil.NMS_ENTITY_CLASS;
 

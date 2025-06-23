@@ -18,8 +18,6 @@ import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.ComponentBuilder;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
@@ -168,7 +166,7 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
             return;
         }
 
-        if (getViewers().size() > 0) {
+        if (!getViewers().isEmpty()) {
             WrapperPlayServerEntityEquipment packet = getEquipmentPacket(slot, itemStack);
 
             for (Player viewer : getViewers()) {
@@ -246,7 +244,7 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
             activeStates.add(state);
         }
 
-        if (getViewers().size() > 0) {
+        if (!getViewers().isEmpty()) {
             WrapperPlayServerEntityMetadata metadataPacket = getMetadataPacket();
             for (Player viewer : getViewers()) {
                 NMS.getPlayerAccess().sendPacket(viewer, metadataPacket);
@@ -353,8 +351,8 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
     }
 
     private WrapperPlayServerSpawnPlayer getNamedEntitySpawnPacket() {
-        EntityData entityStateData = new EntityData(0, EntityDataTypes.BYTE, HumanEntityState.getMasked(activeStates));
-        EntityData entitySkinData = new EntityData(10, EntityDataTypes.BYTE, (byte) 127); // Skin flags
+        EntityData<Byte> entityStateData = new EntityData<>(0, EntityDataTypes.BYTE, HumanEntityState.getMasked(activeStates));
+        EntityData<Byte> entitySkinData = new EntityData<>(10, EntityDataTypes.BYTE, (byte) 127); // Skin flags
         return new WrapperPlayServerSpawnPlayer(getEntityId(), uniqueId,
                 SpigotConversionUtil.fromBukkitLocation(getRealLocation()),
                 Arrays.asList(entityStateData, entitySkinData));
@@ -362,9 +360,9 @@ public class EngineHumanFakeEntity extends EngineFakeEntity implements HumanFake
 
     @Override
     public WrapperPlayServerEntityMetadata getMetadataPacket() {
-        EntityData entityStateData = new EntityData(0, EntityDataTypes.BYTE, HumanEntityState.getMasked(activeStates));
-        EntityData entitySkinData = new EntityData(10, EntityDataTypes.BYTE, (byte) 127); // Skin flags
-        EntityData healthData = new EntityData(6, EntityDataTypes.FLOAT, (float) health);
+        EntityData<Byte> entityStateData = new EntityData<>(0, EntityDataTypes.BYTE, HumanEntityState.getMasked(activeStates));
+        EntityData<Byte> entitySkinData = new EntityData<>(10, EntityDataTypes.BYTE, (byte) 127); // Skin flags
+        EntityData<Float> healthData = new EntityData<>(6, EntityDataTypes.FLOAT, (float) health);
         return new WrapperPlayServerEntityMetadata(getEntityId(), new ArrayList<>(List.of(entityStateData, entitySkinData, healthData)));
     }
 
