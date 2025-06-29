@@ -39,15 +39,14 @@ public class LevelCommand {
 
         ProfileLevel profileLevel = profile.getLevel();
 
-        int maxLevel = profileLevel.updateMaxLevel();
-        if (level > maxLevel) {
-            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "max_level", String.valueOf(maxLevel)));
+        if (level > profileLevel.getMaxLevel()) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "max_level", String.valueOf(profileLevel.getMaxLevel())));
             return;
         }
 
         profileLevel.setLevel(level);
         profileLevel.setExperience(0);
-        profileLevel.setExperienceNeeded(profileLevel.updateExperienceNeeded(Math.min(level + 1, maxLevel)));
+        profileLevel.setExperienceNeeded(profileLevel.updateExperienceNeeded(Math.min(level + 1, profileLevel.getMaxLevel())));
         profileHandler.saveProfile(profile);
         sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "level_set", targetName, String.valueOf(level)));
     }
