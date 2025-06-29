@@ -163,6 +163,7 @@ public class PolarBukkitListener implements Listener {
             case CHEST_STEALER -> "Chest Stealer";
             case CPS_LIMIT -> "Auto Clicker A";
             case RIGHT_CPS_LIMIT -> "Auto Clicker B";
+            case LATENCY_ABUSE -> "Latency Abuse";
         };
 
         return new WrapperPolarCheck(friendlyName, event.cloudCheckType().name(), true, 0, 0, System.currentTimeMillis(), event.details());
