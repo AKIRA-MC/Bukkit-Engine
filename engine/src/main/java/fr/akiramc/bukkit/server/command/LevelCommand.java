@@ -21,7 +21,7 @@ public class LevelCommand {
 
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "setlevel", description = "Définir le niveau d'un joueur", weight = RankWeight.RESP, async = true)
+    /*@SubCommand(names = "setlevel", description = "Définir le niveau d'un joueur", weight = RankWeight.RESP, async = true)
     public void set(Player sender, @Param(name = "joueur", completePlayers = true) String targetName, @Param(name = "niveau") int level) {
 
         ProfileHandler profileHandler = API.getProfileHandler();
@@ -49,7 +49,7 @@ public class LevelCommand {
         profileLevel.setExperienceNeeded(profileLevel.updateExperienceNeeded(Math.min(level + 1, profileLevel.getMaxLevel())));
         profileHandler.saveProfile(profile);
         sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "level_set", targetName, String.valueOf(level)));
-    }
+    }*/
 
     @SubCommand(names = "setexperience", description = "Définir l'expérience d'un joueur", weight = RankWeight.RESP, async = true)
     public void setExperience(Player sender, @Param(name = "joueur", completePlayers = true) String targetName, @Param(name = "expérience") int experience) {

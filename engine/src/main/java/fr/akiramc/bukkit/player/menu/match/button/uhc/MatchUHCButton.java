@@ -59,7 +59,7 @@ public class MatchUHCButton<T extends MatchUHC> extends AbstractMatchButton<T> {
                 lore.add(CC.translate(player, "matchhistory_menu_profile_information_role", roleProfile.getRoleName()));
             }
             lore.add(CC.translate(player, "matchhistory_menu_profile_information_damages",
-                    getFormat(profile.getDamageDealt()), getFormat(profile.getDamageTaken())));
+                    getFormat(profile.getDamageDealt())));
         }
 
         MatchWinData winData = match.getWinData();
