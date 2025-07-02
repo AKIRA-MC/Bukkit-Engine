@@ -80,6 +80,32 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder setTextureUrl(String url) {
+
+        final String base = "http://textures.minecraft.net/texture/";
+        if(!url.startsWith(base))
+            url = base + url;
+
+        GameProfile profile = new GameProfile(UUID.randomUUID(), null);
+        PropertyMap propertyMap = profile.getProperties();
+        byte[] encodedData = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", url).getBytes());
+        propertyMap.put("textures", new Property("textures", new String(encodedData)));
+
+        SkullMeta skullMeta = (SkullMeta) this.is.getItemMeta();
+        Class<?> classSkullMeta = skullMeta.getClass();
+        try {
+            Field fProfile = classSkullMeta.getDeclaredField("profile");
+            fProfile.setAccessible(true);
+            fProfile.set(skullMeta, profile);
+            fProfile.setAccessible(false);
+            this.is.setItemMeta(skullMeta);
+            return this;
+        } catch (IllegalAccessException | NoSuchFieldException e) {
+            e.printStackTrace();
+        }
+        return this;
+    }
+
     public ItemBuilder setName(String name) {
         ItemMeta im = is.getItemMeta();
         im.setDisplayName(name);
