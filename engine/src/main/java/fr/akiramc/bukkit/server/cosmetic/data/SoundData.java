@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.server.cosmetic.util.data;
+package fr.akiramc.bukkit.server.cosmetic.data;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;

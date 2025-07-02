@@ -225,7 +225,7 @@ public class MountCreator {
         }
     }
 
-    private static void clearPathfinders(Entity entity) {
+    public static void clearPathfinders(Entity entity) {
         if(!(entity instanceof EntityInsentient insentient)) return;
 
         try {

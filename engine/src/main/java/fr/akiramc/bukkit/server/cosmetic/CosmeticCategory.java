@@ -12,6 +12,7 @@ import java.util.HashSet;
 public enum CosmeticCategory {
 
     MOUNT("mount", "Mounts", "Cosmetics that allow you to ride different entities.", new ItemStack(Material.SADDLE)),
+    PET("pet", "Pets", "Cosmetics that follow you around like a pet.", new ItemStack(Material.BONE)),
     ;
 
     private final String id;

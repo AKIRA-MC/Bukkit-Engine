@@ -1,10 +1,6 @@
-package fr.akiramc.bukkit.server.cosmetic.util.data;
+package fr.akiramc.bukkit.server.cosmetic.data;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
-import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -14,7 +10,6 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.lang.reflect.Field;
-import java.util.Base64;
 
 public final class ItemStackData implements Cloneable {
 

@@ -32,7 +32,7 @@ class BukkitAnimationFactory implements AnimationHolderFactory {
         return new BukkitAnimationHolder(stand);
     }
 
-    private static class BukkitAnimationHolder implements AnimationHolder {
+    static class BukkitAnimationHolder implements AnimationHolder {
 
         private final ArmorStand stand;
 

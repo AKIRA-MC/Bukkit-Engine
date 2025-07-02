@@ -4,7 +4,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationAction;
 import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationActionType;
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
 import fr.akiramc.bukkit.server.cosmetic.animation.holder.AnimationHolder;
-import fr.akiramc.bukkit.server.cosmetic.util.data.ItemStackData;
+import fr.akiramc.bukkit.server.cosmetic.data.ItemStackData;
 import org.bukkit.inventory.EquipmentSlot;
 
 public class ChangeEquipmentAction extends AnimationAction {

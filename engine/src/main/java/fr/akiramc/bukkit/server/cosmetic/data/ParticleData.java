@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.server.cosmetic.util.data;
+package fr.akiramc.bukkit.server.cosmetic.data;
 
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import lombok.Getter;

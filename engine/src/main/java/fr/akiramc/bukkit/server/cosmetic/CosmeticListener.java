@@ -2,8 +2,8 @@ package fr.akiramc.bukkit.server.cosmetic;
 
 import fr.akiramc.bukkit.server.cosmetic.player.CosmeticPlayer;
 import fr.akiramc.bukkit.server.cosmetic.type.CosmeticType;
-import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmetic;
-import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmeticConfig;
+import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmetic;
+import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -29,6 +29,11 @@ class CosmeticListener implements Listener {
 
         Player player = event.getPlayer();
 
+        boolean should = player.getName().equals("Super_Crafting") ||
+                player.getName().equals("Karaam_");
+        if(!should)
+            return;
+
         CosmeticPlayer cosmeticPlayer = new CosmeticPlayer(player);
         BukkitTask task = Bukkit.getScheduler().runTaskTimerAsynchronously(
                 cosmeticManager.plugin,
@@ -37,17 +42,21 @@ class CosmeticListener implements Listener {
         );
         cosmeticPlayer.setTask(new CosmeticPlayer.Task(task));
 
-        boolean should = player.getName().equals("Super_Crafting") ||
-                         player.getName().equals("Karaam_");
-        if(!should)
-            return;
+        //MountCosmeticConfig.Simple config = new MountCosmeticConfig.Simple(EntityType.PIG);
+        //config.getControls().setFlyable(true);
+        //MountCosmetic.Simple mount = new MountCosmetic.Simple(
+        //        new CosmeticItem("test", "Test", CosmeticCategory.MOUNT, CosmeticType.MOUNT_SIMPLE, config)
+        //);
+        //this.cosmeticManager.spawn(cosmeticPlayer, mount);
 
-        MountCosmeticConfig.Simple config = new MountCosmeticConfig.Simple(EntityType.PIG);
-        config.getControls().setFlyable(true);
-        MountCosmetic.Simple mount = new MountCosmetic.Simple(
-                new CosmeticItem("test", "Test", CosmeticCategory.MOUNT, CosmeticType.MOUNT_SIMPLE, config)
+        PetCosmeticConfig config = new PetCosmeticConfig(EntityType.PIG, null);
+        PetCosmetic pet = new PetCosmetic(
+                new CosmeticItem("test", "Test", CosmeticCategory.PET, CosmeticType.PET_ANIMATED, config)
         );
-        this.cosmeticManager.spawn(cosmeticPlayer, mount);
+
+        Cosmetic<?> spawned = this.cosmeticManager.spawn(cosmeticPlayer, pet);
+
+        cosmeticPlayer.setCurrent(CosmeticCategory.PET, spawned);
 
     }
 

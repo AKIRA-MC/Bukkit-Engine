@@ -3,7 +3,7 @@ package fr.akiramc.bukkit.server.cosmetic.animation.action.types;
 import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationActionType;
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
 import fr.akiramc.bukkit.server.cosmetic.animation.position.ArmorStandPosition;
-import fr.akiramc.bukkit.server.cosmetic.util.data.SoundData;
+import fr.akiramc.bukkit.server.cosmetic.data.SoundData;
 import org.bukkit.Location;
 
 public class PlaySoundAction extends PositionalAction {

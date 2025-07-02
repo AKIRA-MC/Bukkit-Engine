@@ -7,6 +7,8 @@ import lombok.Getter;
 public enum CosmeticType {
 
     MOUNT_SIMPLE(CosmeticCategory.MOUNT, "simple"),
+
+    PET_ANIMATED(CosmeticCategory.PET, "animated"),
     ;
 
     private final CosmeticCategory parent;
