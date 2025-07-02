@@ -36,7 +36,7 @@ public class AnimationTimeOutTask implements AnimationTask {
     }
 
     @Override
-    public void tick() {
+    public void run() {
         ticks++;
     }
 

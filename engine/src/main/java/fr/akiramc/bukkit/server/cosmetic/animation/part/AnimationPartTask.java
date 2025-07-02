@@ -49,7 +49,7 @@ public class AnimationPartTask implements AnimationTask {
     }
 
     @Override
-    public void tick() {
+    public void run() {
 
         Vector next = new Vector(current.getX() + separator.getX(), current.getY() + separator.getY(), current.getZ() + separator.getZ());
         holder.setVector(part, next);

@@ -22,7 +22,7 @@ public class AnimationPositionTimeOutTask extends AnimationPositionTask {
     }
 
     @Override
-    public void tick() {
+    public void run() {
 
         this.ticks++;
 

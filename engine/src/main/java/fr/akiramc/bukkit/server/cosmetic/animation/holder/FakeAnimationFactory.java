@@ -3,8 +3,12 @@ package fr.akiramc.bukkit.server.cosmetic.animation.holder;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
+import fr.akiramc.bukkit.server.cosmetic.animation.part.ArmorStandPart;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 class FakeAnimationFactory implements AnimationHolderFactory {
 
@@ -31,9 +35,42 @@ class FakeAnimationFactory implements AnimationHolderFactory {
             this.fakeEntity = fakeEntity;
         }
 
+        private static com.github.retrooper.packetevents.protocol.player.EquipmentSlot toPE(EquipmentSlot slot) {
+            switch (slot) {
+                case HEAD -> {
+                    return com.github.retrooper.packetevents.protocol.player.EquipmentSlot.HELMET;
+                }
+                case CHEST -> {
+                    return com.github.retrooper.packetevents.protocol.player.EquipmentSlot.CHEST_PLATE;
+                }
+                case LEGS -> {
+                    return com.github.retrooper.packetevents.protocol.player.EquipmentSlot.LEGGINGS;
+                }
+                case FEET -> {
+                    return com.github.retrooper.packetevents.protocol.player.EquipmentSlot.BOOTS;
+                }
+                case HAND -> {
+                    return com.github.retrooper.packetevents.protocol.player.EquipmentSlot.MAIN_HAND;
+                }
+            }
+            throw new IllegalArgumentException("Unknown EquipmentSlot: " + slot);
+        }
+
+        @Override
+        public void setEquipment(EquipmentSlot slot, ItemStack stack) {
+            super.setEquipment(slot, stack);
+            this.fakeEntity.updateEquipment(toPE(slot));
+        }
+
+        @Override
+        public void setVector(ArmorStandPart part, Vector vector) {
+            super.setVector(part, vector);
+            updateMetaData();
+        }
+
         @Override
         public void teleport(Location location) {
-            this.fakeEntity.setLocation(location);
+            this.fakeEntity.teleport(location);
         }
 
         @Override

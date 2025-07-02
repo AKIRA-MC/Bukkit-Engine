@@ -3,6 +3,9 @@ package fr.akiramc.bukkit.server.cosmetic.type.pet;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.server.cosmetic.Cosmetic;
 import fr.akiramc.bukkit.server.cosmetic.CosmeticItem;
+import fr.akiramc.bukkit.server.cosmetic.animation.AnimationTemplate;
+import fr.akiramc.bukkit.server.cosmetic.animation.holder.AnimationHolderFactory;
+import fr.akiramc.bukkit.server.cosmetic.animation.task.AnimationPlayer;
 import fr.akiramc.bukkit.server.cosmetic.holder.CosmeticHolder;
 import fr.akiramc.bukkit.server.cosmetic.kind.EntityCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.kind.UpdatableCosmetic;
@@ -16,12 +19,15 @@ import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.Collection;
 import java.util.List;
 
 public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCosmetic, UpdatableCosmetic {
 
+    private AnimationPlayer player;
     private LivingEntity base;
 
     public PetCosmetic(CosmeticItem item) {
@@ -35,6 +41,9 @@ public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCo
     @Override
     public void update(long tick) {
 
+        if(this.player != null)
+            this.player.run();
+
     }
 
     @Override
@@ -47,9 +56,9 @@ public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCo
 
         small(this.base);
         this.base.setMetadata("BYPASS_SPAWN", new FixedMetadataValue(BukkitEngine.getInstance(), true));
-        //this.base.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 1, false, false));
+        this.base.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 1, false, false));
 
-        if(owner instanceof CosmeticPlayer player) {
+        if(owner instanceof CosmeticPlayer cosmeticPlayer) {
 
             nms.setPositionRotation(
                     location.getX(),
@@ -62,17 +71,31 @@ public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCo
 
             MountCreator.clearPathfinders(nms);
             PathfinderGoalSelector goalSelector = nms.goalSelector;
-            goalSelector.a(0, new PathfinderFollowOwner(nms, ((CraftPlayer) player.asBukkit()).getHandle(), config.getSpeed(), 5, 3));
+            goalSelector.a(0, new PathfinderFollowOwner(nms, ((CraftPlayer) cosmeticPlayer.asBukkit()).getHandle(), config.getSpeed(), 5, 3));
 
         }
 
         this.base.setAi(true);
 
+        AnimationTemplate template = config.getTemplate();
+        if(template != null) {
+            this.player = new AnimationPlayer(() -> {
+
+                Location loc = this.base.getLocation();
+                return loc;
+
+            }, AnimationHolderFactory.fake(), template);
+            this.player.start();
+        }
+
     }
 
     @Override
     public void destroy() {
-
+        if(this.player != null) {
+            this.player.stop();
+            this.player.destroy();
+        }
     }
 
     @Override

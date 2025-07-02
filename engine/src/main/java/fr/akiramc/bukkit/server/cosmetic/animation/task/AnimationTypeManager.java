@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.server.cosmetic.animation.task;
 import fr.akiramc.bukkit.server.cosmetic.animation.AnimationPhase;
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEvent;
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
+import fr.akiramc.bukkit.server.cosmetic.animation.event.BuiltinAnimationEvent;
 import fr.akiramc.bukkit.server.cosmetic.animation.holder.AnimationHolder;
 import fr.akiramc.bukkit.server.cosmetic.animation.part.AnimationPartTask;
 import fr.akiramc.bukkit.server.cosmetic.animation.position.AnimationPositionTask;
@@ -12,10 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-public abstract class AnimationTypeManager<A extends AnimationPhase> {
+public abstract class AnimationTypeManager<A extends AnimationPhase> implements Runnable {
 
     protected final SingleAnimationPlayer player;
-    private final Supplier<Location> centerSupplier;
+    protected final Supplier<Location> centerSupplier;
     protected final AnimationHolder holder;
     protected final List<A> animations = new ArrayList<>();
 
@@ -31,14 +32,18 @@ public abstract class AnimationTypeManager<A extends AnimationPhase> {
 
     protected abstract AnimationTask createTask(AnimationHolder holder, A animation);
 
+    public void destroy() {
+        this.animations.clear();
+    }
+
     private void onStart(AnimationTask task){
         AnimationPhase hook = task.getPhase();
         AnimationEvent event = null;
         String id = hook.getId();
         if(task instanceof AnimationPartTask){
-            event = AnimationEvent.PHASE_POS_START;
+            event = BuiltinAnimationEvent.PHASE_PART_START;
         } else if(task instanceof AnimationPositionTask){
-            event = AnimationEvent.PHASE_PART_START;
+            event = BuiltinAnimationEvent.PHASE_POS_START;
         }
 
         if(event != null && id != null)
@@ -50,9 +55,9 @@ public abstract class AnimationTypeManager<A extends AnimationPhase> {
         AnimationEvent event = null;
         String id = hook.getId();
         if(task instanceof AnimationPartTask){
-            event = AnimationEvent.PHASE_POS_PLAY;
+            event = BuiltinAnimationEvent.PHASE_PART_PLAY;
         } else if(task instanceof AnimationPositionTask){
-            event = AnimationEvent.PHASE_PART_PLAY;
+            event = BuiltinAnimationEvent.PHASE_POS_PLAY;
         }
 
         if(event != null && id != null)
@@ -64,16 +69,17 @@ public abstract class AnimationTypeManager<A extends AnimationPhase> {
         AnimationEvent event = null;
         String id = hook.getId();
         if(task instanceof AnimationPartTask){
-            event = AnimationEvent.PHASE_POS_END;
+            event = BuiltinAnimationEvent.PHASE_PART_END;
         } else if(task instanceof AnimationPositionTask){
-            event = AnimationEvent.PHASE_PART_END;
+            event = BuiltinAnimationEvent.PHASE_POS_END;
         }
 
         if(event != null && id != null)
             this.player.player().eventManager().callEvent(event, id, new AnimationEventContext(this.player.player(), this.holder, this.centerSupplier.get(), hook));
     }
 
-    public void tick() {
+    @Override
+    public void run() {
 
         if(currentTask == null || currentTask.isFinished()) {
 
@@ -81,13 +87,7 @@ public abstract class AnimationTypeManager<A extends AnimationPhase> {
                 onEnd(currentTask);
 
             A phase = animations.get(index);
-            currentTask = createTask(holder, phase);;
-
-            /*if(phase instanceof AnimationPhaseTimeOut phaseTimeOut) {
-                currentTask = new AnimationTimeOutTask(phaseTimeOut);
-            } else {
-
-            }*/
+            currentTask = createTask(holder, phase);
 
             if(currentTask != null)
                 onStart(currentTask);
@@ -97,7 +97,7 @@ public abstract class AnimationTypeManager<A extends AnimationPhase> {
                 index = 0;
 
         } else {
-            currentTask.tick();
+            currentTask.run();
             onPlay(currentTask);
         }
 

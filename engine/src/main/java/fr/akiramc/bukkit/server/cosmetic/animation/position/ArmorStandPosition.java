@@ -14,7 +14,7 @@ public enum ArmorStandPosition {
     FRONT(LocationUtil::getFixedLocation),
     BACK((base, v) -> LocationUtil.getFixedLocation(base, -v)),
     YAW((base, v) -> { // Todo: fix this
-        base.setYaw(v.floatValue());
+        base.setYaw(base.getYaw() + v.floatValue());
         return base;
     }),
     ;

@@ -21,6 +21,10 @@ public class Animation implements AnimIdentifiable {
     public Animation() {
     }
 
+    public Animation(String id) {
+        this.id = id;
+    }
+
     public Animation registerPartMove(AnimationPart part){
         this.partsMoves.add(part);
         return this;

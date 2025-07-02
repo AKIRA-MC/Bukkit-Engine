@@ -46,7 +46,7 @@ public class AnimationPositionTask implements AnimationTask {
     }
 
     @Override
-    public void tick() {
+    public void run() {
 
         Location center = this.centerProvider.get();
 

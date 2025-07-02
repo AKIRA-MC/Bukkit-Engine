@@ -1,27 +1,29 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.position;
 
-import fr.akiramc.bukkit.server.cosmetic.animation.Animation;
 import fr.akiramc.bukkit.server.cosmetic.animation.holder.AnimationHolder;
 import fr.akiramc.bukkit.server.cosmetic.animation.task.AnimationTask;
 import fr.akiramc.bukkit.server.cosmetic.animation.task.AnimationTypeManager;
 import fr.akiramc.bukkit.server.cosmetic.animation.task.SingleAnimationPlayer;
 import org.bukkit.Location;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public class AnimationPositionTaskManager extends AnimationTypeManager<AnimationPosition> {
 
-    private final Supplier<Location> centerSupplier;
+    //private final Supplier<Location> centerProvider;
 
-    public AnimationPositionTaskManager(SingleAnimationPlayer player, AnimationHolder holder, Animation animation, List<AnimationPosition> animations, Supplier<Location> centerProvider) {
+    public AnimationPositionTaskManager(SingleAnimationPlayer player, AnimationHolder holder, List<AnimationPosition> animations, Supplier<Location> centerProvider) {
         super(player, centerProvider, holder, animations);
-        //this.centerSupplier = centerProvider;
-        this.centerSupplier = () -> {
+        //this.centerProvider = centerProvider;
+        /*this.centerSupplier = () -> {
             Location center = centerProvider.get();
             center = animation.getOffset().apply(center);
             return center;
-        };
+        };*/
 
     }
 

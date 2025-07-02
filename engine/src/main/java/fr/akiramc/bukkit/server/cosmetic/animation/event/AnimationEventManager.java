@@ -1,151 +1,185 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.event;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationAction;
+import fr.akiramc.bukkit.server.cosmetic.animation.action.types.StartTimerAnimationAction;
+import fr.akiramc.bukkit.server.cosmetic.animation.action.types.StopAllTimersAnimationAction;
+import fr.akiramc.bukkit.server.cosmetic.animation.action.types.StopTimerAnimationAction;
 import fr.akiramc.bukkit.server.cosmetic.animation.task.AnimationPlayer;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class AnimationEventManager implements Runnable {
 
-    private final AnimationPlayer player;
-    private final Map<String, AnimationTimer> timers = new ConcurrentHashMap<>();
-    private final Multimap<String, AnimationListener> listeners = HashMultimap.create(); // AnimationId -> Listeners
+    private final AnimationPlayer parent;
+    private final Map<String, Map<String, AnimationTimer>> timers = new HashMap<>(); // AnimationId, TimerId
+    private final Collection<AnimationListener> listeners;
+    private final Map<String, AnimationAction> actions;
 
-    public AnimationEventManager(AnimationPlayer player) {
-        this.player = player;
+    public AnimationEventManager(AnimationPlayer player, Collection<AnimationListener> listeners, Map<String, AnimationAction> actions) {
+        this.parent = player;
+        this.listeners = listeners;
+        this.actions = actions;
     }
 
     @Override
     public void run() {
 
-        for (Map.Entry<String, AnimationTimer> entry : this.timers.entrySet()) {
+        /*for (Map.Entry<String, AnimationTimer> entry : this.timers.entrySet()) {
 
             String id = entry.getKey();
             AnimationTimer timer = entry.getValue();
 
             if(timer.isFinished()){
-                stopTimer(id, true);
+                stopTimer(id, timer.callEndEvent());
                 continue;
             }
 
             timer.run();
+        }*/
+
+        for (Map.Entry<String, Map<String, AnimationTimer>> mapEntry : this.timers.entrySet()) {
+
+            String animationId = mapEntry.getKey();
+            for (Map.Entry<String, AnimationTimer> timerEntry : mapEntry.getValue().entrySet()) {
+                String id = timerEntry.getKey();
+                AnimationTimer timer = timerEntry.getValue();
+
+                if(timer.isFinished()){
+                    stopTimer(animationId, id, timer.callEndEvent());
+                    continue;
+                }
+
+                timer.run();
+            }
+
         }
 
     }
 
-    public void registerListener(String animationId, AnimationListener... listeners){
-        for (AnimationListener listener : listeners)
-            this.listeners.put(animationId, listener);
+    public void registerListeners(AnimationListener listener, AnimationListener... listeners){
+        this.listeners.add(listener);
+        Collections.addAll(this.listeners, listeners);
     }
 
-    public void unregisterListener(String animationId, AnimationListener... listeners){
-        for (AnimationListener listener : listeners)
-            this.listeners.remove(animationId, listener);
+    public void unregisterListener(AnimationListener listener, AnimationListener... listeners){
+        this.listeners.remove(listener);
+        for (AnimationListener l : listeners)
+            this.listeners.remove(l);
     }
 
     public void callEvent(AnimationEvent event, String id, AnimationEventContext eventContext){
-        /*
-        if(event.isAnimationDependant() && (eventContext == null || eventContext.stand() == null || eventContext.hook() == null))
-            throw new IllegalArgumentException("Event " + event + " is animation dependant and requires a context");
-        */
 
-        for (AnimationListener listener : this.listeners.values()) {
-            if(listener.getEvent() != event)
+        if(eventContext == null)
+            return;
+
+        for (AnimationListener listener : this.listeners) {
+            if(!sameEvent(listener.getEvent(), event))
                 continue;
 
             if(!listener.isListeningTo(id))
                 continue;
 
-            for (AnimationAction action : listener.getActions())
-                action.apply(eventContext);
-
+            applyActions(eventContext, listener.getActions());
         }
 
     }
 
-    public void callIndependentEvent(AnimationEvent event, String id){
-        /*AnimationEventContext context = new AnimationEventContext(this.player, null, this.player.center().get(), null);
-        callEvent(event, id, context);*/
-        /*Collection<AnimationEventContext> contexts = this.player.createContexts();
-        for (AnimationEventContext context : contexts)
-            callEvent(event, id, context);*/
+    public void callIndependentEvent(AnimationEvent event){ //, String id
 
-        Collection<AnimationEventContext> contexts = this.player.createContexts();
+        Collection<AnimationEventContext> contexts = this.parent.createContexts();
+        //Collection<AnimationEventContext> contexts = Set.of(this.parent.createContext());
         for (AnimationEventContext context : contexts) {
 
-            for (Map.Entry<String, AnimationListener> entry : new HashSet<>(this.listeners.entries())) {
+            for (AnimationListener listener : this.listeners) {
 
-                String animationIdOwner = entry.getKey();
-                AnimationListener listener = entry.getValue();
+                for (String animation : parent.getRunning()) {
 
-                if(context.hook() != null && !context.hook().getId().equals(animationIdOwner))
-                    continue;
+                    if(context.hook() != null && !context.hook().getId().equals(animation))
+                        continue;
 
-                if(listener.getEvent() != event)
-                    continue;
+                    if(!sameEvent(listener.getEvent(), event))
+                        continue;
 
-                if(!listener.isListeningTo(id))
-                    continue;
+                    if(!listener.isListeningTo(animation)) // Was id here
+                        continue;
 
-                for (AnimationAction action : listener.getActions())
-                    action.apply(context);
+                    applyActions(context, listener.getActions());
+
+                }
+
             }
 
         }
 
     }
 
-    public void startTimer(String id, int delay, int max, boolean callEvent){
-        this.timers.put(id, new AnimationTimer(id, delay, max));
-        if(callEvent)
-            callIndependentEvent(AnimationEvent.TIMER_START, id);
-    }
-
-    public void stopTimer(String id, boolean callEvent){
-        if(AnimationPlayer.MAIN_NAMESPACE.equalsIgnoreCase(id))
-            throw new IllegalArgumentException("Cannot stop main timer");
-
-        AnimationTimer timer = this.timers.remove(id);
-        if(timer != null && callEvent)
-            callIndependentEvent(AnimationEvent.TIMER_END, id);
-    }
-
-    public void stopAll(boolean callEvent){
-        for (String id : new HashSet<>(this.timers.keySet())){
-            AnimationTimer timer = this.timers.remove(id);
-            if(timer == null) continue;
-            if(callEvent)
-                callIndependentEvent(AnimationEvent.TIMER_END, id);
+    private void applyActions(AnimationEventContext context, Collection<String> actionIds) {
+        for (String actionId : actionIds) {
+            AnimationAction action = this.actions.get(actionId);
+            if(action == null)
+                throw new IllegalArgumentException("Unknown action id: " + actionId);
+            action.apply(context);
         }
     }
 
-    private class AnimationTimer implements Runnable {
+    public void startTimer(StartTimerAnimationAction action){ //String id, int delay, int max, boolean callEvent, boolean callEndEvent
+        String animation = action.getBinding();
+        if(animation == null)
+            throw new IllegalArgumentException("Cannot start timer without being bound to an animation");
 
-        private final String id;
-        private final int delay;
-        private final int max;
-        private int ticks;
-
-        public AnimationTimer(String id, int delay, int max) {
-            this.id = id;
-            this.delay = Math.max(1, delay);
-            this.max = max;
+        String id = action.getTimer();
+        Map<String, AnimationTimer> timers = this.timers.computeIfAbsent(animation, k -> new HashMap<>());
+        timers.put(id, new AnimationTimer(this, parent, id, animation, action.doFireEndEvent(), action.getDelay(), action.getRepeat()));
+        if(action.doFireEvent()) {
+            callEvent(BuiltinAnimationEvent.TIMER_START, id, this.parent.createContext(animation));
+            //callIndependentEvent(AnimationEvent.TIMER_START, id);
         }
+    }
 
-        @Override
-        public void run() {
-            this.ticks++;
-            if(this.ticks % this.delay == 0)
-                callIndependentEvent(AnimationEvent.TIMER_PLAY, id);
+    public void stopTimer(StopTimerAnimationAction action){
+        stopTimer(action.getBinding(), action.getTimer(), action.doFireEvent());
+    }
+
+    public void stopTimer(String animation, String id, boolean callEvent){
+        /*if(AnimationPlayer.MAIN_NAMESPACE.equalsIgnoreCase(id))
+            throw new IllegalArgumentException("Cannot stop main timer");*/
+
+        Map<String, AnimationTimer> timers = this.timers.get(animation);
+        if(timers == null)
+            return;
+
+        AnimationTimer timer = timers.remove(id);
+        if(timer != null && callEvent) {
+            //callIndependentEvent(AnimationEvent.TIMER_END, id);
+            callEvent(BuiltinAnimationEvent.TIMER_END, id, this.parent.createContext(animation));
         }
+    }
 
-        private boolean isFinished(){
-            return this.max > 0 && this.ticks >= this.max;
+    public void stopAll(StopAllTimersAnimationAction action) {
+        stopAll(action.getBinding(), action.doFireEvent());
+    }
+
+    public void stopAll(String animation, boolean callEvent){
+
+        Map<String, AnimationTimer> timers = this.timers.remove(animation);
+        if(timers == null)
+            return;
+
+        for (String id : new HashSet<>(timers.keySet())){
+
+            AnimationTimer timer = timers.remove(id);
+            if(timer == null)
+                continue;
+
+            if(callEvent) {
+                callEvent(BuiltinAnimationEvent.TIMER_END, id, this.parent.createContext(animation));
+                //callIndependentEvent(AnimationEvent.TIMER_END, id);
+            }
         }
+    }
 
+    private static boolean sameEvent(AnimationEvent event, AnimationEvent other){
+        return event != null && other != null && event.getId() != null && event.getId().equalsIgnoreCase(other.getId());
     }
 
 }
