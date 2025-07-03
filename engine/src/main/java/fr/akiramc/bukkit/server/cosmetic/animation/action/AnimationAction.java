@@ -3,12 +3,14 @@ package fr.akiramc.bukkit.server.cosmetic.animation.action;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.AnimIdentifiable;
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
+import fr.akiramc.bukkit.util.YmlSerializable;
+import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-public abstract class AnimationAction implements AnimIdentifiable {
+public abstract class AnimationAction implements AnimIdentifiable, YmlSerializable {
 
     private String id;
 
@@ -30,6 +32,16 @@ public abstract class AnimationAction implements AnimIdentifiable {
 
     public abstract void apply(AnimationEventContext context);
     public abstract String getType();
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        setId(section.getString("id"));
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("id", getId());
+    }
 
     @Override
     public String getId() {

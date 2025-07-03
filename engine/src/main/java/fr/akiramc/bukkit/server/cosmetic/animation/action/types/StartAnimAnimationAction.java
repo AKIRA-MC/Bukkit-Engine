@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.bukkit.configuration.ConfigurationSection;
 
 @Accessors(chain = true)
 public class StartAnimAnimationAction extends HolderAnimationAction {
@@ -18,6 +19,18 @@ public class StartAnimAnimationAction extends HolderAnimationAction {
 
     public StartAnimAnimationAction(String id, String animation) {
         super(id, animation);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+        section.set("holder", holder);
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+        this.holder = section.getString("holder");
     }
 
     @Override

@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationAction;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.bukkit.configuration.ConfigurationSection;
 
 @Setter
 @Accessors(chain = true)
@@ -22,6 +23,24 @@ public abstract class TimerAnimationAction extends AnimationAction {
         super(id);
         this.timer = timer;
         this.binding = binding;
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+
+        this.timer = section.getString("timer");
+        this.binding = section.getString("binding");
+        this.fireEvent = section.getBoolean("fire-event", true);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+
+        section.set("timer", timer);
+        section.set("binding", binding);
+        section.set("fire-event", fireEvent);
     }
 
     @Override

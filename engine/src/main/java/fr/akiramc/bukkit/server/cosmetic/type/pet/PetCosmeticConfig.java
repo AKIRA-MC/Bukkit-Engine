@@ -30,7 +30,7 @@ public class PetCosmeticConfig implements CosmeticConfig {
     @Setter
     private double speed = 1;
 
-    private AnimationTemplate template = squid();
+    private AnimationTemplate template;
 
     public PetCosmeticConfig() {
     }
@@ -44,12 +44,23 @@ public class PetCosmeticConfig implements CosmeticConfig {
     public void loadFromYml(ConfigurationSection section) {
         this.base = EntityType.valueOf(section.getString("base", "PIG").toUpperCase());
         this.speed = section.getDouble("speed", 1.0);
+
+        ConfigurationSection templateSection = section.getConfigurationSection("template");
+        if (templateSection != null) {
+            this.template = new AnimationTemplate();
+            this.template.loadFromYml(templateSection);
+        }
     }
 
     @Override
     public void saveToYml(ConfigurationSection section) {
         section.set("base", base.name());
         section.set("speed", speed);
+
+        ConfigurationSection templateSection = section.createSection("template");
+        if (template != null) {
+            template.saveToYml(templateSection);
+        }
     }
 
     @Override

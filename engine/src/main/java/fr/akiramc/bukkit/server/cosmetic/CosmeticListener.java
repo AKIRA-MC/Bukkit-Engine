@@ -1,10 +1,20 @@
 package fr.akiramc.bukkit.server.cosmetic;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import fr.akiramc.bukkit.server.cosmetic.animation.AnimationTemplate;
 import fr.akiramc.bukkit.server.cosmetic.player.CosmeticPlayer;
 import fr.akiramc.bukkit.server.cosmetic.type.CosmeticType;
+import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmetic;
+import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmeticConfig;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
+import fr.akiramc.bukkit.util.YmlSerializable;
+import fr.akiramc.bukkit.util.hastebin.HasteBin;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.MemoryConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -14,7 +24,10 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.IOException;
+import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 
 class CosmeticListener implements Listener {
 
@@ -49,14 +62,42 @@ class CosmeticListener implements Listener {
         //);
         //this.cosmeticManager.spawn(cosmeticPlayer, mount);
 
-        PetCosmeticConfig config = new PetCosmeticConfig(EntityType.PIG, null);
+        PetCosmeticConfig petConfig = new PetCosmeticConfig(EntityType.PIG, PetCosmeticConfig.squid());
         PetCosmetic pet = new PetCosmetic(
-                new CosmeticItem("test", "Test", CosmeticCategory.PET, CosmeticType.PET_ANIMATED, config)
+                new CosmeticItem("test", "Test", CosmeticCategory.PET, CosmeticType.PET_ANIMATED, petConfig)
         );
 
-        Cosmetic<?> spawned = this.cosmeticManager.spawn(cosmeticPlayer, pet);
+        MountCosmeticConfig.Simple mountConfig = new MountCosmeticConfig.Simple(EntityType.SHEEP);
+        mountConfig.getControls().setFlyable(true);
 
-        cosmeticPlayer.setCurrent(CosmeticCategory.PET, spawned);
+        MountCosmetic.Simple mount = new MountCosmetic.Simple(
+                new CosmeticItem("test_mount", "Test Mount", CosmeticCategory.MOUNT, CosmeticType.MOUNT_SIMPLE, mountConfig)
+        );
+
+        Collection<Cosmetic<?>> cosmetics = Set.of(
+            pet,
+            mount
+        );
+
+        player.sendMessage(
+                "Generated Pet Cosmetic: " + generateUrl(petConfig.getTemplate())
+        );
+
+        AnimationTemplate generated = new AnimationTemplate();
+        MemoryConfiguration temp = new YamlConfiguration();
+        petConfig.getTemplate().saveToYml(temp);
+        generated.loadFromYml(temp);
+        player.sendMessage(
+                "Generated Animation Template: " + generateUrl(generated)
+        );
+
+        for (Cosmetic<?> cosmetic : cosmetics) {
+            Cosmetic<?> spawned = cosmeticManager.spawn(cosmeticPlayer, cosmetic);
+            cosmeticPlayer.setCurrent(
+                    cosmetic.getItem().getCategory(),
+                    spawned
+            );
+        }
 
     }
 
@@ -73,6 +114,23 @@ class CosmeticListener implements Listener {
 
         for (Cosmetic<?> cosmetic : current.values())
             cosmeticManager.destroy(cosmetic);
+
+    }
+
+    private static String generateUrl(YmlSerializable serializable) {
+
+        try {
+
+            YamlConfiguration config = new YamlConfiguration();
+            serializable.saveToYml(config);
+
+            String yaml = config.saveToString();
+            return HasteBin.paste(yaml);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error generating URL: " + e.getMessage();
+        }
 
     }
 

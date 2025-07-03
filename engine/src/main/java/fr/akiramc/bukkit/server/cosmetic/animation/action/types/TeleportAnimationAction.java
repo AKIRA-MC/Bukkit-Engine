@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
 import fr.akiramc.bukkit.server.cosmetic.animation.holder.AnimationHolder;
 import fr.akiramc.bukkit.server.cosmetic.animation.position.ArmorStandPosition;
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 
 public class TeleportAnimationAction extends PositionalAnimationAction {
 

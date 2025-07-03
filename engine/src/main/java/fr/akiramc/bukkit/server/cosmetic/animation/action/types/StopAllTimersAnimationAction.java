@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.bukkit.configuration.ConfigurationSection;
 
 @Accessors(chain = true)
 public class StopAllTimersAnimationAction extends AnimationAction {
@@ -23,6 +24,22 @@ public class StopAllTimersAnimationAction extends AnimationAction {
     public StopAllTimersAnimationAction(String id, String binding) {
         super(id);
         this.binding = binding;
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+
+        this.binding = section.getString("binding");
+        this.fireEvent = section.getBoolean("fire-event", true);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+
+        section.set("binding", binding);
+        section.set("fire-event", fireEvent);
     }
 
     @Override

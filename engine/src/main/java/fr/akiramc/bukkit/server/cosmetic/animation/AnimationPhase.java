@@ -1,8 +1,11 @@
 package fr.akiramc.bukkit.server.cosmetic.animation;
 
+import fr.akiramc.bukkit.util.YmlSerializable;
+import org.bukkit.configuration.ConfigurationSection;
+
 import java.util.Objects;
 
-public class AnimationPhase implements AnimIdentifiable {
+public abstract class AnimationPhase implements AnimIdentifiable, YmlSerializable {
 
     protected String id;
 
@@ -17,6 +20,16 @@ public class AnimationPhase implements AnimIdentifiable {
     @Override
     public String getId() {
         return id;
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        this.id = section.getString("id");
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("id", id);
     }
 
     public AnimationPhase setId(String id) {

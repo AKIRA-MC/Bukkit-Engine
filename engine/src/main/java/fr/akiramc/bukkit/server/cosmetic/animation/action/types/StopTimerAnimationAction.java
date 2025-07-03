@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.action.types;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
+import org.bukkit.configuration.ConfigurationSection;
 
 public class StopTimerAnimationAction extends TimerAnimationAction {
 

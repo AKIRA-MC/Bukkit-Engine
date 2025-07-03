@@ -1,6 +1,8 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.position;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.AnimationPhase;
+import fr.akiramc.bukkit.util.YmlSerializable;
+import org.bukkit.configuration.ConfigurationSection;
 
 public class AnimationPosition extends AnimationPhase {
 
@@ -17,6 +19,22 @@ public class AnimationPosition extends AnimationPhase {
 
     public static AnimationPositionTimeOut timeOut(int timeOut){
         return new AnimationPositionTimeOut(timeOut);
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        setId(section.getString("id"));
+        this.delay = section.getInt("delay", 0);
+        this.coordinate.loadFromYml(section.getConfigurationSection("coordinate"));
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("id", getId());
+        section.set("delay", delay);
+
+        ConfigurationSection coordinateSection = section.createSection("coordinate");
+        coordinate.saveToYml(coordinateSection);
     }
 
     public boolean hasAnyMove(){

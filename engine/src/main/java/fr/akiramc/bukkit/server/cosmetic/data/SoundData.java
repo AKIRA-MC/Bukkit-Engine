@@ -1,14 +1,24 @@
 package fr.akiramc.bukkit.server.cosmetic.data;
 
+import fr.akiramc.bukkit.util.YmlSerializable;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.craftbukkit.v1_8_R3.CraftSound;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
 
-public class SoundData {
+@Accessors(chain = true)
+@Setter
+@Getter
+@NoArgsConstructor
+public class SoundData implements YmlSerializable {
 
     private String sound;
     private float volume, pitch;
@@ -27,39 +37,26 @@ public class SoundData {
         this.pitch = pitch;
     }
 
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        this.sound = section.getString("sound");
+        this.volume = (float) section.getDouble("volume", 1.0);
+        this.pitch = (float) section.getDouble("pitch", 1.0);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("sound", sound);
+        section.set("volume", volume);
+        section.set("pitch", pitch);
+    }
+
     public void play(Location location){
-        play(location, Bukkit.getOnlinePlayers());
+        play(location, location.getWorld().getPlayers());
     }
 
     public void play(Location location, Collection<? extends Player> players){
         players.forEach(lplayer -> lplayer.playSound(location, this.sound, this.volume, this.pitch));
-    }
-
-    public String getSound() {
-        return sound;
-    }
-
-    public SoundData setSound(String sound) {
-        this.sound = sound;
-        return this;
-    }
-
-    public float getVolume() {
-        return volume;
-    }
-
-    public SoundData setVolume(float volume) {
-        this.volume = volume;
-        return this;
-    }
-
-    public float getPitch() {
-        return pitch;
-    }
-
-    public SoundData setPitch(float pitch) {
-        this.pitch = pitch;
-        return this;
     }
 
 }

@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.action.types;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationAction;
+import org.bukkit.configuration.ConfigurationSection;
 
 public abstract class HolderAnimationAction extends AnimationAction {
 
@@ -12,6 +13,18 @@ public abstract class HolderAnimationAction extends AnimationAction {
     public HolderAnimationAction(String id, String animation) {
         super(id);
         this.animation = animation;
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+        section.set("animation", animation);
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+        this.animation = section.getString("animation");
     }
 
     @Override

@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.part.ArmorStandPart;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.util.Vector;
 
 import java.util.HashMap;
@@ -33,6 +34,51 @@ public class StatusAnimationAction extends AnimationAction {
 
     public StatusAnimationAction(String id) {
         super(id);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+
+        section.set("arms", arms.name());
+        section.set("small", small.name());
+        section.set("base-plate", basePlate.name());
+        section.set("visible", visible.name());
+
+        ConfigurationSection partsSection = section.createSection("parts");
+        for (Map.Entry<ArmorStandPart, Vector> entry : parts.entrySet()) {
+            ConfigurationSection partSection = partsSection.createSection(entry.getKey().name());
+            partSection.set("x", entry.getValue().getX());
+            partSection.set("y", entry.getValue().getY());
+            partSection.set("z", entry.getValue().getZ());
+        }
+
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+
+        this.arms = State.of(section.getString("arms"));
+        this.small = State.of(section.getString("small"));
+        this.basePlate = State.of(section.getString("base-plate"));
+        this.visible = State.of(section.getString("visible"));
+
+        ConfigurationSection partsSection = section.getConfigurationSection("parts");
+        if (partsSection != null) {
+            for (ArmorStandPart part : ArmorStandPart.values()) {
+                if (partsSection.contains(part.name())) {
+                    ConfigurationSection partSection = partsSection.getConfigurationSection(part.name());
+                    if (partSection == null)
+                        continue;
+
+                    double x = partSection.getDouble("x", 0);
+                    double y = partSection.getDouble("y", 0);
+                    double z = partSection.getDouble("z", 0);
+                    this.parts.put(part, new Vector(x, y, z));
+                }
+            }
+        }
     }
 
     @Override
@@ -153,6 +199,17 @@ public class StatusAnimationAction extends AnimationAction {
 
         public static State of(Boolean value){
             return value == null ? NOT_SET : value ? TRUE : FALSE;
+        }
+
+        public static State of(String yml) {
+            if (yml == null || yml.isEmpty())
+                return NOT_SET;
+
+            return switch (yml.toLowerCase()) {
+                case "true" -> TRUE;
+                case "false" -> FALSE;
+                default -> NOT_SET;
+            };
         }
 
     }

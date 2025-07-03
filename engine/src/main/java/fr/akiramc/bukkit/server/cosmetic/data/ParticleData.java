@@ -1,11 +1,14 @@
 package fr.akiramc.bukkit.server.cosmetic.data;
 
+import fr.akiramc.bukkit.util.YmlSerializable;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
@@ -15,7 +18,8 @@ import java.util.stream.Collectors;
 @Getter
 @Setter
 @Accessors(chain = true)
-public final class ParticleData {
+@NoArgsConstructor
+public final class ParticleData implements YmlSerializable {
 
     private ParticleEffect effect;
 
@@ -27,9 +31,6 @@ public final class ParticleData {
     private ItemStackData itemData;
     private Color color;
     private byte note;
-
-    public ParticleData() {
-    }
 
     public ParticleData(ParticleEffect effect) {
         this(effect, (Color) null);
@@ -43,6 +44,62 @@ public final class ParticleData {
     public ParticleData(ParticleEffect effect, Color color) {
         this.effect = effect;
         this.color = color;
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        this.effect = ParticleEffect.valueOf(section.getString("effect", "EXPLOSION_NORMAL").toUpperCase());
+        this.amount = section.getInt("amount", 1);
+        this.speed = (float) section.getDouble("speed", 0.1);
+
+        ConfigurationSection offsetSection = section.getConfigurationSection("offset");
+        if (offsetSection != null) {
+            this.offsetX = (float) offsetSection.getDouble("x", 0);
+            this.offsetY = (float) offsetSection.getDouble("y", 0);
+            this.offsetZ = (float) offsetSection.getDouble("z", 0);
+        } else {
+            this.offsetX = 0;
+            this.offsetY = 0;
+            this.offsetZ = 0;
+        }
+
+        if (section.contains("item-data")) {
+            this.itemData = new ItemStackData();
+            this.itemData.loadFromYml(section.getConfigurationSection("item-data"));
+        }
+
+        if (section.contains("color")) {
+            this.color = Color.fromRGB(section.getInt("color"));
+        }
+
+        if (section.contains("note")) {
+            this.note = (byte) section.getInt("note");
+        }
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("effect", effect.name());
+        section.set("amount", amount);
+        section.set("speed", speed);
+
+        ConfigurationSection offsetSection = section.createSection("offset");
+        offsetSection.set("x", offsetX);
+        offsetSection.set("y", offsetY);
+        offsetSection.set("z", offsetZ);
+        section.set("offset", offsetSection);
+
+        if (itemData != null) {
+            section.set("item-data", YmlSerializable.getSection(section, "item-data"));
+        }
+
+        if (color != null) {
+            section.set("color", color.asRGB());
+        }
+
+        if (note != 0) {
+            section.set("note", note);
+        }
     }
 
     public void spawn(Location loc){

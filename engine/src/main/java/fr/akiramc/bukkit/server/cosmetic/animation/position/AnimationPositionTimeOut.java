@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.position;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.timeout.AnimationPhaseTimeOut;
+import org.bukkit.configuration.ConfigurationSection;
 
 public class AnimationPositionTimeOut extends AnimationPosition implements AnimationPhaseTimeOut {
 
@@ -9,6 +10,18 @@ public class AnimationPositionTimeOut extends AnimationPosition implements Anima
     AnimationPositionTimeOut(int timeout) {
         super();
         this.timeOut = timeout;
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("id", getId());
+        section.set("time-out", timeOut);
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        setId(section.getString("id"));
+        this.timeOut = section.getInt("time-out", 0);
     }
 
     @Override

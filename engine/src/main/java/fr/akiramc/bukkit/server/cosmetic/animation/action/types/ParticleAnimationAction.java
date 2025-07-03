@@ -10,11 +10,11 @@ public class ParticleAnimationAction extends PositionalAnimationAction.Positiona
     public static final String TYPE = "particle";
 
     public ParticleAnimationAction() {
-        super(ParticleData.class);
+        super(ParticleData::new);
     }
 
     public ParticleAnimationAction(String id) {
-        super(id, ParticleData.class);
+        super(id, ParticleData::new);
     }
 
     @Override

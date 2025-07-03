@@ -10,11 +10,11 @@ public class SoundAnimationAction extends PositionalAnimationAction.PositionalDa
     public static final String TYPE = "sound";
 
     public SoundAnimationAction() {
-        super(SoundData.class);
+        super(SoundData::new);
     }
 
     public SoundAnimationAction(String id) {
-        super(id, SoundData.class);
+        super(id, SoundData::new);
     }
 
     @Override

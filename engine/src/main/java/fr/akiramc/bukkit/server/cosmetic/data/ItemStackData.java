@@ -1,9 +1,11 @@
 package fr.akiramc.bukkit.server.cosmetic.data;
 
 import com.mojang.authlib.GameProfile;
+import fr.akiramc.bukkit.util.YmlSerializable;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import org.bukkit.Color;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -11,7 +13,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.lang.reflect.Field;
 
-public final class ItemStackData implements Cloneable {
+public final class ItemStackData implements Cloneable, YmlSerializable {
 
     private Material material;
     private byte data;
@@ -159,5 +161,26 @@ public final class ItemStackData implements Cloneable {
 
         return clone;
     }
-    
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        this.material = Material.matchMaterial(section.getString("material", "AIR"));
+        this.data = (byte) section.getInt("data", 0);
+        this.glowing = section.getBoolean("glowing", false);
+        this.texture = section.getString("texture");
+        this.color = section.contains("color") ? Color.fromRGB(section.getInt("color", 0)) : null;
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("material", material.name());
+        section.set("data", data);
+        section.set("glowing", glowing);
+        section.set("texture", texture);
+        if(color != null) {
+            section.set("color", color.asRGB());
+        } else {
+            section.set("color", null);
+        }
+    }
 }

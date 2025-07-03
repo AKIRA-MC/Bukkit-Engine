@@ -2,17 +2,18 @@ package fr.akiramc.bukkit.server.cosmetic.animation.event;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.AnimIdentifiable;
 import fr.akiramc.bukkit.server.cosmetic.animation.action.AnimationAction;
+import fr.akiramc.bukkit.util.YmlSerializable;
 import lombok.Getter;
+import org.bukkit.configuration.ConfigurationSection;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
-public class AnimationListener implements Cloneable, AnimIdentifiable {
+public class AnimationListener implements Cloneable, AnimIdentifiable, YmlSerializable {
 
     private String id; // If '*', the listener will listen to all events of the specified type
     @Getter
     private AnimationEvent event;
+
     @Getter
     private final List<String> actions = new ArrayList<>();
 
@@ -22,6 +23,21 @@ public class AnimationListener implements Cloneable, AnimIdentifiable {
     public AnimationListener(AnimationEvent event, String id) {
         this.id = id;
         this.event = event;
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        this.id = section.getString("id");
+        this.event = BuiltinAnimationEvent.valueOf(section.getString("event"));
+        this.actions.clear();
+        this.actions.addAll(section.getStringList("actions"));
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        section.set("id", id);
+        section.set("event", event.getId());
+        section.set("actions", new ArrayList<>(actions));
     }
 
     @Override

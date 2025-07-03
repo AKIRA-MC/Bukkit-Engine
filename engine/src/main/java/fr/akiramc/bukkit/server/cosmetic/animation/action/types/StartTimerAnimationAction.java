@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.bukkit.configuration.ConfigurationSection;
 
 @Setter
 @Accessors(chain = true)
@@ -24,6 +25,24 @@ public class StartTimerAnimationAction extends TimerAnimationAction {
 
     public StartTimerAnimationAction(String id, String timer, String biding) {
         super(id, timer, biding);
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+
+        this.repeat = section.getInt("repeat", -1);
+        this.delay = section.getInt("delay", 1);
+        this.fireEndEvent = section.getBoolean("fire-end-event", true);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+
+        section.set("repeat", repeat);
+        section.set("delay", delay);
+        section.set("fire-end-event", fireEndEvent);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.action.types;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.event.AnimationEventContext;
+import org.bukkit.configuration.ConfigurationSection;
 
 public class StopAnimAnimationAction extends HolderAnimationAction {
 
@@ -13,6 +14,20 @@ public class StopAnimAnimationAction extends HolderAnimationAction {
 
     public StopAnimAnimationAction(String id, String animation) {
         super(id, animation);
+    }
+
+    @Override
+    public void loadFromYml(ConfigurationSection section) {
+        super.loadFromYml(section);
+
+        this.destroyStand = section.getBoolean("destroy-stand", false);
+    }
+
+    @Override
+    public void saveToYml(ConfigurationSection section) {
+        super.saveToYml(section);
+
+        section.set("destroy-stand", destroyStand);
     }
 
     @Override
