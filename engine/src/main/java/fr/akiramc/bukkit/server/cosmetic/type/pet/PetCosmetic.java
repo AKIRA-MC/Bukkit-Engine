@@ -41,7 +41,7 @@ public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCo
     @Override
     public void update(long tick) {
 
-        if(this.player != null)
+        if(this.player != null && this.player.isPlaying())
             this.player.run();
 
     }
