@@ -87,11 +87,11 @@ public class PetCosmeticConfig implements CosmeticConfig {
         Animation frontLegs = new Animation("front_legs");
         frontLegs.getOffset().setDistance(ArmorStandPosition.UP, 0.47).setDistance(ArmorStandPosition.FRONT, 0.07).setDistance(ArmorStandPosition.YAW, 180);
 
-        frontLegs.registerPartMove(new AnimationPart("front_left_leg_turning_side").setMove(ArmorStandPart.RIGHT_LEG, new Vector(15, -45, 0), floatDelay));
-        frontLegs.registerPartMove(new AnimationPart("front_right_leg_turning_side").setMove(ArmorStandPart.LEFT_LEG, new Vector(15, 45, 0), floatDelay));
+        frontLegs.registerPartMove(new AnimationPart("front_left_leg_turning_side_1").setMove(ArmorStandPart.RIGHT_LEG, new Vector(15, -45, 0), floatDelay));
+        frontLegs.registerPartMove(new AnimationPart("front_right_leg_turning_side_1").setMove(ArmorStandPart.LEFT_LEG, new Vector(15, 45, 0), floatDelay));
 
-        frontLegs.registerPartMove(new AnimationPart("front_left_leg_turning_side").setMove(ArmorStandPart.RIGHT_LEG, new Vector(0, -45, 0), floatDelay));
-        frontLegs.registerPartMove(new AnimationPart("front_right_leg_turning_side").setMove(ArmorStandPart.LEFT_LEG, new Vector(0, 45, 0), floatDelay));
+        frontLegs.registerPartMove(new AnimationPart("front_left_leg_turning_side_2").setMove(ArmorStandPart.RIGHT_LEG, new Vector(0, -45, 0), floatDelay));
+        frontLegs.registerPartMove(new AnimationPart("front_right_leg_turning_side_2").setMove(ArmorStandPart.LEFT_LEG, new Vector(0, 45, 0), floatDelay));
 
         frontLegs.registerPosMove(new AnimationPosition("front_legs_float_up").setMove(ArmorStandPosition.UP, 0.5).setDelay(floatDelay));
         frontLegs.registerPosMove(new AnimationPosition("front_legs_float_down").setMove(ArmorStandPosition.DOWN, 0.5).setDelay(floatDelay));
@@ -103,11 +103,11 @@ public class PetCosmeticConfig implements CosmeticConfig {
         backLegs.registerPosMove(new AnimationPosition("back_legs_float_up").setMove(ArmorStandPosition.UP, 0.5).setDelay(floatDelay));
         backLegs.registerPosMove(new AnimationPosition("back_legs_float_down").setMove(ArmorStandPosition.DOWN, 0.5).setDelay(floatDelay));
 
-        backLegs.registerPartMove(new AnimationPart("back_left_leg_turning_side").setMove(ArmorStandPart.RIGHT_LEG, new Vector(15, -45, 0), floatDelay));
-        backLegs.registerPartMove(new AnimationPart("back_right_leg_turning_side").setMove(ArmorStandPart.LEFT_LEG, new Vector(15, 45, 0), floatDelay));
+        backLegs.registerPartMove(new AnimationPart("back_left_leg_turning_side_1").setMove(ArmorStandPart.RIGHT_LEG, new Vector(15, -45, 0), floatDelay));
+        backLegs.registerPartMove(new AnimationPart("back_right_leg_turning_side_1").setMove(ArmorStandPart.LEFT_LEG, new Vector(15, 45, 0), floatDelay));
 
-        backLegs.registerPartMove(new AnimationPart("back_left_leg_turning_side").setMove(ArmorStandPart.RIGHT_LEG, new Vector(0, -45, 0), floatDelay));
-        backLegs.registerPartMove(new AnimationPart("back_right_leg_turning_side").setMove(ArmorStandPart.LEFT_LEG, new Vector(0, 45, 0), floatDelay));
+        backLegs.registerPartMove(new AnimationPart("back_left_leg_turning_side_2").setMove(ArmorStandPart.RIGHT_LEG, new Vector(0, -45, 0), floatDelay));
+        backLegs.registerPartMove(new AnimationPart("back_right_leg_turning_side_2").setMove(ArmorStandPart.LEFT_LEG, new Vector(0, 45, 0), floatDelay));
 
         return new AnimationTemplate()
                 .addAnimation(head)
