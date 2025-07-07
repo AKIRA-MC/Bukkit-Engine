@@ -19,15 +19,15 @@ import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class EnginePlayerHandler implements PlayerHandler {
     private final BukkitEngine bukkitEngine;
 
     @Getter
-    private final Map<UUID, EngineBukkitPlayer> players = new HashMap<>();
+    private final Map<UUID, EngineBukkitPlayer> players = new ConcurrentHashMap<>();
 
     public EnginePlayerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
