@@ -10,12 +10,14 @@ import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.player.menu.friend.FriendsMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
 import fr.akiramc.bukkit.player.menu.ranks.RanksMenu;
+import fr.akiramc.bukkit.util.ProgressBar;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
+import fr.akiramc.shared.profile.modules.level.ProfileLevel;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.NumberUtils;
@@ -288,17 +290,41 @@ public class ProfileMenu extends GlassMenu {
     private class LevelButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
-            List<String> lore = new ArrayList<>();
-            if (viewing) {
-                lore.addAll(CC.translateList(player, "profile_level_lore_other", targetProfile.getName()));
-            } else {
-                lore.addAll(CC.translateList(player, "profile_level_lore_self"));
-            }
+            ProfileLevel profileLevel = targetProfile.getLevel();
+
+            String progressBar = ProgressBar.getProgressBar(
+                    profileLevel.getExperience(),
+                    profileLevel.getExperienceNeeded(),
+                    20
+            );
+            List<String> lore = new ArrayList<>(CC.translateList(player, "profile_level_lore_self",
+                    formatLevel(player, profileLevel.getPrestigeLevel()),
+                    profileLevel.getPrestigeLevel() <= 0 ? "§c" + CC.translate(player, "none") : profileLevel.getPrestigeColor() + profileLevel.getPrestigeType().getSymbol(),
+                    "§f" + profileLevel.getLevel() + " §8[" + progressBar + "§8] §f" + (profileLevel.getLevel() + 1),
+                    String.valueOf(profileLevel.getExperience()),
+                    String.valueOf(profileLevel.getExperienceNeeded())
+            ));
             lore.add(" ");
             lore.add(CC.translate(player, "click_me"));
 
             return new ItemBuilder(Material.NETHER_STAR).setName(CC.translate(player, "profile_level_title")).setLore(lore).toItemStack();
+        }
+
+        private String formatLevel(Player player, int prestigeLevel) {
+            return switch (prestigeLevel) {
+                case 0 -> "§c" + CC.translate(player, "none");
+                case 1 -> "§ePrestige I";
+                case 2 -> "§ePrestige II";
+                case 3 -> "§ePrestige III";
+                case 4 -> "§ePrestige IV";
+                case 5 -> "§ePrestige V";
+                case 6 -> "§ePrestige VI";
+                case 7 -> "§ePrestige VII";
+                case 8 -> "§ePrestige VIII";
+                case 9 -> "§ePrestige IX";
+                case 10 -> "§ePrestige X §8(§cMax§8)";
+                default -> "§cInconnu";
+            };
         }
     }
 
