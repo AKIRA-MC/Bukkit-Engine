@@ -1,8 +1,10 @@
 package fr.akiramc.bukkit.server.cosmetic.animation;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.part.AnimationPart;
+import fr.akiramc.bukkit.server.cosmetic.animation.part.AnimationPartTimeOut;
 import fr.akiramc.bukkit.server.cosmetic.animation.position.AnimationCoordinate;
 import fr.akiramc.bukkit.server.cosmetic.animation.position.AnimationPosition;
+import fr.akiramc.bukkit.server.cosmetic.animation.position.AnimationPositionTimeOut;
 import fr.akiramc.bukkit.util.YmlSerializable;
 import lombok.Getter;
 import lombok.Setter;
@@ -44,8 +46,9 @@ public class Animation implements AnimIdentifiable, YmlSerializable {
         ConfigurationSection partsSection = section.getConfigurationSection("parts");
         if (partsSection != null) {
             for (String key : partsSection.getKeys(false)) {
-                AnimationPart part = new AnimationPart();
-                part.loadFromYml(partsSection.getConfigurationSection(key));
+                ConfigurationSection partSection = partsSection.getConfigurationSection(key);
+                AnimationPart part = !partSection.contains("time-out") ? new AnimationPart() : new AnimationPartTimeOut();
+                part.loadFromYml(partSection);
                 registerPartMove(part);
             }
         }
@@ -53,8 +56,9 @@ public class Animation implements AnimIdentifiable, YmlSerializable {
         ConfigurationSection posSection = section.getConfigurationSection("positions");
         if (posSection != null) {
             for (String key : posSection.getKeys(false)) {
-                AnimationPosition pos = new AnimationPosition();
-                pos.loadFromYml(posSection.getConfigurationSection(key));
+                ConfigurationSection posSectionItem = posSection.getConfigurationSection(key);
+                AnimationPosition pos = !posSectionItem.contains("time-out") ? new AnimationPosition() : new AnimationPositionTimeOut();
+                pos.loadFromYml(posSectionItem);
                 registerPosMove(pos);
             }
         }

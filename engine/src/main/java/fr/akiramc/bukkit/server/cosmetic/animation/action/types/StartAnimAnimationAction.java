@@ -40,7 +40,7 @@ public class StartAnimAnimationAction extends HolderAnimationAction {
 
     @Override
     public void apply(AnimationEventContext context) {
-        // Todo: Implement this method
+        context.player().startAnimation(holder, animation);
     }
 
     @Override

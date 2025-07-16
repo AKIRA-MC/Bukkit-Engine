@@ -112,6 +112,7 @@ public class AnimationPlayer implements Runnable {
         };
 
         players.put(animationId, new SingleAnimationPlayer(this, holder, animation, center)); // holder == null ?  : new SingleAnimationPlayer(this, holderFactory, animation, this.center)
+        eventManager.callEvent(BuiltinAnimationEvent.ANIMATION_START, animationId, new AnimationEventContext(this, holder, center.get(), animation));
     }
 
     public void removeAnimation(String animationId, boolean destroyStand) {

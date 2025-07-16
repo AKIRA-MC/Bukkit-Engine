@@ -5,6 +5,8 @@ import fr.akiramc.bukkit.server.cosmetic.animation.action.types.StartTimerAnimat
 import fr.akiramc.bukkit.server.cosmetic.animation.action.types.StopAllTimersAnimationAction;
 import fr.akiramc.bukkit.server.cosmetic.animation.action.types.StopTimerAnimationAction;
 import fr.akiramc.bukkit.server.cosmetic.animation.task.AnimationPlayer;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 
@@ -84,36 +86,8 @@ public class AnimationEventManager implements Runnable {
 
     }
 
-    public void callIndependentEvent(AnimationEvent event){ //, String id
-
-        Collection<AnimationEventContext> contexts = this.parent.createContexts();
-        //Collection<AnimationEventContext> contexts = Set.of(this.parent.createContext());
-        for (AnimationEventContext context : contexts) {
-
-            for (AnimationListener listener : this.listeners) {
-
-                for (String animation : parent.getRunning()) {
-
-                    if(context.hook() != null && !context.hook().getId().equals(animation))
-                        continue;
-
-                    if(!sameEvent(listener.getEvent(), event))
-                        continue;
-
-                    if(!listener.isListeningTo(animation)) // Was id here
-                        continue;
-
-                    applyActions(context, listener.getActions());
-
-                }
-
-            }
-
-        }
-
-    }
-
     private void applyActions(AnimationEventContext context, Collection<String> actionIds) {
+
         for (String actionId : actionIds) {
             AnimationAction action = this.actions.get(actionId);
             if(action == null)

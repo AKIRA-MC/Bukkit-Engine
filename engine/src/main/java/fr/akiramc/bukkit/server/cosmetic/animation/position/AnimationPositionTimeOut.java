@@ -7,7 +7,11 @@ public class AnimationPositionTimeOut extends AnimationPosition implements Anima
 
     private int timeOut;
 
-    AnimationPositionTimeOut(int timeout) {
+    public AnimationPositionTimeOut() {
+        this(0);
+    }
+
+    public AnimationPositionTimeOut(int timeout) {
         super();
         this.timeOut = timeout;
     }

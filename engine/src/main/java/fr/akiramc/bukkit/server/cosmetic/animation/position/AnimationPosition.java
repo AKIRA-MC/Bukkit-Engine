@@ -1,7 +1,6 @@
 package fr.akiramc.bukkit.server.cosmetic.animation.position;
 
 import fr.akiramc.bukkit.server.cosmetic.animation.AnimationPhase;
-import fr.akiramc.bukkit.util.YmlSerializable;
 import org.bukkit.configuration.ConfigurationSection;
 
 public class AnimationPosition extends AnimationPhase {
@@ -25,7 +24,7 @@ public class AnimationPosition extends AnimationPhase {
     public void loadFromYml(ConfigurationSection section) {
         setId(section.getString("id"));
         this.delay = section.getInt("delay", 0);
-        this.coordinate.loadFromYml(section.getConfigurationSection("coordinate"));
+        this.coordinate.loadFromYml(section.getConfigurationSection("target"));
     }
 
     @Override
@@ -33,7 +32,7 @@ public class AnimationPosition extends AnimationPhase {
         section.set("id", getId());
         section.set("delay", delay);
 
-        ConfigurationSection coordinateSection = section.createSection("coordinate");
+        ConfigurationSection coordinateSection = section.createSection("target");
         coordinate.saveToYml(coordinateSection);
     }
 

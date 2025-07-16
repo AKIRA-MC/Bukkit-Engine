@@ -7,7 +7,11 @@ public class AnimationPartTimeOut extends AnimationPart implements AnimationPhas
 
     private int timeOut;
 
-    AnimationPartTimeOut(int timeOut) {
+    public AnimationPartTimeOut() {
+        this(0);
+    }
+
+    public AnimationPartTimeOut(int timeOut) {
         super();
         this.timeOut = timeOut;
     }

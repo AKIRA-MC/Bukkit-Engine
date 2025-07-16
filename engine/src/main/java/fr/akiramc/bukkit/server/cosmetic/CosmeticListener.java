@@ -10,6 +10,7 @@ import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmeticConfig;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
+import fr.akiramc.bukkit.server.lootbox.LootBox;
 import fr.akiramc.bukkit.util.YmlSerializable;
 import fr.akiramc.bukkit.util.hastebin.HasteBin;
 import org.bukkit.Bukkit;
@@ -22,6 +23,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.IOException;
@@ -79,17 +81,17 @@ class CosmeticListener implements Listener {
             mount
         );
 
-        player.sendMessage(
+        /*player.sendMessage(
                 "Generated Pet Cosmetic: " + generateUrl(petConfig.getTemplate())
-        );
+        );*/
 
-        AnimationTemplate generated = new AnimationTemplate();
-        MemoryConfiguration temp = new YamlConfiguration();
-        petConfig.getTemplate().saveToYml(temp);
-        generated.loadFromYml(temp);
-        player.sendMessage(
-                "Generated Animation Template: " + generateUrl(generated)
-        );
+        //AnimationTemplate generated = new AnimationTemplate();
+        //MemoryConfiguration temp = new YamlConfiguration();
+        //petConfig.getTemplate().saveToYml(temp);
+        //generated.loadFromYml(temp);
+        //player.sendMessage(
+        //        "Generated Animation Template: " + generateUrl(generated)
+        //);
 
         for (Cosmetic<?> cosmetic : cosmetics) {
             Cosmetic<?> spawned = cosmeticManager.spawn(cosmeticPlayer, cosmetic);
@@ -98,6 +100,22 @@ class CosmeticListener implements Listener {
                     spawned
             );
         }
+
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+
+        Player player = event.getPlayer();
+        if(!event.isSneaking())
+            return;
+
+        if(!player.getName().equals("Super_Crafting") &&
+           !player.getName().equals("Karaam_"))
+            return;
+
+        LootBox lootBox = new LootBox(player.getLocation());
+        lootBox.spawn();
 
     }
 

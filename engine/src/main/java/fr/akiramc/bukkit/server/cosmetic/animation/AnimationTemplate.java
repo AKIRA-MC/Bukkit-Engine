@@ -56,7 +56,7 @@ public class AnimationTemplate implements YmlSerializable {
 
     private final List<AnimationListener> listeners = new ArrayList<>();
     @Getter
-    private final Collection<AnimationAction> actions = new ArrayList<>();
+    private final List<AnimationAction> actions = new ArrayList<>();
 
     private transient final Map<String, Supplier<? extends AnimationAction>> actionRegistry = new HashMap<>(ACTION_REGISTRY);
 
@@ -135,16 +135,21 @@ public class AnimationTemplate implements YmlSerializable {
         }
 
         ConfigurationSection actionsSection = section.createSection("actions");
-        for (AnimationAction action : actions) {
-            ConfigurationSection actionSection = actionsSection.createSection(action.getId());
+        for (int i = 0; i < this.actions.size(); i++) {
+
+            AnimationAction action = this.actions.get(i);
+            ConfigurationSection actionSection = actionsSection.createSection(Integer.toString(i));
             actionSection.set("type", ACTION_TYPE_REGISTRY.getOrDefault(action.getClass(), action.getType()));
             action.saveToYml(actionSection);
         }
 
         ConfigurationSection listenersSection = section.createSection("listeners");
-        for (AnimationListener listener : listeners) {
-            ConfigurationSection listenerSection = listenersSection.createSection(listener.getId());
+        for (int i = 0; i < this.listeners.size(); i++) {
+
+            AnimationListener listener = this.listeners.get(i);
+            ConfigurationSection listenerSection = listenersSection.createSection(Integer.toString(i));
             listener.saveToYml(listenerSection);
+
         }
 
     }
