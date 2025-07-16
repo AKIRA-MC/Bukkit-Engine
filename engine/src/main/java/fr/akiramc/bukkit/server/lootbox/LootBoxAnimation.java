@@ -1,0 +1,270 @@
+package fr.akiramc.bukkit.server.lootbox;
+
+import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
+import fr.akiramc.bukkit.util.particle.ParticleEffect;
+import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class LootBoxAnimation implements Runnable {
+
+    private final LootBox lootBox;
+    private final Location center;
+
+    private Phase phase;
+    private int ticks;
+
+    private BukkitTask task;
+    @Getter
+    private boolean finished;
+
+    private final Map<LootBoxPart.Type, Map<LootBoxPart, BukkitFakeEntity>> partsPerType = new HashMap<>();
+    private final List<BukkitFakeEntity> gains = new ArrayList<>(3);
+
+    private Location top, bottom, pillar;
+
+    public LootBoxAnimation(LootBox lootBox) {
+        this.lootBox = lootBox;
+        this.center = lootBox.getLocation().clone();
+
+        this.phase = Phase.values()[0];
+
+        for (Map.Entry<LootBoxPart, BukkitFakeEntity> entry : this.lootBox.getParts().entrySet()) {
+
+            Map<LootBoxPart, BukkitFakeEntity> parts = this.partsPerType.computeIfAbsent(entry.getKey().getType(), k -> new HashMap<>());
+            parts.put(entry.getKey(), entry.getValue());
+
+        }
+
+    }
+
+    @Override
+    public void run() {
+
+        if(this.phase == null)
+            return;
+
+        if(this.ticks-- <= 0) {
+
+            this.phase.onEnd(this);
+
+            int current = this.phase.ordinal();
+            if(current + 1 >= Phase.values().length) {
+                this.phase = null;
+                this.finished = true;
+                return;
+            }
+
+            this.phase = Phase.values()[current + 1];
+            this.ticks = this.phase.onStart(this);
+
+        } else {
+            this.phase.onTick(this, ticks);
+        }
+
+    }
+
+    public void start() {
+        this.ticks = this.phase.onStart(this);
+        this.lootBox.reset();
+
+        this.task = Bukkit.getScheduler().runTaskTimerAsynchronously(BukkitEngine.getInstance(), this, 0, 1);
+    }
+
+    public void end() {
+        this.lootBox.reset();
+
+        if(this.task != null) {
+            this.task.cancel();
+            this.task = null;
+        }
+
+    }
+
+    private void teleportAll(Location center, Map<LootBoxPart, BukkitFakeEntity> map) {
+
+        for (Map.Entry<LootBoxPart, BukkitFakeEntity> entry : map.entrySet()) {
+
+            BukkitFakeEntity entity = entry.getValue();
+            Location location = entry.getKey().modify(center);
+
+            entity.teleport(location);
+        }
+
+    }
+
+    private enum Phase {
+
+        START_WAIT() {
+            @Override
+            public int onStart(LootBoxAnimation animation) {
+                return 20;
+            }
+
+            @Override
+            public void onTick(LootBoxAnimation animation, int ticks) {
+
+            }
+
+            @Override
+            public void onEnd(LootBoxAnimation animation) {
+
+            }
+        },
+        UNLOCK(){
+            @Override
+            public int onStart(LootBoxAnimation animation) {
+
+                animation.center.getWorld().playSound(animation.center, Sound.ZOMBIE_METAL, 1, 1);
+
+                Map<LootBoxPart, BukkitFakeEntity> parts = animation.lootBox.getParts();
+
+                ((ArmorStand) parts.get(LootBoxPart.FRONT_BOTTOM_LEFT).getBukkitEntity()).setHelmet(LootBoxPart.BACK_BOTTOM_RIGHT.getTexture());
+                ((ArmorStand) parts.get(LootBoxPart.FRONT_BOTTOM_RIGHT).getBukkitEntity()).setHelmet(LootBoxPart.BACK_BOTTOM_LEFT.getTexture());
+
+                parts.get(LootBoxPart.FRONT_BOTTOM_LEFT).updateEquipment(EquipmentSlot.HELMET);
+                parts.get(LootBoxPart.FRONT_BOTTOM_RIGHT).updateEquipment(EquipmentSlot.HELMET);
+
+                return 5;
+            }
+
+            @Override
+            public void onTick(LootBoxAnimation animation, int ticks) {
+
+            }
+
+            @Override
+            public void onEnd(LootBoxAnimation animation) {
+
+            }
+
+        },
+        FLY_UP() {
+            @Override
+            public int onStart(LootBoxAnimation animation) {
+                animation.teleportAll(animation.center, animation.lootBox.getParts());
+                return 20;
+            }
+
+            @Override
+            public void onTick(LootBoxAnimation animation, int ticks) {
+
+                Location center = animation.center;
+                double y = center.getY() + 0.05;
+
+                center.setY(y);
+
+                for (LootBoxPart.Type type : LootBoxPart.Type.values()) {
+
+                    if(type == LootBoxPart.Type.PILLAR)
+                        continue;
+
+                    animation.teleportAll(center, animation.partsPerType.get(type));
+                }
+
+            }
+
+            @Override
+            public void onEnd(LootBoxAnimation animation) {
+
+            }
+
+        },
+        SHAKE() {
+            @Override
+            public int onStart(LootBoxAnimation animation) {
+                return 30;
+            }
+
+            @Override
+            public void onTick(LootBoxAnimation animation, int ticks) {
+                if(ticks % 5 == 0) {
+                    animation.center.getWorld().playSound(animation.center, Sound.ZOMBIE_WOOD, 0.65f, 1);
+                }
+
+                if(ticks % 4 == 0) {
+                    for (LootBoxPart.Type type : LootBoxPart.Type.values()) {
+
+                        if(type == LootBoxPart.Type.PILLAR)
+                            continue;
+
+                        double x = Math.random() * 0.2 - 0.1;
+                        double z = Math.random() * 0.2 - 0.1;
+
+                        Location location = animation.center.clone().add(x, 0, z);
+                        Map<LootBoxPart, BukkitFakeEntity> parts = animation.partsPerType.get(type);
+                        animation.teleportAll(location, parts);
+                    }
+                }
+
+            }
+
+            @Override
+            public void onEnd(LootBoxAnimation animation) {
+
+                animation.center.getWorld().playSound(animation.center, Sound.EXPLODE, 0.65f, 1);
+                animation.center.getWorld().playSound(animation.center, Sound.FIREWORK_LAUNCH, 0.65f, 1);
+
+                ParticleEffect.EXPLOSION_LARGE.display(0, 0, 0, 0, 1, animation.center, 16);
+
+                animation.top = animation.center.clone();
+                animation.bottom = animation.center.clone();
+                animation.pillar = animation.center.clone().subtract(0, 1, 0);
+            }
+
+        },
+        FLY_HIGH() {
+            @Override
+            public int onStart(LootBoxAnimation animation) {
+                return 30;
+            }
+
+            @Override
+            public void onTick(LootBoxAnimation animation, int ticks) {
+
+                double goal = animation.center.getY() + 5;
+                if(animation.top.getY() < goal) {
+                    animation.teleportAll(animation.top.add(0, 0.25, 0), animation.partsPerType.get(LootBoxPart.Type.TOP));
+                    ParticleEffect.REDSTONE.display(new ParticleEffect.OrdinaryColor(Color.YELLOW), animation.top.clone().add(0, 1, 0), 16);
+                } else if(animation.top.getY() == goal) {
+                    for (BukkitFakeEntity stand : animation.partsPerType.get(LootBoxPart.Type.TOP).values()) {
+                        ((ArmorStand) stand.getBukkitEntity()).setHelmet(null);
+                        stand.updateEquipment(EquipmentSlot.HELMET);
+                    }
+                }
+
+
+                if(animation.bottom.getY() > animation.lootBox.getLocation().getY())
+                    animation.teleportAll(animation.bottom.add(0, -0.1, 0), animation.partsPerType.get(LootBoxPart.Type.BOTTOM));
+
+                if(animation.pillar.getY() < animation.lootBox.getLocation().getY() + 0.8)
+                    animation.teleportAll(animation.pillar.add(0, 0.1, 0), animation.partsPerType.get(LootBoxPart.Type.PILLAR));
+
+            }
+
+            @Override
+            public void onEnd(LootBoxAnimation animation) {
+
+            }
+        }
+
+        ;
+
+        public abstract int onStart(LootBoxAnimation animation);
+        public abstract void onTick(LootBoxAnimation animation, int ticks);
+        public abstract void onEnd(LootBoxAnimation animation);
+
+    }
+
+}
