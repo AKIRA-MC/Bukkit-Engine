@@ -2,14 +2,14 @@ package fr.akiramc.bukkit.server.lootbox;
 
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import lombok.Getter;
-import org.bukkit.Bukkit;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Sound;
+import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
@@ -89,6 +89,17 @@ public class LootBoxAnimation implements Runnable {
             this.task.cancel();
             this.task = null;
         }
+
+        for (BukkitFakeEntity gain : this.gains)
+            gain.remove();
+        this.gains.clear();
+
+        for (BukkitFakeEntity pillar : this.partsPerType.get(LootBoxPart.Type.PILLAR).values()) {
+            ((ArmorStand) pillar.getBukkitEntity()).setHelmet(null);
+            pillar.updateEquipment(EquipmentSlot.HELMET);
+        }
+
+        this.partsPerType.clear();
 
     }
 
@@ -227,6 +238,12 @@ public class LootBoxAnimation implements Runnable {
         FLY_HIGH() {
             @Override
             public int onStart(LootBoxAnimation animation) {
+
+                for (Map.Entry<LootBoxPart, BukkitFakeEntity> entry : animation.partsPerType.get(LootBoxPart.Type.PILLAR).entrySet()) {
+                    ((ArmorStand) entry.getValue().getBukkitEntity()).setHelmet(LootBoxPart.PILLAR_FRONT.getTexture());
+                    entry.getValue().updateEquipment(EquipmentSlot.HELMET);
+                }
+
                 return 30;
             }
 
@@ -256,7 +273,46 @@ public class LootBoxAnimation implements Runnable {
             @Override
             public void onEnd(LootBoxAnimation animation) {
 
+                Location lootbox = animation.lootBox.getLocation();
+                lootbox.getWorld().playSound(lootbox, Sound.ORB_PICKUP, 0.65f, 1);
+
+                FakeEntityHandler entityHandler = BukkitEngine.getInstance().getEffectHandler().getFakeEntityHandler();
+                for (BukkitFakeEntity pillar : animation.partsPerType.get(LootBoxPart.Type.PILLAR).values()) {
+                    Location location = pillar.getLocation().clone().add(0, 1.35, 0);
+
+                    BukkitFakeEntity gain = entityHandler.spawnBukkitEntity(EntityType.ARMOR_STAND, location);
+                    ArmorStand armorStand = gain.getBukkitEntity();
+                    armorStand.setVisible(false);
+                    armorStand.setSmall(true);
+                    armorStand.setHelmet(new ItemStack(Material.COBBLESTONE));
+                    gain.updateDataWatcher();
+                    gain.updateEquipment(EquipmentSlot.HELMET);
+
+                    animation.gains.add(gain);
+
+                    ParticleEffect.EXPLOSION_LARGE.display(location.clone().add(0, 0.25, 0));
+                }
+
             }
+
+        },
+        GAINS() {
+
+            @Override
+            public int onStart(LootBoxAnimation animation) {
+                return 20 * 5;
+            }
+
+            @Override
+            public void onTick(LootBoxAnimation animation, int ticks) {
+
+            }
+
+            @Override
+            public void onEnd(LootBoxAnimation animation) {
+                animation.end();
+            }
+
         }
 
         ;

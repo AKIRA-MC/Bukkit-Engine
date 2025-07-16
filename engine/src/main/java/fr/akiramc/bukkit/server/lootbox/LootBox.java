@@ -69,10 +69,13 @@ public class LootBox extends FakeEntityInteractionHandler {
             ArmorStand armorStand = stand.getBukkitEntity();
             part.modify(stand, armorStand);
 
-            armorStand.setHelmet(part.getTexture());
-            armorStand.setVisible(false);
 
-            stand.updateEquipment(EquipmentSlot.HELMET);
+            if(part.getType() != LootBoxPart.Type.PILLAR) {
+                armorStand.setHelmet(part.getTexture());
+                stand.updateEquipment(EquipmentSlot.HELMET);
+            }
+
+            armorStand.setVisible(false);
             stand.updateDataWatcher();
 
             //stand.modify(VirtualEquipmentSlot.HELMET, part.getTexture().toItemStack());
