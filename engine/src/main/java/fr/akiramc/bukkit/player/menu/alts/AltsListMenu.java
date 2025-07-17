@@ -170,8 +170,8 @@ public class AltsListMenu extends PaginatedMenu {
                     altProfile.getLastIp().getIp() + " (" + SIMPLE_DATE_FORMAT.format(new Date(altProfile.getLastIp().getDate())) + ")",
                     altProfile.getLastIp().getIsp(),
                     altProfile.getLastIp().getCountry(),
-                    altProfile.getLastIp().getRegion().replace("Î", "I"),
-                    altProfile.getLastIp().getCity(),
+                    altProfile.getLastIp().getRegion() == null ? "Unknown" : altProfile.getLastIp().getRegion().replace("Î", "I"),
+                    altProfile.getLastIp().getCity() == null ? "Unknown" : altProfile.getLastIp().getCity(),
                     DATE_FORMAT.format(new Date(alt.getDate())),
                     alt.getLinkedIp().getIp()
             );
