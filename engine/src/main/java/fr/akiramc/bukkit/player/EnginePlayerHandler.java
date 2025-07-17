@@ -100,6 +100,7 @@ public class EnginePlayerHandler implements PlayerHandler {
             API.getProtocolHandler().sendPacket(messageSendPacket);
 
             profile.getLevel().addExperience(amount);
+            API.getProfileHandler().saveProfile(profile);
         });
     }
 }
