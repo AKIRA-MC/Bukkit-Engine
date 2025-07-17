@@ -5,8 +5,8 @@ import org.bukkit.ChatColor;
 public class FancyIp {
     public final static String IP_TEXT = "akiramc.net";
 
-    public static ChatColor MAIN_COLOR = ChatColor.GOLD;
-    public static ChatColor INTERMEDIATE_COLOR = ChatColor.YELLOW;
+    public static ChatColor MAIN_COLOR = ChatColor.RED;
+    public static ChatColor INTERMEDIATE_COLOR = ChatColor.DARK_RED;
     public static ChatColor CENTER_COLOR = ChatColor.WHITE;
 
     private final static int END_PAUSE_TIME = 1;
