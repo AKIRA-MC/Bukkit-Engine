@@ -30,4 +30,6 @@ public interface PlayerHandler {
      * @param player The player to unregister
      */
     void unregisterPlayer(Player player);
+
+    void addExperience(UUID uniqueId, int amount, String... reasons);
 }
