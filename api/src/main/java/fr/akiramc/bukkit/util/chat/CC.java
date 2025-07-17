@@ -20,7 +20,7 @@ public class CC {
     public static final String UNICODE_HEART = "❤";
     public static final String UNICODE_CIRCLE = "●";
 
-    public static String AKIRA_PREFIX = "§6§lAKIRA";
+    public static String AKIRA_PREFIX = "§c§lAKIRA";
     public static String FRIEND_PREFIX = "§d§lAMIS";
     public static String STAFF_PREFIX = "§c§lSTAFF";
     public static String UHC_PREFIX = "§e§lUHC";
@@ -35,11 +35,11 @@ public class CC {
     }
 
     public static String usage(String base, String params) {
-        return "§7▎ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params;
+        return "§f▎ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params;
     }
 
     public static String prefix(String str, String basePrefix) {
-        return (basePrefix.isEmpty() ? "" : (basePrefix + " ")) + "§7▎ §f" + str;
+        return (basePrefix.isEmpty() ? "" : (basePrefix + " ")) + "§f▎ §f" + str;
     }
 
     public static HoverEvent hover(String s) {
