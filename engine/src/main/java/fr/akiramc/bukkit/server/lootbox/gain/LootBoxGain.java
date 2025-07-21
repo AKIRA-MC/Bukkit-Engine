@@ -1,6 +1,5 @@
 package fr.akiramc.bukkit.server.lootbox.gain;
 
-import fr.akiramc.shared.mode.impl.uhc.UHCMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -27,10 +26,7 @@ public interface LootBoxGain {
      */
     @Nullable
     default LootBoxGain fallBack(Player player) {
-        UHCMode
         return null;
     }
-
-
 
 }

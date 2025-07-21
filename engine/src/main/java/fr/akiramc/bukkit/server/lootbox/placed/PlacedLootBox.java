@@ -54,6 +54,8 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
     public Hologram createHologram(Player player) {
 
         HologramBuilder holoBuilder = new HologramBuilder(this.location.clone().add(0, 2.85, 0))
+                .line(new TextLine("§d§lLootBox"))
+                .line(SpacerLine.createSmall())
                 .line(new TextLine(hologramText(player)))
                 .line(SpacerLine.createSmall())
                 .line(new TextLine("§f§l» §b§lClique §f§l«"));
@@ -73,7 +75,7 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
 
         List<LootBoxGain> gains = List.of(new CoinLootBoxGain(10), new XpLootBoxGain(10), new HostLootBoxGain(10));
 
-        this.animation = new LootBoxAnimation(this, gains);
+        this.animation = new LootBoxAnimation(this, player, gains);
         this.animation.start();
 
         for (Map.Entry<UUID, Hologram> entry : new HashSet<>(this.holograms.entrySet())) {

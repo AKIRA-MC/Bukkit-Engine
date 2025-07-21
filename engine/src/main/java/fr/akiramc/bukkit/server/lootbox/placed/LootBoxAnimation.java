@@ -11,7 +11,7 @@ import lombok.Getter;
 import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
@@ -26,6 +26,9 @@ class LootBoxAnimation implements Runnable {
 
     private final List<LootBoxGain> gains;
 
+    private final Player player;
+    private final GainHandler message;
+
     private Phase phase;
     private int ticks;
 
@@ -38,10 +41,14 @@ class LootBoxAnimation implements Runnable {
 
     private Location top, bottom, pillar;
 
-    public LootBoxAnimation(PlacedLootBox lootBox, List<LootBoxGain> gains) {
+    public LootBoxAnimation(PlacedLootBox lootBox, Player player, List<LootBoxGain> gains) {
         this.lootBox = lootBox;
         this.center = lootBox.getLocation().clone();
+
         this.gains = gains;
+        this.player = player;
+        this.message = new GainHandler(player, gains);
+        this.message.give();
 
         this.phase = Phase.values()[0];
 
@@ -277,6 +284,8 @@ class LootBoxAnimation implements Runnable {
 
             @Override
             public void onEnd(LootBoxAnimation animation) {
+
+                animation.message.send();
 
                 Location lootbox = animation.lootBox.getLocation();
                 lootbox.getWorld().playSound(lootbox, Sound.ORB_PICKUP, 0.65f, 1);
