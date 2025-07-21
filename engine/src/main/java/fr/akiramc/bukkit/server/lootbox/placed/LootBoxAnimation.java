@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class LootBoxAnimation implements Runnable {
+class LootBoxAnimation implements Runnable {
 
     private final LootBox lootBox;
     private final Location center;

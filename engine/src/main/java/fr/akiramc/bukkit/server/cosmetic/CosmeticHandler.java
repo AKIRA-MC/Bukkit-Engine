@@ -1,7 +1,6 @@
 package fr.akiramc.bukkit.server.cosmetic;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.google.common.collect.*;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.server.cosmetic.holder.CosmeticHolder;
@@ -20,7 +19,7 @@ import org.bukkit.plugin.Plugin;
 import java.io.File;
 import java.util.*;
 
-public class CosmeticManager {
+public class CosmeticHandler {
 
     private static final String NAMESPACE = "akiramc:cosmetic";
 
@@ -29,7 +28,7 @@ public class CosmeticManager {
 
     private final Map<CosmeticCategory, Map<String, CosmeticItem>> cosmetics = new EnumMap<>(CosmeticCategory.class);
 
-    public CosmeticManager(BukkitEngine plugin) {
+    public CosmeticHandler(BukkitEngine plugin) {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(new CosmeticListener(this), plugin);
         PacketEvents.getAPI().getEventManager().registerListener(new MountListener(this));

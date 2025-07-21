@@ -1,20 +1,15 @@
 package fr.akiramc.bukkit.server.cosmetic;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import fr.akiramc.bukkit.server.cosmetic.animation.AnimationTemplate;
 import fr.akiramc.bukkit.server.cosmetic.player.CosmeticPlayer;
 import fr.akiramc.bukkit.server.cosmetic.type.CosmeticType;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmeticConfig;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
-import fr.akiramc.bukkit.server.lootbox.LootBox;
+import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
 import fr.akiramc.bukkit.util.YmlSerializable;
 import fr.akiramc.bukkit.util.hastebin.HasteBin;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -26,17 +21,16 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.io.IOException;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
 class CosmeticListener implements Listener {
 
-    private final CosmeticManager cosmeticManager;
+    private final CosmeticHandler cosmeticHandler;
 
-    CosmeticListener(CosmeticManager cosmeticManager) {
-        this.cosmeticManager = cosmeticManager;
+    CosmeticListener(CosmeticHandler cosmeticManager) {
+        this.cosmeticHandler = cosmeticManager;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -51,7 +45,7 @@ class CosmeticListener implements Listener {
 
         CosmeticPlayer cosmeticPlayer = new CosmeticPlayer(player);
         BukkitTask task = Bukkit.getScheduler().runTaskTimerAsynchronously(
-                cosmeticManager.plugin,
+                cosmeticHandler.plugin,
                 cosmeticPlayer,
                 1L, 1L
         );
@@ -94,7 +88,7 @@ class CosmeticListener implements Listener {
         //);
 
         for (Cosmetic<?> cosmetic : cosmetics) {
-            Cosmetic<?> spawned = cosmeticManager.spawn(cosmeticPlayer, cosmetic);
+            Cosmetic<?> spawned = cosmeticHandler.spawn(cosmeticPlayer, cosmetic);
             cosmeticPlayer.setCurrent(
                     cosmetic.getItem().getCategory(),
                     spawned
@@ -104,26 +98,10 @@ class CosmeticListener implements Listener {
     }
 
     @EventHandler
-    public void onSneak(PlayerToggleSneakEvent event) {
-
-        Player player = event.getPlayer();
-        if(!event.isSneaking())
-            return;
-
-        if(!player.getName().equals("Super_Crafting") &&
-           !player.getName().equals("Karaam_"))
-            return;
-
-        LootBox lootBox = new LootBox(player.getLocation());
-        lootBox.spawn();
-
-    }
-
-    @EventHandler
     public void onQuit(PlayerQuitEvent event) {
 
         Player player = event.getPlayer();
-        CosmeticPlayer cosmeticPlayer = cosmeticManager.players.remove(player.getUniqueId());
+        CosmeticPlayer cosmeticPlayer = cosmeticHandler.players.remove(player.getUniqueId());
         if (cosmeticPlayer == null)
             return;
 
@@ -131,7 +109,7 @@ class CosmeticListener implements Listener {
         cosmeticPlayer.destroy();
 
         for (Cosmetic<?> cosmetic : current.values())
-            cosmeticManager.destroy(cosmetic);
+            cosmeticHandler.destroy(cosmetic);
 
     }
 
