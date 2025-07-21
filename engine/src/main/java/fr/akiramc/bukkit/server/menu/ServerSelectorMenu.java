@@ -23,6 +23,7 @@ import fr.akiramc.shared.mode.impl.uhc.UHCMode;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
@@ -139,6 +140,12 @@ public class ServerSelectorMenu extends GlassMenu {
             ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             if (serverData instanceof PracticeServerData) {
                 player.sendMessage(CC.prefix("§cTu es déjà connecté sur ce serveur", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (!profile.getRanks().hasPermission(RankWeight.STAFF)) {
+                player.sendMessage(CC.prefix("§cLe practice est sous whitelist, rejoignez notre Discord pour rester informé.", CC.AKIRA_PREFIX));
                 return;
             }
 
