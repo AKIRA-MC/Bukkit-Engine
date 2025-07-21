@@ -48,6 +48,11 @@ public class MatchMenu extends PaginatedMenu {
     }
 
     @Override
+    public Menu getOldMenu() {
+        return oldMenu;
+    }
+
+    @Override
     public void onOpen(Player player) {
         if (this.alreadyRequested) {
             return;

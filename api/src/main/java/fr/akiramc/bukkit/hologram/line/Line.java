@@ -137,6 +137,6 @@ public abstract class Line<T extends FakeEntity> {
      * @return The height of the line.
      */
     public double getLineHeight() {
-        return 0.3D;
+        return 0.28D;
     }
 }

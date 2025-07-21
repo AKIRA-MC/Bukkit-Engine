@@ -15,19 +15,22 @@ import fr.akiramc.bukkit.player.command.staff.ModerationCommand;
 import fr.akiramc.bukkit.player.command.staff.PunishmentCommand;
 import fr.akiramc.bukkit.player.listener.*;
 import fr.akiramc.bukkit.player.sensitivity.SensitivityAnalyzer;
+import fr.akiramc.bukkit.protocol.MessageSendPacket;
+import fr.akiramc.shared.API;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class EnginePlayerHandler implements PlayerHandler {
     private final BukkitEngine bukkitEngine;
 
     @Getter
-    private final Map<UUID, EngineBukkitPlayer> players = new HashMap<>();
+    private final Map<UUID, EngineBukkitPlayer> players = new ConcurrentHashMap<>();
 
     public EnginePlayerHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
@@ -79,5 +82,25 @@ public class EnginePlayerHandler implements PlayerHandler {
     @Override
     public void unregisterPlayer(Player player) {
         players.remove(player.getUniqueId());
+    }
+
+    @Override
+    public void addExperience(UUID uniqueId, int amount, String... keyReasons) {
+        API.getProfileHandler().loadProfile(uniqueId, profile -> {
+            StringBuilder reasons = new StringBuilder();
+            for (String keyReason : keyReasons) {
+                if (!reasons.isEmpty()) {
+                    reasons.append(" §8& §a");
+                }
+                reasons.append(API.getTranslationHandler().getTranslation(profile, keyReason));
+            }
+
+            String message = API.getTranslationHandler().getTranslation(profile, "player_added_experience", String.valueOf(amount), reasons.toString());
+            MessageSendPacket messageSendPacket = new MessageSendPacket(uniqueId, message);
+            API.getProtocolHandler().sendPacket(messageSendPacket);
+
+            profile.getLevel().addExperience(amount);
+            API.getProfileHandler().saveProfile(profile);
+        });
     }
 }

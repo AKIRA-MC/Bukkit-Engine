@@ -56,7 +56,6 @@ public class BlockUtils {
 
     public static List<CraftPlayer> getPlayersChunkMap(Location location) {
         List< Player> players = location.getWorld().getPlayers();
-        int viewDistance = Bukkit.getViewDistance();
-        return players.stream().filter(player -> player.getLocation().distance(location) < viewDistance * 16).map(player -> (CraftPlayer) player).toList();
+        return players.stream().filter(player -> player.getLocation().distance(location) < (12 * 16)).map(player -> (CraftPlayer) player).toList();
     }
 }
