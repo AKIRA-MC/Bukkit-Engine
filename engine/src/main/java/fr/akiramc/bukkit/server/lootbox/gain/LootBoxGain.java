@@ -1,9 +1,9 @@
 package fr.akiramc.bukkit.server.lootbox.gain;
 
-import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.ProfileHandler;
+import fr.akiramc.shared.mode.impl.uhc.UHCMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 public interface LootBoxGain {
 
@@ -19,17 +19,18 @@ public interface LootBoxGain {
      */
     boolean give(Player player);
 
-    interface ProfileLootBoxGain extends LootBoxGain {
-
-        @Override
-        default boolean give(Player player) {
-            ProfileHandler profileHandler = fr.akiramc.shared.API.getProfileHandler();
-            Profile profile = profileHandler.getProfile(player.getUniqueId());
-            return give(player, profile, profileHandler);
-        }
-
-        boolean give(Player player, Profile profile, ProfileHandler profileHandler);
-
+    /**
+     * Fallback method to be called if the gain cannot be given.
+     *
+     * @param player The player to fall back to.
+     * @return The fallback loot box gain, or null if no fallback is available.
+     */
+    @Nullable
+    default LootBoxGain fallBack(Player player) {
+        UHCMode
+        return null;
     }
+
+
 
 }

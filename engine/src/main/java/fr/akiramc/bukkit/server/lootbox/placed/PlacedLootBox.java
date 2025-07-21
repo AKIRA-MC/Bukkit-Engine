@@ -11,8 +11,10 @@ import fr.akiramc.bukkit.hologram.HologramBuilder;
 import fr.akiramc.bukkit.hologram.line.SpacerLine;
 import fr.akiramc.bukkit.hologram.line.TextLine;
 import fr.akiramc.bukkit.server.lootbox.LootBoxPart;
-import fr.akiramc.bukkit.server.lootbox.gain.CoinLootBoxGain;
+import fr.akiramc.bukkit.server.lootbox.gain.profile.CoinLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
+import fr.akiramc.bukkit.server.lootbox.gain.profile.HostLootBoxGain;
+import fr.akiramc.bukkit.server.lootbox.gain.profile.XpLootBoxGain;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
@@ -69,7 +71,7 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
         if(isUsed())
             return;
 
-        List<LootBoxGain> gains = List.of(new CoinLootBoxGain(10), new CoinLootBoxGain(20), new CoinLootBoxGain(30));
+        List<LootBoxGain> gains = List.of(new CoinLootBoxGain(10), new XpLootBoxGain(10), new HostLootBoxGain(10));
 
         this.animation = new LootBoxAnimation(this, gains);
         this.animation.start();

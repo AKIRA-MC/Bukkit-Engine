@@ -53,6 +53,7 @@ public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCo
         EntityInsentient nms = (EntityInsentient) ((CraftWorld) location.getWorld()).createEntity(location, config.getBase().getEntityClass());
 
         this.base = (LivingEntity) nms.getBukkitEntity();
+        EntityCosmetic.makeSilent(this.base);
 
         small(this.base);
         this.base.setMetadata("BYPASS_SPAWN", new FixedMetadataValue(BukkitEngine.getInstance(), true));

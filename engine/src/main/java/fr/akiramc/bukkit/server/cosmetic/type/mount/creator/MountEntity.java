@@ -5,7 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 public interface MountEntity {
 
-    double MAX_HEALTH = 100; //0.5;
+    double MAX_HEALTH = 0.5; //0.5;
     double SPEED = 0.15;
     double JUMP = 0.35;
     float STEP_ASSIST = 1.0F;

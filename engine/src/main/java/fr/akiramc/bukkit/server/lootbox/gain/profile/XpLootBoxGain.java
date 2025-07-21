@@ -1,25 +1,26 @@
-package fr.akiramc.bukkit.server.lootbox.gain;
+package fr.akiramc.bukkit.server.lootbox.gain.profile;
 
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.ProfileHandler;
+import fr.akiramc.shared.profile.modules.level.ProfileLevel;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-public class CoinLootBoxGain implements LootBoxGain.ProfileLootBoxGain {
+public class XpLootBoxGain implements ProfileLootBoxGain {
 
     private final int amount;
 
-    public CoinLootBoxGain(int amount) {
+    public XpLootBoxGain(int amount) {
         this.amount = amount;
     }
 
     @Override
     public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
 
-        //ProfileCoins coins = profile.getCoins();
-        //coins.addCoins(this.amount, false);
+        //ProfileLevel level = profile.getLevel();
+        //level.addExperience(amount);
 
         //profileHandler.saveProfile(profile);
 
@@ -28,12 +29,12 @@ public class CoinLootBoxGain implements LootBoxGain.ProfileLootBoxGain {
 
     @Override
     public String getName() {
-        return "§e" + amount + " Coins";
+        return "§a" + amount + " Expérience(s)";
     }
 
     @Override
     public ItemStack getIcon() {
-        return new ItemBuilder(Material.SKULL_ITEM, 1, (byte) 3).setTextureUrl("95fd67d56ffc53fb360a17879d9b5338d7332d8f129491a5e17e8d6e8aea6c3a").toItemStack();
+        return new ItemBuilder(Material.SKULL_ITEM, 1, (byte) 3).setTextureUrl("348a7ea198ec4efd8b56bcda8aa4230039e04d1338ee98fa85897bd4f342d632").toItemStack();
     }
 
 }

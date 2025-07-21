@@ -59,6 +59,7 @@ public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosme
 
             Location location = this.owner.getLocation();
             this.entity = MountCreator.createEntity(location, this.config.getType(), this.config.getControls(), true);
+            EntityCosmetic.makeSilent(this.entity);
 
             BukkitEngine.getInstance().getServer().getScheduler().runTaskLaterAsynchronously(BukkitEngine.getInstance(), () -> {
 
@@ -71,7 +72,7 @@ public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosme
                     this.entity.setPassenger(bukkitPlayer);
                     //BukkitAPI.sendPacket(bukkitPlayer, new WrapperPlayServerAttachEntity(bukkitPlayer.getEntityId(), this.entity.getEntityId(), false));
                 }
-            }, 3 * 20);
+            }, 15);
 
         }
 
