@@ -4,8 +4,7 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerVehicle;
-import fr.akiramc.bukkit.server.cosmetic.Cosmetic;
-import fr.akiramc.bukkit.server.cosmetic.CosmeticManager;
+import fr.akiramc.bukkit.server.cosmetic.CosmeticHandler;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountEntity;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountInterceptor;
 import fr.akiramc.bukkit.util.LocationUtil;
@@ -15,15 +14,12 @@ import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
-import org.checkerframework.checker.units.qual.C;
-
-import java.util.Arrays;
 
 public class MountListener extends PacketListenerAbstract {
 
-    private final CosmeticManager cosmeticManager;
+    private final CosmeticHandler cosmeticManager;
 
-    public MountListener(CosmeticManager cosmeticManager) {
+    public MountListener(CosmeticHandler cosmeticManager) {
         this.cosmeticManager = cosmeticManager;
     }
 

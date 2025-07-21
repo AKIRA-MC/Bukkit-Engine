@@ -1,9 +1,11 @@
-package fr.akiramc.bukkit.server.lootbox;
+package fr.akiramc.bukkit.server.lootbox.placed;
 
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
+import fr.akiramc.bukkit.server.lootbox.LootBoxPart;
+import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import lombok.Getter;
 import org.bukkit.*;
@@ -19,8 +21,10 @@ import java.util.Map;
 
 class LootBoxAnimation implements Runnable {
 
-    private final LootBox lootBox;
+    private final PlacedLootBox lootBox;
     private final Location center;
+
+    private final List<LootBoxGain> gains;
 
     private Phase phase;
     private int ticks;
@@ -30,13 +34,14 @@ class LootBoxAnimation implements Runnable {
     private boolean finished;
 
     private final Map<LootBoxPart.Type, Map<LootBoxPart, BukkitFakeEntity>> partsPerType = new HashMap<>();
-    private final List<BukkitFakeEntity> gains = new ArrayList<>(3);
+    private final List<BukkitFakeEntity> displayedGains = new ArrayList<>(3);
 
     private Location top, bottom, pillar;
 
-    public LootBoxAnimation(LootBox lootBox) {
+    public LootBoxAnimation(PlacedLootBox lootBox, List<LootBoxGain> gains) {
         this.lootBox = lootBox;
         this.center = lootBox.getLocation().clone();
+        this.gains = gains;
 
         this.phase = Phase.values()[0];
 
@@ -90,9 +95,9 @@ class LootBoxAnimation implements Runnable {
             this.task = null;
         }
 
-        for (BukkitFakeEntity gain : this.gains)
+        for (BukkitFakeEntity gain : this.displayedGains)
             gain.remove();
-        this.gains.clear();
+        this.displayedGains.clear();
 
         for (BukkitFakeEntity pillar : this.partsPerType.get(LootBoxPart.Type.PILLAR).values()) {
             ((ArmorStand) pillar.getBukkitEntity()).setHelmet(null);
@@ -277,6 +282,8 @@ class LootBoxAnimation implements Runnable {
                 lootbox.getWorld().playSound(lootbox, Sound.ORB_PICKUP, 0.65f, 1);
 
                 FakeEntityHandler entityHandler = BukkitEngine.getInstance().getEffectHandler().getFakeEntityHandler();
+
+                int index = 0;
                 for (BukkitFakeEntity pillar : animation.partsPerType.get(LootBoxPart.Type.PILLAR).values()) {
                     Location location = pillar.getLocation().clone().add(0, 1.35, 0);
 
@@ -284,11 +291,19 @@ class LootBoxAnimation implements Runnable {
                     ArmorStand armorStand = gain.getBukkitEntity();
                     armorStand.setVisible(false);
                     armorStand.setSmall(true);
-                    armorStand.setHelmet(new ItemStack(Material.COBBLESTONE));
-                    gain.updateDataWatcher();
-                    gain.updateEquipment(EquipmentSlot.HELMET);
 
-                    animation.gains.add(gain);
+                    if(animation.gains.size() > index) {
+                        LootBoxGain lootBoxGain = animation.gains.get(index);
+                        armorStand.setHelmet(lootBoxGain.getIcon());
+
+                        index++;
+
+                        gain.updateEquipment(EquipmentSlot.HELMET);
+                    }
+
+                    gain.updateDataWatcher();
+
+                    animation.displayedGains.add(gain);
 
                     ParticleEffect.EXPLOSION_LARGE.display(location.clone().add(0, 0.25, 0));
                 }

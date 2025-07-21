@@ -1,4 +1,4 @@
-package fr.akiramc.bukkit.server.lootbox;
+package fr.akiramc.bukkit.server.lootbox.placed;
 
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import fr.akiramc.bukkit.BukkitAPI;
@@ -6,36 +6,87 @@ import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
+import fr.akiramc.bukkit.hologram.Hologram;
+import fr.akiramc.bukkit.hologram.HologramBuilder;
+import fr.akiramc.bukkit.hologram.line.SpacerLine;
+import fr.akiramc.bukkit.hologram.line.TextLine;
+import fr.akiramc.bukkit.server.lootbox.LootBoxPart;
+import fr.akiramc.bukkit.server.lootbox.gain.CoinLootBoxGain;
+import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
-public class LootBox extends FakeEntityInteractionHandler {
+public class PlacedLootBox extends FakeEntityInteractionHandler {
 
     @Getter
     private final Location location;
     private final Map<LootBoxPart, BukkitFakeEntity> parts = new HashMap<>();
 
+    final Map<UUID, Hologram> holograms = new HashMap<>();
+
     private LootBoxAnimation animation;
 
-    public LootBox(Location location) {
+    public PlacedLootBox(Location location) {
         this.location = location;
+    }
+
+    public Hologram removeHologram(UUID uuid) {
+
+        Hologram hologram = this.holograms.remove(uuid);
+        if (hologram != null)
+            hologram.remove();
+
+        return hologram;
+
+    }
+
+    private static String hologramText(Player player) {
+        return "§a0 LootBox(s)";
+    }
+
+    public Hologram createHologram(Player player) {
+
+        HologramBuilder holoBuilder = new HologramBuilder(this.location.clone().add(0, 2.85, 0))
+                .line(new TextLine(hologramText(player)))
+                .line(SpacerLine.createSmall())
+                .line(new TextLine("§f§l» §b§lClique §f§l«"));
+
+        Hologram hologram = holoBuilder.buildFor(Collections.singleton(player));
+        this.holograms.put(player.getUniqueId(), hologram);
+
+        return hologram;
+
     }
 
     @Override
     public void onInteract(FakeEntity fakeEntity, Player player, boolean leftClick) {
 
-        if(this.animation != null && !this.animation.isFinished())
+        if(isUsed())
             return;
 
-        this.animation = new LootBoxAnimation(this);
+        List<LootBoxGain> gains = List.of(new CoinLootBoxGain(10), new CoinLootBoxGain(20), new CoinLootBoxGain(30));
+
+        this.animation = new LootBoxAnimation(this, gains);
         this.animation.start();
 
+        for (Map.Entry<UUID, Hologram> entry : new HashSet<>(this.holograms.entrySet())) {
+            UUID uuid = entry.getKey();
+            Hologram hologram = entry.getValue();
+
+            hologram.remove();
+            this.holograms.remove(uuid);
+        }
+        
+
+    }
+
+    public boolean isUsed() {
+        return this.animation != null && !this.animation.isFinished();
     }
 
     public void reset() {
@@ -45,13 +96,18 @@ public class LootBox extends FakeEntityInteractionHandler {
             BukkitFakeEntity part = entry.getValue();
             LootBoxPart boxPart = entry.getKey();
 
-            //part.modify(VirtualEquipmentSlot.HELMET, boxPart.getTexture().toItemStack());
-
             ((ArmorStand) part.getBukkitEntity()).setHelmet(boxPart.getTexture());
             part.updateEquipment(EquipmentSlot.HELMET);
 
             part.teleport(boxPart.modify(this.location));
 
+        }
+
+        for (Player player : this.location.getWorld().getPlayers()) {
+            if(this.holograms.containsKey(player.getUniqueId()))
+                continue;
+
+            createHologram(player);
         }
 
     }
@@ -90,6 +146,10 @@ public class LootBox extends FakeEntityInteractionHandler {
         for (BukkitFakeEntity value : this.parts.values())
             value.remove();
         this.parts.clear();
+
+        for (Hologram hologram : this.holograms.values())
+            hologram.remove();
+        this.holograms.clear();
     }
 
     Map<LootBoxPart, BukkitFakeEntity> getParts() {

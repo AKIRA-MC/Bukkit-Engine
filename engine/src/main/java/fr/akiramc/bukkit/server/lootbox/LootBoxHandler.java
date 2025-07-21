@@ -1,0 +1,81 @@
+package fr.akiramc.bukkit.server.lootbox;
+
+import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.plugin.Plugin;
+
+import java.util.Collection;
+import java.util.HashSet;
+
+public class LootBoxHandler implements Listener {
+
+    private final Collection<PlacedLootBox> placed = new HashSet<>();
+
+    public LootBoxHandler(Plugin plugin) {
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    public void addLootBox(PlacedLootBox lootBox) {
+        if(!this.placed.add(lootBox))
+            return;
+
+        lootBox.spawn();
+
+        for (Player player : lootBox.getLocation().getWorld().getPlayers())
+            handleJoin(player, lootBox);
+    }
+
+    public void removeLootBox(PlacedLootBox lootBox) {
+        if(!this.placed.remove(lootBox))
+            return;
+
+        lootBox.destroy();
+    }
+
+    private void handleJoin(Player player, PlacedLootBox lootBox) {
+        lootBox.createHologram(player);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onJoin(PlayerJoinEvent event) {
+
+        Player player = event.getPlayer();
+        for (PlacedLootBox lootBox : this.placed)
+            handleJoin(player, lootBox);
+
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+
+        Player player = event.getPlayer();
+
+        for (PlacedLootBox lootBox : this.placed)
+            lootBox.removeHologram(player.getUniqueId());
+
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+
+        Player player = event.getPlayer();
+        if(!event.isSneaking())
+            return;
+
+        if(!player.getName().equals("Super_Crafting") &&
+                !player.getName().equals("Karaam_"))
+            return;
+
+        PlacedLootBox lootBox = new PlacedLootBox(player.getLocation());
+        addLootBox(lootBox);
+
+    }
+
+}
