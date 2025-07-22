@@ -11,6 +11,7 @@ import fr.akiramc.bukkit.server.cosmetic.type.mount.MountListener;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.metadata.Metadatable;
@@ -32,6 +33,10 @@ public class CosmeticHandler {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(new CosmeticListener(this), plugin);
         PacketEvents.getAPI().getEventManager().registerListener(new MountListener(this));
+    }
+
+    public CosmeticPlayer getPlayer(Player player) {
+        return players.computeIfAbsent(player.getUniqueId(), _ -> new CosmeticPlayer(player));
     }
 
     public CosmeticItem getCosmetic(CosmeticCategory category, String id) {

@@ -48,7 +48,7 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
     }
 
     private static String hologramText(Player player) {
-        return "§a0 LootBox(s)";
+        return "§fVous avez §a0 §dLootBox(s)";
     }
 
     public Hologram createHologram(Player player) {

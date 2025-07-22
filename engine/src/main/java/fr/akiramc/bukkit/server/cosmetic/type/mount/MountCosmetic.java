@@ -1,7 +1,5 @@
 package fr.akiramc.bukkit.server.cosmetic.type.mount;
 
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAttachEntity;
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.server.cosmetic.Cosmetic;
 import fr.akiramc.bukkit.server.cosmetic.CosmeticItem;
@@ -15,7 +13,6 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosmetic<C> implements EntityCosmetic {
 
@@ -58,7 +55,7 @@ public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosme
         public void spawn() {
 
             Location location = this.owner.getLocation();
-            this.entity = MountCreator.createEntity(location, this.config.getType(), this.config.getControls(), true);
+            this.entity = MountCreator.createEntity(location, this.config.getType(), this.config.getControls(), owner instanceof CosmeticPlayer);
             EntityCosmetic.makeSilent(this.entity);
 
             BukkitEngine.getInstance().getServer().getScheduler().runTaskLaterAsynchronously(BukkitEngine.getInstance(), () -> {

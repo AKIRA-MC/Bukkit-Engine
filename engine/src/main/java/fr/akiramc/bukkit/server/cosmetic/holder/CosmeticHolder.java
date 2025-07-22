@@ -7,4 +7,6 @@ public interface CosmeticHolder {
     Location getLocation();
     Location getEyeLocation();
 
+    int getEntityId();
+
 }

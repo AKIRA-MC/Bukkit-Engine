@@ -41,6 +41,11 @@ public class CosmeticPlayer implements Runnable, CosmeticHolder {
     }
 
     @Override
+    public int getEntityId() {
+        return this.player.getEntityId();
+    }
+
+    @Override
     public void run() {
         this.ticks++;
 

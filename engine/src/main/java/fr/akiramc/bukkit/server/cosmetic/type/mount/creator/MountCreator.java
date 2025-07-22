@@ -25,6 +25,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class MountCreator {
 
@@ -59,8 +60,11 @@ public class MountCreator {
         Location location = new Location(world, 0, 0, 0);
 
         for (EntityType type : EntityType.values()) {
-            if(!type.isSpawnable() || !type.isAlive())
-                continue;
+
+            if(type != EntityType.ARMOR_STAND) {
+                if(!type.isSpawnable() || !type.isAlive())
+                    continue;
+            }
 
             try {
                 Entity entity = world.createEntity(location, type.getEntityClass());
@@ -79,13 +83,21 @@ public class MountCreator {
     }
 
     public static org.bukkit.entity.Entity createEntity(Location location, EntityType entityType, MountEntity.Config config, boolean addToWorld) {
+        return createEntity(location, entityType, null, config, addToWorld);
+    }
+
+    public static org.bukkit.entity.Entity createEntity(Location location, EntityType entityType, Consumer<org.bukkit.entity.Entity> consumer, MountEntity.Config config, boolean addToWorld) {
         Class<? extends Entity> entityClass = entityTypeMap.get(entityType);
         if (entityClass == null)
             throw new IllegalArgumentException("Entity type " + entityType + " is not supported or not spawnable.");
-        return createEntity(location, entityClass, config, addToWorld);
+        return createEntity(location, entityClass, consumer, config, addToWorld);
     }
 
     public static org.bukkit.entity.Entity createEntity(Location location, Class<? extends Entity> entityClass, MountEntity.Config config, boolean addToWorld) {
+        return createEntity(location, entityClass, null, config, addToWorld);
+    }
+
+    public static org.bukkit.entity.Entity createEntity(Location location, Class<? extends Entity> entityClass, Consumer<org.bukkit.entity.Entity> consumer, MountEntity.Config config, boolean addToWorld) {
 
         try {
             Class<? extends Entity> mountClass = MOUNTS.get(entityClass);
@@ -115,6 +127,9 @@ public class MountCreator {
 
             org.bukkit.entity.Entity bukkit = entity.getBukkitEntity();
             bukkit.setMetadata("BYPASS_SPAWN", new FixedMetadataValue(BukkitEngine.getInstance(), true));
+
+            if(consumer != null)
+                consumer.accept(bukkit);
 
             if(addToWorld)
                 entity.world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
