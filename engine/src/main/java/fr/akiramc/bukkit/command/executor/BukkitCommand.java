@@ -66,8 +66,8 @@ public class BukkitCommand extends org.bukkit.command.Command {
 
             ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
-            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
-                    && command.privateUnlock() && overrider != null && overrider.hasPermission(player);
+            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && /*uhcServerData.isPrivateServer()
+                    &&TODO READD*/ command.privateUnlock() && overrider != null && overrider.hasPermission(player);
             if (!profile.getRanks().hasPermission(command.weight()) && !privateServerPermission) {
                 player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return false;

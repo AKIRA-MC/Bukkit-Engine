@@ -94,8 +94,8 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
             ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
-            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
-                    && mainCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
+            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && /*uhcServerData.isPrivateServer()
+                    &&&&TODO READD*/ mainCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
             if (!profile.getRanks().hasPermission(mainCommand.weight()) && !privateServerPermission) {
                 player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return false;
@@ -164,8 +164,8 @@ public class BukkitSubCommand extends org.bukkit.command.Command {
 
             ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             PrivateOverrider overrider = handler.getBukkitEngine().getPrivateOverrider();
-            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && uhcServerData.isPrivateServer()
-                    && subCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
+            boolean privateServerPermission = currentServer instanceof UHCServerData uhcServerData && /*uhcServerData.isPrivateServer()
+                    &&&&TODO READD*/ subCommand.privateUnlock() && overrider != null && overrider.hasPermission(player);
             if (!profile.getRanks().hasPermission(subCommand.weight()) && !privateServerPermission) {
                 commandSender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "command_not_found", commandName));
                 return false;
