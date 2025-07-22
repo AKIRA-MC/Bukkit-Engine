@@ -27,13 +27,13 @@ public class AccessListener implements Listener {
             return;
         }
 
-        if (profile.getDiscordId() == null) {
+        /*if (profile.getDiscordId() == null) {
             SitUtil.sit(player, true);
 
             player.sendMessage(CC.translate(player, "link"));
             Title.sendTitle(player, 10, 100 * 20 * 60, 10, CC.translate(player, "link_title"), CC.translate(player, "link_subtitle"));
             return;
-        }
+        }*/
 
         if (profile.getTwoFactor().isEnabled()) {
             if (api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), player.getAddress().getAddress().getHostAddress())) {
@@ -58,7 +58,7 @@ public class AccessListener implements Listener {
         Profile profile = api.getProfileHandler().getProfile(player.getUniqueId());
 
         String playerAddress = player.getAddress().getAddress().getHostAddress();
-        if (profile.getDiscordId() == null || !api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)) {
+        if (/*profile.getDiscordId() == null || */!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)) {
             event.setCancelled(true);
         }
     }
@@ -73,10 +73,10 @@ public class AccessListener implements Listener {
         String playerAddress = player.getAddress().getAddress().getHostAddress();
 
         Profile profile = api.getProfileHandler().getProfile(player.getUniqueId());
-        if (profile.getDiscordId() == null) {
+        /*if (profile.getDiscordId() == null) {
             event.setCancelled(true);
             return;
-        }
+        }*/
 
         if (!api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), playerAddress)
                 && !this.isCommandAllowed(event.getMessage().replace("/", ""))) {
