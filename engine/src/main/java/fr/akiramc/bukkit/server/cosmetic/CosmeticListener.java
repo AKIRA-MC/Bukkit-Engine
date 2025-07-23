@@ -10,6 +10,7 @@ import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
 import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.bukkit.util.YmlSerializable;
 import fr.akiramc.bukkit.util.hastebin.HasteBin;
+import fr.akiramc.shared.profile.Profile;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
@@ -50,6 +51,7 @@ class CosmeticListener implements Listener {
                 1L, 1L
         );
         cosmeticPlayer.setTask(new CosmeticPlayer.Task(task));
+        cosmeticHandler.players.put(player.getUniqueId(), cosmeticPlayer);
 
         PetCosmeticConfig petConfig = new PetCosmeticConfig(EntityType.PIG, PetCosmeticConfig.squid());
         PetCosmetic pet = new PetCosmetic(
@@ -97,23 +99,6 @@ class CosmeticListener implements Listener {
 
         for (Cosmetic<?> cosmetic : current.values())
             cosmeticHandler.destroy(cosmetic);
-
-    }
-
-    private static String generateUrl(YmlSerializable serializable) {
-
-        try {
-
-            YamlConfiguration config = new YamlConfiguration();
-            serializable.saveToYml(config);
-
-            String yaml = config.saveToString();
-            return HasteBin.paste(yaml);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Error generating URL: " + e.getMessage();
-        }
 
     }
 

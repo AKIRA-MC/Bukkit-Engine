@@ -15,6 +15,8 @@ import fr.akiramc.bukkit.server.lootbox.gain.profile.CoinLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.HostLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.XpLootBoxGain;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
@@ -48,7 +50,8 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
     }
 
     private static String hologramText(Player player) {
-        return "§fVous avez §a0 §dLootBox(s)";
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return "§fVous avez §a" + profile.getLootBoxes().getLootBoxes().size() + " §dLootBox(s)";
     }
 
     public Hologram createHologram(Player player) {

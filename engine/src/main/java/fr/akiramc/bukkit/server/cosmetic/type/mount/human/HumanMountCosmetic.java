@@ -126,13 +126,11 @@ public class HumanMountCosmetic extends MountCosmetic<HumanMountCosmetic.Config>
             @Override
             public void onMove(FakeEntity entity, Collection<Player> viewers, Location from) {
                 baseHandler.onMove(entity, viewers, from);
-                updateRide(viewers);
             }
 
             @Override
             public void onTeleport(FakeEntity entity, Collection<Player> viewers, Location from) {
                 baseHandler.onTeleport(entity, viewers, from);
-                updateRide(viewers);
             }
 
             private void updateRide(Collection<Player> viewers) {

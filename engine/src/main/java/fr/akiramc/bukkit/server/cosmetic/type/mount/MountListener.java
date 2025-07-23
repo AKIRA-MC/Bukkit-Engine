@@ -6,6 +6,7 @@ import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerVehicle;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAttachEntity;
+import fr.akiramc.bukkit.server.cosmetic.Cosmetic;
 import fr.akiramc.bukkit.server.cosmetic.CosmeticCategory;
 import fr.akiramc.bukkit.server.cosmetic.CosmeticHandler;
 import fr.akiramc.bukkit.server.cosmetic.player.CosmeticPlayer;
@@ -13,6 +14,7 @@ import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountEntity;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountInterceptor;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.human.HumanMountCosmetic;
 import fr.akiramc.bukkit.util.LocationUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftEntity;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
@@ -39,9 +41,7 @@ public class MountListener extends PacketListenerAbstract {
     @Override
     public void onPacketSend(PacketSendEvent event) {
 
-        if(event.getPacketType() == PacketType.Play.Server.SPAWN_LIVING_ENTITY || event.getPacketType() == PacketType.Play.Server.SPAWN_PLAYER)
-            handleSpawn(event);
-        else if(event.getPacketType() == PacketType.Play.Server.ATTACH_ENTITY)
+        if(event.getPacketType() == PacketType.Play.Server.ATTACH_ENTITY)
             handleAttach(event);
 
     }
@@ -53,17 +53,26 @@ public class MountListener extends PacketListenerAbstract {
             return;
 
         Entity entity = player.getVehicle();
-        //Cosmetic<?> cosmetic = cosmeticManager.from(entity);
-        if(!(((CraftEntity) entity).getHandle() instanceof MountEntity mountEntity) || !mountEntity.isFlyable())
+        if(!(((CraftEntity) entity).getHandle() instanceof MountEntity mountEntity))
             return;
 
         event.setCancelled(true);
 
         WrapperPlayClientSteerVehicle steer = new WrapperPlayClientSteerVehicle(event);
         if(steer.isUnmount() && entity.isOnGround()) {
-            entity.remove();
+
+            CosmeticPlayer cosmeticPlayer = cosmeticHandler.getPlayer(player);
+            Cosmetic<?> mountCosmetic = cosmeticPlayer.getCurrent(CosmeticCategory.MOUNT);
+            if(mountCosmetic != null) {
+                cosmeticHandler.destroy(mountCosmetic);
+                cosmeticPlayer.setCurrent(CosmeticCategory.MOUNT, null);
+            }
+
             return;
         }
+
+       //if(!mountEntity.isFlyable())
+       //    return;
 
         Location targetLocation = player.getLocation();
         targetLocation.setY(entity.getLocation().getY());
@@ -88,12 +97,6 @@ public class MountListener extends PacketListenerAbstract {
         }
 
         pushEntityToLocation(entity, targetLocation, player.isSprinting() ? 0.2 : 0.15);
-
-    }
-
-    private void handleSpawn(PacketSendEvent event) {
-
-
 
     }
 

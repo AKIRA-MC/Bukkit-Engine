@@ -1,6 +1,11 @@
 package fr.akiramc.bukkit.server.lootbox;
 
 import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.lootbox.ClientLootBox;
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxType;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -72,6 +77,10 @@ public class LootBoxHandler implements Listener {
         if(!player.getName().equals("Super_Crafting") &&
                 !player.getName().equals("Karaam_"))
             return;
+
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        profile.getLootBoxes().addLootBox(new ClientLootBox(LootBoxType.UHC, LootBoxRarity.COMMON));
+        API.getProfileHandler().saveProfile(profile);
 
         PlacedLootBox lootBox = new PlacedLootBox(player.getLocation());
         addLootBox(lootBox);
