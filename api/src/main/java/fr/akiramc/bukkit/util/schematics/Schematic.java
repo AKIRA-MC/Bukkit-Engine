@@ -187,9 +187,8 @@ public class Schematic {
         List<Object[]> tileEntitiesPending = new ArrayList<>();
 
         Listener tempListener;
+        Set<Vector3i> preChunks = new HashSet<>();
         if (async) {
-            Set<Vector3i> preChunks = new HashSet<>();
-
             int startX = (int) pasteLocation.getX();
             int endX = (int) (pasteLocation.getX() + width - 1);
             int startZ = (int) pasteLocation.getZ();
@@ -414,6 +413,10 @@ public class Schematic {
         }
 
         if (async && tempListener != null) {
+            for (Vector3i preChunk : preChunks) {
+                pasteLocation.getWorld().unloadChunk(preChunk.getX(), preChunk.getZ(), true, false, true);
+            }
+
             HandlerList.unregisterAll(tempListener);
         }
         event.onPasteEnd(width, length);
