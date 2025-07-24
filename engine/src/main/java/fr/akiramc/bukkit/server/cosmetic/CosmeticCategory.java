@@ -11,15 +11,15 @@ import java.util.HashSet;
 @Getter
 public enum CosmeticCategory {
 
-    MOUNT("mount", "Mounts", "Cosmetics that allow you to ride different entities.", new ItemStack(Material.SADDLE)),
-    PET("pet", "Pets", "Cosmetics that follow you around like a pet.", new ItemStack(Material.BONE)),
+    PET("pet", "Familiers", "Profitez de la compagnie d'un ami", new ItemStack(Material.BONE)),
+    MOUNT("mount", "Montures", "Envie d'une balade ?", new ItemStack(Material.SADDLE)),
     ;
 
     private final String id;
     private final String name, description;
     private final ItemStack icon;
 
-    final Collection<CosmeticType> types = new HashSet<>();
+    private final Collection<CosmeticType> types = new HashSet<>();
 
     CosmeticCategory(String id, String name, String description, ItemStack icon) {
         this.id = id;

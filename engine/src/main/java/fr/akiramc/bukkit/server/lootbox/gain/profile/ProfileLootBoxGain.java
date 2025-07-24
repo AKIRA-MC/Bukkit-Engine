@@ -5,7 +5,7 @@ import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.ProfileHandler;
 import org.bukkit.entity.Player;
 
-interface ProfileLootBoxGain extends LootBoxGain {
+public interface ProfileLootBoxGain extends LootBoxGain {
 
     @Override
     default boolean give(Player player) {

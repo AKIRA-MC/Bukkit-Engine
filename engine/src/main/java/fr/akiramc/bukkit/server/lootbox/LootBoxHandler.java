@@ -74,7 +74,7 @@ public class LootBoxHandler implements Listener {
 
     }
 
-    @EventHandler
+    /*@EventHandler
     public void onSneak(PlayerToggleSneakEvent event) {
 
         Player player = event.getPlayer();
@@ -96,6 +96,6 @@ public class LootBoxHandler implements Listener {
         PlacedLootBox lootBox = new PlacedLootBox(player.getLocation());
         addLootBox(lootBox);
 
-    }
+    }*/
 
 }

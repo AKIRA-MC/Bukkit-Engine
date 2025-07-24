@@ -1,5 +1,8 @@
 package fr.akiramc.bukkit.server.cosmetic;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.server.cosmetic.data.ItemStackData;
+import fr.akiramc.bukkit.server.cosmetic.menu.CosmeticMenu;
 import fr.akiramc.bukkit.server.cosmetic.player.CosmeticPlayer;
 import fr.akiramc.bukkit.server.cosmetic.type.CosmeticType;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.MountCosmetic;
@@ -7,11 +10,17 @@ import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountEntity;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.human.HumanMountCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
+import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
 import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.bukkit.util.YmlSerializable;
 import fr.akiramc.bukkit.util.hastebin.HasteBin;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.lootbox.ClientLootBox;
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxType;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -20,6 +29,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Collection;
@@ -53,9 +63,13 @@ class CosmeticListener implements Listener {
         cosmeticPlayer.setTask(new CosmeticPlayer.Task(task));
         cosmeticHandler.players.put(player.getUniqueId(), cosmeticPlayer);
 
-        PetCosmeticConfig petConfig = new PetCosmeticConfig(EntityType.PIG, PetCosmeticConfig.squid());
+        cosmeticPlayer.edit((p, pc) -> {
+            pc.addCosmetic("mount-human-zombie");
+        });
+
+        /*PetCosmeticConfig petConfig = new PetCosmeticConfig(EntityType.PIG, PetCosmeticConfig.squid());
         PetCosmetic pet = new PetCosmetic(
-                new CosmeticItem("test", "Test", CosmeticCategory.PET, CosmeticType.PET_ANIMATED, petConfig)
+                new CosmeticItem("test", "Test", new ItemStackData(Material.BONE), CosmeticCategory.PET, CosmeticType.PET_ANIMATED, petConfig)
         );
 
         HumanMountCosmetic.Config mountConfig = new HumanMountCosmetic.Config(
@@ -68,7 +82,7 @@ class CosmeticListener implements Listener {
         mountConfig.getControls().setFlyable(false);
 
         HumanMountCosmetic mount = new HumanMountCosmetic(
-                new CosmeticItem("test", "Test", CosmeticCategory.MOUNT, CosmeticType.MOUNT_HUMAN, mountConfig)
+                new CosmeticItem("test", "Test", new ItemStackData(Material.SADDLE), CosmeticCategory.MOUNT, CosmeticType.MOUNT_HUMAN, mountConfig)
         );
 
         Collection<Cosmetic<?>> cosmetics = Set.of(
@@ -82,7 +96,7 @@ class CosmeticListener implements Listener {
                     cosmetic.getItem().getCategory(),
                     spawned
             );
-        }
+        }*/
 
     }
 
@@ -99,6 +113,22 @@ class CosmeticListener implements Listener {
 
         for (Cosmetic<?> cosmetic : current.values())
             cosmeticHandler.destroy(cosmetic);
+
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+
+        Player player = event.getPlayer();
+        if(!event.isSneaking())
+            return;
+
+        if(!player.getName().equals("Super_Crafting") &&
+                !player.getName().equals("Karaam_"))
+            return;
+
+        CosmeticMenu cosmeticMenu = new CosmeticMenu(cosmeticHandler);
+        BukkitAPI.getMenuHandler().openMenu(player, cosmeticMenu);
 
     }
 

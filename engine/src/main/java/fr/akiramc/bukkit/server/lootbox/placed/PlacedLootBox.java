@@ -7,15 +7,13 @@ import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.hologram.HologramBuilder;
 import fr.akiramc.bukkit.hologram.line.SpacerLine;
 import fr.akiramc.bukkit.hologram.line.TextLine;
 import fr.akiramc.bukkit.server.lootbox.LootBoxPart;
-import fr.akiramc.bukkit.server.lootbox.gain.profile.CoinLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
-import fr.akiramc.bukkit.server.lootbox.gain.profile.HostLootBoxGain;
-import fr.akiramc.bukkit.server.lootbox.gain.profile.XpLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.menu.LootBoxMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -33,6 +31,9 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
     @Getter
     private final Location location;
     private final Map<LootBoxPart, BukkitFakeEntity> parts = new HashMap<>();
+
+    @Getter
+    private Collection<Player> viewers;
 
     final Map<UUID, Hologram> holograms = new HashMap<>();
 
@@ -173,4 +174,20 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
         return parts;
     }
 
+    public void setViewers(Collection<Player> viewers) {
+
+        FakeEntityVisibilityHandler visibilityHandler = null;
+        if(viewers != null && !viewers.isEmpty()) {
+            visibilityHandler = new FakeEntityVisibilityHandler() {
+                @Override
+                public boolean isVisibleFor(Player otherPlayer) {
+                    return viewers.contains(otherPlayer);
+                }
+            };
+        }
+
+        for (BukkitFakeEntity part : this.parts.values())
+            part.setVisibilityHandler(visibilityHandler);
+
+    }
 }
