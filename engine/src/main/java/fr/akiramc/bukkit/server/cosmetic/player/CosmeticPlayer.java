@@ -4,6 +4,10 @@ import fr.akiramc.bukkit.server.cosmetic.Cosmetic;
 import fr.akiramc.bukkit.server.cosmetic.CosmeticCategory;
 import fr.akiramc.bukkit.server.cosmetic.holder.CosmeticHolder;
 import fr.akiramc.bukkit.server.cosmetic.kind.UpdatableCosmetic;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.ProfileHandler;
+import fr.akiramc.shared.profile.modules.cosmetic.ProfileCosmetics;
 import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -12,6 +16,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 public class CosmeticPlayer implements Runnable, CosmeticHolder {
 
@@ -24,6 +29,20 @@ public class CosmeticPlayer implements Runnable, CosmeticHolder {
 
     public CosmeticPlayer(Player player) {
         this.player = player;
+    }
+
+    public void edit(BiConsumer<Profile, ProfileCosmetics> consumer) {
+        ProfileHandler profileHandler = API.getProfileHandler();
+        Profile profile = profileHandler.getProfile(player.getUniqueId());
+        ProfileCosmetics cosmetics = profile.getCosmetics();
+        consumer.accept(profile, cosmetics);
+        profileHandler.saveProfile(profile);
+    }
+
+    public ProfileCosmetics getCosmetics() {
+        ProfileHandler profileHandler = API.getProfileHandler();
+        Profile profile = profileHandler.getProfile(player.getUniqueId());
+        return profile.getCosmetics();
     }
 
     public Player asBukkit() {

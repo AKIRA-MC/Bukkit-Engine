@@ -1,9 +1,11 @@
 package fr.akiramc.bukkit.server.lootbox;
 
+import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.lootbox.ClientLootBox;
+import fr.akiramc.shared.profile.modules.lootbox.LootBox;
 import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
 import fr.akiramc.shared.profile.modules.lootbox.LootBoxType;
 import org.bukkit.Bukkit;
@@ -18,6 +20,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 
 public class LootBoxHandler implements Listener {
 
@@ -25,6 +28,10 @@ public class LootBoxHandler implements Listener {
 
     public LootBoxHandler(Plugin plugin) {
         Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    public List<LootBoxGain> generateGains(Player player, LootBox lootBox) {
+        return List.of();
     }
 
     public void addLootBox(PlacedLootBox lootBox) {
@@ -79,7 +86,11 @@ public class LootBoxHandler implements Listener {
             return;
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        profile.getLootBoxes().addLootBox(new ClientLootBox(LootBoxType.UHC, LootBoxRarity.COMMON));
+
+        for (LootBoxRarity rarity : LootBoxRarity.values()) {
+            profile.getLootBoxes().addLootBox(new ClientLootBox(LootBoxType.UHC, rarity));
+        }
+
         API.getProfileHandler().saveProfile(profile);
 
         PlacedLootBox lootBox = new PlacedLootBox(player.getLocation());

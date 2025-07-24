@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.server.lootbox.gain;
 
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -9,6 +10,8 @@ public interface LootBoxGain {
     String getName();
 
     ItemStack getIcon();
+
+    LootBoxRarity getRarity();
 
     /**
      * Gives the loot box to the player.

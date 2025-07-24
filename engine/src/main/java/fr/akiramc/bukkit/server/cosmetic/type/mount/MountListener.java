@@ -56,8 +56,6 @@ public class MountListener extends PacketListenerAbstract {
         if(!(((CraftEntity) entity).getHandle() instanceof MountEntity mountEntity))
             return;
 
-        event.setCancelled(true);
-
         WrapperPlayClientSteerVehicle steer = new WrapperPlayClientSteerVehicle(event);
         if(steer.isUnmount() && entity.isOnGround()) {
 
@@ -71,8 +69,10 @@ public class MountListener extends PacketListenerAbstract {
             return;
         }
 
-       //if(!mountEntity.isFlyable())
-       //    return;
+       if(!mountEntity.isFlyable())
+           return;
+
+        event.setCancelled(true);
 
         Location targetLocation = player.getLocation();
         targetLocation.setY(entity.getLocation().getY());

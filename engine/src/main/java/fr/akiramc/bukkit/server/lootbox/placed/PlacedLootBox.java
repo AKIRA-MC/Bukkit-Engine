@@ -2,6 +2,7 @@ package fr.akiramc.bukkit.server.lootbox.placed;
 
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
@@ -15,8 +16,10 @@ import fr.akiramc.bukkit.server.lootbox.gain.profile.CoinLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.HostLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.XpLootBoxGain;
+import fr.akiramc.bukkit.server.lootbox.menu.LootBoxMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.lootbox.LootBox;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
@@ -70,13 +73,9 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
 
     }
 
-    @Override
-    public void onInteract(FakeEntity fakeEntity, Player player, boolean leftClick) {
+    public void open(Player player, LootBox lootBox) {
 
-        if(isUsed())
-            return;
-
-        List<LootBoxGain> gains = List.of(new CoinLootBoxGain(10), new XpLootBoxGain(10), new HostLootBoxGain(10));
+        List<LootBoxGain> gains = BukkitEngine.getInstance().getLootBoxHandler().generateGains(player, lootBox);
 
         this.animation = new LootBoxAnimation(this, player, gains);
         this.animation.start();
@@ -88,6 +87,17 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
             hologram.remove();
             this.holograms.remove(uuid);
         }
+
+    }
+
+    @Override
+    public void onInteract(FakeEntity fakeEntity, Player player, boolean leftClick) {
+
+        if(isUsed())
+            return;
+
+        LootBoxMenu lootBoxMenu = new LootBoxMenu(this);
+        BukkitAPI.getMenuHandler().openMenu(player, lootBoxMenu);
         
 
     }

@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.server.lootbox.gain.profile;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.ProfileHandler;
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -13,6 +14,11 @@ public class CoinLootBoxGain implements ProfileLootBoxGain {
 
     public CoinLootBoxGain(int amount) {
         this.amount = amount;
+    }
+
+    @Override
+    public LootBoxRarity getRarity() {
+        return LootBoxRarity.RARE;
     }
 
     @Override

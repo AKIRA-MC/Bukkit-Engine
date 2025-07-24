@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.ProfileHandler;
 import fr.akiramc.shared.profile.modules.level.ProfileLevel;
+import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -14,6 +15,11 @@ public class XpLootBoxGain implements ProfileLootBoxGain {
 
     public XpLootBoxGain(int amount) {
         this.amount = amount;
+    }
+
+    @Override
+    public LootBoxRarity getRarity() {
+        return LootBoxRarity.COMMON;
     }
 
     @Override

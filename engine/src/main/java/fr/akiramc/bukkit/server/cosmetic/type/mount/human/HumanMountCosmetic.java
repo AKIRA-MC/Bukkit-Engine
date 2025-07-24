@@ -21,10 +21,9 @@ import fr.akiramc.bukkit.util.Skin;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -95,6 +94,10 @@ public class HumanMountCosmetic extends MountCosmetic<HumanMountCosmetic.Config>
         this.entity = MountCreator.createEntity(location, EntityType.ARMOR_STAND, e -> {
             if(e instanceof ArmorStand stand)
                 stand.setVisible(false);
+            if(e instanceof LivingEntity living)
+                living.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 1, false, false));
+            if(e instanceof Zombie zombie)
+                zombie.setBaby(false);
         }, this.config.getControls(), owner instanceof CosmeticPlayer);
         EntityCosmetic.makeSilent(this.entity);
 

@@ -44,22 +44,26 @@ class GainHandler {
         this.built = true;
 
         List<Component> names = new ArrayList<>(this.gains.size());
-        for (LootBoxGain gain : gains) {
+        if(!gains.isEmpty()) {
+            for (LootBoxGain gain : gains) {
 
-            Component name = LEGACY_SERIALIZER.deserialize("  §7■ §f" + gain.getName());
-            if(!gain.give(player)) {
-                name = LEGACY_SERIALIZER.deserialize("  §7■ §c§m" + gain.getName());
-                LootBoxGain fallBack = gain.fallBack(player);
-                if (fallBack != null && fallBack.give(player))
-                    name = name.appendSpace().append(LEGACY_SERIALIZER.deserialize("§7§o(§f§l" + fallBack.getName() + "§7§o)"));
+                Component name = LEGACY_SERIALIZER.deserialize("  §7■ §f" + gain.getName());
+                if(!gain.give(player)) {
+                    name = LEGACY_SERIALIZER.deserialize("  §7■ §c§m" + gain.getName());
+                    LootBoxGain fallBack = gain.fallBack(player);
+                    if (fallBack != null && fallBack.give(player))
+                        name = name.appendSpace().append(LEGACY_SERIALIZER.deserialize("§7§o(§f§l" + fallBack.getName() + "§7§o)"));
+                }
+
+                names.add(name);
             }
-
-            names.add(name);
+        } else {
+            names.add(LEGACY_SERIALIZER.deserialize("  §7■ §cAucun gain n'a été obtenu"));
         }
 
         Component gains = Component.join(JoinConfiguration.newlines(), names);
 
-        this.message = Component.empty()
+        this.message = Component.text()
                 .append(BARS)
                 .appendNewline()
                 .appendNewline()
@@ -68,7 +72,8 @@ class GainHandler {
                 .append(gains)
                 .appendNewline()
                 .appendNewline()
-                .append(BARS);
+                .append(BARS)
+                .build();
 
     }
 
