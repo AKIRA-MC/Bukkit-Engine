@@ -4,6 +4,7 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
+import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.server.lootbox.LootBoxPart;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
@@ -14,10 +15,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 class LootBoxAnimation implements Runnable {
 
@@ -26,6 +24,7 @@ class LootBoxAnimation implements Runnable {
 
     private final List<LootBoxGain> gains;
 
+    @Getter
     private final Player player;
     private final GainHandler message;
 
@@ -52,7 +51,7 @@ class LootBoxAnimation implements Runnable {
 
         this.phase = Phase.values()[0];
 
-        for (Map.Entry<LootBoxPart, BukkitFakeEntity> entry : this.lootBox.getParts().entrySet()) {
+        for (Map.Entry<LootBoxPart, BukkitFakeEntity> entry : this.lootBox.parts.entrySet()) {
 
             Map<LootBoxPart, BukkitFakeEntity> parts = this.partsPerType.computeIfAbsent(entry.getKey().getType(), k -> new HashMap<>());
             parts.put(entry.getKey(), entry.getValue());
@@ -132,6 +131,15 @@ class LootBoxAnimation implements Runnable {
         START_WAIT() {
             @Override
             public int onStart(LootBoxAnimation animation) {
+
+                for (Map.Entry<UUID, Hologram> entry : new HashSet<>(animation.lootBox.holograms.entrySet())) {
+                    UUID uuid = entry.getKey();
+                    Hologram hologram = entry.getValue();
+
+                    hologram.remove();
+                    animation.lootBox.holograms.remove(uuid);
+                }
+
                 return 20;
             }
 
@@ -149,9 +157,10 @@ class LootBoxAnimation implements Runnable {
             @Override
             public int onStart(LootBoxAnimation animation) {
 
-                animation.center.getWorld().playSound(animation.center, Sound.ZOMBIE_METAL, 1, 1);
+                for (Player viewer : animation.lootBox.getViewers())
+                    viewer.playSound(animation.center, Sound.ZOMBIE_METAL, 1, 1);
 
-                Map<LootBoxPart, BukkitFakeEntity> parts = animation.lootBox.getParts();
+                Map<LootBoxPart, BukkitFakeEntity> parts = animation.lootBox.parts;
 
                 ((ArmorStand) parts.get(LootBoxPart.FRONT_BOTTOM_LEFT).getBukkitEntity()).setHelmet(LootBoxPart.BACK_BOTTOM_RIGHT.getTexture());
                 ((ArmorStand) parts.get(LootBoxPart.FRONT_BOTTOM_RIGHT).getBukkitEntity()).setHelmet(LootBoxPart.BACK_BOTTOM_LEFT.getTexture());
@@ -176,7 +185,7 @@ class LootBoxAnimation implements Runnable {
         FLY_UP() {
             @Override
             public int onStart(LootBoxAnimation animation) {
-                animation.teleportAll(animation.center, animation.lootBox.getParts());
+                animation.teleportAll(animation.center, animation.lootBox.parts);
                 return 20;
             }
 
@@ -213,7 +222,8 @@ class LootBoxAnimation implements Runnable {
             @Override
             public void onTick(LootBoxAnimation animation, int ticks) {
                 if(ticks % 5 == 0) {
-                    animation.center.getWorld().playSound(animation.center, Sound.ZOMBIE_WOOD, 0.65f, 1);
+                    for (Player viewer : animation.lootBox.getViewers())
+                        viewer.playSound(animation.center, Sound.ZOMBIE_WOOD, 0.65f, 1);
                 }
 
                 if(ticks % 4 == 0) {
@@ -236,10 +246,13 @@ class LootBoxAnimation implements Runnable {
             @Override
             public void onEnd(LootBoxAnimation animation) {
 
-                animation.center.getWorld().playSound(animation.center, Sound.EXPLODE, 0.65f, 1);
-                animation.center.getWorld().playSound(animation.center, Sound.FIREWORK_LAUNCH, 0.65f, 1);
+                Player[] viewers = animation.lootBox.getViewers().toArray(Player[]::new);
+                for (Player viewer : viewers) {
+                    viewer.playSound(animation.center, Sound.EXPLODE, 0.65f, 1);
+                    viewer.playSound(animation.center, Sound.FIREWORK_LAUNCH, 0.65f, 1);
+                }
 
-                ParticleEffect.EXPLOSION_LARGE.display(0, 0, 0, 0, 1, animation.center, 16);
+                ParticleEffect.EXPLOSION_LARGE.display(0, 0, 0, 0, 1, animation.center, viewers);
 
                 animation.top = animation.center.clone();
                 animation.bottom = animation.center.clone();
@@ -265,7 +278,7 @@ class LootBoxAnimation implements Runnable {
                 double goal = animation.center.getY() + 5;
                 if(animation.top.getY() < goal) {
                     animation.teleportAll(animation.top.add(0, 0.25, 0), animation.partsPerType.get(LootBoxPart.Type.TOP));
-                    ParticleEffect.REDSTONE.display(new ParticleEffect.OrdinaryColor(Color.YELLOW), animation.top.clone().add(0, 1, 0), 16);
+                    ParticleEffect.REDSTONE.display(new ParticleEffect.OrdinaryColor(Color.YELLOW), animation.top.clone().add(0, 1, 0), animation.lootBox.getViewers().toArray(Player[]::new));
                 } else if(animation.top.getY() == goal) {
                     for (BukkitFakeEntity stand : animation.partsPerType.get(LootBoxPart.Type.TOP).values()) {
                         ((ArmorStand) stand.getBukkitEntity()).setHelmet(null);
@@ -292,6 +305,8 @@ class LootBoxAnimation implements Runnable {
 
                 FakeEntityHandler entityHandler = BukkitEngine.getInstance().getEffectHandler().getFakeEntityHandler();
 
+                Player[] viewers = animation.lootBox.getViewers().toArray(Player[]::new);
+
                 int index = 0;
                 for (BukkitFakeEntity pillar : animation.partsPerType.get(LootBoxPart.Type.PILLAR).values()) {
                     Location location = pillar.getLocation().clone().add(0, 1.35, 0);
@@ -314,7 +329,7 @@ class LootBoxAnimation implements Runnable {
 
                     animation.displayedGains.add(gain);
 
-                    ParticleEffect.EXPLOSION_LARGE.display(location.clone().add(0, 0.25, 0));
+                    ParticleEffect.EXPLOSION_LARGE.display(0, 0, 0, 0, 1, location.clone().add(0, 0.25, 0), viewers);
                 }
 
             }
@@ -335,6 +350,9 @@ class LootBoxAnimation implements Runnable {
             @Override
             public void onEnd(LootBoxAnimation animation) {
                 animation.end();
+
+                for (Player viewer : animation.lootBox.getViewers())
+                    viewer.playSound(animation.lootBox.getLocation(), Sound.CHEST_CLOSE, 0.65f, 1);
             }
 
         }

@@ -39,6 +39,8 @@ public class CosmeticHandler {
 
     private final Map<CosmeticCategory, Map<String, CosmeticItem>> cosmetics = new EnumMap<>(CosmeticCategory.class);
 
+    private boolean enabled;
+
     public CosmeticHandler(BukkitEngine plugin) {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(new CosmeticListener(this), plugin);
@@ -175,6 +177,9 @@ public class CosmeticHandler {
 
         cosmetic.setActive(true);
 
+        if (cosmetic.getOwner() instanceof CosmeticPlayer cosmeticPlayer)
+            cosmeticPlayer.setCurrent(cosmetic.getItem().getCategory(), cosmetic);
+
         return cosmetic;
     }
 
@@ -196,6 +201,9 @@ public class CosmeticHandler {
             }
 
         }
+
+        if(cosmetic.getOwner() instanceof CosmeticPlayer cosmeticPlayer)
+            cosmeticPlayer.setCurrent(cosmetic.getItem().getCategory(), null);
 
     }
 

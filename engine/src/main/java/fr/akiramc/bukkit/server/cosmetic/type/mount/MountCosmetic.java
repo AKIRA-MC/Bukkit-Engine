@@ -1,12 +1,16 @@
 package fr.akiramc.bukkit.server.cosmetic.type.mount;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.server.cosmetic.Cosmetic;
+import fr.akiramc.bukkit.server.cosmetic.CosmeticHandler;
 import fr.akiramc.bukkit.server.cosmetic.CosmeticItem;
 import fr.akiramc.bukkit.server.cosmetic.holder.CosmeticHolder;
 import fr.akiramc.bukkit.server.cosmetic.kind.EntityCosmetic;
+import fr.akiramc.bukkit.server.cosmetic.kind.UpdatableCosmetic;
 import fr.akiramc.bukkit.server.cosmetic.player.CosmeticPlayer;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountCreator;
+import fr.akiramc.shared.API;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -16,6 +20,8 @@ import java.util.List;
 
 public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosmetic<C> implements EntityCosmetic {
 
+    protected static final CosmeticHandler HANDLER = BukkitEngine.getInstance().getCosmeticHandler();
+
     public MountCosmetic(CosmeticItem item) {
         super(item);
     }
@@ -24,7 +30,7 @@ public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosme
         super(item, owner);
     }
 
-    public static class Simple extends MountCosmetic<MountCosmeticConfig.Simple> {
+    public static class Simple extends MountCosmetic<MountCosmeticConfig.Simple> implements UpdatableCosmetic {
 
         private Entity entity;
 
@@ -34,6 +40,15 @@ public abstract class MountCosmetic<C extends MountCosmeticConfig> extends Cosme
 
         public Simple(CosmeticItem item, CosmeticHolder owner) {
             super(item, owner);
+        }
+
+        @Override
+        public void update(long tick) {
+
+            if(!entity.isValid()) {
+                HANDLER.destroy(this);
+            }
+
         }
 
         @Override

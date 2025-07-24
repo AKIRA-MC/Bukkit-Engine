@@ -38,7 +38,7 @@ public abstract class CosmeticListMenu extends PaginatedMenu {
     }
 
     @AllArgsConstructor
-    private static class CosmeticButton extends Button {
+    protected static class CosmeticButton extends Button {
 
         private final CosmeticItem item;
 
@@ -66,8 +66,7 @@ public abstract class CosmeticListMenu extends PaginatedMenu {
             if(spawn) {
                 Cosmetic<?> newCosmetic = item.getType().create(this.item, cosmeticPlayer);
                 if(newCosmetic != null) {
-                    newCosmetic = cosmeticHandler.spawn(cosmeticPlayer, newCosmetic);
-                    cosmeticPlayer.setCurrent(item.getCategory(), newCosmetic);
+                    cosmeticHandler.spawn(cosmeticPlayer, newCosmetic);
                 } else {
                     spawn = false;
                 }

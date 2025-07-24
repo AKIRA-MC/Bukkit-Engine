@@ -74,7 +74,7 @@ public class LootBoxHandler implements Listener {
 
     }
 
-    /*@EventHandler
+    @EventHandler
     public void onSneak(PlayerToggleSneakEvent event) {
 
         Player player = event.getPlayer();
@@ -82,7 +82,7 @@ public class LootBoxHandler implements Listener {
             return;
 
         if(!player.getName().equals("Super_Crafting") &&
-                !player.getName().equals("Karaam_"))
+                !player.getName().equals("NeNeks"))
             return;
 
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -96,6 +96,6 @@ public class LootBoxHandler implements Listener {
         PlacedLootBox lootBox = new PlacedLootBox(player.getLocation());
         addLootBox(lootBox);
 
-    }*/
+    }
 
 }

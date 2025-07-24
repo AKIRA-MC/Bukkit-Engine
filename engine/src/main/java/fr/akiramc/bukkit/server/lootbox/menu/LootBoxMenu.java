@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.server.lootbox.placed.IndividualPlacedLootBox;
 import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
@@ -94,17 +95,19 @@ public class LootBoxMenu extends PaginatedMenu {
                             return;
                         }
 
-                        if(placedLootBox.isUsed()) {
-                            p.sendMessage("§cCette lootbox a déjà en cours d'utilisation !");
-                            return;
-                        }
-
                         LootBox lootBox = lootBoxes.getLootBoxes().get(this.lootBox.getUniqueId());
                         if(!lootBoxes.removeLootBox(lootBox.getUniqueId()))
                             return;
 
-                        API.getProfileHandler().saveProfile(profile);
+                        PlacedLootBox placedLootBox = LootBoxMenu.this.placedLootBox;
+                        if(placedLootBox.isUsed()) {
 
+                            placedLootBox = new IndividualPlacedLootBox(placedLootBox.getLocation(), player, placedLootBox);
+                            placedLootBox.spawn();
+
+                        }
+
+                        API.getProfileHandler().saveProfile(profile);
                         placedLootBox.open(p, lootBox);
 
                     }

@@ -30,10 +30,10 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
 
     @Getter
     private final Location location;
-    private final Map<LootBoxPart, BukkitFakeEntity> parts = new HashMap<>();
+    final Map<LootBoxPart, BukkitFakeEntity> parts = new HashMap<>();
 
     @Getter
-    private Collection<Player> viewers;
+    private final Collection<Player> forbiddenViewers = new HashSet<>();
 
     final Map<UUID, Hologram> holograms = new HashMap<>();
 
@@ -59,6 +59,9 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
     }
 
     public Hologram createHologram(Player player) {
+
+        if(this.holograms.containsKey(player.getUniqueId()))
+            return this.holograms.get(player.getUniqueId());
 
         HologramBuilder holoBuilder = new HologramBuilder(this.location.clone().add(0, 2.85, 0))
                 .line(new TextLine("§d§lLootBox"))
@@ -94,12 +97,14 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
     @Override
     public void onInteract(FakeEntity fakeEntity, Player player, boolean leftClick) {
 
-        if(isUsed())
+        if(isUsed() && animation.getPlayer() == player)
             return;
+
+        /*if(isUsed())
+            return;*/
 
         LootBoxMenu lootBoxMenu = new LootBoxMenu(this);
         BukkitAPI.getMenuHandler().openMenu(player, lootBoxMenu);
-        
 
     }
 
@@ -121,7 +126,17 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
 
         }
 
+        createHolograms();
+
+    }
+
+    protected void createHolograms() {
+
         for (Player player : this.location.getWorld().getPlayers()) {
+
+            if(this.forbiddenViewers.contains(player))
+                continue;
+
             if(this.holograms.containsKey(player.getUniqueId()))
                 continue;
 
@@ -130,19 +145,27 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
 
     }
 
+    public Collection<Player> getViewers() {
+        List<Player> viewers = new ArrayList<>(location.getWorld().getPlayers());
+        viewers.removeAll(this.forbiddenViewers);
+        return viewers;
+    }
+
     public void spawn() {
 
         FakeEntityHandler entityManager = BukkitAPI.getEffectHandler().getFakeEntityHandler();
+        FakeEntityVisibilityHandler visibilityHandler = createVisibilityHandle();
         for (LootBoxPart part : LootBoxPart.values()) {
 
             Location location = part.modify(this.location);
 
             BukkitFakeEntity stand = entityManager.spawnBukkitEntity(EntityType.ARMOR_STAND, location);
+            stand.setVisibilityHandler(visibilityHandler);
+
             stand.setInteractionHandler(this);
 
             ArmorStand armorStand = stand.getBukkitEntity();
             part.modify(stand, armorStand);
-
 
             if(part.getType() != LootBoxPart.Type.PILLAR) {
                 armorStand.setHelmet(part.getTexture());
@@ -152,11 +175,10 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
             armorStand.setVisible(false);
             stand.updateDataWatcher();
 
-            //stand.modify(VirtualEquipmentSlot.HELMET, part.getTexture().toItemStack());
-            //stand.modify(VirtualEntityModifier.ARMOR_STAND_VISIBLE, false);
-
             this.parts.put(part, stand);
         }
+
+        createHolograms();
 
     }
 
@@ -170,24 +192,42 @@ public class PlacedLootBox extends FakeEntityInteractionHandler {
         this.holograms.clear();
     }
 
-    Map<LootBoxPart, BukkitFakeEntity> getParts() {
-        return parts;
+    public void addForbiddenViewer(Player player) {
+        if(!this.forbiddenViewers.add(player))
+            return;
+        updateVisibility(player);
     }
 
-    public void setViewers(Collection<Player> viewers) {
+    public void removeForbiddenViewer(Player player) {
+        if(!this.forbiddenViewers.remove(player))
+            return;
+        updateVisibility(player);
+    }
 
-        FakeEntityVisibilityHandler visibilityHandler = null;
-        if(viewers != null && !viewers.isEmpty()) {
-            visibilityHandler = new FakeEntityVisibilityHandler() {
-                @Override
-                public boolean isVisibleFor(Player otherPlayer) {
-                    return viewers.contains(otherPlayer);
-                }
-            };
+    private void updateVisibility(Player element) {
+
+        FakeEntityVisibilityHandler visibilityHandler = createVisibilityHandle();
+
+        if(forbiddenViewers.contains(element)) {
+            Hologram hologram = this.holograms.remove(element.getUniqueId());
+            if(hologram != null)
+                hologram.remove();
+        } else if(!isUsed() && !forbiddenViewers.contains(element) && !this.holograms.containsKey(element.getUniqueId())) {
+            createHologram(element);
         }
 
         for (BukkitFakeEntity part : this.parts.values())
             part.setVisibilityHandler(visibilityHandler);
 
     }
+
+    protected FakeEntityVisibilityHandler createVisibilityHandle() {
+        return new FakeEntityVisibilityHandler() {
+            @Override
+            public boolean isVisibleFor(Player otherPlayer) {
+                return !forbiddenViewers.contains(otherPlayer);
+            }
+        };
+    }
+
 }

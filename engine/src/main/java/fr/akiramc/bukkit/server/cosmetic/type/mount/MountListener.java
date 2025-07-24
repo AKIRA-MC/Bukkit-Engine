@@ -61,10 +61,8 @@ public class MountListener extends PacketListenerAbstract {
 
             CosmeticPlayer cosmeticPlayer = cosmeticHandler.getPlayer(player);
             Cosmetic<?> mountCosmetic = cosmeticPlayer.getCurrent(CosmeticCategory.MOUNT);
-            if(mountCosmetic != null) {
+            if(mountCosmetic != null)
                 cosmeticHandler.destroy(mountCosmetic);
-                cosmeticPlayer.setCurrent(CosmeticCategory.MOUNT, null);
-            }
 
             return;
         }
