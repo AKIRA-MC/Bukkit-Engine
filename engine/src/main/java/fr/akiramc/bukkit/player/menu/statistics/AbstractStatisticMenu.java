@@ -89,11 +89,11 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
                 int matches = entry.getValue();
 
                 if (i++ >= 10) {
-                    lore.add(" §8» §7et " + (nameMatches.size() - i + 1) + " autres joueurs");
+                    lore.add(" §6▪ §7§oet " + (nameMatches.size() - i + 1) + " autres joueurs");
                     break;
                 }
 
-                lore.add(" §8» §7" + playerName + "§7: §f" + matches);
+                lore.add(" §6▪ §f" + playerName + ": §6" + matches);
             }
         }
 
@@ -107,10 +107,10 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ Joueurs:");
+            lore.add("§6┃ §f§lJoueurs:");
 
             if (nameMatches.isEmpty()) {
-                lore.add(" §8» §cAucun joueur");
+                lore.add(" §4▪ §cAucun joueur");
             } else {
                 sortNameMatch(lore, nameMatches);
             }
@@ -118,10 +118,6 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             lore.add(CC.CLICK_ME);
 
             return new ItemBuilder(Material.DIAMOND_AXE).setName("§6§lJoueurs Tués").hideItemFlags().setLore(lore).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, ClickType clickType) {
         }
     }
 
@@ -136,15 +132,15 @@ public abstract class AbstractStatisticMenu extends SmallPaginatedMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ Joueurs:");
+            lore.add("§6┃ §f§lJoueurs:");
 
             if (nameMatches.isEmpty()) {
-                lore.add(" §8» §cAucun joueur");
+                lore.add(" §4▪ §cAucun joueur");
             } else {
                 PlayerKilledButton.sortNameMatch(lore, nameMatches);
             }
             lore.add(" ");
-            lore.add(CC.CLICK_ME);
+            lore.add("§4§l» §c§mClique pour y accéder");
 
             return new ItemBuilder(Material.GOLD_CHESTPLATE).setName("§6§lMorts").setLore(lore).toItemStack();
         }

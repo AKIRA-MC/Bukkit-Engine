@@ -6,15 +6,20 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.AnvilButton;
 import fr.akiramc.bukkit.menu.button.BackButton;
+import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
 import fr.akiramc.bukkit.player.menu.friend.FriendsMenu;
 import fr.akiramc.bukkit.player.menu.punishments.PunishmentListMenu;
 import fr.akiramc.bukkit.player.menu.ranks.RanksMenu;
+import fr.akiramc.bukkit.player.menu.settings.LanguageMenu;
+import fr.akiramc.bukkit.util.BukkitTimeUtil;
 import fr.akiramc.bukkit.util.ProgressBar;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.guild.Guild;
+import fr.akiramc.shared.i18n.TranslationLang;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.profile.modules.level.ProfileLevel;
@@ -50,7 +55,7 @@ public class ProfileMenu extends GlassMenu {
 
     @Override
     public int getGlassColor() {
-        return 4;
+        return 11;
     }
 
     @Override
@@ -66,18 +71,27 @@ public class ProfileMenu extends GlassMenu {
             return new HashMap<>();
         }
 
+        for (int i : new int[]{0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44}) {
+            buttons.put(i, new GlassButton(this.getGlassColor()));
+        }
+
+        for (int i : new int[]{2, 3, 5, 6, 10, 16, 26, 28, 34, 38, 39, 41, 42}) {
+            buttons.put(i, new GlassButton(15));
+        }
+
         buttons.put(4, new ProfileButton(bukkitEngine, targetProfile, this, guild));
 
         buttons.put(20, new RanksButton());
         buttons.put(21, new SettingsButton());
+        buttons.put(22, new LanguageButton());
         buttons.put(23, new PunishmentsButton());
-        buttons.put(24, new FriendsButton());
+        buttons.put(24, new AchievementsButton());
 
         buttons.put(30, new StatisticsButton());
         buttons.put(31, new LevelButton());
         buttons.put(32, new MatchButton());
 
-        buttons.put(26, new AnvilButton(new ItemBuilder(Material.SIGN).setName(CC.translate(player, "profile_search"))
+        buttons.put(26, new AnvilButton(new ItemBuilder(Material.PAPER).setName(CC.translate(player, "profile_search"))
                 .setLore(CC.translateList(player, "profile_search_lore")).toItemStack(), CC.translate(player, "profile_search_title"), "Name",
                 (player1, s) -> API.getProfileHandler().loadProfile(s, profile -> {
                     if (profile == null) {
@@ -121,7 +135,7 @@ public class ProfileMenu extends GlassMenu {
                     guild == null ? "§c" + CC.translate(player, "none") : "§b" + guild.getName(),
                     TimeUtil.formatDate(targetProfile.getFirstSeen()),
                     TimeUtil.formatDate(targetProfile.getLastSeen()),
-                    TimeUtil.getReallyNiceTime2(targetProfile.getPlayTime())
+                    BukkitTimeUtil.compactedDuration(targetProfile.getPlayTime())
             );
             lore.add(" ");
 
@@ -138,28 +152,6 @@ public class ProfileMenu extends GlassMenu {
                 return;
             }
             BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(bukkitEngine, targetProfile, guild, menu));
-        }
-    }
-
-    @RequiredArgsConstructor
-    public class FriendsButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
-            List<String> lore = new ArrayList<>();
-            if (viewing) {
-                lore.addAll(CC.translateList(player, "profile_friends_other", targetProfile.getName()));
-            } else {
-                lore.addAll(CC.translateList(player, "profile_friends_self"));
-            }
-            lore.add(" ");
-            lore.add(CC.translate(player, "click_me"));
-            return new ItemBuilder(Material.NAME_TAG).setName(CC.translate(player, "profile_friends")).setLore(lore).toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, ClickType clickType) {
-            BukkitAPI.getMenuHandler().openMenu(player, new FriendsMenu(ProfileMenu.this, targetProfile));
         }
     }
 
@@ -225,7 +217,7 @@ public class ProfileMenu extends GlassMenu {
             lore.add(" ");
             lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.WATCH).setName(CC.translate(player, "profile_ranks_title")).setLore(lore).toItemStack();
+            return new ItemBuilder(Material.NAME_TAG).setName(CC.translate(player, "profile_ranks_title")).setLore(lore).toItemStack();
         }
 
         private String formatTime(long time) {
@@ -307,7 +299,7 @@ public class ProfileMenu extends GlassMenu {
             lore.add(" ");
             lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.NETHER_STAR).setName(CC.translate(player, "profile_level_title")).setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BREWING_STAND_ITEM).setName(CC.translate(player, "profile_level_title")).setLore(lore).toItemStack();
         }
 
         private String formatLevel(Player player, int prestigeLevel) {
@@ -366,7 +358,7 @@ public class ProfileMenu extends GlassMenu {
             lore.add(" ");
             lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.BOOK).setName(CC.translate(player, "profile_matchhistory_title")).setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BOOK_AND_QUILL).setName(CC.translate(player, "profile_matchhistory_title")).setLore(lore).toItemStack();
         }
 
         @Override
@@ -375,6 +367,58 @@ public class ProfileMenu extends GlassMenu {
             Menu MatchMenu = bukkitEngine.getMenuOverrider().getMatchMatchMenu().getConstructor(Menu.class, Profile.class)
                     .newInstance(ProfileMenu.this, targetProfile);
             BukkitAPI.getMenuHandler().openMenu(player, MatchMenu);
+        }
+    }
+
+    private class LanguageButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            ItemBuilder itemBuilder =  new ItemBuilder(Heads.EARTH.createItemStack(player)).setName(CC.translate(player, "profile_language_title"));
+            List<String> lore = new ArrayList<>();
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
+            String langDisplay = targetProfile.getLang() == TranslationLang.EN ? "English" : targetProfile.getLang() == TranslationLang.FR ? "Français" : "Deutsch";
+            if (viewing) {
+                lore.addAll(CC.translateList(player, "profile_language_lore_other", langDisplay, targetProfile.getName()));
+            } else {
+                lore.addAll(CC.translateList(player, "profile_language_lore_self", langDisplay));
+            }
+
+            lore.add(" ");
+            if (viewing) {
+                lore.add(CC.translate(player, "click_me_disabled"));
+            } else {
+                lore.add(CC.translate(player, "click_me"));
+            }
+
+            itemBuilder.setLore(lore);
+            return itemBuilder.toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
+            if (viewing) {
+                return;
+            }
+
+            BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, ProfileMenu.this));
+        }
+    }
+
+    private class AchievementsButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            boolean viewing = !targetProfile.getUniqueId().equals(player.getUniqueId());
+            List<String> lore = new ArrayList<>();
+            if (viewing) {
+                lore.addAll(CC.translateList(player, "profile_achievements_lore_other", targetProfile.getName()));
+            } else {
+                lore.addAll(CC.translateList(player, "profile_achievements_lore_self"));
+            }
+            lore.add(" ");
+            lore.add(CC.translate(player, "click_me"));
+
+            return new ItemBuilder(Material.DIAMOND).setName(CC.translate(player, "profile_achievements_title")).setLore(lore).toItemStack();
         }
     }
 }

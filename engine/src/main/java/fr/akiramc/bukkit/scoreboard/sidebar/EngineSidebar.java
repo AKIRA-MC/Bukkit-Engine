@@ -31,7 +31,7 @@ public class EngineSidebar implements Sidebar {
     private final List<SidebarEntry> entries = new ArrayList<>();
     private final Set<UUID> playersDisplayUpdate = new HashSet<>();
 
-    private String title = "§c§lAKIRA";
+    private String title = "§6§lAKIRA";
 
     private boolean domainDisplay = true;
 
@@ -280,7 +280,7 @@ public class EngineSidebar implements Sidebar {
 
     private List<String> getDomainDisplay() {
         boolean flag = SIDEBAR_END_LINE.contains("-");
-        return flag ? Arrays.asList("§8❱ " + getScoreboardHandler().getDomainDisplay(), SIDEBAR_END_LINE) : Arrays.asList(SIDEBAR_END_LINE, "§8❱ " + getScoreboardHandler().getDomainDisplay());
+        return flag ? Arrays.asList(getScoreboardHandler().getDomainDisplay(), SIDEBAR_END_LINE) : Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
     }
 
     @Override

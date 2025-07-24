@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.player.menu.statistics.AbstractStatisticMenu;
 import fr.akiramc.bukkit.player.menu.statistics.list.AllStarsStatisticMenu;
 import fr.akiramc.bukkit.player.menu.statistics.list.ClassicStatisticMenu;
 import fr.akiramc.bukkit.player.menu.statistics.list.JJKStatisticMenu;
+import fr.akiramc.bukkit.util.BukkitTimeUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.shared.API;
@@ -35,25 +36,25 @@ public enum GameMode {
 
         List<String> lore = new ArrayList<>(List.of(
                 " ",
-                "§8┃ Games:",
-                " §8» §7Kills: §b" + statistic.getKills(),
-                " §8» §7Ratio: §b" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f",
+                "§6┃ §f§lGames:",
+                " §6▪ §fKills: §6" + statistic.getKills(),
+                " §6▪ §fRatio: §6" + (statistic.getDeaths() == 0 ? "0.00" : String.format("%.2f",
                         (double) statistic.getKills() / (double) statistic.getDeaths())),
-                " §8» §7Matches: §b" + statistic.getMatches(),
-                " §8» §7Victoires: §b" + statistic.getWins(),
-                " §8» §7Win Ratio: §b" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
+                " §6▪ §fMatches: §6" + statistic.getMatches(),
+                " §6▪ §fVictoires: §6" + statistic.getWins(),
+                " §6▪ §fWin Ratio: §6" + (statistic.getLosses() == 0 ? "0.00" : String.format("%.2f",
                         (double) statistic.getWins() / (double) statistic.getMatches())),
                 " "
         ));
         lore.addAll(List.of(
-                "§8┃ Statistiques:",
-                " §8» §7Temps de jeu: §b" + (playTime == -0L ? "§c0s" : TimeUtil.compactedDuration(playTime))
+                "§6┃ §f§lStatistiques:",
+                " §6▪ §fTemps de jeu: §6" + (playTime == -0L ? "§c0s" : BukkitTimeUtil.compactedDuration(playTime))
         ));
         //if (season > 0) {
-            lore.add(" §8» §7Dégâts: §c" + getFormat(statistic.getDamageDealt()) + "§4❤ §8┃ §c" + getFormat(statistic.getDamageTaken()) + "§4❤");
+            lore.add(" §6▪ §fDégâts: §c" + getFormat(statistic.getDamageDealt()));
         //}
         lore.add(" ");
-        lore.add("§8┃ Kills:");
+        lore.add("§6┃ §f§lKills:");
         int i = 3;
         if (!statistic.getPlayerKills().isEmpty()) {
             Map<UUID, Integer> nameMatches = new HashMap<>();
@@ -67,15 +68,15 @@ public enum GameMode {
                 int matches = entry.getValue();
 
                 if (i == 0) {
-                    lore.add(" §8» §7§oet " + (nameMatches.size() - 3) + " autres...");
+                    lore.add(" §6▪ §7§oet " + (nameMatches.size() - 3) + " autres...");
                     break;
                 }
 
-                lore.add(" §8» §7" + playerName + " §8[§c" + matches + "§8]");
+                lore.add(" §6▪ §f" + playerName + " §7(§c" + matches + "§7)");
                 i--;
             }
         } else {
-            lore.add(" §8» §cAucun kill");
+            lore.add(" §4▪ §cAucun kill");
         }
         lore.add(" ");
 
