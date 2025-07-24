@@ -218,6 +218,10 @@ public enum Heads {
             "A4NGQ5MTczZmU0ODc4ODY0NTM3NzQ2MjZiMjRiZDhjZmVjYzc3YjNmIn19fQ==",
             new ItemStack(Material.DIAMOND)),
 
+    EARTH("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjE1MWNmZmRhZjMwMzY3MzUzMWE3NjUxYj" +
+            "M2NjM3Y2FkOTEyYmE0ODU2NDMxNThlNTQ4ZDU5YjJlYWQ1MDExIn19fQ==",
+            new ItemStack(Material.NOTE_BLOCK)),
+
     MUMBLE("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmYzYjFiNjQ0YmZhYmY4ZW" +
             "NlMzhmNjUwNTEzNmQ1NDgyNDllMmE3Yjc0ODlkY2U3YTk4YTgxYWQ4NjI5OWQ3OCJ9fX0=", new ItemStack(Material.JUKEBOX)),
 

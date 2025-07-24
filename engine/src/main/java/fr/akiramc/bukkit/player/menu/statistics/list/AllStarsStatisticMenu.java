@@ -49,8 +49,8 @@ public class AllStarsStatisticMenu extends RoleStatisticMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.EXP_BOTTLE).setName("§6§lStatistiques All Stars").setLore(
                     " ",
-                    "§8┃ Statistiques:",
-                    " §8» §cAucune statistique",
+                    "§6┃ §f§lStatistiques:",
+                    " §4▪ §cAucune statistique",
                     " "
             ).toItemStack();
         }

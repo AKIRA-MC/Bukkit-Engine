@@ -43,10 +43,10 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
             }
 
             lore.add(" ");
-            lore.add("§8┃ Rôles:");
+            lore.add("§6┃ §f§lRôles:");
 
             if (rolesMatches.isEmpty()) {
-                lore.add(" §8» §cAucun rôle");
+                lore.add(" §4▪ §cAucun rôle");
             } else {
                 int i = 0;
                 for (Map.Entry<String, Integer> entry : rolesMatches.entrySet().stream().sorted(
@@ -55,15 +55,15 @@ public abstract class RoleStatisticMenu extends AbstractStatisticMenu {
                     int matches = entry.getValue();
 
                     if (i++ >= 10) {
-                        lore.add(" §8» §7et " + (rolesMatches.size() - i + 1) + " autres rôles");
+                        lore.add(" §6▪ §7§oet " + (rolesMatches.size() - i + 1) + " autres rôles");
                         break;
                     }
 
-                    lore.add(" §8» §7" + roleInfo + "§7: §f" + matches);
+                    lore.add(" §6▪ §f" + roleInfo + ": §6" + matches);
                 }
             }
             lore.add(" ");
-            lore.add(CC.CLICK_ME);
+            lore.add("§4§l» §c§mClique pour y accéder");
 
             return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lRôles").setLore(lore).toItemStack();
         }

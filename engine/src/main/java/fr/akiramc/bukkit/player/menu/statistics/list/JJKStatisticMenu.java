@@ -49,17 +49,17 @@ public class JJKStatisticMenu extends RoleStatisticMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.EXP_BOTTLE).setName("§6§lStatistiques JJK").setLore(
                     " ",
-                    "§8┃ Statistiques:",
-                    " §8» §7Fléaux Maudits tués: §b" + jjkData.getCursedSpiritsKills(),
-                    " §8» §7Extensions reçus: §b" + jjkData.getExtensionsReceived(),
-                    " §8» §7Extensions utilisées: §b" + jjkData.getExtensionsGiven(),
-                    " §8» §7Corps signalés: §b" + jjkData.getCorpsesReported(),
+                    "§6┃ §f§lStatistiques:",
+                    " §6▪ §fFléaux Maudits tués: §6" + jjkData.getCursedSpiritsKills(),
+                    " §6▪ §fExtensions reçus: §6" + jjkData.getExtensionsReceived(),
+                    " §6▪ §fExtensions utilisées: §6" + jjkData.getExtensionsGiven(),
+                    " §6▪ §fCorps signalés: §6" + jjkData.getCorpsesReported(),
                     " ",
-                    "§8┃ Taux par game:",
-                    " §8» §7Fléaux Maudits tués: §b" + getRate(jjkData.getCursedSpiritsKills()) + "%",
-                    " §8» §7Extensions reçus: §b" + getRate(jjkData.getExtensionsReceived()) + "%",
-                    " §8» §7Extensions utilisées: §b" + getRate(jjkData.getExtensionsGiven()) + "%",
-                    " §8» §7Corps signalés: §b" + getRate(jjkData.getCorpsesReported()) + "%",
+                    "§6┃ §f§lTaux par game:",
+                    " §6▪ §fFléaux Maudits tués: §6" + getRate(jjkData.getCursedSpiritsKills()) + "%",
+                    " §6▪ §fExtensions reçus: §6" + getRate(jjkData.getExtensionsReceived()) + "%",
+                    " §6▪ §fExtensions utilisées: §6" + getRate(jjkData.getExtensionsGiven()) + "%",
+                    " §6▪ §fCorps signalés: §6" + getRate(jjkData.getCorpsesReported()) + "%",
                     " "
             ).toItemStack();
         }
