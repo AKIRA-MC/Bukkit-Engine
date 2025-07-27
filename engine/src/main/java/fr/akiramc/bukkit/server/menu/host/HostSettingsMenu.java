@@ -127,12 +127,8 @@ public class HostSettingsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-
-            if (profile.getRanks().hasPermission(RankWeight.RESP)) {
-                player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
-                mumble = !mumble;
-            }
+            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+            mumble = !mumble;
         }
 
         @Override
