@@ -34,16 +34,21 @@ public class Schematic {
     private Method nbtCreateTagMethod;
     private boolean async;
     private boolean offset;
+    private boolean unloadChunks;
 
     public Schematic(File file) {
-        this(file, true, false);
+        this(file, true, false, false);
     }
 
     public Schematic(File file, boolean async) {
-        this(file, async, false);
+        this(file, async, false, false);
     }
 
     public Schematic(File file, boolean async, boolean offset) {
+        this(file, async, offset, false);
+    }
+
+    public Schematic(File file, boolean async, boolean offset, boolean unloadChunks) {
         this.schematicFile = file;
         try {
             this.nbtCreateTagMethod = NBTBase.class.getDeclaredMethod("createTag", Byte.TYPE);
@@ -53,6 +58,7 @@ public class Schematic {
         this.nbtCreateTagMethod.setAccessible(true);
         this.async = async;
         this.offset = offset;
+        this.unloadChunks = unloadChunks;
     }
 
     public void paste(Location loc, boolean log) {
@@ -412,7 +418,7 @@ public class Schematic {
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
         }
 
-        if (async && tempListener != null) {
+        if (async && tempListener != null && unloadChunks) {
             for (Vector3i preChunk : preChunks) {
                 pasteLocation.getWorld().unloadChunk(preChunk.getX(), preChunk.getZ(), true, false, true);
             }
