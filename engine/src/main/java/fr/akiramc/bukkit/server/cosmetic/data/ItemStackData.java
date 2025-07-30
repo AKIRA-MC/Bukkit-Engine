@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.lang.reflect.Field;
+import java.util.Base64;
 
 public final class ItemStackData implements Cloneable, YmlSerializable {
 
@@ -117,6 +118,18 @@ public final class ItemStackData implements Cloneable, YmlSerializable {
 
     public ItemStackData setTexture(String texture) {
         this.texture = texture;
+        return this;
+    }
+
+    public ItemStackData setTextureUrl(String url) {
+
+        final String base = "http://textures.minecraft.net/texture/";
+        if(!url.startsWith(base))
+            url = base + url;
+
+        byte[] encodedData = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", url).getBytes());
+        this.texture = new String(encodedData);
+
         return this;
     }
 

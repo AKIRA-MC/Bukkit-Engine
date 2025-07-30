@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.cosmetic.type.mount.creator;
 
 import fr.akiramc.bukkit.util.YmlSerializable;
+import lombok.Builder;
 import org.bukkit.configuration.ConfigurationSection;
 
 public interface MountEntity {
@@ -27,6 +28,7 @@ public interface MountEntity {
 
     void setFollowPitch(boolean followPitch);
     boolean isFollowPitch();
+
 
     class Config implements MountEntity, YmlSerializable {
 

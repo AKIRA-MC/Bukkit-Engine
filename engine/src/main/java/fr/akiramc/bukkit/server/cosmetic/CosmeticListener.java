@@ -63,6 +63,10 @@ class CosmeticListener implements Listener {
         cosmeticPlayer.setTask(new CosmeticPlayer.Task(task));
         cosmeticHandler.players.put(player.getUniqueId(), cosmeticPlayer);
 
+        cosmeticPlayer.edit((_, c) -> {
+            c.addCosmetic("pet-ghost");
+        });
+
         /*PetCosmeticConfig petConfig = new PetCosmeticConfig(EntityType.PIG, PetCosmeticConfig.squid());
         PetCosmetic pet = new PetCosmetic(
                 new CosmeticItem("test", "Test", new ItemStackData(Material.BONE), CosmeticCategory.PET, CosmeticType.PET_ANIMATED, petConfig)

@@ -18,7 +18,7 @@ import java.util.Collection;
 @Setter
 @Getter
 @NoArgsConstructor
-public class SoundData implements YmlSerializable {
+public final class SoundData implements YmlSerializable {
 
     private String sound;
     private float volume, pitch;

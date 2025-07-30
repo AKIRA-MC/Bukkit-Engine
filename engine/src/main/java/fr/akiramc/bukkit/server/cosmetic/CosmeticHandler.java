@@ -12,6 +12,7 @@ import fr.akiramc.bukkit.server.cosmetic.type.CosmeticType;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.MountListener;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.creator.MountEntity;
 import fr.akiramc.bukkit.server.cosmetic.type.mount.human.HumanMountCosmetic;
+import fr.akiramc.bukkit.server.cosmetic.type.pet.PetAnimations;
 import fr.akiramc.bukkit.server.cosmetic.type.pet.PetCosmeticConfig;
 import fr.akiramc.bukkit.util.Skin;
 import org.bukkit.Bukkit;
@@ -51,7 +52,8 @@ public class CosmeticHandler {
 
     private void registerDefaults() {
 
-        register(new CosmeticItem("pet-squid", "Poulpe", new ItemStackData(new Dye(DyeColor.BLACK).toItemStack()), CosmeticCategory.PET, CosmeticType.PET_ANIMATED, new PetCosmeticConfig(EntityType.PIG, PetCosmeticConfig.squid())));
+        register(new CosmeticItem("pet-squid", "Poulpe", new ItemStackData(new Dye(DyeColor.BLACK).toItemStack()), CosmeticCategory.PET, CosmeticType.PET_ANIMATED, new PetCosmeticConfig(EntityType.PIG, PetAnimations.squid())));
+        register(new CosmeticItem("pet-ghost", "Fantôme",new ItemStackData(Material.SKULL_ITEM, (byte) 3).setTextureUrl("11ebb019a17979aaf9289001021f5f6a4d90ed5faae4d420c52d330b35ac62d9"), CosmeticCategory.PET, CosmeticType.PET_ANIMATED, new PetCosmeticConfig(EntityType.PIG, PetAnimations.ghost())));
         register(new CosmeticItem("mount-human-zombie", "Zombie", new ItemStackData(Material.ROTTEN_FLESH), CosmeticCategory.MOUNT, CosmeticType.MOUNT_HUMAN, new HumanMountCosmetic.Config(
                 new MountEntity.Config(),
                 new Skin(
