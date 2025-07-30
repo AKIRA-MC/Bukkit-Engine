@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.scoreboard.sidebar;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.scoreboard.EnginePlayerScoreboard;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
@@ -22,7 +23,7 @@ public class EngineSidebar implements Sidebar {
 
     public static String SIDEBAR_START_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(0);
     public static String SIDEBAR_END_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(MAX_DISPLAYED_ENTRIES - 1);
-    public static String SIDEBAR_MID_LINE = SeparatorSidebarAddon.SeparatorEntry.getInvisibleLine(1);
+    public static String SIDEBAR_LINE_LEGACY = "§7§m------------------";
 
     private final EngineScoreboardHandler scoreboardManager;
 
@@ -230,8 +231,9 @@ public class EngineSidebar implements Sidebar {
             return;
         }
 
+        boolean legacy = BukkitAPI.isLegacyVersion(player);
         List<String> lines = new ArrayList<>();
-        lines.add(SIDEBAR_START_LINE);
+        lines.add(legacy ? SIDEBAR_LINE_LEGACY : SIDEBAR_START_LINE);
 
         int position = 1;
         int maxPosition = MAX_DISPLAYED_ENTRIES - (domainDisplay ? 2 : 0);
@@ -248,7 +250,7 @@ public class EngineSidebar implements Sidebar {
         }
 
         if (domainDisplay) {
-            lines.addAll(getDomainDisplay());
+            lines.addAll(getDomainDisplay(legacy));
         }
 
         playerScoreboard.updateSidebar(player, title, lines);
@@ -275,12 +277,16 @@ public class EngineSidebar implements Sidebar {
             return;
         }
 
-        playerScoreboard.updateLines(player, index - 1, getDomainDisplay());
+        boolean legacy = BukkitAPI.isLegacyVersion(player);
+        playerScoreboard.updateLines(player, index - 1, getDomainDisplay(legacy));
     }
 
-    private List<String> getDomainDisplay() {
-        boolean flag = SIDEBAR_END_LINE.contains("-");
-        return flag ? Arrays.asList(getScoreboardHandler().getDomainDisplay(), SIDEBAR_END_LINE) : Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
+    private List<String> getDomainDisplay(boolean legacy) {
+        if (legacy) {
+            return Arrays.asList(" " + getScoreboardHandler().getDomainDisplay(), SIDEBAR_LINE_LEGACY);
+        } else {
+            return Arrays.asList(SIDEBAR_END_LINE, getScoreboardHandler().getDomainDisplay());
+        }
     }
 
     @Override
