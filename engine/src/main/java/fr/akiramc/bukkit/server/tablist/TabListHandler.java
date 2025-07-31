@@ -17,6 +17,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import fr.akiramc.bukkit.util.chat.CC;
 
 import java.lang.reflect.Field;
 import java.text.DecimalFormat;
@@ -42,8 +43,7 @@ public class TabListHandler {
         if (practiceServer) {
             header = """
                §8» §6§lAKIRA §8«""";
-            footer = """
-               §8» §7Boutique: §3akiramc.net/store §8«""";
+            footer = CC.translateOrDefault(player, "tablist_practice_footer", "§8» §7Boutique: §3akiramc.net/store §8«");
         } else {
             int ping = ((CraftPlayer) player).getHandle().ping;
             int players = API.getServerHandler().getNetworkPlayers().size();
@@ -52,18 +52,16 @@ public class TabListHandler {
             ChatColor tpsColor = tpsValue > 18.0 ? ChatColor.GREEN : tpsValue > 16.0 ? ChatColor.YELLOW : ChatColor.RED;
             String tpsFormat = tpsValue > 20 ? "*20" : TPS_FORMAT.format(tpsValue);
 
-            String server = getServerDataString(serverData);
+            String server = getServerDataString(player, serverData);
             header = " " + "\n" +
                     "§8» §6§lAKIRA §8«" + "\n" +
                     "     " + "\n" +
                     server + "\n" +
-                    "§f     §7Ping: §a" + ping + "ms §8| §7Joueurs: §b" + players + " §8| §7TPS: §a" + tpsColor + tpsFormat + "§f     \n";
+                    CC.translateOrDefault(player, "tablist_stats_line", "§f     §7Ping: §a{0}ms §8| §7Joueurs: §b{1} §8| §7TPS: §a{2}{3}§f     ", String.valueOf(ping), String.valueOf(players), tpsColor.toString(), tpsFormat) + "\n";
 
-            String endFooter = """
-                §e
-                §8» §7Discord: §9discord.gg/akiramc §8«
-                §8» §7Boutique: §6akiramc.net/store §8«
-                """;
+            String endFooter = "\n§e\n" +
+                CC.translateOrDefault(player, "tablist_discord_line", "§8» §7Discord: §9discord.gg/akiramc §8«") + "\n" +
+                CC.translateOrDefault(player, "tablist_store_line", "§8» §7Boutique: §6akiramc.net/store §8«") + "\n";
             String playerFooter = tabListOverrider == null ? null : tabListOverrider.getFooter(player);
             if (playerFooter != null) {
                 footer = tabListOverrider.getFooter(player);
@@ -78,9 +76,9 @@ public class TabListHandler {
     }
 
     @NotNull
-    private String getServerDataString(ServerData serverData) {
+    private String getServerDataString(Player player, ServerData serverData) {
         if (serverData == null) {
-            return "§7Serveur §8» §fInconnu";
+            return CC.translateOrDefault(player, "tablist_server_unknown", "§7Serveur §8» §fInconnu");
         }
 
         String serverDataId = serverData.getId();
@@ -92,8 +90,8 @@ public class TabListHandler {
         String serverName = serverData instanceof ModeServerData tempServerData ? tempServerData.getGameMode().getServiceName() :
                         serverData instanceof PracticeServerData ? "Practice" : null;
 
-        return serverData instanceof LobbyServerData ? "§7Serveur §8» §fLobby " + serverIdString :
-                "§7Mode de Jeu §8» §f" + serverName + " " + serverIdString;
+        return serverData instanceof LobbyServerData ? CC.translateOrDefault(player, "tablist_server_lobby", "§7Serveur §8» §fLobby {0}", serverIdString) :
+                CC.translateOrDefault(player, "tablist_game_mode", "§7Mode de Jeu §8» §f{0} {1}", serverName, serverIdString);
     }
 
     public void sendTabListPacket(Player player, String header, String footer) {
