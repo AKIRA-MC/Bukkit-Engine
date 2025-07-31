@@ -53,12 +53,30 @@ public class ServerSelectorMenu extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "Navigation";
+        return CC.translate(player, "navigation_title");
     }
 
     @Override
     public Map<Integer, Button> getAllButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
+
+        boolean legacy = BukkitAPI.isLegacyVersion(player);
+        if (legacy) {
+            for (int i : new int[]{2, 3, 4, 5, 6, 10, 16, 20, 21, 22, 23, 24}) {
+                buttons.put(i, new GlassButton(15));
+            }
+            buttons.put(12, new GlassButton(7));
+            buttons.put(14, new GlassButton(7));
+
+            buttons.put(11, new PracticeButton());
+
+            buttons.put(13, new LegacyClassicUHCButton());
+
+            Mode allStarsMode = API.getModeHandler().getMode("allstars");
+            buttons.put(15, new ModeButton(allStarsMode));
+
+            return buttons;
+        }
 
         buttons.put(13, new PracticeButton());
 
@@ -108,9 +126,9 @@ public class ServerSelectorMenu extends GlassMenu {
     public static class SoonButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.SOON.createItemStack(player)).setName("§8§lProchainement").setLore(
-                    "§7Cette fonctionnalité n'est",
-                    "§7pas encore disponible."
+            return new ItemBuilder(Heads.SOON.createItemStack(player)).setName(CC.translate(player, "soon_button_name")).setLore(
+                    CC.translate(player, "soon_button_lore_1"),
+                    CC.translate(player, "soon_button_lore_2")
             ).toItemStack();
         }
     }
@@ -123,15 +141,17 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Material.DIAMOND_SWORD).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags().setName("§c§lPractice").setLore(
-                    "§7Affronte d'autres joueurs",
-                    "§7en §cranked§7, participe aux",
-                    "§7 différents §etournois §7ou",
-                    "§7joue avec tes §damis§7.",
+            return new ItemBuilder(Material.DIAMOND_SWORD).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags().setName(CC.translate(player, "practice_button_name")).setLore(
+                    CC.translate(player, "practice_button_lore_0"),
                     " ",
-                    " §a▪ §fIl y a §a§l" + onlinePlayers + "§f joueurs en jeu",
+                    CC.translate(player, "practice_button_lore_1"),
+                    CC.translate(player, "practice_button_lore_2"),
+                    CC.translate(player, "practice_button_lore_3"),
+                    CC.translate(player, "practice_button_lore_4"),
                     " ",
-                    "§6§l» §eClique pour y accéder"
+                    CC.translate(player, "practice_button_online_players", String.valueOf(onlinePlayers)),
+                    " ",
+                    CC.translate(player, "click_to_access")
             ).toItemStack();
         }
 
@@ -139,13 +159,13 @@ public class ServerSelectorMenu extends GlassMenu {
         public void clicked(Player player, ClickType clickType) {
             ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             if (serverData instanceof PracticeServerData) {
-                player.sendMessage(CC.prefix("§cTu es déjà connecté sur ce serveur", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "already_connected_server"));
                 return;
             }
 
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profile.getRanks().hasPermission(RankWeight.STAFF)) {
-                player.sendMessage(CC.prefix("§cLe practice est sous whitelist, rejoignez notre Discord pour rester informé.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "practice_whitelist"));
                 return;
             }
 
@@ -169,35 +189,35 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.CHEST_MINECART.createItemStack(player)).setName("§9§lServeurs Publics").setLore(
-                    "§7Permet de voir tous les",
-                    "§7serveurs organisés par la",
-                    "§7communauté.",
+            return new ItemBuilder(Heads.CHEST_MINECART.createItemStack(player)).setName(CC.translate(player, "public_servers_button_name")).setLore(
+                    CC.translate(player, "public_servers_button_lore_1"),
+                    CC.translate(player, "public_servers_button_lore_2"),
+                    CC.translate(player, "public_servers_button_lore_3"),
                     " ",
-                    " §8» §a" + playerCount + " §7joueurs en jeu",
+                    CC.translate(player, "public_servers_player_count", String.valueOf(playerCount)),
                     " ",
-                    "§6§l» §eClique pour y accéder"
+                    CC.translate(player, "click_to_access")
             ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             BukkitAPI.getMenuHandler().openMenu(player, new ModeServersMenu(bukkitEngine, serverHandler, ServerSelectorMenu.this,
-                    modeServerData -> true, "Serveurs Publics"));
+                    _ -> true, CC.translate(player, "public_servers_title")));
         }
     }
 
     private class HostCreationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.COMMAND_BLOCK.createItemStack(player)).setName("§6§lCréer un Serveur").setLore(
-                    "§8[§c?§8] §8Demande un grade §3Kyoto",
+            return new ItemBuilder(Heads.COMMAND_BLOCK.createItemStack(player)).setName(CC.translate(player, "create_server_button_name")).setLore(
+                    CC.translate(player, "create_server_button_lore_1"),
                     " ",
-                    "§7Permet de créer un serveur §ahost",
-                    "§7que tu peux §bpersonnaliser",
-                    "§7entièrement.",
+                    CC.translate(player, "create_server_button_lore_2"),
+                    CC.translate(player, "create_server_button_lore_3"),
+                    CC.translate(player, "create_server_button_lore_4"),
                     " ",
-                    CC.CLICK_ME
+                    CC.translate(player, "click_me")
             ).toItemStack();
         }
 
@@ -214,18 +234,18 @@ public class ServerSelectorMenu extends GlassMenu {
             }
 
             if (!hasPermission) {
-                player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+                player.sendMessage(CC.translate(player, "host_no_permission_border"));
                 player.sendMessage();
-                player.sendMessage(" §8» §6§LImpossible de créer une partie.");
+                player.sendMessage(CC.translate(player, "host_no_permission_title"));
                 player.sendMessage();
-                player.sendMessage("  §7■ §eInfo: §7Tu ne peux pas créer une partie.");
-                player.sendMessage("  §7■ §6Raison: §eTu dois posséder un grade.");
+                player.sendMessage(CC.translate(player, "host_no_permission_info"));
+                player.sendMessage(CC.translate(player, "host_no_permission_reason"));
                 player.sendMessage();
-                player.sendMessage(" §f[§e⭐§f] §eAchète un grade sur notre boutique");
-                player.sendMessage("     §epour créer une partie personnalisée.");
-                player.sendMessage(" §f[§6☰§f] §6https://akiramc.net/store");
+                player.sendMessage(CC.translate(player, "host_no_permission_buy_1"));
+                player.sendMessage(CC.translate(player, "host_no_permission_buy_2"));
+                player.sendMessage(CC.translate(player, "host_no_permission_store_link"));
                 player.sendMessage();
-                player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+                player.sendMessage(CC.translate(player, "host_no_permission_border"));
                 playFail(player);
                 return;
             }
@@ -257,14 +277,21 @@ public class ServerSelectorMenu extends GlassMenu {
             }
 
             String translateKey = "main_menu_mode_" + mode.getId().toLowerCase() + "_lore";
+            boolean legacy = BukkitAPI.isLegacyVersion(player);
             return new ItemBuilder(ModeUtil.getDisplayItem(player, mode)).setName("§6§l" + mode.getDisplayName())
                     .setLore(CC.translateList(player, translateKey, mode.getName(), String.valueOf(playerCount), mode.getVersion()))
-                    .addLoreLine(" ").addLoreLine(CC.translate(player, "click_me"))
+                    .addLoreLine(" ").addLoreLine(CC.translate(player, !legacy ? "click_me" : "click_me_disabled"))
                     .toItemStack();
         }
 
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
+            boolean legacy = BukkitAPI.isLegacyVersion(player);
+            if (legacy && mode instanceof UHCMode) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "legacy_mode_error"));
+                return;
+            }
+
             if (mode.isQueue() && mode instanceof MiniGameMode miniGameMode) {
                 if (clickType.equals(ClickType.LEFT)) {
                     API.getQueueHandler().addPlayerGameQueue(player.getUniqueId(), miniGameMode);
@@ -282,31 +309,31 @@ public class ServerSelectorMenu extends GlassMenu {
     private class StoreButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Heads.GOLD_CHEST.createItemStack(player)).setName("§6§lBoutique").setLore(
-                    "§7Permet de voir tous les",
-                    "§7informations sur les §bGrades§7,",
-                    "§7les §dLootboxs§7, les §cCosmétiques§7,",
-                    "§7et les §eCoins§7.",
+            return new ItemBuilder(Heads.GOLD_CHEST.createItemStack(player)).setName(CC.translate(player, "store_button_name")).setLore(
+                    CC.translate(player, "store_button_lore_1"),
+                    CC.translate(player, "store_button_lore_2"),
+                    CC.translate(player, "store_button_lore_3"),
+                    CC.translate(player, "store_button_lore_4"),
                     " ",
-                    "§6§l» §eClique pour y accéder"
+                    CC.translate(player, "click_to_access")
             ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            player.sendMessage(CC.prefix("§cLa boutique est actuellement en maintenance.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "store_maintenance"));
         }
     }
 
     private class ProfileButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setName("§6§lMon Profil").setLore(
-                    "§7Permet de voir toutes les",
-                    "§7informations liés à ton",
-                    "§6Profil.",
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setName(CC.translate(player, "profile_button_name")).setLore(
+                    CC.translate(player, "profile_button_lore_1"),
+                    CC.translate(player, "profile_button_lore_2"),
+                    CC.translate(player, "profile_button_lore_3"),
                     " ",
-                    "§6§l» §eClique pour y accéder"
+                    CC.translate(player, "click_to_access")
             ).setSkullOwner(player.getName()).toItemStack();
         }
 
@@ -314,6 +341,19 @@ public class ServerSelectorMenu extends GlassMenu {
         public void clicked(Player player, ClickType clickType) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             BukkitAPI.getMenuHandler().openMenu(player, new ProfileMenu(bukkitEngine, profile, null, ServerSelectorMenu.this));
+        }
+    }
+
+    private static class LegacyClassicUHCButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Heads.UHC.createItemStack(player)).setName(CC.translate(player, "legacy_classic_uhc_button_name")).setLore(
+                    CC.translate(player, "legacy_classic_uhc_button_lore_1"),
+                    CC.translate(player, "legacy_classic_uhc_button_lore_2"),
+                    CC.translate(player, "legacy_classic_uhc_button_lore_3"),
+                    " ",
+                    CC.translate(player, "click_me_disabled")
+            ).toItemStack();
         }
     }
 }
