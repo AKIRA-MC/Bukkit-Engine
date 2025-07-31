@@ -33,7 +33,7 @@ public class ScreenShareMenu extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "SS List";
+        return CC.translateOrDefault(player, "screenshare_list_title", "SS List");
     }
 
     @Override
@@ -74,8 +74,8 @@ public class ScreenShareMenu extends GlassMenu {
         boolean nextPage = false;
 
         buttons.put(10, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(14)
-                .setName("§c§lHaute Priorité")
-                .setLore("§7Liste des joueurs en haute priorité")
+                .setName(CC.translateOrDefault(player, "screenshare_high_priority_name", "§c§lHaute Priorité"))
+                .setLore(CC.translateOrDefault(player, "screenshare_high_priority_lore", "§7Liste des joueurs en haute priorité"))
                 .toItemStack()));
         int slot = 11;
         int pageOffset = 6 * page;
@@ -100,8 +100,8 @@ public class ScreenShareMenu extends GlassMenu {
         slot = 20;
         pageOffset = 6 * page;
         buttons.put(19, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(4)
-                .setName("§a§lPriorité Normale")
-                .setLore("§7Liste des joueurs en priorité normale")
+                .setName(CC.translateOrDefault(player, "screenshare_normal_priority_name", "§a§lPriorité Normale"))
+                .setLore(CC.translateOrDefault(player, "screenshare_normal_priority_lore", "§7Liste des joueurs en priorité normale"))
                 .toItemStack()));
         for (ScreenShare normalPriorityShare : normalPriorityShares) {
             if (slot >= 26) {
@@ -124,8 +124,8 @@ public class ScreenShareMenu extends GlassMenu {
         slot = 29;
         pageOffset = 6 * page;
         buttons.put(28, new DisplayButton(new ItemBuilder(Material.STAINED_GLASS_PANE).setDurability(5)
-                .setName("§e§lBasse Priorité")
-                .setLore("§7Liste des joueurs en basse priorité")
+                .setName(CC.translateOrDefault(player, "screenshare_low_priority_name", "§e§lBasse Priorité"))
+                .setLore(CC.translateOrDefault(player, "screenshare_low_priority_lore", "§7Liste des joueurs en basse priorité"))
                 .toItemStack()));
         for (ScreenShare lowPriorityShare : lowPriorityShares) {
             if (slot >= 35) {
@@ -192,14 +192,14 @@ public class ScreenShareMenu extends GlassMenu {
         buttons.put(8, new Button() {
             @Override
             public ItemStack getItem(Player player) {
-                return new ItemBuilder(Material.HOPPER).setName("§a§lFiltrer la Liste").setLore(
-                        "§7Permet de n'afficher que les",
-                        "§7joueurs connectés.",
+                return new ItemBuilder(Material.HOPPER).setName(CC.translateOrDefault(player, "screenshare_filter_name", "§a§lFiltrer la Liste")).setLore(
+                        CC.translateOrDefault(player, "screenshare_filter_lore_1", "§7Permet de n'afficher que les"),
+                        CC.translateOrDefault(player, "screenshare_filter_lore_2", "§7joueurs connectés."),
                         " ",
-                        " " + (!onlyOlinePlayers ? "§2" : "§8") + "▪ " + (!onlyOlinePlayers ? "§a" : "§7") + "Afficher tous les joueurs",
-                        " " + (onlyOlinePlayers ? "§2" : "§8") + "▪ " + (onlyOlinePlayers ? "§a" : "§7") + "Afficher les joueurs connectés",
+                        " " + (!onlyOlinePlayers ? "§2" : "§8") + "▪ " + (!onlyOlinePlayers ? "§a" : "§7") + CC.translateOrDefault(player, "screenshare_filter_show_all", "Afficher tous les joueurs"),
+                        " " + (onlyOlinePlayers ? "§2" : "§8") + "▪ " + (onlyOlinePlayers ? "§a" : "§7") + CC.translateOrDefault(player, "screenshare_filter_show_online", "Afficher les joueurs connectés"),
                         " ",
-                        "§6§l» §eCliquez pour changer le filtre"
+                        CC.translateOrDefault(player, "screenshare_filter_click", "§6§l» §eCliquez pour changer le filtre")
                 ).toItemStack();
             }
 
@@ -246,32 +246,32 @@ public class ScreenShareMenu extends GlassMenu {
             builder.setName(color + playerName);
 
             List<String> lore = new ArrayList<>(List.of(
-                    "§7Cliquez pour voir les informations",
-                    "§7de ce joueur.",
+                    CC.translateOrDefault(player, "screenshare_player_lore_1", "§7Cliquez pour voir les informations"),
+                    CC.translateOrDefault(player, "screenshare_player_lore_2", "§7de ce joueur."),
                     "",
-                    " " + color + "▪ §fAjouté par: " + color + fromName,
-                    " " + color + "▪ §fDate: " + color + TimeUtil.formatDate(screenShare.getAddedAt()),
-                    " " + color + "▪ §fPriorité: " + CC.translate(player, screenShare.getPriority().getTranslationKey())
+                    " " + color + "▪ " + CC.translateOrDefault(player, "screenshare_added_by", "§fAjouté par: {0}", color + fromName),
+                    " " + color + "▪ " + CC.translateOrDefault(player, "screenshare_date", "§fDate: {0}", color + TimeUtil.formatDate(screenShare.getAddedAt())),
+                    " " + color + "▪ " + CC.translateOrDefault(player, "screenshare_priority", "§fPriorité: {0}", CC.translate(player, screenShare.getPriority().getTranslationKey()))
             ));
 
             if (screenShare.getNote() != null) {
                 List<String> noteLines = screenShare.getNote().lines()
                         .flatMap(line -> wrapLine(line).stream())
                         .collect(Collectors.toCollection(LinkedList::new));
-                lore.add(" " + color + "▪ §fNote: §a" + noteLines.getFirst());
+                lore.add(" " + color + "▪ " + CC.translateOrDefault(player, "screenshare_note", "§fNote: {0}", "§a" + noteLines.getFirst()));
                 for (int i = 1; i < noteLines.size(); i++) {
                     lore.add("          §a" + noteLines.get(i));
                 }
             } else {
-                lore.add(" " + color + "▪ §fNote: §cAucune");
+                lore.add(" " + color + "▪ " + CC.translateOrDefault(player, "screenshare_note", "§fNote: {0}", CC.translateOrDefault(player, "screenshare_no_note", "§cAucune")));
             }
 
             lore.addAll(List.of(
                     "",
-                    "§6§l» §eClic-Droit: §fGérer le joueur",
-                    "§6§l» §eClic-Gauche: §fChanger la priorité",
-                    "§6§l» §eShift-Clic: §fChanger la note",
-                    "§6§l» §cTouche-drop: §fSupprimer"
+                    CC.translateOrDefault(player, "screenshare_action_manage", "§6§l» §eClic-Droit: §fGérer le joueur"),
+                    CC.translateOrDefault(player, "screenshare_action_priority", "§6§l» §eClic-Gauche: §fChanger la priorité"),
+                    CC.translateOrDefault(player, "screenshare_action_note", "§6§l» §eShift-Clic: §fChanger la note"),
+                    CC.translateOrDefault(player, "screenshare_action_delete", "§6§l» §cTouche-drop: §fSupprimer")
             ));
 
             builder.setLore(lore);
@@ -319,8 +319,8 @@ public class ScreenShareMenu extends GlassMenu {
                             BukkitAPI.getMenuHandler().openMenu(player, ScreenShareMenu.this);
                             return AnvilGUI.Response.close();
                         })
-                        .title("Ajouter une note")
-                        .text(screenShare.getNote() == null ? "Note" : screenShare.getNote())
+                        .title(CC.translateOrDefault(player, "screenshare_add_note_title", "Ajouter une note"))
+                        .text(screenShare.getNote() == null ? CC.translateOrDefault(player, "screenshare_note_placeholder", "Note") : screenShare.getNote())
                         .plugin(BukkitAPI.getPlugin())
                         .open(player);
                 return;
