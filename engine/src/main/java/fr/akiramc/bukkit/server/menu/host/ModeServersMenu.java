@@ -109,12 +109,12 @@ public class ModeServersMenu extends PaginatedMenu {
             lore.add("§8Ce serveur est " + (gameServer.isPrivateServer() ? "§cPrivé" : "§aPublic"));
             lore.add("§8Mode de jeu: §6" + gameServer.getGameMode().getName());
             lore.add(" ");
-            lore.add("§8┃ Informations:");
+            lore.add("§6┃ §f§lInformations:");
             if (gameServer.getHostUniqueId() != null) {
-                lore.add(" §8» §7Host: §e§l" + gameServer.getHostName());
+                lore.add(" §6▪ §fHost: §e§l" + gameServer.getHostName());
             }
-            lore.add(" §8» §7État: " + CC.translate(player, priority.getName()));
-            lore.add(" §8» §7Joueurs: §a§l" + gameServer.getOnlinePlayers() + "§a/§l" + gameServer.getMaxPlayers());
+            lore.add(" §6▪ §fÉtat: " + CC.translate(player, priority.getName()));
+            lore.add(" §a▪ §fJoueurs: §a§l" + gameServer.getOnlinePlayers() + "§a/§l" + gameServer.getMaxPlayers());
             lore.add(" ");
             lore.add("§6§l» §eClique pour rejoindre");
 
@@ -143,29 +143,29 @@ public class ModeServersMenu extends PaginatedMenu {
             lore.add("§8Ce serveur est " + (uhcServer.isPrivateServer() ? "§cPrivé" : "§aPublic"));
             lore.add("§8Mode de jeu: §6" + uhcServer.getGameMode().getName());
             lore.add(" ");
-            lore.add("§8┃ Informations:");
-            lore.add(" §8» §7Host: §e§l" + uhcServer.getHostName());
-            lore.add(" §8» §7Nom: §6" + uhcServer.getCustomName());
-            lore.add(" §8» §7État: " + CC.translate(player, priority.getName()));
-            lore.add(" §8» §7Joueurs: §a§l" + uhcServer.getOnlinePlayers() + "§a/§l" + uhcServer.getMaxPlayers());
+            lore.add("§6┃ §f§lInformations:");
+            lore.add(" §e▪ §fHost: §e§l" + uhcServer.getHostName());
+            lore.add(" §6▪ §fNom: §6" + uhcServer.getCustomName());
+            lore.add(" §6▪ §fÉtat: " + CC.translate(player, priority.getName()));
+            lore.add(" §a▪ §fJoueurs: §a§l" + uhcServer.getOnlinePlayers() + "§a/§l" + uhcServer.getMaxPlayers());
             lore.add(" ");
-            lore.add("§8┃ Game:");
+            lore.add("§6┃ §f§lGame:");
             if (uhcServer.getGameDuration() > 0) {
-                lore.add(" §8» §7Durée: §e" + TimeUtil.niceTime(uhcServer.getGameDuration()));
+                lore.add(" §e▪ §fDurée: §e" + TimeUtil.niceTime(uhcServer.getGameDuration()));
             }
-            lore.add(" §8» §7PvP: §e" + TimeUtil.niceTime(uhcServer.getTimeUntilPvP()));
-            lore.add(" §8» §7Bordure: §e" + TimeUtil.niceTime(uhcServer.getTimeUntilBorder()));
-            lore.add(" §8» §7Taille: §a±" + uhcServer.getBorderSize());
+            lore.add(" §e▪ §fPvP: §e" + TimeUtil.niceTime(uhcServer.getTimeUntilPvP()));
+            lore.add(" §e▪ §fBordure: §e" + TimeUtil.niceTime(uhcServer.getTimeUntilBorder()));
+            lore.add(" §a▪ §fTaille: §a±" + uhcServer.getBorderSize());
             lore.add(" ");
-            lore.add("§8┃ Scénarios:");
+            lore.add("§6┃ §f§lScénarios:");
             if (uhcServer.getScenarios().isEmpty()) {
-                lore.add(" §8» §7§oAucun scénario activé");
+                lore.add(" §8▪ §f§oAucun scénario activé");
             } else {
                 uhcServer.getScenarios().stream()
                         .limit(4)
-                        .forEach(scenario -> lore.add(" §8» §7" + scenario));
+                        .forEach(scenario -> lore.add(" §8▪ §f" + scenario));
                 if (uhcServer.getScenarios().size() > 4) {
-                    lore.add(" §8» §7§oet " + (uhcServer.getScenarios().size() - 4) + " autres");
+                    lore.add(" §8▪ §f§oet " + (uhcServer.getScenarios().size() - 4) + " autres");
                 }
             }
             lore.add(" ");
