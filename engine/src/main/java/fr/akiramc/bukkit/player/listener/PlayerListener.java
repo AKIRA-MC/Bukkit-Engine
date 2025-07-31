@@ -148,10 +148,10 @@ public class PlayerListener implements Listener, PacketListener {
         }
 
         ServerRichPresence.ServerRichPresenceBuilder richPresence = ServerRichPresence.builder()
-                .playerState("Playing").gameName("AKIRA ㊚");
+                .playerState("Playing");
         if (serverData instanceof LobbyServerData lobbyData) {
             String lobbyId = lobbyData.getId().split("-")[1];
-            richPresence.gameVariantName("On the Lobby " + lobbyId);
+            richPresence.gameVariantName("On the Lobby #" + lobbyId);
         } else if (serverData instanceof UHCServerData uhcData) {
             String status = switch (uhcData.getStatus()) {
                 case WAITING -> "Waiting: ";

@@ -13,6 +13,7 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.BukkitServerData;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -63,8 +64,8 @@ public class ChatListener implements Listener {
             return;
         }
 
-        if (serverData instanceof BukkitServerData bukkitServerData) {
-            Punishment punishment = bukkitPlayer.getPunishment(bukkitServerData.getBukkitServerType(), PunishmentType.MUTE);
+        if (serverData instanceof BukkitServerData) {
+            Punishment punishment = bukkitPlayer.getPunishment(BukkitServerType.ALL, PunishmentType.MUTE);
 
             if (punishment != null) {
                 player.sendMessage(bukkitEngine.getStaffHandler().getMuteComponent(player.getUniqueId(), punishment));
@@ -94,7 +95,7 @@ public class ChatListener implements Listener {
         String nameColor = rank.isSpaceAfterPrefix() ? rankPrefix.substring(rankPrefix.length() - 1) : rankPrefix.substring(1, 2);
         name.setColor(ChatColor.getByChar(nameColor).asBungee());
 
-        TextComponent guildTag = new TextComponent(guild == null ? "" : " §7[" + guild.getTag() + "]");
+        /*TextComponent guildTag = new TextComponent(guild == null ? "" : " §7[" + guild.getTag() + "]");
         if (guild != null) {
             /*guildTag.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent[]{new TextComponent(
                     "§e§l" + guild.getName() + "\n" +
@@ -106,9 +107,9 @@ public class ChatListener implements Listener {
                             " §8» §7Experience: §d" + guild.getExperience() + "/" + guild.getExperienceNeeded() + "\n" +
                             " " + "\n" +
                             "§6§l» §eGuilde: §c" + guild.getName()
-            )}));*/ // todo fix this
-            guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
-        }
+            )})); // todo fix this
+            //guildTag.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guild info " + guild.getName()));
+        }*/
 
         TextComponent arrow = new TextComponent(" §8§l» ");
 
@@ -122,7 +123,7 @@ public class ChatListener implements Listener {
                 onlinePlayer.playSound(onlinePlayer.getLocation(), Sound.NOTE_PLING, 1.0F, 1.0F);
             }
 
-            onlinePlayer.spigot().sendMessage(prefix, name, guildTag, arrow, message);
+            onlinePlayer.spigot().sendMessage(prefix, name, arrow, message);
         }
     }
 }
