@@ -15,13 +15,17 @@ public class BukkitServerTypeType implements PType<BukkitServerType> {
     @Override
     public BukkitServerType transform(CommandSender sender, String string) {
         if (!POSSIBLE_VALUES.contains(string.toLowerCase())) {
-            sender.sendMessage(CC.prefix("§cCe type de serveur n'existe pas", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "bukkit_server_type_inexistant"));
+            }
             return null;
         }
 
         BukkitServerType bukkitServerType = BukkitServerType.fromName(string);
-        if(bukkitServerType == null || bukkitServerType == BukkitServerType.ALL) {
-            sender.sendMessage(CC.prefix("§cCe type de serveur n'existe pas", CC.AKIRA_PREFIX));
+        if (bukkitServerType == null || bukkitServerType == BukkitServerType.ALL) {
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "bukkit_server_type_inexistant"));
+            }
             return null;
         }
 

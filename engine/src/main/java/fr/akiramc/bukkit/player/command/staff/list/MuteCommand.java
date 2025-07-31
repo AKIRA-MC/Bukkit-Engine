@@ -27,7 +27,6 @@ public class MuteCommand {
     @Command(names = {"mute", "tempmute"}, description = "Muter un joueur", weight = RankWeight.MOD_TEST)
     public void mutePlayer(CommandSender sender,
                            @Param(name = "joueur", completePlayers = true) String playerName,
-                           @Param(name = "server") BukkitServerType serverType,
                            @Param(name = "duration") String durationString,
                            @Param(name = "raison", wildcard = true) String reason) {
         if (sender instanceof Player player) {
@@ -68,14 +67,14 @@ public class MuteCommand {
         }
 
         boolean valid = punishmentHandler.getActivePunishments(profile.getUniqueId(), PunishmentType.MUTE)
-                .stream().noneMatch(punishment -> punishment.getServerType() == serverType);
+                .stream().noneMatch(punishment -> punishment.getServerType() == BukkitServerType.ALL);
         if (!valid) {
             sender.sendMessage(CC.prefix("§cCe joueur a déjà un mute en cours.", CC.AKIRA_PREFIX));
             return;
         }
 
         UUID executor = sender instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
-        Punishment punishment = punishmentHandler.createPunishment(PunishmentType.MUTE, serverType, profile.getUniqueId(), executor, reason, duration);
+        Punishment punishment = punishmentHandler.createPunishment(PunishmentType.MUTE, BukkitServerType.ALL, profile.getUniqueId(), executor, reason, duration);
         punishmentHandler.addPunishment(punishment);
     }
 }
