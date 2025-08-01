@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.player.menu.settings;
 
 import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.event.PlayerLanguageEvent;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
@@ -11,6 +12,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.i18n.TranslationLang;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -130,13 +132,12 @@ public class LanguageMenu extends SmallPaginatedMenu {
             profile.setLang(lang);
             API.getProfileHandler().saveProfile(profile);
 
+            PlayerLanguageEvent event = new PlayerLanguageEvent(player, profile, lang);
+            Bukkit.getPluginManager().callEvent(event);
+
             player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
             player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "lang_selected_success", getName(profile)));
-        }
-
-        @Override
-        public boolean shouldUpdate(Player player, ClickType clickType) {
-            return true;
+            player.closeInventory();
         }
     }
 }

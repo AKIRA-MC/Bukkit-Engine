@@ -33,7 +33,7 @@ import java.util.concurrent.CompletableFuture;
 public class TwoFactorCommand {
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "setup", weight = RankWeight.VIP, description = "Enregistrer votre 2fa", priority = 1)
+    @SubCommand(names = "setup", weight = RankWeight.VIP, description = "Setup 2FA", priority = 1)
     public void setup(Player player) {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
@@ -87,7 +87,7 @@ public class TwoFactorCommand {
         }, API.getExecutorService());
     }
 
-    @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentifie votre 2fa", priority = 2)
+    @SubCommand(names = {"auth", "authenticate"}, async = true, description = "Authentification", priority = 2)
     public void auth(Player player, @Param(name = "code") int code) {
         TwoFactorHandler authenticator = bukkitEngine.getClientAPI().getTwoFactorHandler();
 
@@ -128,7 +128,7 @@ public class TwoFactorCommand {
         player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "twofa_reset_success", profile.getName()));
     }
 
-    @SubCommand(names = "reset", async = true, description = "Reset votre 2fa", priority = 3)
+    @SubCommand(names = "reset", async = true, description = "Reset 2FA", priority = 3)
     public void reset(Player player) {
         Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
 

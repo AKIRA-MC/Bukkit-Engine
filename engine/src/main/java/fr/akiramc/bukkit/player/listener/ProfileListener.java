@@ -103,7 +103,7 @@ public class ProfileListener implements Listener {
                 Profile profile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
                 if (profile.getRanks().getActiveGrants().stream().anyMatch(grant -> grant.getRank().getWeight() == 27)) {
                     ChatColor color = screenShare.getPriority() == ScreenSharePriority.HIGH ? ChatColor.RED : screenShare.getPriority() == ScreenSharePriority.LOW ? ChatColor.GREEN : ChatColor.YELLOW;
-                    onlinePlayer.sendMessage(CC.translate("", player, "screenshare_joined", color + player.getName()));
+                    onlinePlayer.sendMessage(CC.translate("", onlinePlayer, "screenshare_joined", color + player.getName()));
                 }
             }
         }
