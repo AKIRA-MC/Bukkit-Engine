@@ -35,7 +35,7 @@ public class CC {
     }
 
     public static String usage(String base, String params) {
-        return "§f▎ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params;
+        return "§f▎ §7[§6!§7] §fUsage: §6/§e" + base + " §7" + params;
     }
 
     public static String prefix(String str, String basePrefix) {
