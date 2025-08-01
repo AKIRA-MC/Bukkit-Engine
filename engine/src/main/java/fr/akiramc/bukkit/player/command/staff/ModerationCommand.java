@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
+import fr.akiramc.bukkit.event.PlayerFreezeEvent;
 import fr.akiramc.bukkit.player.menu.staff.ViewInventoryMenu;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.util.SitUtil;
@@ -136,8 +137,14 @@ public class ModerationCommand {
             return;
         }
 
-        target.setMetadata("frozen", new FixedMetadataValue(bukkitEngine, true));
+        PlayerFreezeEvent freezeEvent = new PlayerFreezeEvent(target, sender);
+        Bukkit.getPluginManager().callEvent(freezeEvent);
+        if (freezeEvent.isCancelled()) {
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "freeze_player_cancelled", target.getName()));
+            return;
+        }
 
+        target.setMetadata("frozen", new FixedMetadataValue(bukkitEngine, true));
         target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, Integer.MAX_VALUE, 100, false, false));
 
         SitUtil.sit(target, true);
