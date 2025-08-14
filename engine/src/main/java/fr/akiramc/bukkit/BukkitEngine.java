@@ -20,6 +20,8 @@ import fr.akiramc.bukkit.punishments.BukkitPunishmentHandler;
 import fr.akiramc.bukkit.scheduler.EngineSchedulerHandler;
 import fr.akiramc.bukkit.scoreboard.EngineScoreboardHandler;
 import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.server.cosmetic.CosmeticHandler;
+import fr.akiramc.bukkit.server.lootbox.LootBoxHandler;
 import fr.akiramc.bukkit.server.polar.PolarBukkitHandler;
 import fr.akiramc.bukkit.server.football.FootballHandler;
 import fr.akiramc.bukkit.staff.EngineStaffHandler;
@@ -70,6 +72,8 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private ServerHandler serverHandler;
     private EngineStaffHandler staffHandler;
     private EntityHider entityHider;
+    private CosmeticHandler cosmeticHandler;
+    private LootBoxHandler lootBoxHandler;
 
     private TabListHandler tabListHandler = null;
     private MenuOverrider menuOverrider = null;
@@ -118,6 +122,8 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.adventure = BukkitAudiences.create(this);
         this.entityHider = new EntityHider(this);
         this.footballHandler = new FootballHandler(this);
+        this.cosmeticHandler = new CosmeticHandler(this);
+        this.lootBoxHandler = new LootBoxHandler(this);
 
         PacketEvents.getAPI().init();
 
