@@ -49,7 +49,7 @@ class CosmeticListener implements Listener {
 
         Player player = event.getPlayer();
 
-        boolean should = player.getName().equals("Super_Crafting") ||
+        boolean should = player.getName().equals("Rhodless") ||
                 player.getName().equals("Karaam_");
         if(!should)
             return;
@@ -115,21 +115,4 @@ class CosmeticListener implements Listener {
             cosmeticHandler.destroy(cosmetic);
 
     }
-
-    @EventHandler
-    public void onSneak(PlayerToggleSneakEvent event) {
-
-        Player player = event.getPlayer();
-        if(!event.isSneaking())
-            return;
-
-        if(!player.getName().equals("Super_Crafting") &&
-                !player.getName().equals("Karaam_"))
-            return;
-
-        CosmeticMenu cosmeticMenu = new CosmeticMenu(cosmeticHandler);
-        BukkitAPI.getMenuHandler().openMenu(player, cosmeticMenu);
-
-    }
-
 }
