@@ -67,7 +67,7 @@ class GainHandler {
                 .append(BARS)
                 .appendNewline()
                 .appendNewline()
-                .append(LEGACY_SERIALIZER.deserialize("§8» §d§lGains de LootBox"))
+                .append(LEGACY_SERIALIZER.deserialize(" §8» §d§lGains de LootBox"))
                 .appendNewline()
                 .append(gains)
                 .appendNewline()
