@@ -16,6 +16,7 @@ import fr.akiramc.shared.profile.modules.lootbox.ProfileLootBoxes;
 import lombok.AllArgsConstructor;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -109,7 +110,7 @@ public class LootBoxMenu extends PaginatedMenu {
 
                         API.getProfileHandler().saveProfile(profile);
                         placedLootBox.open(p, lootBox);
-
+                        p.playSound(p.getLocation(), Sound.CHEST_OPEN, 1f, 1f);
                     }
             );
             BukkitAPI.getMenuHandler().openMenu(player, confirmationMenu);
@@ -123,8 +124,10 @@ public class LootBoxMenu extends PaginatedMenu {
             ItemBuilder builder = new ItemBuilder(Material.SKULL_ITEM, 1, (byte) 3)
                     .setName("§d§lLootbox §8(" + rarity.getColor() + rarity.getName() + "§8)")
                     .setLore(
+                            "§7Permet d'ouvrir la lootbox",
+                            "§7pour obtenir vos récompenses.",
                             "",
-                            "§a▪ §fReçu le §b" + DATE_FORMAT.format(new Date(lootBox.getReceivedAt())),
+                            " §a▪ §fReçu le §b" + DATE_FORMAT.format(new Date(lootBox.getReceivedAt())),
                             "",
                             "§6§l» §eCliquez pour ouvrir"
                     )
