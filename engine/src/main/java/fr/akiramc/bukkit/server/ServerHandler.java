@@ -108,7 +108,7 @@ public class ServerHandler {
         EventBus eventBus = EventBus.getBus();
         eventBus.register(antiCheatListener);
 
-        pluginManager.registerEvents(new AccessListener(bukkitEngine.getClientAPI()), bukkitEngine);
+        pluginManager.registerEvents(new AccessListener(bukkitEngine, bukkitEngine.getClientAPI()), bukkitEngine);
         pluginManager.registerEvents(new DisguiseListener(bukkitEngine), bukkitEngine);
     }
 
