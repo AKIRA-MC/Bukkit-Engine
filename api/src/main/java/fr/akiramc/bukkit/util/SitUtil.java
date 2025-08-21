@@ -2,9 +2,12 @@ package fr.akiramc.bukkit.util;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftBat;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Bat;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -28,7 +31,7 @@ public class SitUtil {
             Location loc = player.getLocation();
 
             if (BukkitAPI.isLegacyVersion(player)) {
-                EntityBat bat = new EntityBat(((CraftWorld) player.getWorld()).getHandle());
+                /*EntityBat bat = new EntityBat(((CraftWorld) player.getWorld()).getHandle());
                 bat.setPosition(loc.getX(), loc.getY(), loc.getZ());
                 bat.setInvisible(true);
                 bat.setHealth(6F);
@@ -36,7 +39,17 @@ public class SitUtil {
                 ENTITY_IDS.put(player.getUniqueId(), bat.getId());
 
                 ep.playerConnection.sendPacket(new PacketPlayOutSpawnEntityLiving(bat));
-                ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, bat));
+                ep.playerConnection.sendPacket(new PacketPlayOutAttachEntity(0, ep, bat));*/
+
+                /*Bat bat = player.getWorld().spawn(loc, Bat.class);
+                EntityBat entityBat = ((CraftBat) bat).getHandle();
+                entityBat.setPosition(loc.getX(), loc.getY(), loc.getZ());
+                entityBat.setInvisible(true);
+                entityBat.setHealth(6F);
+                bat.setAi(false);
+                ENTITY_IDS.put(player.getUniqueId(), entityBat.getId());
+
+                bat.setPassenger(player);*/
             } else {
                 EntityArmorStand armorStand = new EntityArmorStand(((CraftWorld) player.getWorld()).getHandle());
                 armorStand.setPosition(loc.getX(), loc.getY() + 0.37625f, loc.getZ());
@@ -52,7 +65,14 @@ public class SitUtil {
             }
         } else {
             if (ENTITY_IDS.containsKey(player.getUniqueId())) {
-                ((CraftPlayer) player).getHandle().playerConnection.sendPacket(new PacketPlayOutEntityDestroy(ENTITY_IDS.get(player.getUniqueId())));
+                if (BukkitAPI.isLegacyVersion(player)) {
+                    if (player.getVehicle() != null && ENTITY_IDS.get(player.getUniqueId()) == player.getVehicle().getEntityId()) {
+                        player.getVehicle().remove();
+                    }
+                } else {
+                    ((CraftPlayer) player).getHandle().playerConnection.sendPacket(new PacketPlayOutEntityDestroy(ENTITY_IDS.get(player.getUniqueId())));
+                }
+
                 ENTITY_IDS.remove(player.getUniqueId());
                 LAST_SIT.put(player.getUniqueId(), System.currentTimeMillis());
             }
