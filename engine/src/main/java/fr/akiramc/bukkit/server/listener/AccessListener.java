@@ -1,5 +1,8 @@
 package fr.akiramc.bukkit.server.listener;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.player.menu.settings.LanguageMenu;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
@@ -16,6 +19,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 @RequiredArgsConstructor
 public class AccessListener implements Listener {
+    private final BukkitEngine bukkitEngine;
     private final ClientAPI api;
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -34,6 +38,10 @@ public class AccessListener implements Listener {
             Title.sendTitle(player, 10, 100 * 20 * 60, 10, CC.translate(player, "link_title"), CC.translate(player, "link_subtitle"));
             return;
         }*/
+
+        if (!profile.isChoseLang()) {
+            BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, null));
+        }
 
         if (profile.getTwoFactor().isEnabled()) {
             if (api.getTwoFactorHandler().isAuthenticated(player.getUniqueId(), player.getAddress().getAddress().getHostAddress())) {

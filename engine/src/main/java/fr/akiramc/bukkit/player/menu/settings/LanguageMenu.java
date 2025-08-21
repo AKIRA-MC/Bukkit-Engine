@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.player.menu.settings;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.event.PlayerLanguageEvent;
 import fr.akiramc.bukkit.menu.Button;
@@ -38,6 +39,11 @@ public class LanguageMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (!profile.isChoseLang()) {
+            return "Choose your language";
+        }
+
         return CC.translate(player, "lang_menu_title");
     }
 
@@ -62,6 +68,14 @@ public class LanguageMenu extends SmallPaginatedMenu {
         return 27;
     }
 
+    @Override
+    public void onClose(Player player) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (!profile.isChoseLang()) {
+            Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, oldMenu)), 1);
+        }
+    }
+
     @RequiredArgsConstructor
     public static class LangButton extends Button {
         private final TranslationLang lang;
@@ -73,7 +87,7 @@ public class LanguageMenu extends SmallPaginatedMenu {
         }
 
         private String getName(Profile profile) {
-            boolean using = profile.getLang() == lang;
+            boolean using = profile.isChoseLang() && profile.getLang() == lang;
             return (using ? "§a§l" : "§6§l") + switch (lang) {
                 case FR -> "Français";
                 case EN -> "English";
@@ -93,7 +107,7 @@ public class LanguageMenu extends SmallPaginatedMenu {
             double translated = lang.translated();
             String format = DECIMAL_FORMAT.format(translated * 100);
             ChatColor chatColor = translated >= 0.9 ? ChatColor.GREEN : translated >= 0.5 ? ChatColor.YELLOW : ChatColor.RED;
-            boolean using = profile.getLang() == lang;
+            boolean using = profile.isChoseLang() && profile.getLang() == lang;
             return switch (lang) {
                 case FR -> List.of(
                         "§7Permet de passer sa langue",
@@ -125,10 +139,11 @@ public class LanguageMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (lang == profile.getLang()) {
+            if (profile.isChoseLang() && lang == profile.getLang()) {
                 return;
             }
 
+            profile.setChoseLang(true);
             profile.setLang(lang);
             API.getProfileHandler().saveProfile(profile);
 
