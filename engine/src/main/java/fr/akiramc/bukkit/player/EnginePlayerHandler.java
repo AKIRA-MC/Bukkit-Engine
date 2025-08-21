@@ -6,10 +6,7 @@ import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.lunarclient.apollo.event.EventBus;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
-import fr.akiramc.bukkit.player.command.BanListCommand;
-import fr.akiramc.bukkit.player.command.HelpCommand;
-import fr.akiramc.bukkit.player.command.ProfileCommand;
-import fr.akiramc.bukkit.player.command.SettingsCommand;
+import fr.akiramc.bukkit.player.command.*;
 import fr.akiramc.bukkit.player.command.report.ReportCommand;
 import fr.akiramc.bukkit.player.command.staff.ModerationCommand;
 import fr.akiramc.bukkit.player.command.staff.PunishmentCommand;
@@ -67,6 +64,7 @@ public class EnginePlayerHandler implements PlayerHandler {
         commandHandler.registerCommands(new HelpCommand(bukkitEngine));
         commandHandler.registerCommands(new ModerationCommand(bukkitEngine));
         commandHandler.registerCommands(new ReportCommand(bukkitEngine));
+        commandHandler.registerCommands(new ShopCommand(bukkitEngine));
     }
 
     @Override

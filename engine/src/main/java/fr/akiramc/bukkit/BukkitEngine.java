@@ -27,6 +27,8 @@ import fr.akiramc.bukkit.server.football.FootballHandler;
 import fr.akiramc.bukkit.staff.EngineStaffHandler;
 import fr.akiramc.bukkit.server.tablist.TabListHandler;
 import fr.akiramc.bukkit.tablist.TabListAddon;
+import fr.akiramc.bukkit.tebex.EngineTebexHandler;
+import fr.akiramc.bukkit.tebex.TebexConfig;
 import fr.akiramc.bukkit.util.EntityHider;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -64,6 +66,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
     private EngineMenuHandler menuHandler;
     private EngineBossBarHandler bossBarHandler;
     private EngineSchedulerHandler schedulerHandler;
+    private EngineTebexHandler tebexHandler;
 
     private PolarBukkitHandler polarHandler;
     private FootballHandler footballHandler;
@@ -112,6 +115,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.menuHandler = new EngineMenuHandler(this);
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
+        this.tebexHandler = new EngineTebexHandler(System.getenv("TEBEX_TOKEN"), new TebexConfig());
 
         this.polarHandler = new PolarBukkitHandler(this);
         this.menuOverrider = new BukkitMenuOverrider(this);
