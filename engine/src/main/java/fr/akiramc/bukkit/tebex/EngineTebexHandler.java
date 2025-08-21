@@ -7,6 +7,9 @@ import com.lunarclient.apollo.player.ApolloPlayer;
 import fr.akiramc.bukkit.tebex.basket.BasketManager;
 import fr.akiramc.bukkit.tebex.model.Basket;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.nms.Title;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -24,6 +27,9 @@ public class EngineTebexHandler implements TebexHandler {
     private EngineTebexAPI tebexAPI;
 
     public EngineTebexHandler(String webstoreToken, TebexConfig config) {
+        // Activer le debug pour voir les erreurs
+        config.setDebug(true);
+        
         this.tebexAPI = new EngineTebexAPI();
         this.tebexAPI.initialize(webstoreToken, config);
         
@@ -51,8 +57,13 @@ public class EngineTebexHandler implements TebexHandler {
     
     @Override
     public CompletableFuture<String> createPlayerBasket(Player player, String completeUrl, String cancelUrl) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Profile not found for player " + player.getName()));
+        }
+
         BasketManager.BasketCreateRequest request = new BasketManager.BasketCreateRequest()
-                .setUsername(player.getName())
+                .setUsername(profile.getName())
                 .setUsernameId(player.getUniqueId().toString())
                 .setIpAddress(player.getAddress() != null ? player.getAddress().getAddress().getHostAddress() : null);
         
@@ -62,7 +73,9 @@ public class EngineTebexHandler implements TebexHandler {
         if (cancelUrl != null) {
             request.setCancelUrl(cancelUrl);
         }
-        
+
+        player.closeInventory();
+        Title.sendTitle(player, 10, 100, 10, "", "§2» §aLoading basket... §2«");
         return tebexAPI.getBasketManager().createBasket(request)
                 .thenApply(Basket::getIdent)
                 .exceptionally(throwable -> {
@@ -76,19 +89,8 @@ public class EngineTebexHandler implements TebexHandler {
     @Override
     public CompletableFuture<Boolean> openCheckout(Player player, String basketIdent) {
         if (tryOpenApolloCheckout(player, basketIdent)) {
-            // Apollo checkout was opened successfully, but still fetch URL for fallback message
-            return tebexAPI.getBasketManager().getBasket(basketIdent)
-                    .thenApply(basket -> {
-                        String checkoutUrl = tebexAPI.getBasketManager().getCheckoutUrl(basket);
-                        if (checkoutUrl != null) {
-                            sendCheckoutMessageWithApollo(player, checkoutUrl);
-                        }
-                        return true;
-                    })
-                    .exceptionally(throwable -> {
-                        LOGGER.log(Level.WARNING, "Failed to get checkout URL for Apollo user", throwable);
-                        return true; // Apollo checkout was already opened
-                    });
+            System.out.println("Basket indent is " + basketIdent);
+            sendCheckoutMessageWithApollo(player, "https://checkout.tebex.io/checkout/" + basketIdent);
         }
         
         // Non-Lunar Client user or Apollo not supported, use web checkout
@@ -100,15 +102,11 @@ public class EngineTebexHandler implements TebexHandler {
                         sendCheckoutMessage(player, checkoutUrl);
                         return true;
                     } else {
-                        player.sendMessage(CC.prefix(CC.translateOrDefault(player, "tebex_checkout_url_failed", 
-                                "§cImpossible de générer le lien de paiement."), CC.AKIRA_PREFIX));
                         return false;
                     }
                 })
                 .exceptionally(throwable -> {
                     LOGGER.log(Level.SEVERE, "Failed to open checkout for basket " + basketIdent, throwable);
-                    player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "tebex_checkout_open_failed", 
-                            "§cImpossible d'ouvrir la page de paiement. Veuillez réessayer."));
                     return false;
                 });
     }
@@ -117,7 +115,7 @@ public class EngineTebexHandler implements TebexHandler {
         try {
             Optional<ApolloPlayer> apolloPlayerOpt = Apollo.getPlayerManager().getPlayer(player.getUniqueId());
             
-            if (!apolloPlayerOpt.isPresent()) {
+            if (apolloPlayerOpt.isEmpty()) {
                 return false; // Not a Lunar Client user
             }
             
@@ -131,7 +129,7 @@ public class EngineTebexHandler implements TebexHandler {
             // Get locale from player's profile
             String locale = "fr_FR"; // Default to French
             // You could get this from the player's profile if available
-            
+
             TebexModule tebexModule = Apollo.getModuleManager().getModule(TebexModule.class);
             tebexModule.displayTebexEmbeddedCheckout(apolloPlayer, basketIdent, locale);
             
@@ -145,54 +143,24 @@ public class EngineTebexHandler implements TebexHandler {
     }
     
     private void sendCheckoutMessageWithApollo(Player player, String checkoutUrl) {
-        String border = CC.translateOrDefault(player, "tebex_checkout_border", 
-                "§8━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        
-        player.sendMessage("");
-        player.sendMessage(border);
-        player.sendMessage(CC.translateOrDefault(player, "tebex_checkout_header", " §8» §6§lBOUTIQUE"));
-        player.sendMessage("");
-        player.sendMessage(CC.translateOrDefault(player, "tebex_apollo_opened", 
-                " §a✓ §fLa boutique s'est ouverte dans Lunar Client!"));
-        player.sendMessage("");
-        player.sendMessage(CC.translateOrDefault(player, "tebex_apollo_fallback", 
-                " §7Si la fenêtre ne s'ouvre pas, utilise ce lien:"));
-        player.sendMessage(CC.translateOrDefault(player, "tebex_checkout_copy_link_short", 
-                " §f{0}", checkoutUrl));
-        player.sendMessage("");
-        player.sendMessage(border);
-        player.sendMessage("");
+        player.sendMessage();
+        player.sendMessage(CC.translate(player, "tebex_checkout_new_header"));
+
+        TextComponent text = new TextComponent(CC.translate(player, "tebex_checkout_new_link"));
+        text.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, checkoutUrl));
+        text.setHoverEvent(CC.hover(CC.translate(player, "tebex_checkout_new_click")));
+        player.spigot().sendMessage(text);
+        player.sendMessage();
     }
     
     private void sendCheckoutMessage(Player player, String checkoutUrl) {
-        String border = CC.translateOrDefault(player, "tebex_checkout_border", 
-                "§8━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        
-        player.sendMessage("");
-        player.sendMessage(border);
-        player.sendMessage(CC.translateOrDefault(player, "tebex_checkout_header", " §8» §6§lBOUTIQUE"));
-        player.sendMessage("");
-        player.sendMessage(CC.translateOrDefault(player, "tebex_checkout_instruction", 
-                " §fClique sur le lien ci-dessous pour finaliser ton achat:"));
-        player.sendMessage("");
-        
-        String linkText = CC.translateOrDefault(player, "tebex_checkout_link_text", 
-                " §e§l[CLIQUER ICI] §7pour ouvrir la boutique");
-        String linkHover = CC.translateOrDefault(player, "tebex_checkout_link_hover", 
-                "§6§l» §eClique pour accéder à la page de paiement");
-        
-        TextComponent linkComponent = new TextComponent(linkText);
-        linkComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, checkoutUrl));
-        linkComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, 
-                new ComponentBuilder(linkHover).create()));
-        
-        player.spigot().sendMessage(linkComponent);
-        
-        player.sendMessage("");
-        player.sendMessage(CC.translateOrDefault(player, "tebex_checkout_copy_link", 
-                " §7Ou copie ce lien: §f{0}", checkoutUrl));
-        player.sendMessage("");
-        player.sendMessage(border);
-        player.sendMessage("");
+        player.sendMessage();
+        player.sendMessage(CC.translate(player, "tebex_checkout_new_header"));
+
+        TextComponent text = new TextComponent(CC.translate(player, "tebex_checkout_new_link"));
+        text.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, checkoutUrl));
+        text.setHoverEvent(CC.hover(CC.translate(player, "tebex_checkout_new_click")));
+        player.spigot().sendMessage(text);
+        player.sendMessage();
     }
 }

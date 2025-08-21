@@ -38,12 +38,6 @@ public class EngineBasketManager implements BasketManager {
         if (request.getCompleteAutoRedirect() != null) {
             body.addProperty("complete_auto_redirect", request.getCompleteAutoRedirect());
         }
-        if (request.getIpAddress() != null) {
-            body.addProperty("ip_address", request.getIpAddress());
-        }
-        if (request.getUsernameId() != null) {
-            body.addProperty("username_id", request.getUsernameId());
-        }
         if (request.getUsername() != null) {
             body.addProperty("username", request.getUsername());
         }
@@ -148,13 +142,16 @@ public class EngineBasketManager implements BasketManager {
     }
     
     @Override
+    @SuppressWarnings("unchecked")
     public CompletableFuture<Map<String, String>> getAuthUrl(String basketIdent, String returnUrl) {
         Map<String, String> params = new HashMap<>();
         if (returnUrl != null) {
             params.put("return_url", returnUrl);
         }
         
-        return httpClient.get("/accounts/{token}/baskets/" + basketIdent + "/auth", params, Map.class);
+        // Cast nécessaire pour l'inférence de type avec Map générique
+        return httpClient.get("/accounts/{token}/baskets/" + basketIdent + "/auth", params, Map.class)
+                .thenApply(map -> (Map<String, String>) map);
     }
     
     @Override

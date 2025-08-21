@@ -2,15 +2,19 @@ package fr.akiramc.bukkit.tebex.client;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.akiramc.bukkit.tebex.TebexConfig;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -131,6 +135,11 @@ public class TebexHttpClient {
             connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("User-Agent", "Tebex-Java-Client/1.0");
             
+            // L'API Headless utilise Basic Auth avec le token comme mot de passe
+            String auth = webstoreToken + ":";
+            String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+            connection.setRequestProperty("Authorization", "Basic " + encodedAuth);
+            
             if (body != null) {
                 connection.setDoOutput(true);
                 String jsonBody = body instanceof String ? (String) body : gson.toJson(body);
@@ -142,6 +151,10 @@ public class TebexHttpClient {
             }
             
             int responseCode = connection.getResponseCode();
+            
+            if (config.isDebug()) {
+                LOGGER.info("Response code: " + responseCode);
+            }
             
             if (responseCode >= 200 && responseCode < 300) {
                 if (responseClass == Void.class || responseClass == void.class) {
@@ -169,7 +182,22 @@ public class TebexHttpClient {
                     
                     JsonObject jsonResponse = gson.fromJson(responseBody, JsonObject.class);
                     if (jsonResponse.has("data")) {
-                        return gson.fromJson(jsonResponse.get("data"), responseClass);
+                        JsonElement dataElement = jsonResponse.get("data");
+                        
+                        // Fix pour les tableaux vides dans la réponse
+                        if (dataElement.isJsonObject()) {
+                            JsonObject dataObject = dataElement.getAsJsonObject();
+                            
+                            // Si links est un tableau vide, le remplacer par null
+                            if (dataObject.has("links")) {
+                                JsonElement linksElement = dataObject.get("links");
+                                if (linksElement.isJsonArray() && linksElement.getAsJsonArray().size() == 0) {
+                                    dataObject.remove("links");
+                                }
+                            }
+                        }
+                        
+                        return gson.fromJson(dataElement, responseClass);
                     } else {
                         return gson.fromJson(responseBody, responseClass);
                     }
@@ -177,8 +205,13 @@ public class TebexHttpClient {
             } else {
                 String errorMessage = "HTTP " + responseCode;
                 
+                InputStream errorStream = connection.getErrorStream();
+                if (errorStream == null) {
+                    errorStream = connection.getInputStream();
+                }
+                
                 try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(connection.getErrorStream(), StandardCharsets.UTF_8))) {
+                        new InputStreamReader(errorStream, StandardCharsets.UTF_8))) {
                     
                     StringBuilder errorResponse = new StringBuilder();
                     String line;
@@ -187,6 +220,11 @@ public class TebexHttpClient {
                     }
                     
                     String errorBody = errorResponse.toString();
+                    
+                    if (config.isDebug()) {
+                        LOGGER.warning("Error response body: " + errorBody);
+                    }
+                    
                     if (!errorBody.isEmpty()) {
                         errorMessage += ": " + errorBody;
                         
@@ -217,6 +255,7 @@ public class TebexHttpClient {
             endpoint = "/" + endpoint;
         }
         
+        // L'API Headless utilise le token dans l'URL
         String fullEndpoint = endpoint.replace("{token}", webstoreToken);
         
         StringBuilder urlBuilder = new StringBuilder(baseUrl).append(fullEndpoint);
