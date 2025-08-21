@@ -122,3 +122,11 @@ buildNumber.properties
 run/
 /old/
 coding-style.xml
+
+# Environment and secrets
+.env
+*.env
+!.env.example
+config/secrets.yml
+
+.claude/settings.local.json
