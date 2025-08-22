@@ -24,17 +24,13 @@ public class HostLootBoxGain implements ProfileLootBoxGain {
 
     @Override
     public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
-
-        //profile.setHosts(profile.getHosts() + amount);
-
-        //profileHandler.saveProfile(profile);
-
+        profile.setHosts(profile.getHosts() + amount);
         return true;
     }
 
     @Override
     public String getName() {
-        return "§6" + amount + " Host(s)";
+        return "§3" + amount + " Host(s) ✍";
     }
 
     @Override

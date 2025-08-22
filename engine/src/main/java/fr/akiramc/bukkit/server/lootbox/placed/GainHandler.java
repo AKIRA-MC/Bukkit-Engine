@@ -5,6 +5,7 @@ import com.github.retrooper.packetevents.protocol.chat.message.ChatMessageLegacy
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatMessage;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
+import fr.akiramc.shared.API;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -49,7 +50,7 @@ class GainHandler {
 
                 Component name = LEGACY_SERIALIZER.deserialize("  §7■ §f" + gain.getName());
                 if(!gain.give(player)) {
-                    name = LEGACY_SERIALIZER.deserialize("  §7■ §c§m" + gain.getName());
+                    name = LEGACY_SERIALIZER.deserialize("  §7■ §c§m" + gain.getFallBackName());
                     LootBoxGain fallBack = gain.fallBack(player);
                     if (fallBack != null && fallBack.give(player))
                         name = name.appendSpace().append(LEGACY_SERIALIZER.deserialize("§7§o(§f§l" + fallBack.getName() + "§7§o)"));
@@ -57,6 +58,7 @@ class GainHandler {
 
                 names.add(name);
             }
+            API.getProfileHandler().saveProfile(API.getProfileHandler().getProfile(player.getUniqueId()));
         } else {
             names.add(LEGACY_SERIALIZER.deserialize("  §7■ §cAucun gain n'a été obtenu"));
         }

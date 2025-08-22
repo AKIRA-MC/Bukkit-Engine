@@ -32,4 +32,7 @@ public interface LootBoxGain {
         return null;
     }
 
+    default String getFallBackName() {
+        return getName();
+    }
 }

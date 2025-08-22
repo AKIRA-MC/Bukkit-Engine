@@ -67,11 +67,11 @@ public class LootBoxMenu extends PaginatedMenu {
     }
 
     @AllArgsConstructor
-    private class LootBoxButton extends Button {
+    public class LootBoxButton extends Button {
 
-        private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+        private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM HH:mm");
 
-        private static final Map<LootBoxRarity, String> RARITY_TEXTURE = Map.of(
+        public static final Map<LootBoxRarity, String> RARITY_TEXTURE = Map.of(
             LootBoxRarity.COMMON, "cc1b2f592cfc8d372dcf5fd44eed69dddc64601d7846d72619f70511d8043a89",
             LootBoxRarity.RARE, "8e4ebefefa8cb3c5860ac8412659e123ba154d4b7096c3b123c0d1fca63c9799",
             LootBoxRarity.LEGENDARY, "d4675158c0767ee508c52d52426cef3a2c2b29b7e487c92953a3823f561d06af"

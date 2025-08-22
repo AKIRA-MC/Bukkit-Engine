@@ -3,6 +3,7 @@ package fr.akiramc.bukkit.server.lootbox.gain.profile;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.ProfileHandler;
+import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,18 +24,15 @@ public class CoinLootBoxGain implements ProfileLootBoxGain {
 
     @Override
     public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
-
-        //ProfileCoins coins = profile.getCoins();
-        //coins.addCoins(this.amount, false);
-
-        //profileHandler.saveProfile(profile);
+        ProfileCoins coins = profile.getCoins();
+        coins.addCoins(this.amount, false);
 
         return true;
     }
 
     @Override
     public String getName() {
-        return "§e" + amount + " Coin(s)";
+        return "§e" + amount + " Coin(s) ⛁";
     }
 
     @Override

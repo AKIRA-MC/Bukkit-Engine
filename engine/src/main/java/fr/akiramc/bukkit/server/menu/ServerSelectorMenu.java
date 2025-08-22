@@ -9,6 +9,8 @@ import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.player.EngineBukkitPlayer;
 import fr.akiramc.bukkit.player.menu.ProfileMenu;
+import fr.akiramc.bukkit.player.menu.shop.ShopMenu;
+import fr.akiramc.bukkit.player.menu.shop.ShopMenuType;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.server.menu.host.HostCreationMenu;
 import fr.akiramc.bukkit.server.menu.host.ModeServersMenu;
@@ -160,12 +162,6 @@ public class ServerSelectorMenu extends GlassMenu {
             ServerData serverData = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
             if (serverData instanceof PracticeServerData) {
                 player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "already_connected_server"));
-                return;
-            }
-
-            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (!profile.getRanks().hasPermission(RankWeight.STAFF)) {
-                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "practice_whitelist"));
                 return;
             }
 
@@ -321,7 +317,10 @@ public class ServerSelectorMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "store_maintenance"));
+            ServerData currentServerData = bukkitEngine.getClientAPI().getServerHandler().getCurrentFirstServerData();
+            ShopMenuType type = currentServerData instanceof PracticeServerData ? ShopMenuType.PRACTICE : ShopMenuType.UHC;
+
+            BukkitAPI.getMenuHandler().openMenu(player, new ShopMenu(bukkitEngine, type, null));
         }
     }
 

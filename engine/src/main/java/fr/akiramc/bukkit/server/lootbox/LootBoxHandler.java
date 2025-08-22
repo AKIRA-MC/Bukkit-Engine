@@ -1,11 +1,13 @@
 package fr.akiramc.bukkit.server.lootbox;
 
-import fr.akiramc.bukkit.server.cosmetic.card.CardGain;
+import fr.akiramc.bukkit.server.lootbox.gain.profile.CardLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.CoinLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.HostLootBoxGain;
+import fr.akiramc.bukkit.server.lootbox.gain.profile.XpLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.placed.PlacedLootBox;
 import fr.akiramc.shared.profile.modules.lootbox.LootBox;
+import fr.akiramc.shared.rank.role.LootBoxRole;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,9 +17,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class LootBoxHandler implements Listener {
 
@@ -28,11 +29,47 @@ public class LootBoxHandler implements Listener {
     }
 
     public List<LootBoxGain> generateGains(Player player, LootBox lootBox) {
-        return List.of(
-                new CardGain(),
-                new CoinLootBoxGain(500),
-                new HostLootBoxGain(1)
-        );
+        List<LootBoxGain> gains = new ArrayList<>();
+        Random random = new Random();
+
+        switch (lootBox.getRarity()) {
+            case COMMON -> {
+                gains.add(new CoinLootBoxGain(random.nextInt(100, 300)));
+                if (random.nextDouble() >= 0.2) {
+                    gains.add(new XpLootBoxGain(random.nextInt(1000, 2000)));
+                } else {
+                    gains.add(new HostLootBoxGain(1));
+                }
+            }
+            case RARE ->  {
+                gains.add(new CoinLootBoxGain(random.nextInt(200, 600)));
+                if (random.nextDouble() >= 0.2) {
+                    gains.add(new XpLootBoxGain(random.nextInt(2000, 4000)));
+                } else {
+                    gains.add(new HostLootBoxGain(random.nextInt(1, 2)));
+                }
+            }
+            case LEGENDARY ->  {
+                gains.add(new CoinLootBoxGain(random.nextInt(500, 1000)));
+                if (random.nextDouble() >= 0.3) {
+                    gains.add(new XpLootBoxGain(random.nextInt(4000, 8000)));
+                } else {
+                    gains.add(new HostLootBoxGain(random.nextInt(2, 3)));
+                }
+            }
+        }
+
+        List<LootBoxRole> possibleRoles = Arrays.stream(LootBoxRole.values()).filter(lootBoxRole -> lootBoxRole.getRarity() == lootBox.getRarity())
+                .collect(Collectors.toList());
+        Collections.shuffle(possibleRoles);
+
+        if (possibleRoles.isEmpty()) {
+            return gains;
+        }
+
+        gains.add(new CardLootBoxGain(possibleRoles.getFirst()));
+
+        return gains;
     }
 
     public void addLootBox(PlacedLootBox lootBox) {

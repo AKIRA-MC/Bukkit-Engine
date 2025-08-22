@@ -22,6 +22,7 @@ import fr.akiramc.bukkit.scheduler.ActionRunnable;
 import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.bukkit.server.command.*;
 import fr.akiramc.bukkit.server.listener.*;
+import fr.akiramc.bukkit.server.shop.PurchaseListener;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
@@ -44,6 +45,7 @@ import fr.akiramc.shared.protocol.impl.link.ProfileLinkPacket;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.rank.shop.packet.PurchasePacket;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
@@ -136,6 +138,7 @@ public class ServerHandler {
         protocolHandler.registerAdapter(QueueUpdatePacket.class, new QueueProtocolListener(clientAPI.getQueueHandler()));
         protocolHandler.registerAdapter(HostAnnouncePacket.class, null);
         protocolHandler.registerAdapter(PlayerDisguisePacket.class, new BukkitDisguiseListener(bukkitEngine, clientAPI.getProfileHandler()));
+        protocolHandler.registerAdapter(PurchasePacket.class, new PurchaseListener(bukkitEngine));
 
         BukkitModeListener bukkitModeListener = new BukkitModeListener(clientAPI.getModeHandler());
         protocolHandler.registerAdapter(ModeUpdatePacket.class, bukkitModeListener);
@@ -339,7 +342,7 @@ public class ServerHandler {
                 new Scheduler.Builder()
                         .asTimerTask(2)
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
-                        .addTimerCanceller(60 * 20, () -> {
+                        .addTimerCanceller(120 * 20, () -> {
                             player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_failed"));
 
                             try {

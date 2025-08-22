@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public class XpLootBoxGain implements ProfileLootBoxGain {
-
     private final int amount;
 
     public XpLootBoxGain(int amount) {
@@ -25,17 +24,15 @@ public class XpLootBoxGain implements ProfileLootBoxGain {
     @Override
     public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
 
-        //ProfileLevel level = profile.getLevel();
-        //level.addExperience(amount);
-
-        //profileHandler.saveProfile(profile);
+        ProfileLevel level = profile.getLevel();
+        level.addExperience(amount);
 
         return true;
     }
 
     @Override
     public String getName() {
-        return "§a" + amount + " Expérience(s)";
+        return "§6" + amount + " Expérience ✯";
     }
 
     @Override
