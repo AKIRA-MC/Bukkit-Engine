@@ -65,59 +65,61 @@ public class Title {
     }
 
     public static void sendTitle(Player player, Integer fadeIn, Integer stay, Integer fadeOut, String title, String subtitle) {
-        if (player == null || BukkitAPI.isLegacyVersion(player)) {
-            TitleModule titleModule = Apollo.getModuleManager().getModule(TitleModule.class);
-            Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer -> {
-                Duration fadeOutDuration = fadeOut == 0 ? Duration.ZERO : Duration.ofMillis(fadeOut * 10);
-                Duration fadeInDuration = fadeIn == 0 ? Duration.ZERO : Duration.ofMillis(fadeIn * 10);
-                com.lunarclient.apollo.module.title.Title.TitleBuilder titleBuilder = com.lunarclient.apollo.module.title.Title.builder()
-                        .scale(1.0F).displayTime(Duration.ofMillis(stay * 10)).fadeInTime(fadeInDuration).fadeOutTime(fadeOutDuration)
-                        .type(TitleType.TITLE).message(LegacyComponentSerializer.legacyAmpersand().deserialize(title));
-                com.lunarclient.apollo.module.title.Title.TitleBuilder subTitleBuilder = com.lunarclient.apollo.module.title.Title.builder()
-                        .scale(1.0F).displayTime(Duration.ofMillis(stay * 10)).fadeInTime(fadeInDuration).fadeOutTime(fadeOutDuration)
-                        .type(TitleType.SUBTITLE).message(LegacyComponentSerializer.legacyAmpersand().deserialize(subtitle));
-                titleModule.displayTitle(apolloPlayer, titleBuilder.build());
-                titleModule.displayTitle(apolloPlayer, subTitleBuilder.build());
-            });
-            return;
-        }
+        BukkitAPI.getExecutorService().execute(() -> {
+            if (player == null || BukkitAPI.isLegacyVersion(player)) {
+                TitleModule titleModule = Apollo.getModuleManager().getModule(TitleModule.class);
+                Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer -> {
+                    Duration fadeOutDuration = fadeOut == 0 ? Duration.ZERO : Duration.ofMillis(fadeOut * 10);
+                    Duration fadeInDuration = fadeIn == 0 ? Duration.ZERO : Duration.ofMillis(fadeIn * 10);
+                    com.lunarclient.apollo.module.title.Title.TitleBuilder titleBuilder = com.lunarclient.apollo.module.title.Title.builder()
+                            .scale(1.0F).displayTime(Duration.ofMillis(stay * 10)).fadeInTime(fadeInDuration).fadeOutTime(fadeOutDuration)
+                            .type(TitleType.TITLE).message(LegacyComponentSerializer.legacyAmpersand().deserialize(title));
+                    com.lunarclient.apollo.module.title.Title.TitleBuilder subTitleBuilder = com.lunarclient.apollo.module.title.Title.builder()
+                            .scale(1.0F).displayTime(Duration.ofMillis(stay * 10)).fadeInTime(fadeInDuration).fadeOutTime(fadeOutDuration)
+                            .type(TitleType.SUBTITLE).message(LegacyComponentSerializer.legacyAmpersand().deserialize(subtitle));
+                    titleModule.displayTitle(apolloPlayer, titleBuilder.build());
+                    titleModule.displayTitle(apolloPlayer, subTitleBuilder.build());
+                });
+                return;
+            }
 
-        try {
-            if (title != null) {
-                Object e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TIMES").get(null);
-                Object chatTitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a",
-                        new Class[]{String.class}).invoke(null, "{\"text\":\"" + title + "\"}");
-                Constructor<?> subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(getNMSClass("PacketPlayOutTitle")
-                        .getDeclaredClasses()[0], getNMSClass("IChatBaseComponent"), int.class, int.class, int.class);
-                Object titlePacket = subtitleConstructor.newInstance(new Object[]{e, chatTitle, fadeIn, stay, fadeOut});
-                sendPacket(player, titlePacket);
-                e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TITLE").get(null);
-                chatTitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", new Class[]{String.class})
-                        .invoke(null, "{\"text\":\"" + title + "\"}");
-                subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0],
-                        getNMSClass("IChatBaseComponent"));
-                titlePacket = subtitleConstructor.newInstance(new Object[]{e, chatTitle});
-                sendPacket(player, titlePacket);
+            try {
+                if (title != null) {
+                    Object e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TIMES").get(null);
+                    Object chatTitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a",
+                            new Class[]{String.class}).invoke(null, "{\"text\":\"" + title + "\"}");
+                    Constructor<?> subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(getNMSClass("PacketPlayOutTitle")
+                            .getDeclaredClasses()[0], getNMSClass("IChatBaseComponent"), int.class, int.class, int.class);
+                    Object titlePacket = subtitleConstructor.newInstance(new Object[]{e, chatTitle, fadeIn, stay, fadeOut});
+                    sendPacket(player, titlePacket);
+                    e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TITLE").get(null);
+                    chatTitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", new Class[]{String.class})
+                            .invoke(null, "{\"text\":\"" + title + "\"}");
+                    subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0],
+                            getNMSClass("IChatBaseComponent"));
+                    titlePacket = subtitleConstructor.newInstance(new Object[]{e, chatTitle});
+                    sendPacket(player, titlePacket);
+                }
+                if (subtitle != null) {
+                    Object e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TIMES").get(null);
+                    Object chatSubtitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", new Class[]{String.class})
+                            .invoke(null, "{\"text\":\"" + title + "\"}");
+                    Constructor<?> subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(getNMSClass("PacketPlayOutTitle")
+                            .getDeclaredClasses()[0], getNMSClass("IChatBaseComponent"), int.class, int.class, int.class);
+                    Object subtitlePacket = subtitleConstructor.newInstance(new Object[]{e, chatSubtitle, fadeIn, stay, fadeOut});
+                    sendPacket(player, subtitlePacket);
+                    e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("SUBTITLE").get(null);
+                    chatSubtitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", new Class[]{String.class})
+                            .invoke(null, "{\"text\":\"" + subtitle + "\"}");
+                    subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(new Class[]{getNMSClass("PacketPlayOutTitle")
+                            .getDeclaredClasses()[0], getNMSClass("IChatBaseComponent"), int.class, int.class, int.class});
+                    subtitlePacket = subtitleConstructor.newInstance(e, chatSubtitle, fadeIn, stay, fadeOut);
+                    sendPacket(player, subtitlePacket);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-            if (subtitle != null) {
-                Object e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("TIMES").get(null);
-                Object chatSubtitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", new Class[]{String.class})
-                        .invoke(null, "{\"text\":\"" + title + "\"}");
-                Constructor<?> subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(getNMSClass("PacketPlayOutTitle")
-                        .getDeclaredClasses()[0], getNMSClass("IChatBaseComponent"), int.class, int.class, int.class);
-                Object subtitlePacket = subtitleConstructor.newInstance(new Object[]{e, chatSubtitle, fadeIn, stay, fadeOut});
-                sendPacket(player, subtitlePacket);
-                e = getNMSClass("PacketPlayOutTitle").getDeclaredClasses()[0].getField("SUBTITLE").get(null);
-                chatSubtitle = getNMSClass("IChatBaseComponent").getDeclaredClasses()[0].getMethod("a", new Class[]{String.class})
-                        .invoke(null, "{\"text\":\"" + subtitle + "\"}");
-                subtitleConstructor = getNMSClass("PacketPlayOutTitle").getConstructor(new Class[]{getNMSClass("PacketPlayOutTitle")
-                        .getDeclaredClasses()[0], getNMSClass("IChatBaseComponent"), int.class, int.class, int.class});
-                subtitlePacket = subtitleConstructor.newInstance(e, chatSubtitle, fadeIn, stay, fadeOut);
-                sendPacket(player, subtitlePacket);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        });
     }
 
     public static void clearTitle(Player player) {
