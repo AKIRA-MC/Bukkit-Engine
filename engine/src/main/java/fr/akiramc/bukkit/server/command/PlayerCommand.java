@@ -27,7 +27,7 @@ public class PlayerCommand {
 
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "setmaxhealth", weight = RankWeight.RESP, description = "set_max_health", priority = 1)
+    @SubCommand(names = "setmaxhealth", weight = RankWeight.SENIOR_MOD, description = "set_max_health", priority = 1)
     public void setMaxHealth(CommandSender sender, @Param(name = "player") Player target, @Param(name = "health") double maxHealth) {
         target.setMaxHealth(maxHealth);
         if (sender instanceof Player player) {
@@ -35,7 +35,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "sethealth", weight = RankWeight.RESP, description = "set_health", priority = 2)
+    @SubCommand(names = "sethealth", weight = RankWeight.SENIOR_MOD, description = "set_health", priority = 2)
     public void setHealth(CommandSender sender, @Param(name = "player") Player target, @Param(name = "health") double health) {
         target.setHealth(Math.min(health, target.getMaxHealth()));
         if (sender instanceof Player player) {
@@ -43,7 +43,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setfood", weight = RankWeight.RESP, description = "set_food", priority = 3)
+    @SubCommand(names = "setfood", weight = RankWeight.SENIOR_MOD, description = "set_food", priority = 3)
     public void setFood(CommandSender sender, @Param(name = "player") Player target, @Param(name = "food") int food) {
         target.setFoodLevel(Math.min(food, 20));
         if (sender instanceof Player player) {
@@ -51,7 +51,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setexp", weight = RankWeight.RESP, description = "set_experience", priority = 4)
+    @SubCommand(names = "setexp", weight = RankWeight.SENIOR_MOD, description = "set_experience", priority = 4)
     public void setExp(CommandSender sender, @Param(name = "player") Player target, @Param(name = "exp") float exp) {
         target.setExp(exp);
         if (sender instanceof Player player) {
@@ -59,7 +59,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setlevel", weight = RankWeight.RESP, description = "set_level", priority = 5)
+    @SubCommand(names = "setlevel", weight = RankWeight.SENIOR_MOD, description = "set_level", priority = 5)
     public void setLevel(CommandSender sender, @Param(name = "player") Player target, @Param(name = "level") int level) {
         target.setLevel(level);
         if (sender instanceof Player player) {
@@ -67,7 +67,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setfly", weight = RankWeight.RESP, description = "set_fly", priority = 6)
+    @SubCommand(names = "setfly", weight = RankWeight.SENIOR_MOD, description = "set_fly", priority = 6)
     public void setFly(CommandSender sender, @Param(name = "player") Player target, @Param(name = "fly") boolean fly) {
         target.setAllowFlight(fly);
         if (sender instanceof Player player) {
@@ -75,7 +75,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setallowflight", weight = RankWeight.RESP, description = "set_allow_flight", priority = 7)
+    @SubCommand(names = "setallowflight", weight = RankWeight.SENIOR_MOD, description = "set_allow_flight", priority = 7)
     public void setAllowFlight(CommandSender sender, @Param(name = "player") Player target, @Param(name = "fly") boolean fly) {
         target.setAllowFlight(fly);
         if (sender instanceof Player player) {
@@ -83,7 +83,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setflyspeed", weight = RankWeight.RESP, description = "set_fly_speed", priority = 8)
+    @SubCommand(names = "setflyspeed", weight = RankWeight.SENIOR_MOD, description = "set_fly_speed", priority = 8)
     public void setFlySpeed(CommandSender sender, @Param(name = "player") Player target, @Param(name = "flyspeed") float flySpeed) {
         target.setFlySpeed(flySpeed);
         if (sender instanceof Player player) {
@@ -91,7 +91,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setwalkspeed", weight = RankWeight.RESP, description = "set_walk_speed", priority = 9)
+    @SubCommand(names = "setwalkspeed", weight = RankWeight.SENIOR_MOD, description = "set_walk_speed", priority = 9)
     public void setWalkSpeed(CommandSender sender, @Param(name = "player") Player target, @Param(name = "walkspeed") float walkSpeed) {
         target.setWalkSpeed(walkSpeed);
         if (sender instanceof Player player) {
@@ -99,7 +99,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setfireticks", weight = RankWeight.RESP, description = "set_fire_ticks", priority = 15)
+    @SubCommand(names = "setfireticks", weight = RankWeight.SENIOR_MOD, description = "set_fire_ticks", priority = 15)
     public void setFireTicks(CommandSender sender, @Param(name = "player") Player target, @Param(name = "fireticks") int fireTicks) {
         target.setFireTicks(fireTicks);
         if (sender instanceof Player player) {
@@ -107,7 +107,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "getmetadata", weight = RankWeight.RESP, description = "get_metadata", priority = 20)
+    @SubCommand(names = "getmetadata", weight = RankWeight.SENIOR_MOD, description = "get_metadata", priority = 20)
     public void getMetadata(CommandSender sender, @Param(name = "key") String key, @Param(name = "player", baseValue = "self") Player target) {
         List<MetadataValue> metadata = target.getMetadata(key);
         for (MetadataValue value : metadata) {
@@ -117,7 +117,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "setmetadata", weight = RankWeight.RESP, description = "set_metadata", priority = 21)
+    @SubCommand(names = "setmetadata", weight = RankWeight.SENIOR_MOD, description = "set_metadata", priority = 21)
     public void setMetadata(CommandSender sender, @Param(name = "player") Player target, @Param(name = "metadata") String metadata, @Param(name = "value", wildcard = true) String value) {
         target.setMetadata(metadata, new FixedMetadataValue(bukkitEngine, value));
         if (sender instanceof Player player) {
@@ -125,7 +125,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "removemetadata", weight = RankWeight.RESP, description = "remove_metadata", priority = 22)
+    @SubCommand(names = "removemetadata", weight = RankWeight.SENIOR_MOD, description = "remove_metadata", priority = 22)
     public void removeMetadata(CommandSender sender, @Param(name = "player") Player target, @Param(name = "metadata") String metadata) {
         for (MetadataValue value : target.getMetadata(metadata)) {
             target.removeMetadata(metadata, value.getOwningPlugin());
@@ -135,7 +135,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "performcommand", weight = RankWeight.RESP, description = "dispatch_command", priority = 24)
+    @SubCommand(names = "performcommand", weight = RankWeight.SENIOR_MOD, description = "dispatch_command", priority = 24)
     public void dispatchCommand(CommandSender sender, @Param(name = "player") Player target, @Param(name = "command", wildcard = true) String command) {
         target.performCommand(command);
         if (sender instanceof Player player) {
@@ -143,7 +143,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "hide", weight = RankWeight.RESP, description = "hide", priority = 25)
+    @SubCommand(names = "hide", weight = RankWeight.SENIOR_MOD, description = "hide", priority = 25)
     public void hide(CommandSender sender, @Param(name = "player") Player player, @Param(name = "target", baseValue = "self") Player target) {
         player.hidePlayer(target);
         if (sender instanceof Player player1) {
@@ -151,7 +151,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "show", weight = RankWeight.RESP, description = "show", priority = 26)
+    @SubCommand(names = "show", weight = RankWeight.SENIOR_MOD, description = "show", priority = 26)
     public void show(CommandSender sender, @Param(name = "player") Player player, @Param(name = "target", baseValue = "self") Player target) {
         player.showPlayer(target);
         if (sender instanceof Player player1) {
@@ -159,7 +159,7 @@ public class PlayerCommand {
         }
     }
 
-    @SubCommand(names = "transfer", weight = RankWeight.RESP, description = "transfer", priority = 28)
+    @SubCommand(names = "transfer", weight = RankWeight.SENIOR_MOD, description = "transfer", priority = 28)
     public void transfer(CommandSender sender, @Param(name = "joueur") Player target, @Param(name = "serveur") String server) {
         ApolloPlayerManager playerManager = Apollo.getPlayerManager();
 
