@@ -180,7 +180,7 @@ public class ItemBuilder {
         }
 
         // Convert to NMS ItemStack
-        net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(is);
+            net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(is);
 
         // Get or create NBT tags
         NBTTagCompound tag = nmsStack.hasTag() ? nmsStack.getTag() : new NBTTagCompound();
@@ -359,9 +359,9 @@ public class ItemBuilder {
 
     public ItemStack toItemStack() {
         ServerData currentServer = API.getServerHandler().getServer(Bukkit.getIp(), Bukkit.getPort());
-        if (hideFlags && !(currentServer instanceof UHCServerData) && !(currentServer instanceof GameServerData)) {
+        /*if (hideFlags && !(currentServer instanceof UHCServerData) && !(currentServer instanceof GameServerData)) {
             return hideAllNMS().is;
-        }
+        }*/
 
         return is;
     }
