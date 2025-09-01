@@ -27,10 +27,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerLoginEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.*;
 
 import java.util.Collection;
 import java.util.UUID;
@@ -149,5 +146,10 @@ public class ProfileListener implements Listener {
             Sidebar sidebar = bukkitEngine.getScoreboardHandler().getSidebar(world);
             sidebar.update();
         }
+    }
+
+    @EventHandler
+    public void onAchievement(PlayerAchievementAwardedEvent event) {
+        event.setCancelled(true);
     }
 }
