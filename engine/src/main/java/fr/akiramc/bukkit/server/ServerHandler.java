@@ -270,7 +270,7 @@ public class ServerHandler {
 
                 // Catch players no damage ticks
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    NMS.getPlayerAccess().decreaseNoDamageTicks(player);
+                    //NMS.getPlayerAccess().decreaseNoDamageTicks(player);
                 }
             }
 
@@ -344,6 +344,9 @@ public class ServerHandler {
                         .addSupplierCanceller(() -> !player.isOnline(), () -> serverHandler.deleteServer(serverName))
                         .addTimerCanceller(120 * 20, () -> {
                             player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "host_creation_failed"));
+                            player.sendMessage(CC.prefix("Votre §ccooldown§f a été réinitialisé, vous pouvez réessayer de créer un serveur.", CC.AKIRA_PREFIX));
+                            profile.setCreatedHostTime(-1L);
+                            API.getProfileHandler().saveProfile(profile);
 
                             try {
                                 serverHandler.deleteServer(serverName);
