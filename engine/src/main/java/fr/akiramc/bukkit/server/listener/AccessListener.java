@@ -9,6 +9,7 @@ import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -40,7 +41,9 @@ public class AccessListener implements Listener {
         }*/
 
         if (!profile.isChoseLang()) {
-            BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, null));
+            Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> {
+                BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, null));
+            }, 20);
         }
 
         if (profile.getTwoFactor().isEnabled()) {
