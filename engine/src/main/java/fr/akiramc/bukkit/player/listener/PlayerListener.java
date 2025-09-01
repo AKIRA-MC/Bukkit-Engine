@@ -159,7 +159,14 @@ public class PlayerListener implements Listener, PacketListener {
                 case PLAYING, FINISHED -> "In game: ";
             };
             String gameMode = uhcData.getGameMode().getName();
+            richPresence.gameName(gameMode);
             richPresence.gameVariantName(status + gameMode);
+
+            boolean alive = uhcData.getPlayers().contains(apolloPlayer.getUniqueId());
+            richPresence.gameState(alive ? "Playing" : "Spectating");
+            richPresence.playerState(alive ? "Playing" : "Spectating");
+            richPresence.teamMaxSize(uhcData.getMaxPlayers());
+            richPresence.teamCurrentSize(uhcData.getPlayers().size());
         } else if (serverData instanceof GameServerData gameData) {
             String status = switch (gameData.getStatus()) {
                 case WAITING -> "Waiting: ";
@@ -167,6 +174,7 @@ public class PlayerListener implements Listener, PacketListener {
                 case PLAYING, FINISHED -> "In game: ";
             };
             String gameMode = gameData.getGameMode().getName();
+            richPresence.gameName(gameMode);
             richPresence.gameVariantName(status + gameMode);
         } else if (serverData instanceof PracticeServerData) {
             richPresence.gameVariantName("In Practice");
