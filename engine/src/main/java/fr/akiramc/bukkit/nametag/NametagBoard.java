@@ -222,12 +222,14 @@ public class NametagBoard {
     /**
      * Update Health and Nametag slots.
      */
-    public void update() {
+    public void update(int ticks) {
         Scoreboard scoreboard = this.getScoreboard();
         Player player = Bukkit.getPlayer(getUuid());
 
         try {
-            this.updateNametags(player, scoreboard);
+            if (ticks % 2 == 0) {
+                this.updateNametags(player, scoreboard);
+            }
             this.updateHealthBelow(player, scoreboard);
         } catch (Exception e) {
             e.printStackTrace();
