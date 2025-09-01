@@ -26,7 +26,7 @@ import java.util.UUID;
 public class ScreenShareCommand {
     private final BukkitEngine bukkitEngine;
 
-    @SubCommand(names = "add", description = "ss_command_add", weight = RankWeight.RESP)
+    @SubCommand(names = "add", description = "ss_command_add", weight = RankWeight.SENIOR_MOD)
     public void add(Player sender, @Param(name = "joueur", completePlayers = true) String targetName,
                     @Param(name = "priority", baseValue = "normal", tabCompleteFlags = {"normal", "high", "low"}) String priority) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
@@ -57,7 +57,7 @@ public class ScreenShareCommand {
         sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "screenshare_added", targetName));
     }
 
-    @SubCommand(names = "remove", description = "ss_command_remove", weight = RankWeight.RESP)
+    @SubCommand(names = "remove", description = "ss_command_remove", weight = RankWeight.SENIOR_MOD)
     public void remove(Player sender, @Param(name = "joueur", completePlayers = true) String targetName) {
         Profile profile = API.getProfileHandler().loadProfile(targetName);
         if (profile == null) {
