@@ -145,7 +145,6 @@ public class FootballHandler implements Listener {
         wrapper.getCenterLocation().getChunk().load();
         this.ball = (Slime) world.spawnEntity(wrapper.getCenterLocation().clone().add(0, 5, 0), EntityType.SLIME);
         this.ball.setSize(2);
-        this.ball.setAi(false);
         this.ball.setRemoveWhenFarAway(false);
         this.ball.setMetadata("BYPASS_SPAWN", new FixedMetadataValue(bukkitEngine, true));
     }
