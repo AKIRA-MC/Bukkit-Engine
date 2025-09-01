@@ -33,7 +33,7 @@ public class TabListHandler {
     public TabListHandler(BukkitEngine bukkitEngine) {
         this.bukkitEngine = bukkitEngine;
 
-        Bukkit.getScheduler().runTaskTimer(bukkitEngine, () -> Bukkit.getOnlinePlayers().forEach(this::send), 0, 20);
+        Bukkit.getScheduler().runTaskTimerAsynchronously(bukkitEngine, () -> Bukkit.getOnlinePlayers().forEach(this::send), 0, 30);
     }
 
     public void send(Player player) {
