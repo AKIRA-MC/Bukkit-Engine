@@ -76,8 +76,6 @@ public class PetCosmetic extends Cosmetic<PetCosmeticConfig> implements EntityCo
 
         }
 
-        this.base.setAi(true);
-
         AnimationTemplate template = config.getTemplate();
         if(template != null) {
             this.player = new AnimationPlayer(() -> {

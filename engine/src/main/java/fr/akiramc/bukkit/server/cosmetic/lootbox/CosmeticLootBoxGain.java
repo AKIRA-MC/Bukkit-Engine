@@ -19,14 +19,13 @@ public class CosmeticLootBoxGain implements ProfileLootBoxGain {
     private final CosmeticItem item;
 
     @Override
-    public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
+    public boolean give(Profile profile) {
 
         ProfileCosmetics cosmetics = profile.getCosmetics();
         boolean contains = cosmetics.hasCosmetic(item.getId());
 
         if(!contains) {
             cosmetics.addCosmetic(item.getId());
-            profileHandler.saveProfile(profile);
         }
 
         return !contains;

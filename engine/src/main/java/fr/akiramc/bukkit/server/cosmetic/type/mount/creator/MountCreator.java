@@ -3,7 +3,6 @@ package fr.akiramc.bukkit.server.cosmetic.type.mount.creator;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.spigot.optimization.pathsearch.AsyncNavigation;
 import net.bytebuddy.ByteBuddy;
 import net.bytebuddy.implementation.FieldAccessor;
 import net.bytebuddy.implementation.MethodDelegation;
@@ -17,6 +16,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.imanity.imanityspigot.pathsearch.AsyncNavigation;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
