@@ -88,7 +88,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
             //}
             boolean lastModification = punishment.getModifications().getLast()
                     .equals(modification);
-            if (lastModification && !viewing && profile.getRanks().hasPermission(RankWeight.RESP)) {
+            if (lastModification && !viewing && profile.getRanks().hasPermission(RankWeight.SENIOR_MOD)) {
                 itemBuilder.addLoreLine(" ");
                 itemBuilder.addLoreLine(CC.translate(player, "punishments_edits_delete"));
             }
@@ -102,7 +102,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
                 boolean lastModification = punishment.getModifications().getLast()
                         .equals(modification);
                 Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-                if (viewing || !profile.getRanks().hasPermission(RankWeight.RESP)) {
+                if (viewing || !profile.getRanks().hasPermission(RankWeight.SENIOR_MOD)) {
                     return;
                 }
 
@@ -134,7 +134,7 @@ public class ViewPunishmentModificationsMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, int slot, ClickType clickType, int hotbarSlot) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (viewing || !profile.getRanks().hasPermission(RankWeight.RESP)) {
+            if (viewing || !profile.getRanks().hasPermission(RankWeight.SENIOR_MOD)) {
                 player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_permission"));
                 return;
             }
