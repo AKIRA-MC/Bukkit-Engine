@@ -15,6 +15,7 @@ import top.polar.api.PolarApiAccessor;
 import top.polar.api.user.event.CloudDetectionEvent;
 import top.polar.api.user.event.DetectionAlertEvent;
 import top.polar.api.user.event.MitigationEvent;
+import top.polar.api.user.event.PunishmentEvent;
 
 import java.text.DecimalFormat;
 import java.util.HashMap;
@@ -50,6 +51,7 @@ public class PolarBukkitHandler {
                 api.events().repository().registerListener(CloudDetectionEvent.class, listener::onCloudAlert);
                 api.events().repository().registerListener(DetectionAlertEvent.class, listener::onAlert);
                 api.events().repository().registerListener(MitigationEvent.class, listener::onMitigation);
+                api.events().repository().registerListener(PunishmentEvent.class, listener::onPunishment);
             } catch (Exception ignored) {
             }
         }, 100L);

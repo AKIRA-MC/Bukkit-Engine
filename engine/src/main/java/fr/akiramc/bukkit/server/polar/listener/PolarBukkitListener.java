@@ -5,12 +5,14 @@ import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.server.polar.PolarBukkitHandler;
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.polar.PolarHandler;
 import fr.akiramc.shared.polar.PolarProfile;
 import fr.akiramc.shared.polar.alert.WrapperPolarAlert;
 import fr.akiramc.shared.polar.alert.wrapper.WrapperPolarCheck;
 import fr.akiramc.shared.polar.alert.wrapper.WrapperPolarUser;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.server.bukkit.impl.practice.PracticeServerData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -23,7 +25,9 @@ import top.polar.api.user.User;
 import top.polar.api.user.event.CloudDetectionEvent;
 import top.polar.api.user.event.DetectionAlertEvent;
 import top.polar.api.user.event.MitigationEvent;
+import top.polar.api.user.event.PunishmentEvent;
 import top.polar.api.user.event.type.CheckType;
+import top.polar.api.user.event.type.CloudCheckType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,7 +47,8 @@ public class PolarBukkitListener implements Listener {
         long lastSit = SitUtil.LAST_SIT.getOrDefault(player.getUniqueId(), 0L);
         CheckType checkType = event.check().type();
         event.cancelled(true);
-        if (checkType == CheckType.LATENCY_ABUSE || checkType == CheckType.BLOCK_INTERACT) {
+        if (checkType == CheckType.LATENCY_ABUSE || checkType == CheckType.BLOCK_INTERACT || checkType == CheckType.OCCLUDED_INTERACT ||
+                checkType == CheckType.PHASE || checkType == CheckType.GROUND_SPOOF) {
             return;
         }
 
@@ -84,26 +89,56 @@ public class PolarBukkitListener implements Listener {
         WrapperPolarCheck wrapperPolarCheck = getWrappedCheck(event, realVl);
         WrapperPolarAlert alert = new WrapperPolarAlert(wrapperPolarUser, wrapperPolarCheck);
 
+        if (event.check().type() == CheckType.OCCLUDED_INTERACT) {
+            return;
+        }
+
         bukkitHandler.getLatestViolations().put(player.getUniqueId(), System.currentTimeMillis());
         Map<UUID, Double> currentViolations = bukkitHandler.getCurrentViolations();
 
-        currentViolations.put(player.getUniqueId(), currentViolations.getOrDefault(player.getUniqueId(), 0.0) + realVl);
+        double totalViolations = currentViolations.getOrDefault(player.getUniqueId(), 0.0) + realVl;
+        currentViolations.put(player.getUniqueId(), totalViolations);
 
         PolarHandler polarHandler = bukkitEngine.getClientAPI().getPolarHandler();
         bukkitEngine.getExecutorService().execute(() -> {
             boolean hasProfile = polarHandler.hasProfile(player.getUniqueId());
             PolarProfile profile = !hasProfile ? new PolarProfile(player.getUniqueId()) : polarHandler.loadProfile(player.getUniqueId());
+            Profile apiProfile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
             profile.getViolations().put(System.currentTimeMillis(), alert);
             polarHandler.saveProfile(profile);
 
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                Profile profile1 = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
-                boolean rank = profile1.getRanks().getActiveGrants().stream().anyMatch(profileGrant -> profileGrant.getRankId().equals("anticheat"));
-                if (rank && profile1.getStaff().isAlerts()) {
-                    onlinePlayer.spigot().sendMessage(bukkitHandler.getCheckComponent(null, wrapperPolarCheck, wrapperPolarUser, player.getName()));
+            if (event.check().type() != CheckType.MOVEMENT || totalViolations >= 50) {
+                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                    Profile profile1 = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+                    boolean rank = profile1.getRanks().getActiveGrants().stream().anyMatch(profileGrant -> profileGrant.getRankId().equals("anticheat"));
+                    if (rank && profile1.getStaff().isAlerts()) {
+                        onlinePlayer.spigot().sendMessage(bukkitHandler.getCheckComponent(null, wrapperPolarCheck, wrapperPolarUser, player.getName()));
+                    }
                 }
             }
+
+            if (event.check().type() == CheckType.REACH && totalViolations >= 7.5) {
+                banUser(apiProfile.getName());
+            }
+
+            if (event.check().type() == CheckType.TICK_SPEED && totalViolations >= 30) {
+                banUser(apiProfile.getName());
+            }
+
+            if (event.check().type() == CheckType.KILL_AURA && totalViolations >= 15) {
+                banUser(apiProfile.getName());
+            }
+
+            if (event.check().type() == CheckType.MOVEMENT && totalViolations >= 300) {
+                banUser(apiProfile.getName());
+            }
         });
+    }
+
+    private void banUser(String name) {
+        boolean practice = ClientAPI.getInstance().getServerHandler().getCurrentFirstServerData() instanceof PracticeServerData;
+
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ban " + name + " " + (practice ? "practice" : "uhc") + " 60d Automatic Cheat Detection");
     }
 
     public void onCloudAlert(CloudDetectionEvent event) {
@@ -127,6 +162,7 @@ public class PolarBukkitListener implements Listener {
         bukkitEngine.getExecutorService().execute(() -> {
             boolean hasProfile = polarHandler.hasProfile(player.getUniqueId());
             PolarProfile profile = !hasProfile ? new PolarProfile(player.getUniqueId()) : polarHandler.loadProfile(player.getUniqueId());
+            Profile apiProfile = bukkitEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
             profile.getViolations().put(System.currentTimeMillis(), alert);
             polarHandler.saveProfile(profile);
 
@@ -136,6 +172,10 @@ public class PolarBukkitListener implements Listener {
                 if (rank && profile1.getStaff().isAlerts()) {
                     onlinePlayer.spigot().sendMessage(bukkitHandler.getCheckComponent(null, wrapperPolarCheck, wrapperPolarUser, player.getName()));
                 }
+            }
+
+            if ((event.check().type() == CloudCheckType.RIGHT_CPS_LIMIT || event.check().type() == CloudCheckType.CPS_LIMIT) && currentViolations.get(player.getUniqueId()) >= 8) {
+                banUser(apiProfile.getName());
             }
         });
     }
@@ -174,5 +214,11 @@ public class PolarBukkitListener implements Listener {
         double realVl = vl == -1 ? event.check().violationLevel() : vl;
         return new WrapperPolarCheck(check.name(), check.type().name(), false,
                 check.punishVl(), realVl, System.currentTimeMillis(), event.details());
+    }
+
+    public void onPunishment(PunishmentEvent punishmentEvent) {
+        punishmentEvent.cancelled(true);
+
+        //banUser(punishmentEvent.user().username());
     }
 }
