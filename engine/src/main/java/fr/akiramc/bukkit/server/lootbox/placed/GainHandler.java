@@ -6,9 +6,11 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCh
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -39,26 +41,28 @@ class GainHandler {
 
     public void give() {
 
-        if(this.built)
+        if (this.built)
             return;
 
         this.built = true;
 
         List<Component> names = new ArrayList<>(this.gains.size());
-        if(!gains.isEmpty()) {
+        if (!gains.isEmpty()) {
+            Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
+
             for (LootBoxGain gain : gains) {
 
                 Component name = LEGACY_SERIALIZER.deserialize("  §7■ §f" + gain.getName());
-                if(!gain.give(player)) {
+                if (!gain.give(profile)) {
                     name = LEGACY_SERIALIZER.deserialize("  §7■ §c§m" + gain.getFallBackName());
                     LootBoxGain fallBack = gain.fallBack(player);
-                    if (fallBack != null && fallBack.give(player))
+                    if (fallBack != null && fallBack.give(profile))
                         name = name.appendSpace().append(LEGACY_SERIALIZER.deserialize("§7§o(§f§l" + fallBack.getName() + "§7§o)"));
                 }
 
                 names.add(name);
             }
-            API.getProfileHandler().saveProfile(API.getProfileHandler().getProfile(player.getUniqueId()));
+            API.getProfileHandler().saveProfile(profile);
         } else {
             names.add(LEGACY_SERIALIZER.deserialize("  §7■ §cAucun gain n'a été obtenu"));
         }

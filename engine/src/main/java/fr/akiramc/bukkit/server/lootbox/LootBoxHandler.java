@@ -1,5 +1,9 @@
 package fr.akiramc.bukkit.server.lootbox;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.server.lootbox.collection.CollectionCommand;
+import fr.akiramc.bukkit.server.lootbox.collection.CollectionMenu;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.CardLootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.LootBoxGain;
 import fr.akiramc.bukkit.server.lootbox.gain.profile.CoinLootBoxGain;
@@ -24,8 +28,10 @@ public class LootBoxHandler implements Listener {
 
     private final Collection<PlacedLootBox> placed = new HashSet<>();
 
-    public LootBoxHandler(Plugin plugin) {
+    public LootBoxHandler(BukkitEngine plugin) {
         Bukkit.getPluginManager().registerEvents(this, plugin);
+
+        BukkitAPI.getCommandHandler().registerCommands(new CollectionCommand(plugin));
     }
 
     public List<LootBoxGain> generateGains(Player player, LootBox lootBox) {
@@ -60,6 +66,7 @@ public class LootBoxHandler implements Listener {
         }
 
         List<LootBoxRole> possibleRoles = Arrays.stream(LootBoxRole.values()).filter(lootBoxRole -> lootBoxRole.getRarity() == lootBox.getRarity())
+                .filter(lootBoxRole -> !lootBoxRole.isDefaultUnlocked())
                 .collect(Collectors.toList());
         Collections.shuffle(possibleRoles);
 

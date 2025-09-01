@@ -1,6 +1,7 @@
 package fr.akiramc.bukkit.server.lootbox.placed;
 
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.effect.entity.FakeEntityHandler;
 import fr.akiramc.bukkit.effect.entity.defaults.BukkitFakeEntity;
@@ -51,7 +52,7 @@ class LootBoxAnimation implements Runnable {
         this.gains = gains;
         this.player = player;
         this.message = new GainHandler(player, gains);
-        this.message.give();
+        Bukkit.getScheduler().runTaskLater(BukkitAPI.getPlugin(), this.message::give, 5 * 20);
 
         this.phase = Phase.values()[0];
 
