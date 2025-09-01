@@ -68,14 +68,6 @@ public class LanguageMenu extends SmallPaginatedMenu {
         return 27;
     }
 
-    @Override
-    public void onClose(Player player) {
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        if (!profile.isChoseLang()) {
-            Bukkit.getScheduler().runTaskLater(bukkitEngine, () -> BukkitAPI.getMenuHandler().openMenu(player, new LanguageMenu(bukkitEngine, oldMenu)), 1);
-        }
-    }
-
     @RequiredArgsConstructor
     public static class LangButton extends Button {
         private final TranslationLang lang;
