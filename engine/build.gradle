@@ -27,6 +27,6 @@ dependencies {
     implementation "net.kyori:adventure-platform-bukkit:4.3.0"
     implementation "io.github.cdimascio:java-dotenv:5.2.2"
 
-    compileOnly "fr.akiramc:spigot:1.8.8"
-    compileOnly "top.polar:api:2.0.0"
+    compileOnly "org.imanity.imanityspigot:server:2025.8.1"
+    compileOnly "top.polar:api:2.2.0"
 }
