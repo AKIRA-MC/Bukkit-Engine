@@ -1,5 +1,6 @@
 package fr.akiramc.bukkit.server.lootbox.gain;
 
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.lootbox.LootBoxRarity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,7 +20,7 @@ public interface LootBoxGain {
      * @param player The player to give the gain.
      * @return true if the loot was successfully given (not duplicated).
      */
-    boolean give(Player player);
+    boolean give(Profile profile);
 
     /**
      * Fallback method to be called if the gain cannot be given.

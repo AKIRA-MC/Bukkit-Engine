@@ -22,7 +22,7 @@ public class XpLootBoxGain implements ProfileLootBoxGain {
     }
 
     @Override
-    public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
+    public boolean give(Profile profile) {
 
         ProfileLevel level = profile.getLevel();
         level.addExperience(amount);

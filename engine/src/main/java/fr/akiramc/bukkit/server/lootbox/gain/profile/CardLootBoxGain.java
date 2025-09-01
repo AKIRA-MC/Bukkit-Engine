@@ -16,7 +16,7 @@ public class CardLootBoxGain implements ProfileLootBoxGain {
     private final LootBoxRole role;
 
     @Override
-    public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
+    public boolean give(Profile profile) {
         if (profile.getUnlockedRoles().contains(role.getName())) {
             return false;
         }

@@ -23,7 +23,7 @@ public class CoinLootBoxGain implements ProfileLootBoxGain {
     }
 
     @Override
-    public boolean give(Player player, Profile profile, ProfileHandler profileHandler) {
+    public boolean give(Profile profile) {
         ProfileCoins coins = profile.getCoins();
         coins.addCoins(this.amount, false);
 
