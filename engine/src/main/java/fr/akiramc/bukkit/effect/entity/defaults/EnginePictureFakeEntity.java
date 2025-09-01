@@ -149,7 +149,6 @@ public class EnginePictureFakeEntity extends EngineFakeEntity implements Picture
         image = null;
         facing = null;
         boundingBox = null;
-        nmsEntity.shouldBeRemoved = true;
         nmsEntity = null;
         attributes = null;
         pixels = null;
