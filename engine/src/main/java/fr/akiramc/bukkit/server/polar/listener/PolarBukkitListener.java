@@ -61,19 +61,17 @@ public class PolarBukkitListener implements Listener {
             return;
         }
 
-        if (event.check().type() != CheckType.REACH && event.check().type() != CheckType.TICK_SPEED) {
-            Map<CheckType, Double> levels = violationLevels.computeIfAbsent(player, _ -> new HashMap<>());
-            levels.put(checkType, levels.getOrDefault(checkType, 0.0) + 0.99999);
+        Map<CheckType, Double> levels = violationLevels.computeIfAbsent(player, _ -> new HashMap<>());
+        levels.put(checkType, levels.getOrDefault(checkType, 0.0) + 0.99999);
 
-            Map<CheckType, Long> tresholds = this.tresholds.computeIfAbsent(player, _ -> new HashMap<>());
-            if (tresholds.getOrDefault(checkType, 0L) > System.currentTimeMillis() - 300) {
-                return;
-            }
-
-            tresholds.put(checkType, System.currentTimeMillis());
-
-            onAlert(DetectionAlertEvent.builder().user(user).details(event.details()).check(event.check()).build(), levels.get(checkType));
+        Map<CheckType, Long> tresholds = this.tresholds.computeIfAbsent(player, _ -> new HashMap<>());
+        if (tresholds.getOrDefault(checkType, 0L) > System.currentTimeMillis() - 300) {
+            return;
         }
+
+        tresholds.put(checkType, System.currentTimeMillis());
+
+        onAlert(DetectionAlertEvent.builder().user(user).details(event.details()).check(event.check()).build(), levels.get(checkType));
     }
 
     public void onAlert(DetectionAlertEvent event) {
@@ -107,7 +105,7 @@ public class PolarBukkitListener implements Listener {
             profile.getViolations().put(System.currentTimeMillis(), alert);
             polarHandler.saveProfile(profile);
 
-            if (event.check().type() != CheckType.MOVEMENT || totalViolations >= 50) {
+            if (event.check().type() != CheckType.MOVEMENT || realVl >= 50) {
                 for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                     Profile profile1 = bukkitEngine.getClientAPI().getProfileHandler().getProfile(onlinePlayer.getUniqueId());
                     boolean rank = profile1.getRanks().getActiveGrants().stream().anyMatch(profileGrant -> profileGrant.getRankId().equals("anticheat"));
@@ -117,19 +115,19 @@ public class PolarBukkitListener implements Listener {
                 }
             }
 
-            if (event.check().type() == CheckType.REACH && totalViolations >= 7.5) {
+            if (event.check().type() == CheckType.REACH && realVl >= 7.5) {
                 banUser(apiProfile.getName());
             }
 
-            if (event.check().type() == CheckType.TICK_SPEED && totalViolations >= 30) {
+            if (event.check().type() == CheckType.TICK_SPEED && realVl >= 30) {
                 banUser(apiProfile.getName());
             }
 
-            if (event.check().type() == CheckType.KILL_AURA && totalViolations >= 15) {
+            if (event.check().type() == CheckType.KILL_AURA && realVl >= 15) {
                 banUser(apiProfile.getName());
             }
 
-            if (event.check().type() == CheckType.MOVEMENT && totalViolations >= 300) {
+            if (event.check().type() == CheckType.MOVEMENT && realVl >= 300) {
                 banUser(apiProfile.getName());
             }
         });
