@@ -16,7 +16,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.imanity.imanityspigot.pathsearch.AsyncNavigation;
+import fr.akiramc.spigot.optimization.pathsearch.AsyncNavigation;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
