@@ -51,7 +51,7 @@ public class ManagePlayerMenu extends SmallPaginatedMenu {
         }
         alreadyRequested = true;
 
-        if (profile.getDiscordId() == null) {
+        if (profile.getDiscordId() == null || bukkitEngine.getBotToken() == null) {
             discordName = null;
             this.manualUpdate(player);
             return;

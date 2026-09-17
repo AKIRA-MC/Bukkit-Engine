@@ -464,6 +464,10 @@ public class ShopMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            if (bukkitEngine.getTebexHandler() == null) {
+                player.sendMessage("§cThe shop is currently unavailable.");
+                return;
+            }
             bukkitEngine.getTebexHandler().createPlayerBasket(player)
                     .thenCompose(basketIdent -> {
                         if (basketIdent == null) {

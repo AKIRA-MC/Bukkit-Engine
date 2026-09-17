@@ -115,7 +115,12 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         this.menuHandler = new EngineMenuHandler(this);
         this.bossBarHandler = new EngineBossBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
-        this.tebexHandler = new EngineTebexHandler(System.getenv("TEBEX_TOKEN"), new TebexConfig());
+        String tebexToken = System.getenv("TEBEX_TOKEN");
+        if (tebexToken == null || tebexToken.isBlank()) {
+            this.getLogger().warning("TEBEX_TOKEN not set, shop checkout disabled");
+        } else {
+            this.tebexHandler = new EngineTebexHandler(tebexToken, new TebexConfig());
+        }
 
         this.polarHandler = new PolarBukkitHandler(this);
         this.menuOverrider = new BukkitMenuOverrider(this);
@@ -143,6 +148,7 @@ public class BukkitEngine extends JavaPlugin implements BukkitAPI.Implementation
         Dotenv dotenv = Dotenv.configure()
                 .directory(this.getDataFolder().getAbsolutePath())
                 .filename(".env")
+                .ignoreIfMissing()
                 .load();
 
         this.botToken = dotenv.get("TOKEN");
