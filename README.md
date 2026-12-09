@@ -4,21 +4,22 @@
 
 # AKIRA Bukkit Engine
 
-The plugin framework every AKIRA game server runs on: commands, menus, scoreboards, nametags, client-side entities and staff tools, on Spigot 1.8.8.
+The plugin framework every AKIRA game server ran on: commands, menus, scoreboards, nametags, client-side entities and moderation, on Spigot 1.8.8.
 
-[![Build](https://img.shields.io/github/actions/workflow/status/AKIRA-MC/Bukkit-Engine/actions.yml?branch=main&style=flat-square&label=build)](https://github.com/AKIRA-MC/Bukkit-Engine/actions)
-[![Commits](https://img.shields.io/github/commit-activity/t/AKIRA-MC/Bukkit-Engine?style=flat-square&label=commits)](https://github.com/AKIRA-MC/Bukkit-Engine/commits/main)
-[![Last commit](https://img.shields.io/github/last-commit/AKIRA-MC/Bukkit-Engine?style=flat-square)](https://github.com/AKIRA-MC/Bukkit-Engine/commits/main)
-[![Contributors](https://img.shields.io/github/contributors/AKIRA-MC/Bukkit-Engine?style=flat-square)](https://github.com/AKIRA-MC/Bukkit-Engine/graphs/contributors)
-[![Java](https://img.shields.io/badge/java-23-orange?style=flat-square)](https://openjdk.org/projects/jdk/23/)
-[![Minecraft](https://img.shields.io/badge/minecraft-1.8.8-brightgreen?style=flat-square)](#)
-[![License](https://img.shields.io/github/license/AKIRA-MC/Bukkit-Engine?style=flat-square)](LICENSE)
+<a href="https://github.com/AKIRA-MC/Bukkit-Engine/commits/main"><img src="https://img.shields.io/github/commit-activity/t/AKIRA-MC/Bukkit-Engine?style=for-the-badge&label=commits&color=E8213F&labelColor=18181B" alt="Commits" /></a>
+<a href="https://github.com/AKIRA-MC/Bukkit-Engine/graphs/contributors"><img src="https://img.shields.io/github/contributors/AKIRA-MC/Bukkit-Engine?style=for-the-badge&color=E8213F&labelColor=18181B" alt="Contributors" /></a>
+<a href="https://github.com/AKIRA-MC/Bukkit-Engine/stargazers"><img src="https://img.shields.io/github/stars/AKIRA-MC/Bukkit-Engine?style=for-the-badge&color=E8213F&labelColor=18181B" alt="Stars" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4A63FF?style=for-the-badge&labelColor=18181B" alt="MIT" /></a>
+<br/>
+<img src="https://img.shields.io/badge/Java_23-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 23" />
+<img src="https://img.shields.io/badge/Spigot_1.8.8-F7CF0D?style=for-the-badge" alt="Spigot 1.8.8" />
+<a href="https://github.com/AKIRA-MC"><img src="https://img.shields.io/badge/part_of-AKIRA-E8213F?style=for-the-badge&logo=github&logoColor=white&labelColor=18181B" alt="Part of AKIRA" /></a>
 
 </div>
 
 ---
 
-Part of [AKIRA](https://github.com/AKIRA-MC). Each game mode is its own plugin, and all of them sit on top of this engine so they don't rewrite the same command parser, menu system or scoreboard for the tenth time. Player data and cross-server state come from [Shared](https://github.com/AKIRA-MC/Shared).
+Part of [AKIRA](https://github.com/AKIRA-MC). Each game mode was its own plugin, and all of them sat on top of this engine so they didn't rewrite the same command parser, menu system or scoreboard for the tenth time. Player data and cross-server state come from [Shared](https://github.com/AKIRA-MC/Shared).
 
 ## Modules
 
@@ -65,7 +66,7 @@ Requires JDK 23 (preview features enabled).
 Shaded jars land in `api/build/libs` and `engine/build/libs`.
 
 > [!NOTE]
-> The engine compiles against AKIRA's own artifacts (`shared-api`, `shared-client`, `akira-injector`, a patched 1.8.8 Paper) and ImanitySpigot, hosted on private Maven repositories. Without credentials, you'll need to install them in `mavenLocal()` yourself. `shared-*` can be built from [Shared](https://github.com/AKIRA-MC/Shared).
+> The engine compiles against AKIRA's own artifacts (`shared-api`, `shared-client`, `akira-injector`, a patched 1.8.8 Paper) and ImanitySpigot, hosted on private Maven repositories that are offline now. To build, install them in `mavenLocal()` yourself. `shared-*` can be built from [Shared](https://github.com/AKIRA-MC/Shared).
 
 ## Contributors
 
