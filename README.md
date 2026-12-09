@@ -18,9 +18,7 @@ The plugin framework every AKIRA game server runs on: commands, menus, scoreboar
 
 ---
 
-AKIRA is a French Minecraft network (UHC, Practice, Lobby…). Each game mode is its own plugin, and all of them sit on top of this engine so they don't rewrite the same command parser, menu system or scoreboard for the tenth time. Player data and cross-server state come from [Shared](https://github.com/AKIRA-MC/Shared).
-
-It's published as is: real production code, written since 2023 by a small team, not a polished framework.
+Part of [AKIRA](https://github.com/AKIRA-MC). Each game mode is its own plugin, and all of them sit on top of this engine so they don't rewrite the same command parser, menu system or scoreboard for the tenth time. Player data and cross-server state come from [Shared](https://github.com/AKIRA-MC/Shared).
 
 ## Modules
 
@@ -68,11 +66,6 @@ Shaded jars land in `api/build/libs` and `engine/build/libs`.
 
 > [!NOTE]
 > The engine compiles against AKIRA's own artifacts (`shared-api`, `shared-client`, `akira-injector`, a patched 1.8.8 Paper) and ImanitySpigot, hosted on private Maven repositories. Without credentials, you'll need to install them in `mavenLocal()` yourself. `shared-*` can be built from [Shared](https://github.com/AKIRA-MC/Shared).
-
-## Related
-
-- [Shared](https://github.com/AKIRA-MC/Shared): profiles, ranks, punishments and cross-server messaging.
-- [Velocity Engine](https://github.com/AKIRA-MC/Velocity-Engine): the proxy side.
 
 ## Contributors
 
