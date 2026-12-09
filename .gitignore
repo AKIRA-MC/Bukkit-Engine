@@ -1,6 +1,5 @@
 .gradle
 build/
-!gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
 
@@ -130,3 +129,5 @@ coding-style.xml
 config/secrets.yml
 
 .claude/settings.local.json
+
+!gradle/wrapper/gradle-wrapper.jar
